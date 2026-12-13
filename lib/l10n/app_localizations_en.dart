@@ -2086,6 +2086,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txSplitIn => 'Split in';
 
   @override
+  String get txOfWhichIOffer => 'Of which I offer';
+
+  @override
+  String get txAllAdvanced => 'All advanced';
+
+  @override
   String get txEnterAmountFirst => 'Enter the amount first.';
 
   @override

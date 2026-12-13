@@ -453,6 +453,21 @@ void main() {
       });
     });
 
+    test('splitShare: split in N, of which I offer K', () {
+      expect(splitShare(-80, 4, offered: 1), 40.0, reason: '80 in 4 offering 1');
+      expect(splitShare(-100, 3, offered: 1), 33.33,
+          reason: '100 in 3 offering 1, rounded');
+      expect(splitShare(-80, 4, offered: 3), 0.0, reason: 'K = N - 1');
+      expect(
+        [splitShare(-80, 4, offered: 4), splitShare(-80, 4, offered: -1)],
+        [0.0, 0.0],
+        reason: 'K out of range',
+      );
+      expect(splitShare(80, 4, offered: 1), 40.0, reason: 'sign-agnostic');
+      expect(splitShare(-80, 4, offered: 0), splitShare(-80, 4),
+          reason: 'K = 0 is the plain split');
+    });
+
     // Not in the web suite (no dashboard there): note it in the PR so the web
     // may add it.
     test('dashboardStats: totals at the own share, recent rows raw', () {

@@ -950,8 +950,12 @@ class _SharedSheetState extends ConsumerState<_SharedSheet> {
   );
   String? _message;
 
-  /// "Split in" goes back to empty after each pick: a new key rebuilds it.
+  /// "Split in N, of which I offer K": both keep showing what wrote the field
+  /// until it is typed by hand or "All advanced" writes it, then go back to
+  /// empty (a new key rebuilds them). K is offered once N is picked.
   int _picks = 0;
+  int? _n;
+  int _offered = 0;
 
   /// The income chosen in "Attach a reimbursement": choosing writes nothing, the
   /// Attach button does. A new key empties the dropdown once it has.
@@ -966,18 +970,44 @@ class _SharedSheetState extends ConsumerState<_SharedSheet> {
 
   void _say(String text) => setState(() => _message = text);
 
-  void _split(int? n) {
-    if (n == null) return;
+  /// Writes [share] of the editor's amount into the field, or asks for the
+  /// amount first (and forgets the picks).
+  void _write(double Function(double amount) share) {
     final amount = widget.amount ?? 0;
     setState(() {
-      _picks++;
       if (amount > 0) {
-        _field.text = splitShare(amount, n).toStringAsFixed(2);
+        _field.text = share(amount).toStringAsFixed(2);
         _message = null;
       } else {
+        _resetPicks();
         _message = context.l10n.txEnterAmountFirst;
       }
     });
+  }
+
+  void _resetPicks() {
+    _picks++;
+    _n = null;
+    _offered = 0;
+  }
+
+  void _split(int? n) {
+    if (n == null) return;
+    _n = n;
+    _offered = 0;
+    _write((amount) => splitShare(amount, n));
+  }
+
+  void _offer(int? k) {
+    final n = _n;
+    if (k == null || n == null) return;
+    _offered = k;
+    _write((amount) => splitShare(amount, n, offered: k));
+  }
+
+  void _allAdvanced() {
+    _write((amount) => clampShare(amount, amount));
+    setState(_resetPicks);
   }
 
   void _apply() {
@@ -1157,24 +1187,57 @@ class _SharedSheetState extends ConsumerState<_SharedSheet> {
               controller: _field,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
-              onChanged: (_) {
-                if (_message != null) setState(() => _message = null);
-              },
+              onChanged: (_) => setState(() {
+                _message = null;
+                if (_n != null) _resetPicks();
+              }),
               decoration: InputDecoration(
                 labelText: context.l10n.txSharedOthersOwe,
                 prefixText: '${widget.currencySymbol} ',
               ),
             ),
             const SizedBox(height: 16),
-            DropdownButtonFormField<int>(
-              key: ValueKey(_picks),
-              isExpanded: true,
-              decoration: InputDecoration(labelText: context.l10n.txSplitIn),
-              items: [
-                for (var n = 2; n <= 12; n++)
-                  DropdownMenuItem(value: n, child: Text('$n')),
+            Row(
+              children: [
+                Expanded(
+                  child: DropdownButtonFormField<int>(
+                    key: ValueKey('n$_picks'),
+                    initialValue: _n,
+                    isExpanded: true,
+                    decoration:
+                        InputDecoration(labelText: context.l10n.txSplitIn),
+                    items: [
+                      for (var n = 2; n <= 12; n++)
+                        DropdownMenuItem(value: n, child: Text('$n')),
+                    ],
+                    onChanged: _split,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: DropdownButtonFormField<int>(
+                    // A new N rebuilds it at 0, with 0…N − 1 to choose from.
+                    key: ValueKey('k$_picks-$_n'),
+                    initialValue: _n == null ? null : _offered,
+                    isExpanded: true,
+                    decoration:
+                        InputDecoration(labelText: context.l10n.txOfWhichIOffer),
+                    items: [
+                      if (_n != null)
+                        for (var k = 0; k < _n!; k++)
+                          DropdownMenuItem(value: k, child: Text('$k')),
+                    ],
+                    onChanged: _n == null ? null : _offer,
+                  ),
+                ),
               ],
-              onChanged: _split,
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                onPressed: _allAdvanced,
+                child: Text(context.l10n.txAllAdvanced),
+              ),
             ),
             if (widget.transaction != null) _reimbursements(widget.transaction!),
             InlineSheetMessage(_message),
