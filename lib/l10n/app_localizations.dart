@@ -3596,6 +3596,18 @@ abstract class AppLocalizations {
   /// **'Split in'**
   String get txSplitIn;
 
+  /// No description provided for @txOfWhichIOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Of which I offer'**
+  String get txOfWhichIOffer;
+
+  /// No description provided for @txAllAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'All advanced'**
+  String get txAllAdvanced;
+
   /// No description provided for @txEnterAmountFirst.
   ///
   /// In en, this message translates to:

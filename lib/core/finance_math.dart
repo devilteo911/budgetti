@@ -105,11 +105,15 @@ Receivable receivable(Transaction expense, List<Transaction> txns) {
   return (owed: owed, received: received, outstanding: _round2(owed - received));
 }
 
-/// "Split in N", the editor's shortcut: the others owe (N − 1)/N of the amount.
+/// "Split in N, of which I offer K", the editor's shortcut: the others owe
+/// (N − 1 − K)/N of the amount; the [offered] parts the owner pays for others
+/// without asking back stay in the own share. K = N − 1, or out of range, is 0.
 /// Never stored. Mirror of `splitShare` in `web/src/finance.ts` — change one,
 /// change both.
-double splitShare(double amount, int n) =>
-    n > 1 ? _round2(amount.abs() * (n - 1) / n) : 0.0;
+double splitShare(double amount, int n, {int offered = 0}) =>
+    n > 1 && offered >= 0 && offered <= n - 1
+        ? _round2(amount.abs() * (n - 1 - offered) / n)
+        : 0.0;
 
 /// `2026-08` for a date — the key both clients use for a month bucket.
 String monthKey(DateTime d) => DateFormat(_monthKeyFormat).format(d);

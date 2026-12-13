@@ -2111,6 +2111,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txSplitIn => 'Dividi in';
 
   @override
+  String get txOfWhichIOffer => 'Di cui offro';
+
+  @override
+  String get txAllAdvanced => 'Tutto anticipato';
+
+  @override
   String get txEnterAmountFirst => 'Inserisci prima l\'importo.';
 
   @override

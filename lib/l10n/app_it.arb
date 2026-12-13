@@ -583,6 +583,8 @@
   "txNotShared": "Non condivisa",
   "txOthersOwe": "gli altri devono {amount}",
   "txSplitIn": "Dividi in",
+  "txOfWhichIOffer": "Di cui offro",
+  "txAllAdvanced": "Tutto anticipato",
   "txEnterAmountFirst": "Inserisci prima l'importo.",
   "txShareInvalid": "Inserisci quanto devono gli altri come importo, o lascia vuoto.",
   "txShareTooMuch": "Gli altri non possono dovere più dell'intera spesa.",
