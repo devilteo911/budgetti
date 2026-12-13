@@ -8,6 +8,7 @@ import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/theme/ledger_style.dart';
 import 'package:budgetti/core/widgets/app_sheet.dart';
 import 'package:budgetti/features/transactions/add_transaction_modal.dart';
+import 'package:budgetti/features/transactions/widgets/receivable_badge.dart';
 import 'package:budgetti/models/transaction.dart';
 
 /// Dashboard read for the shared expenses the others still owe on: the total
@@ -61,7 +62,7 @@ class ToReceiveCard extends ConsumerWidget {
   }
 }
 
-class _Row extends StatelessWidget {
+class _Row extends ConsumerWidget {
   const _Row({required this.t, required this.r, required this.currency});
 
   final Transaction t;
@@ -69,7 +70,7 @@ class _Row extends StatelessWidget {
   final NumberFormat currency;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final description = t.description.trim();
@@ -85,7 +86,8 @@ class _Row extends StatelessWidget {
         );
 
     // The label replaces the row's texts, so the tap is repeated on the node.
-    return Semantics(
+    // "Give up the rest" sits outside it, its own button.
+    final row = Semantics(
       label: l10n.dashOpenToReceive(title, outstanding),
       button: true,
       onTap: openEditor,
@@ -94,12 +96,7 @@ class _Row extends StatelessWidget {
         onTap: openEditor,
         child: Container(
           constraints: const BoxConstraints(minHeight: 48),
-          decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(color: scheme.outline.withValues(alpha: 0.06)),
-            ),
-          ),
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.only(top: 8),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -146,6 +143,35 @@ class _Row extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+
+    // The card lists only expenses still owed, so the action is always offered.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(color: scheme.outline.withValues(alpha: 0.06)),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          row,
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton.icon(
+              icon: const Icon(Icons.money_off, size: 16),
+              label: Text(l10n.txGiveUpRest),
+              onPressed: () => confirmWriteOff(
+                context,
+                ref,
+                t,
+                (msg) => ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(msg))),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

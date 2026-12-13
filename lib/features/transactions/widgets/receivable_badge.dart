@@ -1,7 +1,10 @@
-import 'package:budgetti/core/finance_math.dart' show Receivable;
+import 'package:budgetti/core/error_text.dart';
+import 'package:budgetti/core/l10n.dart';
+import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/l10n/app_localizations.dart';
 import 'package:budgetti/models/transaction.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 /// Whether money is still to come back. The web compares with a half-cent
@@ -11,7 +14,7 @@ import 'package:intl/intl.dart';
 bool stillOwed(Receivable r) => r.outstanding >= 0.005;
 
 /// What is left to receive on a shared expense, in words: "€75.00 to receive ·
-/// €25.00 received", "settled" or "received €5.00 more". The one builder of
+/// €25.00 received", "settled" or "+€5.00 reimbursement surplus". The one builder of
 /// these texts — rows, the editor and the card all call it (mirror: the web's
 /// `ShareBadge` in `TxRow.tsx`).
 String receivableBadge(
@@ -26,9 +29,61 @@ String receivableBadge(
             currency.format(r.owed), currency.format(r.received));
   }
   if (r.outstanding <= -0.005) {
-    return l10n.txReceivedMore(currency.format(-r.outstanding));
+    return l10n.txReimbursementSurplus(currency.format(-r.outstanding));
   }
   return l10n.txSettled;
+}
+
+/// "Give up the rest" (write-off) on [expense], from the editor or the To
+/// receive card: one confirmation naming what is given up, then the others'
+/// share drops to what already came back ([writeOffShare]) as an ordinary
+/// update that syncs LWW. Offer it only while [stillOwed]. Returns the share
+/// written, null when cancelled or failed ([say] gets the error).
+Future<double?> confirmWriteOff(
+  BuildContext context,
+  WidgetRef ref,
+  Transaction expense,
+  void Function(String) say,
+) async {
+  final l10n = context.l10n;
+  final rows = ref.read(shareTransactionsProvider).value ?? const [];
+  // The stored row, not the caller's copy: an editor opened before a sync would
+  // write its stale fields back.
+  final current =
+      rows.where((t) => t.id == expense.id).firstOrNull ?? expense;
+  final givenUp = receivable(current, rows).outstanding;
+  final title = current.description.trim().isEmpty
+      ? current.category
+      : current.description.trim();
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(l10n.txGiveUpRestTitle),
+      content: Text(l10n.txGiveUpRestBody(
+          ref.read(currencyProvider).format(givenUp), title)),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: Text(l10n.commonCancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(l10n.txGiveUp),
+        ),
+      ],
+    ),
+  );
+  if (ok != true || !context.mounted) return null;
+  final share = writeOffShare(current, rows);
+  try {
+    await ref
+        .read(financeServiceProvider)
+        .updateTransaction(current.copyWith(othersShare: share));
+    return share;
+  } catch (e, st) {
+    if (context.mounted) say(l10n.txError(errorText(context, e, st)));
+    return null;
+  }
 }
 
 /// The same three states in a form that always fits a tight line: "€50.00

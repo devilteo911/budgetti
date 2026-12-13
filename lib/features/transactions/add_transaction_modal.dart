@@ -100,7 +100,7 @@ class _AddTransactionModalState extends ConsumerState<AddTransactionModal>
   /// The split and the link are the owner's too: abandoning one must ask.
   String get _typed => '${_amountController.text}|${_descriptionController.text}'
       '|$_selectedTags|$_othersShare|$_reimbursesId';
-  late final String _openedWith;
+  late String _openedWith;
 
   @override
   void initState() {
@@ -847,6 +847,14 @@ class _AddTransactionModalState extends ConsumerState<AddTransactionModal>
         amount: double.tryParse(_amountController.text.replaceAll(',', '.'))
             ?.abs(),
         currencySymbol: ref.read(currencyProvider).currencySymbol,
+        // Already stored: the form follows, and an untouched editor stays
+        // untouched (no "discard?" for a write it did not make).
+        onWrittenOff: (share) {
+          if (!mounted) return;
+          final clean = _typed == _openedWith;
+          setState(() => _othersShare = share);
+          if (clean) _openedWith = _typed;
+        },
       ),
     );
     if (share != null && mounted) setState(() => _othersShare = share);
@@ -911,14 +919,18 @@ class _AddTransactionModalState extends ConsumerState<AddTransactionModal>
 /// Editing an existing expense, it also lists the reimbursements already linked
 /// to it (Unlink) and attaches one more (choose, then Attach). Those are writes
 /// to the OTHER rows and happen at once, not with the form's Save, as in the
-/// plan sheet's linked payments.
+/// plan sheet's linked payments; so does "Give up the rest" (a write-off).
 class _SharedSheet extends ConsumerStatefulWidget {
   const _SharedSheet({
     required this.transaction,
     required this.initial,
     required this.amount,
     required this.currencySymbol,
+    required this.onWrittenOff,
   });
+
+  /// The share "Give up the rest" wrote to the stored row.
+  final void Function(double share) onWrittenOff;
 
   /// The expense being edited, null for a new one (nothing to link to yet).
   final Transaction? transaction;
@@ -1005,6 +1017,15 @@ class _SharedSheetState extends ConsumerState<_SharedSheet> {
     }
   }
 
+  /// "Give up the rest": written straight to the row like a link, then the
+  /// sheet closes and hands the share to the editor.
+  Future<void> _writeOff(Transaction expense) async {
+    final share = await confirmWriteOff(context, ref, expense, _say);
+    if (share == null || !mounted) return;
+    widget.onWrittenOff(share);
+    Navigator.pop(context);
+  }
+
   /// The reimbursements of the expense being edited, modelled on the plan
   /// sheet's `_LinkedPayments`. Offered while the stored row is shared; the
   /// linked list stays whenever there are links, even if the share was since
@@ -1059,6 +1080,15 @@ class _SharedSheetState extends ConsumerState<_SharedSheet> {
                 fontSize: 12,
               ),
             ),
+            if (stillOwed(status))
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  icon: const Icon(Icons.money_off, size: 18),
+                  label: Text(l10n.txGiveUpRest),
+                  onPressed: () => _writeOff(expense),
+                ),
+              ),
           ],
           const SizedBox(height: 8),
           for (final t in linked)

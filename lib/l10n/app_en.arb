@@ -597,7 +597,11 @@
   "txToReceive": "{owed} to receive",
   "txToReceiveReceived": "{owed} to receive · {received} received",
   "txSettled": "settled",
-  "txReceivedMore": "received {amount} more",
+  "txReimbursementSurplus": "+{amount} reimbursement surplus",
+  "txGiveUpRest": "Give up the rest",
+  "txGiveUpRestTitle": "Give up the rest?",
+  "txGiveUpRestBody": "{amount} will not come back: it becomes part of your share of {title}.",
+  "txGiveUp": "Give up",
   "txPaysBackMarker": "pays back",
   "txPaysBackMissing": "pays back · expense missing",
   "txDueShort": "{amount} due",
@@ -1485,9 +1489,19 @@
       }
     }
   },
-  "@txReceivedMore": {
+  "@txReimbursementSurplus": {
     "placeholders": {
       "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@txGiveUpRestBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "title": {
         "type": "String"
       }
     }

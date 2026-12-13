@@ -105,6 +105,13 @@ Receivable receivable(Transaction expense, List<Transaction> txns) {
   return (owed: owed, received: received, outstanding: _round2(owed - received));
 }
 
+/// "Give up the rest" (write-off): the others' share that settles [expense]'s
+/// [receivable] — what already came back, kept in [0, |amount|] to the cent.
+/// [txns] must be the **raw** list, as for [receivable]. Mirror of
+/// `writeOffShare` in `web/src/finance.ts` — change one, change both.
+double writeOffShare(Transaction expense, List<Transaction> txns) =>
+    clampShare(receivable(expense, txns).received, expense.amount);
+
 /// "Split in N", the editor's shortcut: the others owe (N − 1)/N of the amount.
 /// Never stored. Mirror of `splitShare` in `web/src/finance.ts` — change one,
 /// change both.

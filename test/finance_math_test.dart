@@ -404,6 +404,55 @@ void main() {
       );
     });
 
+    group('writeOffShare: give up the rest', () {
+      final trip = tx(
+        -120,
+        at(2026, 6, 14),
+        id: 'trip',
+        category: 'Travel',
+        othersShare: 90,
+      );
+      Transaction backTrip(double amount, String id) => tx(
+        amount,
+        at(2026, 6, 20),
+        id: id,
+        category: 'Gifts',
+        type: 'income',
+        reimbursesId: 'trip',
+      );
+      final r1 = backTrip(50, 'r1');
+      final r2 = backTrip(31, 'r2');
+
+      test('90 owed, 81 received: the others\' share drops to 81', () {
+        expect(writeOffShare(trip, [pay, trip, r1, r2, back1]), 81.0);
+      });
+
+      test('none received: 0, the expense is no longer shared', () {
+        expect(writeOffShare(trip, [pay, trip, back1]), 0.0);
+      });
+
+      test('a deleted reimbursement is not counted', () {
+        // The web's `isDeleted: true` variant: a deleted row never reaches the
+        // Dart model, so it is left out of the list.
+        expect(writeOffShare(trip, [trip, r1]), 50.0);
+      });
+
+      test('received above the amount: clamped to |amount|', () {
+        expect(writeOffShare(trip, [trip, r1, r2, backTrip(60, 'r3')]), 120.0);
+      });
+
+      test('written off, the receivable reads settled', () {
+        final txns = [trip, r1, r2];
+        final written = trip.copyWith(othersShare: writeOffShare(trip, txns));
+        expect(receivable(written, txns), (
+          owed: 81.0,
+          received: 81.0,
+          outstanding: 0.0,
+        ));
+        expect(ownShare(written), -39.0, reason: 'the 9 given up is own share');
+      });
+    });
+
     // Not in the web suite (no dashboard there): note it in the PR so the web
     // may add it.
     test('dashboardStats: totals at the own share, recent rows raw', () {

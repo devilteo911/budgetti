@@ -597,7 +597,11 @@
   "txToReceive": "{owed} da ricevere",
   "txToReceiveReceived": "{owed} da ricevere · {received} ricevuti",
   "txSettled": "saldata",
-  "txReceivedMore": "ricevuti {amount} in più",
+  "txReimbursementSurplus": "+{amount} di rimborso in eccesso",
+  "txGiveUpRest": "Rinuncia al resto",
+  "txGiveUpRestTitle": "Rinunciare al resto?",
+  "txGiveUpRestBody": "{amount} non tornerà: diventa parte della tua quota di {title}.",
+  "txGiveUp": "Rinuncia",
   "txPaysBackMarker": "rimborso",
   "txPaysBackMissing": "rimborso · spesa mancante",
   "txDueShort": "{amount} dovuti",
@@ -1291,9 +1295,19 @@
       }
     }
   },
-  "@txReceivedMore": {
+  "@txReimbursementSurplus": {
     "placeholders": {
       "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@txGiveUpRestBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "title": {
         "type": "String"
       }
     }

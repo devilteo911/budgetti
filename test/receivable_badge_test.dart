@@ -46,9 +46,9 @@ void main() {
       expect(badge(it, r(75, 75, 0)), 'saldata');
     });
 
-    test('over-paid', () {
-      expect(badge(en, r(75, 80, -5)), 'received €5.00 more');
-      expect(badge(it, r(75, 80, -5)), 'ricevuti €5.00 in più');
+    test('over-paid: a reimbursement surplus', () {
+      expect(badge(en, r(75, 80, -5)), '+€5.00 reimbursement surplus');
+      expect(badge(it, r(75, 80, -5)), '+€5.00 di rimborso in eccesso');
     });
   });
 
@@ -60,7 +60,7 @@ void main() {
 
     test('0.005 is still owed and -0.005 is over-paid', () {
       expect(badge(en, r(75, 74.995, 0.005)), startsWith('€75.00 to receive'));
-      expect(badge(en, r(75, 75.005, -0.005)), startsWith('received'));
+      expect(badge(en, r(75, 75.005, -0.005)), endsWith('reimbursement surplus'));
     });
 
     test('less than half a cent back does not count as received', () {
