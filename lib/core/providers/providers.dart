@@ -16,6 +16,7 @@ export 'package:budgetti/core/finance_math.dart';
 import 'package:budgetti/models/tag.dart';
 import 'package:budgetti/models/budget.dart';
 import 'package:budgetti/models/installment.dart';
+import 'package:budgetti/models/period.dart' show defaultFilterRange;
 import 'package:budgetti/models/piva.dart' show PivaPaymentData, PivaProfileData;
 import 'package:budgetti/features/piva/piva_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -629,12 +630,9 @@ class TransactionFilterState {
 class TransactionFiltersNotifier extends Notifier<TransactionFilterState> {
   @override
   TransactionFilterState build() {
-    final now = DateTime.now();
+    final r = defaultFilterRange(DateTime.now());
     return TransactionFilterState(
-      dateRange: DateTimeRange(
-        start: DateTime(now.year, 1, 1),
-        end: DateTime(now.year, 12, 31, 23, 59, 59, 999),
-      ),
+      dateRange: DateTimeRange(start: r.start, end: r.end),
     );
   }
 
