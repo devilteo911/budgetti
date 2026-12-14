@@ -15,14 +15,15 @@ void main() {
       ('name', StrumentoText.name, 21, FontWeight.w600),
       ('section', StrumentoText.section, 19, FontWeight.w600),
       ('value', StrumentoText.value, 16, FontWeight.w500),
-      ('text', StrumentoText.body, 15, FontWeight.w400),
+      ('text', StrumentoText.text, 15, FontWeight.w400),
       ('detail', StrumentoText.detail, 14, FontWeight.w400),
       ('label', StrumentoText.label, 13, FontWeight.w400),
+      ('control', StrumentoText.control, 14, FontWeight.w500),
     ];
 
     for (final (name, style, size, weight) in sizes) {
       test('$name is Geist $size, $weight, with tabular figures', () {
-        expect(style.fontFamily, 'Geist');
+        expect(style.fontFamily, StrumentoText.family);
         expect(style.fontSize, size);
         expect(style.fontWeight, weight);
         expect(style.fontFeatures, contains(const FontFeature.tabularFigures()));
@@ -47,7 +48,7 @@ void main() {
       expect(theme.colorScheme.onSurface, t.ink);
       expect(theme.colorScheme.onSurfaceVariant, t.soft);
       expect(theme.extension<StrumentoTokens>(), t);
-      expect(theme.textTheme.bodyMedium?.fontFamily, 'Geist');
+      expect(theme.textTheme.bodyMedium?.fontFamily, StrumentoText.family);
       expect(theme.textTheme.bodyMedium?.color, t.ink);
     });
 
@@ -69,6 +70,53 @@ void main() {
       expect(theme.extension<StrumentoTokens>()!.tile, StrumentoTokens.dark.tile);
     });
 
+    // Every label the theme puts on a coloured face reads at AA (4.5:1), in both
+    // themes and AMOLED: the pairs the Material widgets take from the scheme.
+    for (final (name, brightness, amoled) in [
+      ('light', Brightness.light, false),
+      ('dark', Brightness.dark, false),
+      ('AMOLED', Brightness.dark, true),
+    ]) {
+      test('[$name] each label on its face reads at AA', () {
+        final c = AppTheme.buildTheme(brightness: brightness, amoled: amoled).colorScheme;
+        final pairs = {
+          'onPrimary/primary': (c.onPrimary, c.primary),
+          'onSecondary/secondary': (c.onSecondary, c.secondary),
+          'onTertiary/tertiary': (c.onTertiary, c.tertiary),
+          'onError/error': (c.onError, c.error),
+          'onSurface/surface': (c.onSurface, c.surface),
+          'onSurfaceVariant/surface': (c.onSurfaceVariant, c.surface),
+          'onSurface/tile': (c.onSurface, c.surfaceContainerHigh),
+          'onSurfaceVariant/tile': (c.onSurfaceVariant, c.surfaceContainerHigh),
+          'onInverseSurface/inverseSurface': (c.onInverseSurface, c.inverseSurface),
+        };
+        pairs.forEach((pair, colours) {
+          expect(_contrast(colours.$1, colours.$2), greaterThanOrEqualTo(4.5), reason: pair);
+        });
+      });
+    }
+
+    test('a selected chip or segment wears the inverse pair: the ink key, not grey', () {
+      // Material paints a selected SegmentedButton / ChoiceChip / FilterChip with
+      // secondaryContainer; the boards draw it as the dark key with light text.
+      for (final b in Brightness.values) {
+        final c = AppTheme.buildTheme(brightness: b).colorScheme;
+        final t = b == Brightness.dark ? StrumentoTokens.dark : StrumentoTokens.light;
+        expect(c.secondaryContainer, t.inverseFace, reason: '$b face');
+        expect(c.onSecondaryContainer, t.inverseText, reason: '$b text');
+      }
+    });
+
+    test('amber is the one key, never a theme colour a plain widget borrows', () {
+      // scheme.tertiary paints transfers, a prediction, an icon: amber on the
+      // light body reads at 1.5:1. The key takes StrumentoTokens.amber directly.
+      for (final b in Brightness.values) {
+        expect(AppTheme.buildTheme(brightness: b).colorScheme.tertiary,
+            isNot(StrumentoTokens.light.amber),
+            reason: '$b');
+      }
+    });
+
     test('the amber key and the lamp are not the theme accent', () {
       // Colour is reserved: a button that is not the amber key is not amber.
       final scheme = AppTheme.buildTheme(brightness: Brightness.light).colorScheme;
@@ -76,4 +124,11 @@ void main() {
       expect(scheme.primary, isNot(StrumentoTokens.light.lamp));
     });
   });
+}
+
+/// WCAG contrast ratio of two opaque colours.
+double _contrast(Color a, Color b) {
+  final hi = a.computeLuminance() > b.computeLuminance() ? a : b;
+  final lo = identical(hi, a) ? b : a;
+  return (hi.computeLuminance() + 0.05) / (lo.computeLuminance() + 0.05);
 }

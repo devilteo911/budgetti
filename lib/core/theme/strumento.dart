@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 /// The Strumento colours: two materials (a grey body that holds the controls, a
 /// white sheet that holds the record), four tones and one lamp. The lamp is the
 /// only colour with a meaning (something needs a decision); amber is reserved
-/// for the one key that adds or saves. Values are the boards' (docs/design/strumento).
+/// for the one key that adds or saves. Values are the boards' (spec devilteo911/budgetti#57).
 @immutable
 class StrumentoTokens extends ThemeExtension<StrumentoTokens> {
   const StrumentoTokens({
@@ -126,16 +126,6 @@ class StrumentoTokens extends ThemeExtension<StrumentoTokens> {
   }
 }
 
-extension StrumentoContext on BuildContext {
-  /// The tokens of the ambient theme; a theme built without them (a bare
-  /// `ThemeData()` in a test) reads as the plain light or dark set.
-  StrumentoTokens get strumento {
-    final theme = Theme.of(this);
-    return theme.extension<StrumentoTokens>() ??
-        (theme.brightness == Brightness.dark ? StrumentoTokens.dark : StrumentoTokens.light);
-  }
-}
-
 /// Geist at the boards' sizes ("Testo" in Componenti, "Una sola famiglia" in
 /// Regole). No colour: a style takes the ink from the theme, or the caller's
 /// `copyWith(color: …)` for soft text. Figures are tabular, and the big ones are
@@ -145,9 +135,13 @@ class StrumentoText {
 
   static const _tabular = [FontFeature.tabularFigures()];
 
-  static const _base = TextStyle(fontFamily: 'Geist', fontFeatures: _tabular);
+  static const family = 'Geist';
 
-  /// The figure of a display (the instrument's panel).
+  static const _base = TextStyle(fontFamily: family, fontFeatures: _tabular);
+
+  /// The figure of a display (the instrument's panel). The boards disagree on the
+  /// Home balance: Componenti draws 62, Regole says "66 sottile". 62 until the
+  /// Home ticket settles it on the device.
   static final figure = _base.copyWith(fontSize: 62, fontWeight: FontWeight.w300);
 
   /// The figure of the sheet.
@@ -166,7 +160,7 @@ class StrumentoText {
   static final value = _base.copyWith(fontSize: 16, fontWeight: FontWeight.w500);
 
   /// Running text.
-  static final body = _base.copyWith(fontSize: 15, fontWeight: FontWeight.w400);
+  static final text = _base.copyWith(fontSize: 15, fontWeight: FontWeight.w400);
 
   /// A detail under a row.
   static final detail = _base.copyWith(fontSize: 14, fontWeight: FontWeight.w400);

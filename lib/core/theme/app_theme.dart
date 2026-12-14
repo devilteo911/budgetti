@@ -59,8 +59,14 @@ class AppTheme {
       onPrimary: t.inverseText,
       secondary: t.soft,
       onSecondary: t.inverseText,
-      tertiary: t.amber,
-      onTertiary: t.onAmber,
+      // A selected chip or segment is the dark key (Material paints it with
+      // secondaryContainer), not the grey of `secondary`.
+      secondaryContainer: t.inverseFace,
+      onSecondaryContainer: t.inverseText,
+      // Amber is the one key that adds or saves: it is read from the tokens by
+      // that key alone, so no plain widget borrows it through the scheme.
+      tertiary: t.soft,
+      onTertiary: t.inverseText,
       error: t.lampText,
       onError: dark ? t.body : t.sheet,
       surface: t.body,
@@ -87,7 +93,7 @@ class AppTheme {
       titleLarge: StrumentoText.name,
       titleMedium: StrumentoText.value,
       titleSmall: StrumentoText.control,
-      bodyLarge: StrumentoText.body,
+      bodyLarge: StrumentoText.text,
       bodyMedium: StrumentoText.detail,
       bodySmall: StrumentoText.label,
       labelLarge: StrumentoText.control,
@@ -99,7 +105,7 @@ class AppTheme {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
-      fontFamily: 'Geist',
+      fontFamily: StrumentoText.family,
       extensions: [t],
       scaffoldBackgroundColor: t.body,
       canvasColor: t.body,
