@@ -5,6 +5,7 @@ import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/error_text.dart';
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/services/notification_logic.dart';
+import 'package:budgetti/core/widgets/confirm_restore.dart';
 import 'package:budgetti/core/widgets/pb_server_dialog.dart';
 import 'package:budgetti/features/settings/widgets/settings_scaffold.dart';
 import 'package:budgetti/features/settings/widgets/settings_section.dart';
@@ -151,22 +152,20 @@ class _IntegrationsScreenState extends ConsumerState<IntegrationsScreen>
           ),
         ),
       );
-      if (selected != null && selected.id != null) {
-        await ref
-            .read(backupServiceProvider)
-            .restoreFromDrive(selected.id!);
-        // Restored rows carry the backup's userId/lastUpdated — claim them
-        // for this user and re-arm the sync cursor or they never sync.
-        await ref.read(authServiceProvider).adoptLocalData();
-        // Then upload, the same chaser sync-setup's restore path runs:
-        // without it the restore leaves the server holding whatever it had
-        // while this device believes the backup's state — silent divergence.
-        await performPocketBaseSync(ref, full: true, pull: false);
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.l10n.setRestoreDone)),
-          );
-        }
+      if (selected == null || selected.id == null) return;
+      if (!mounted || !await confirmRestore(context)) return;
+      await ref.read(backupServiceProvider).restoreFromDrive(selected.id!);
+      // Restored rows carry the backup's userId/lastUpdated — claim them
+      // for this user and re-arm the sync cursor or they never sync.
+      await ref.read(authServiceProvider).adoptLocalData();
+      // Then upload, the same chaser sync-setup's restore path runs:
+      // without it the restore leaves the server holding whatever it had
+      // while this device believes the backup's state — silent divergence.
+      await performPocketBaseSync(ref, full: true, pull: false);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.setRestoreDone)),
+        );
       }
     } catch (e) {
       if (mounted) {
@@ -557,28 +556,7 @@ class _IntegrationsScreenState extends ConsumerState<IntegrationsScreen>
     );
     if (result == null || !mounted) return;
     final file = File(result.files.single.path!);
-    final scheme = Theme.of(context).colorScheme;
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(ctx.l10n.setImportBackupTitle),
-        content: Text(
-          ctx.l10n.setImportBackupBody,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(ctx.l10n.commonCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: TextButton.styleFrom(foregroundColor: scheme.error),
-            child: Text(ctx.l10n.setImport),
-          ),
-        ],
-      ),
-    );
-    if (confirm == true) {
+    if (await confirmRestore(context)) {
       setState(() => _isLoading = true);
       try {
         await ref.read(backupServiceProvider).importDatabase(file);

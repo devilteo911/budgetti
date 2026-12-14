@@ -1314,6 +1314,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setRestore => 'Restore';
 
   @override
+  String get setRestoreConfirmTitle => 'Replace this phone\'s data?';
+
+  @override
+  String get setRestoreConfirmBody =>
+      'The backup replaces everything stored on this phone. This cannot be undone.';
+
+  @override
   String get setCategoriesRestored => 'Default categories restored';
 
   @override
@@ -1809,16 +1816,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setImportBackupSubtitle => 'Restore from local file';
-
-  @override
-  String get setImportBackupTitle => 'Import Backup';
-
-  @override
-  String get setImportBackupBody =>
-      'This will REPLACE all your current data. This action cannot be undone.';
-
-  @override
-  String get setImport => 'Import';
 
   @override
   String get statsTitle => 'Stats';

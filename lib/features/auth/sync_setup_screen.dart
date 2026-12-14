@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/error_text.dart';
 import 'package:budgetti/core/providers/providers.dart';
+import 'package:budgetti/core/widgets/confirm_restore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -112,6 +113,7 @@ class _SyncSetupScreenState extends ConsumerState<SyncSetupScreen> {
     );
     if (result == null || !mounted) return;
     final file = File(result.files.single.path!);
+    if (!await confirmRestore(context)) return;
     await _run('restore', () async {
       await ref.read(backupServiceProvider).importDatabase(file);
       // Claim restored rows for this user + re-arm the cursor, then upload.
