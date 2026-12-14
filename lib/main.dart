@@ -258,6 +258,9 @@ Future<void> main() async {
   // BankSyncService.syncNotifications).
   AppLifecycleListener(onResume: () async {
     db.markTablesUpdated(db.allTables);
+    // The ledger's default period ends today: a day that turned while the app
+    // slept moves it on.
+    container.read(transactionFiltersProvider.notifier).rollDefaultRange(DateTime.now());
     unawaited(persistence.setSystemLanguage(
         PlatformDispatcher.instance.locale.languageCode));
     if (!persistence.notificationSyncEnabled) return;
