@@ -248,6 +248,8 @@ class _CategoryEditorModalState extends ConsumerState<CategoryEditorModal> {
 
   Widget _descriptionField(ColorScheme cs, Color accent) => TextFormField(
         controller: _descriptionController,
+        // The DiscardGuard reads "is it dirty" on build: every edit must rebuild.
+        onChanged: (_) => setState(() {}),
         style: TextStyle(
           color: cs.onSurface.withValues(alpha: 0.8),
           fontSize: 14,
@@ -405,7 +407,8 @@ class _CategoryEditorModalState extends ConsumerState<CategoryEditorModal> {
           children: [
             Expanded(
               child: TextButton(
-                onPressed: () => context.pop(),
+                // maybePop, not go_router's pop: it asks the DiscardGuard.
+                onPressed: () => Navigator.of(context).maybePop(),
                 style: TextButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
