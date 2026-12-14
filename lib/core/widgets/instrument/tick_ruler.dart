@@ -16,8 +16,8 @@ class TickRuler extends StatelessWidget {
   /// One tick, so tests can read it.
   static Key tickKey(int i) => ValueKey('tick-$i');
 
-  static const double _tick = 14;
-  static const double _tall = 22;
+  static const double _tick = 12;
+  static const double _tall = 20;
   static const double _width = 1.5;
 
   final int count;
@@ -42,9 +42,12 @@ class TickRuler extends StatelessWidget {
                 color: i < filled
                     ? t.ink
                     : i < filled + over
-                        ? t.lamp
-                        : pale,
-                child: SizedBox(width: _width, height: i == marker ? _tall : _tick),
+                    ? t.lamp
+                    : pale,
+                child: SizedBox(
+                  width: _width,
+                  height: i == marker ? _tall : _tick,
+                ),
               ),
           ],
         ),

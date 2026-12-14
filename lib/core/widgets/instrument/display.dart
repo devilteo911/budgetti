@@ -44,13 +44,16 @@ class InstrumentDisplay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = StrumentoTokens.of(context);
-    final size = figureStyle ?? StrumentoText.figureSheet;
+    final figureText = figureStyle ?? StrumentoText.figureSheet;
     final soft = StrumentoText.label.copyWith(color: t.soft);
 
     return MergeSemantics(
       child: DecoratedBox(
         key: faceKey,
-        decoration: BoxDecoration(color: t.screen, borderRadius: BorderRadius.circular(30)),
+        decoration: BoxDecoration(
+          color: t.screen,
+          borderRadius: BorderRadius.circular(30),
+        ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
           child: Column(
@@ -72,7 +75,12 @@ class InstrumentDisplay extends StatelessWidget {
                       figure ?? _noData,
                       maxLines: 1,
                       overflow: TextOverflow.fade,
-                      style: size.copyWith(color: figure == null ? t.soft.withValues(alpha: 0.35) : t.ink),
+                      style: figureText.copyWith(
+                        height: 1,
+                        color: figure == null
+                            ? t.soft.withValues(alpha: 0.35)
+                            : t.ink,
+                      ),
                     ),
                   ),
                   if (editing)
@@ -81,21 +89,31 @@ class InstrumentDisplay extends StatelessWidget {
                       child: ColoredBox(
                         key: caretKey,
                         color: t.amber,
-                        child: SizedBox(width: 2, height: (size.fontSize ?? 46) * 0.7),
+                        child: SizedBox(
+                          width: 2,
+                          height:
+                              (figureText.fontSize ??
+                                  StrumentoText.figureSheet.fontSize!) *
+                              0.7,
+                        ),
                       ),
                     ),
                   const Spacer(),
-                  if (unit != null) Text(unit!, style: StrumentoText.name.copyWith(color: t.soft, fontWeight: FontWeight.w400)),
+                  if (unit != null)
+                    Text(
+                      unit!,
+                      style: StrumentoText.name.copyWith(
+                        color: t.soft,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
                 ],
               ),
               if (caption != null) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: 7),
                 Text(caption!, style: soft),
               ],
-              if (footer != null) ...[
-                const SizedBox(height: 14),
-                footer!,
-              ],
+              if (footer != null) ...[const SizedBox(height: 14), footer!],
             ],
           ),
         ),

@@ -34,7 +34,7 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => context.push('/settings/profile'),
             ),
             SettingsTile(
-              icon: Icons.palette_outlined,
+              icon: Icons.contrast,
               iconColor: scheme.tertiary,
               title: context.l10n.setAppearance,
               subtitle: context.l10n.setAppearanceSubtitle,

@@ -248,7 +248,12 @@ class DockSnackBarTheme extends StatelessWidget {
           // The scaffold already keeps a floating snackbar out of the gesture
           // inset, so only the bar itself is left to clear: its height, and 8 dp
           // of air above it.
-          insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, DockMetrics.height + 8),
+          insetPadding: const EdgeInsets.fromLTRB(
+            16,
+            0,
+            16,
+            DockMetrics.height + 8,
+          ),
         ),
       ),
       child: child,
@@ -282,7 +287,9 @@ class BottomBar extends StatelessWidget {
         border: Border(top: BorderSide(color: t.soft.withValues(alpha: 0.2))),
       ),
       child: Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.viewPaddingOf(context).bottom),
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewPaddingOf(context).bottom,
+        ),
         child: SizedBox(
           height: DockMetrics.height,
           child: Row(
@@ -295,7 +302,7 @@ class BottomBar extends StatelessWidget {
                             icon: s.icon,
                             label: s.label,
                             tone: RoundKeyTone.amber,
-                            size: 48,
+                            size: 52,
                             onPressed: s.onAction,
                           ),
                         )
@@ -314,7 +321,11 @@ class BottomBar extends StatelessWidget {
 }
 
 class _Place extends StatelessWidget {
-  const _Place({required this.slot, required this.selected, required this.onTap});
+  const _Place({
+    required this.slot,
+    required this.selected,
+    required this.onTap,
+  });
 
   final NavSlot slot;
   final bool selected;
@@ -326,7 +337,9 @@ class _Place extends StatelessWidget {
     // The bar has no words, so what a screen reader says comes from here, with
     // the count a lamp would only hint at.
     return Semantics(
-      label: slot.badge > 0 && slot.badgeLabel != null ? '${slot.label}, ${slot.badgeLabel}' : slot.label,
+      label: slot.badge > 0 && slot.badgeLabel != null
+          ? '${slot.label}, ${slot.badgeLabel}'
+          : slot.label,
       button: true,
       selected: selected,
       onTap: onTap,
@@ -338,8 +351,13 @@ class _Place extends StatelessWidget {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              Icon(selected ? slot.activeIcon : slot.icon, size: 26, color: selected ? t.ink : t.soft),
-              if (slot.badge > 0) const Positioned(top: -2, right: -4, child: Lamp(on: true)),
+              Icon(
+                selected ? slot.activeIcon : slot.icon,
+                size: 26,
+                color: selected ? t.ink : t.soft,
+              ),
+              if (slot.badge > 0)
+                const Positioned(top: -2, right: -4, child: Lamp(on: true)),
             ],
           ),
         ),
@@ -358,12 +376,7 @@ List<NavSlot> buildNavSlots(
   required int reviewCount,
   required VoidCallback onAdd,
 }) => [
-  NavSlot.branch(
-    0,
-    Icons.home_outlined,
-    Icons.home,
-    l10n.authNavDashboard,
-  ),
+  NavSlot.branch(0, Icons.home_outlined, Icons.home, l10n.authNavDashboard),
   NavSlot.branch(
     1,
     Icons.sort,
@@ -373,16 +386,11 @@ List<NavSlot> buildNavSlots(
     badgeLabel: l10n.txReviewBannerCount(reviewCount),
   ),
   NavSlot.action(Icons.add, l10n.commonAdd, onAdd),
-  NavSlot.branch(
-    2,
-    Icons.bar_chart,
-    Icons.bar_chart,
-    l10n.authNavStats,
-  ),
+  NavSlot.branch(2, Icons.bar_chart, Icons.bar_chart, l10n.authNavStats),
   NavSlot.branch(
     3,
-    Icons.settings_outlined,
-    Icons.settings,
+    Icons.wb_sunny_outlined,
+    Icons.wb_sunny,
     l10n.authNavSettings,
   ),
 ];

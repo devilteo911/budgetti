@@ -5,10 +5,11 @@ import 'package:flutter/material.dart';
 /// dot that says "this place has a lamp, nothing to see". Decoration only: the
 /// widget that carries it says in words what it means.
 class Lamp extends StatelessWidget {
-  const Lamp({super.key, required this.on, this.size = 8});
+  static const double _size = 8;
+
+  const Lamp({super.key, required this.on});
 
   final bool on;
-  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -18,9 +19,11 @@ class Lamp extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: on ? t.lamp : t.soft.withValues(alpha: 0.3),
-          boxShadow: on ? [BoxShadow(color: t.lamp.withValues(alpha: 0.5), blurRadius: 4)] : null,
+          boxShadow: on
+              ? [BoxShadow(color: t.lamp.withValues(alpha: 0.5), blurRadius: 4)]
+              : null,
         ),
-        child: SizedBox.square(dimension: size),
+        child: SizedBox.square(dimension: _size),
       ),
     );
   }

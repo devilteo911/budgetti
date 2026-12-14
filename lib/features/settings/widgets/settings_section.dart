@@ -32,8 +32,8 @@ class SettingsSection extends StatelessWidget {
 
     return Column(
       // stretch keeps the card full-width for every section; children
-      // that size to content (e.g. the palette Wrap) would otherwise
-      // render a narrower card than their siblings.
+      // that size to content (e.g. a Wrap) would otherwise render a
+      // narrower card than their siblings.
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(

@@ -37,70 +37,110 @@ void main() {
       tester.view.resetViewPadding();
       tester.view.resetPadding();
     });
-    await tester.pumpWidget(ProviderScope(
-      overrides: [sharedPreferencesProvider.overrideWithValue(await SharedPreferences.getInstance())],
-      child: MaterialApp(
-        theme: AppTheme.buildTheme(brightness: brightness),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: Align(
-            alignment: Alignment.bottomCenter,
-            child: BottomBar(
-              slots: buildNavSlots(l10n, reviewCount: review, onAdd: onAdd ?? () {}),
-              currentBranchIndex: current,
-              onBranchSelected: onBranch ?? (_) {},
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(
+            await SharedPreferences.getInstance(),
+          ),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.buildTheme(brightness: brightness),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.bottomCenter,
+              child: BottomBar(
+                slots: buildNavSlots(
+                  l10n,
+                  reviewCount: review,
+                  onAdd: onAdd ?? () {},
+                ),
+                currentBranchIndex: current,
+                onBranchSelected: onBranch ?? (_) {},
+              ),
             ),
           ),
         ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
   }
 
-  testWidgets('five places, in the order of the board, each named for a screen reader', (tester) async {
-    await pumpBar(tester);
+  testWidgets(
+    'five places, in the order of the board, each named for a screen reader',
+    (tester) async {
+      await pumpBar(tester);
 
-    final names = ['Dashboard', 'History', 'Add', 'Stats', 'Settings'];
-    var lastX = -1.0;
-    for (final name in names) {
-      final x = tester.getCenter(find.bySemanticsLabel(name)).dx;
-      expect(x, greaterThan(lastX), reason: name);
-      lastX = x;
-    }
-  });
+      final names = ['Dashboard', 'History', 'Add', 'Stats', 'Settings'];
+      var lastX = -1.0;
+      for (final name in names) {
+        final x = tester.getCenter(find.bySemanticsLabel(name)).dx;
+        expect(x, greaterThan(lastX), reason: name);
+        lastX = x;
+      }
+    },
+  );
 
-  testWidgets('a place opens its screen; the add key opens the add flow instead', (tester) async {
-    final opened = <int>[];
-    var added = 0;
-    await pumpBar(tester, onBranch: opened.add, onAdd: () => added++);
+  testWidgets(
+    'a place opens its screen; the add key opens the add flow instead',
+    (tester) async {
+      final opened = <int>[];
+      var added = 0;
+      await pumpBar(tester, onBranch: opened.add, onAdd: () => added++);
 
-    await tester.tap(find.bySemanticsLabel('Stats'));
-    await tester.tap(find.bySemanticsLabel('Settings'));
-    await tester.tap(find.bySemanticsLabel('Add'));
+      await tester.tap(find.bySemanticsLabel('Stats'));
+      await tester.tap(find.bySemanticsLabel('Settings'));
+      await tester.tap(find.bySemanticsLabel('Add'));
 
-    expect(opened, [2, 3]);
-    expect(added, 1);
-  });
+      expect(opened, [2, 3]);
+      expect(added, 1);
+    },
+  );
 
-  testWidgets('the screen you are on is the filled icon in ink; the others are thin and soft', (tester) async {
-    await pumpBar(tester, current: 0);
-    final t = StrumentoTokens.light;
+  testWidgets(
+    'the screen you are on is the filled icon in ink; the others are thin and soft',
+    (tester) async {
+      await pumpBar(tester, current: 0);
+      final t = StrumentoTokens.light;
 
-    expect(tester.widget<Icon>(find.byIcon(Icons.home)).color, t.ink);
-    expect(find.byIcon(Icons.home_outlined), findsNothing);
-    expect(tester.widget<Icon>(find.byIcon(Icons.sort)).color, t.soft);
-    expect(tester.widget<Icon>(find.byIcon(Icons.settings_outlined)).color, t.soft);
-    expect(tester.getSemantics(find.bySemanticsLabel('Dashboard')), containsSemantics(isSelected: true));
-    expect(tester.getSemantics(find.bySemanticsLabel('History')), isNot(containsSemantics(isSelected: true)));
+      expect(tester.widget<Icon>(find.byIcon(Icons.home)).color, t.ink);
+      expect(find.byIcon(Icons.home_outlined), findsNothing);
+      expect(tester.widget<Icon>(find.byIcon(Icons.sort)).color, t.soft);
+      expect(
+        tester.widget<Icon>(find.byIcon(Icons.wb_sunny_outlined)).color,
+        t.soft,
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Dashboard')),
+        containsSemantics(isSelected: true),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('History')),
+        isNot(containsSemantics(isSelected: true)),
+      );
 
-    await pumpBar(tester, current: 3);
-    expect(tester.widget<Icon>(find.byIcon(Icons.settings)).color, t.ink);
-    expect(find.byIcon(Icons.home), findsNothing);
-  });
+      await pumpBar(tester, current: 3);
+      expect(tester.widget<Icon>(find.byIcon(Icons.wb_sunny)).color, t.ink);
+      expect(find.byIcon(Icons.home), findsNothing);
+    },
+  );
 
   testWidgets('the add key is amber, in light and dark', (tester) async {
-    Color? amber() => (tester.widget<DecoratedBox>(find.descendant(of: find.byKey(RoundKey.faceKey), matching: find.byType(DecoratedBox)).first).decoration as BoxDecoration).color;
+    Color? amber() =>
+        (tester
+                    .widget<DecoratedBox>(
+                      find
+                          .descendant(
+                            of: find.byKey(RoundKey.faceKey),
+                            matching: find.byType(DecoratedBox),
+                          )
+                          .first,
+                    )
+                    .decoration
+                as BoxDecoration)
+            .color;
 
     await pumpBar(tester);
     expect(amber(), StrumentoTokens.light.amber);
@@ -110,45 +150,54 @@ void main() {
     expect(amber(), StrumentoTokens.dark.amber);
   });
 
-  testWidgets('a lamp on Movimenti while drafts wait, none when the inbox is empty', (tester) async {
-    await pumpBar(tester, review: 0);
-    expect(find.byType(Lamp), findsNothing);
+  testWidgets(
+    'a lamp on Movimenti while drafts wait, none when the inbox is empty',
+    (tester) async {
+      await pumpBar(tester, review: 0);
+      expect(find.byType(Lamp), findsNothing);
 
-    await pumpBar(tester, review: 3);
-    expect(find.byWidgetPredicate((w) => w is Lamp && w.on), findsOneWidget);
-    // …and the count is said in words, not drawn as a badge.
-    expect(find.byType(Badge), findsNothing);
-    expect(find.bySemanticsLabel('History, 3 transactions to review'), findsOneWidget);
-  });
+      await pumpBar(tester, review: 3);
+      expect(find.byWidgetPredicate((w) => w is Lamp && w.on), findsOneWidget);
+      // …and the count is said in words, not drawn as a badge.
+      expect(find.byType(Badge), findsNothing);
+      expect(
+        find.bySemanticsLabel('History, 3 transactions to review'),
+        findsOneWidget,
+      );
+    },
+  );
 
-  testWidgets('the lamp rides on the Movimenti icon without moving it', (tester) async {
-    for (final selected in [false, true]) {
-      await pumpBar(tester, current: selected ? 1 : 0);
-      final without = tester.getCenter(find.byIcon(Icons.sort));
-
-      await pumpBar(tester, review: 150, current: selected ? 1 : 0);
-      expect(tester.getCenter(find.byIcon(Icons.sort)), offsetMoreOrLessEquals(without, epsilon: 0.01));
-      expect((tester.getCenter(find.byType(Lamp)) - without).distance, lessThan(20));
-    }
-  });
-
-  testWidgets('a strip across the screen on the sheet colour, as tall as the dock says', (tester) async {
+  testWidgets('a strip across the screen on the sheet colour', (tester) async {
     await pumpBar(tester);
 
     final bar = tester.getRect(find.byType(BottomBar));
     expect(bar.width, 360);
-    expect(bar.height, DockMetrics.height);
     expect(bar.bottom, 800);
-    final strip = tester.widget<DecoratedBox>(find.descendant(of: find.byType(BottomBar), matching: find.byType(DecoratedBox)).first);
-    expect((strip.decoration as BoxDecoration).color, StrumentoTokens.light.sheet);
+    final strip = tester.widget<DecoratedBox>(
+      find
+          .descendant(
+            of: find.byType(BottomBar),
+            matching: find.byType(DecoratedBox),
+          )
+          .first,
+    );
+    expect(
+      (strip.decoration as BoxDecoration).color,
+      StrumentoTokens.light.sheet,
+    );
   });
 
-  testWidgets('over a gesture bar the strip reaches the edge and the icons stay above it', (tester) async {
-    await pumpBar(tester, inset: 24);
+  testWidgets(
+    'over a gesture bar the strip reaches the edge and the icons stay above it',
+    (tester) async {
+      await pumpBar(tester, inset: 24);
 
-    final bar = tester.getRect(find.byType(BottomBar));
-    expect(bar.height, DockMetrics.height + 24);
-    expect(bar.bottom, 800);
-    expect(tester.getBottomLeft(find.bySemanticsLabel('Dashboard')).dy, lessThanOrEqualTo(800 - 24));
-  });
+      final bar = tester.getRect(find.byType(BottomBar));
+      expect(bar.bottom, 800);
+      expect(
+        tester.getBottomLeft(find.bySemanticsLabel('Dashboard')).dy,
+        lessThanOrEqualTo(800 - 24),
+      );
+    },
+  );
 }

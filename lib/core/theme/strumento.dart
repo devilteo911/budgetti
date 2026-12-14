@@ -59,6 +59,9 @@ class StrumentoTokens extends ThemeExtension<StrumentoTokens> {
   /// The icon or label on a [keyFace].
   final Color onKey;
 
+  /// The lower edge of an amber key: its own colour, a tenth darker.
+  Color get amberEdge => Color.lerp(amber, const Color(0xFF000000), 0.1)!;
+
   /// The groove of a switch that is off.
   final Color track;
 

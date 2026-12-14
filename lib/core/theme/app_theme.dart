@@ -120,6 +120,9 @@ class AppTheme {
           (states) => states.contains(WidgetState.selected) ? t.amber : t.track,
         ),
         trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+        // M3 draws an off knob at 16 dp unless it carries an icon; the boards have
+        // 24 on and off, and an Icon(null) paints nothing.
+        thumbIcon: const WidgetStatePropertyAll(Icon(null)),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: t.sheet,

@@ -56,50 +56,59 @@ class RoundKey extends StatelessWidget {
         opacity: onPressed == null ? 0.4 : 1,
         child: Pressable(
           onPressed: onPressed,
+          pressedScale: 0.92,
           builder: (context, pressed) => SizedBox.square(
             dimension: area,
             child: Center(
-              child: AnimatedScale(
-                scale: pressed ? 0.92 : 1,
-                duration: const Duration(milliseconds: 120),
-                child: SizedBox.square(
-                  key: faceKey,
-                  dimension: size,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Positioned.fill(
-                        child: DecoratedBox(
-                          decoration: switch (tone) {
-                            RoundKeyTone.dark => BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: RadialGradient(
-                                  center: const Alignment(-0.4, -0.5),
-                                  radius: 1,
-                                  colors: [Color.lerp(t.keyFace, t.onKey, 0.1)!, t.keyFace],
-                                ),
-                              ),
-                            RoundKeyTone.light => BoxDecoration(shape: BoxShape.circle, color: t.tile),
-                            RoundKeyTone.amber => BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: t.amber,
-                                boxShadow: [BoxShadow(color: Color.lerp(t.amber, const Color(0xFF000000), 0.1)!, offset: const Offset(0, 3))],
-                              ),
-                          },
-                          child: Icon(
-                            icon,
-                            size: size * 0.45,
-                            color: switch (tone) {
-                              RoundKeyTone.dark => t.onKey,
-                              RoundKeyTone.light => t.ink,
-                              RoundKeyTone.amber => t.onAmber,
-                            },
+              child: SizedBox.square(
+                key: faceKey,
+                dimension: size,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: switch (tone) {
+                          RoundKeyTone.dark => BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: RadialGradient(
+                              center: const Alignment(-0.4, -0.5),
+                              radius: 1,
+                              colors: [
+                                Color.lerp(t.keyFace, t.onKey, 0.1)!,
+                                t.keyFace,
+                              ],
+                            ),
                           ),
+                          RoundKeyTone.light => BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: t.tile,
+                          ),
+                          RoundKeyTone.amber => BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: t.amber,
+                            boxShadow: [
+                              BoxShadow(
+                                color: t.amberEdge,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                        },
+                        child: Icon(
+                          icon,
+                          size: size * 0.45,
+                          color: switch (tone) {
+                            RoundKeyTone.dark => t.onKey,
+                            RoundKeyTone.light => t.ink,
+                            RoundKeyTone.amber => t.onAmber,
+                          },
                         ),
                       ),
-                      if (lamp) const Positioned(top: 0, right: 0, child: Lamp(on: true)),
-                    ],
-                  ),
+                    ),
+                    if (lamp)
+                      const Positioned(top: 0, right: 0, child: Lamp(on: true)),
+                  ],
                 ),
               ),
             ),

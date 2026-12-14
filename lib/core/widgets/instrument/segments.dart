@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 /// The slider: a groove with two or three words, the chosen one on the inverse
 /// face (the dark key in light, the light one in dark). Equal parts, one line
 /// each: the words never break, so they are short.
-class InstrumentSegments<T> extends StatelessWidget {
+class InstrumentSegments<T extends Object> extends StatelessWidget {
   const InstrumentSegments({
     super.key,
     required this.options,
@@ -16,8 +16,8 @@ class InstrumentSegments<T> extends StatelessWidget {
   static Key faceKey(Object value) => ValueKey('segment-face-$value');
   static Key hitKey(Object value) => ValueKey('segment-hit-$value');
 
-  static const double _groove = 40;
-  static const double _pill = 34;
+  static const double _groove = 36;
+  static const double _pill = 30;
   static const double _touch = 48;
 
   final List<({T value, String label})> options;
@@ -35,7 +35,12 @@ class InstrumentSegments<T> extends StatelessWidget {
           SizedBox(
             height: _groove,
             width: double.infinity,
-            child: DecoratedBox(decoration: BoxDecoration(color: t.tile, borderRadius: BorderRadius.circular(_groove / 2))),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: t.tile,
+                borderRadius: BorderRadius.circular(_groove / 2),
+              ),
+            ),
           ),
           Row(
             children: [
@@ -48,20 +53,25 @@ class InstrumentSegments<T> extends StatelessWidget {
                     onTap: () => onChanged(o.value),
                     excludeSemantics: true,
                     child: GestureDetector(
-                      key: hitKey(o.value as Object),
+                      key: hitKey(o.value),
                       behavior: HitTestBehavior.opaque,
                       onTap: () => onChanged(o.value),
                       child: SizedBox(
                         height: _touch,
                         child: Center(
                           child: AnimatedContainer(
-                            key: faceKey(o.value as Object),
+                            key: faceKey(o.value),
                             duration: const Duration(milliseconds: 160),
                             height: _pill,
                             margin: const EdgeInsets.symmetric(horizontal: 3),
                             alignment: Alignment.center,
                             decoration: o.value == value
-                                ? BoxDecoration(color: t.inverseFace, borderRadius: BorderRadius.circular(_pill / 2))
+                                ? BoxDecoration(
+                                    color: t.inverseFace,
+                                    borderRadius: BorderRadius.circular(
+                                      _pill / 2,
+                                    ),
+                                  )
                                 : null,
                             child: Text(
                               o.label,
@@ -69,8 +79,12 @@ class InstrumentSegments<T> extends StatelessWidget {
                               softWrap: false,
                               overflow: TextOverflow.ellipsis,
                               style: StrumentoText.detail.copyWith(
-                                fontWeight: o.value == value ? FontWeight.w600 : FontWeight.w500,
-                                color: o.value == value ? t.inverseText : t.soft,
+                                fontWeight: o.value == value
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                                color: o.value == value
+                                    ? t.inverseText
+                                    : t.soft,
                               ),
                             ),
                           ),

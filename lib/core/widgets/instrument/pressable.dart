@@ -1,11 +1,17 @@
 import 'package:flutter/widgets.dart';
 
-/// Tells its builder whether a finger is down, so a key can sink while it is held.
-/// Without [onPressed] it is off: no press, no tap.
+/// Tells its builder whether a finger is down and sinks what it draws to
+/// [pressedScale] while it is held. Without [onPressed] it is off: no press, no tap.
 class Pressable extends StatefulWidget {
-  const Pressable({super.key, required this.onPressed, required this.builder});
+  const Pressable({
+    super.key,
+    required this.onPressed,
+    required this.pressedScale,
+    required this.builder,
+  });
 
   final VoidCallback? onPressed;
+  final double pressedScale;
   final Widget Function(BuildContext context, bool pressed) builder;
 
   @override
@@ -28,7 +34,11 @@ class _PressableState extends State<Pressable> {
       onTapUp: on ? (_) => _set(false) : null,
       onTapCancel: on ? () => _set(false) : null,
       onTap: widget.onPressed,
-      child: widget.builder(context, on && _down),
+      child: AnimatedScale(
+        scale: on && _down ? widget.pressedScale : 1,
+        duration: const Duration(milliseconds: 120),
+        child: widget.builder(context, on && _down),
+      ),
     );
   }
 }

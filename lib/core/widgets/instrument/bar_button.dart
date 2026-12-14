@@ -47,7 +47,10 @@ class BarButton extends StatelessWidget {
       BarButtonTone.irreversible => (t.keyFace, t.onKey),
     };
     final active = onPressed != null && !busy;
-    final text = StrumentoText.value.copyWith(fontWeight: FontWeight.w600, color: ink);
+    final text = StrumentoText.value.copyWith(
+      fontWeight: FontWeight.w600,
+      color: ink,
+    );
 
     return Semantics(
       button: true,
@@ -59,36 +62,48 @@ class BarButton extends StatelessWidget {
         opacity: onPressed == null && !busy ? 0.4 : 1,
         child: Pressable(
           onPressed: active ? onPressed : null,
+          pressedScale: 0.95,
           builder: (context, pressed) => ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 124, minHeight: 48),
             child: Padding(
               padding: const EdgeInsets.only(bottom: _edge),
-              child: AnimatedScale(
-                scale: pressed ? 0.95 : 1,
-                duration: const Duration(milliseconds: 120),
-                child: DecoratedBox(
-                  key: faceKey,
-                  decoration: BoxDecoration(
-                    color: face,
-                    borderRadius: BorderRadius.circular(_height / 2),
-                    boxShadow: tone == BarButtonTone.action && !pressed
-                        ? [BoxShadow(color: Color.lerp(face, const Color(0xFF000000), 0.1)!, offset: const Offset(0, _edge))]
-                        : null,
-                  ),
-                  child: SizedBox(
-                    height: _height,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: busy
-                            ? [_Ticks(color: ink)]
-                            : [
-                                if (tone == BarButtonTone.irreversible) ...[const Lamp(on: true), const SizedBox(width: 8)],
-                                Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: text)),
+              child: DecoratedBox(
+                key: faceKey,
+                decoration: BoxDecoration(
+                  color: face,
+                  borderRadius: BorderRadius.circular(_height / 2),
+                  boxShadow: tone == BarButtonTone.action && !pressed
+                      ? [
+                          BoxShadow(
+                            color: t.amberEdge,
+                            offset: const Offset(0, _edge),
+                          ),
+                        ]
+                      : null,
+                ),
+                child: SizedBox(
+                  height: _height,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: busy
+                          ? [_Ticks(color: ink)]
+                          : [
+                              if (tone == BarButtonTone.irreversible) ...[
+                                const Lamp(on: true),
+                                const SizedBox(width: 8),
                               ],
-                      ),
+                              Flexible(
+                                child: Text(
+                                  label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: text,
+                                ),
+                              ),
+                            ],
                     ),
                   ),
                 ),
@@ -112,7 +127,10 @@ class _Ticks extends StatefulWidget {
 }
 
 class _TicksState extends State<_Ticks> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat();
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  )..repeat();
 
   @override
   void dispose() {
@@ -122,22 +140,22 @@ class _TicksState extends State<_Ticks> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _c,
-        builder: (context, _) => Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            for (var i = 0; i < 5; i++) ...[
-              if (i > 0) const SizedBox(width: 4),
-              Container(
-                width: 2,
-                height: 8 + 12 * (0.5 + 0.5 * _wave(_c.value + i / 5)),
-                color: widget.color,
-              ),
-            ],
-          ],
-        ),
-      );
+    animation: _c,
+    builder: (context, _) => Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        for (var i = 0; i < 5; i++) ...[
+          if (i > 0) const SizedBox(width: 4),
+          Container(
+            width: 2,
+            height: 8 + 12 * (0.5 + 0.5 * _wave(_c.value + i / 5)),
+            color: widget.color,
+          ),
+        ],
+      ],
+    ),
+  );
 
   double _wave(double phase) => (1 - (phase % 1 * 2 - 1).abs());
 }

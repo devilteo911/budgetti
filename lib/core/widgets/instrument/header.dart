@@ -5,7 +5,12 @@ import 'package:flutter/material.dart';
 /// The head of a screen opened from another: a back key, the title in the
 /// middle, and one key at the other end if the screen has an action.
 class InstrumentHeader extends StatelessWidget {
-  const InstrumentHeader({super.key, required this.title, this.onBack, this.trailing});
+  const InstrumentHeader({
+    super.key,
+    required this.title,
+    this.onBack,
+    this.trailing,
+  });
 
   final String title;
 
@@ -35,7 +40,10 @@ class InstrumentHeader extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: StrumentoText.value.copyWith(fontWeight: FontWeight.w600, color: t.ink),
+                style: StrumentoText.value.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: t.ink,
+                ),
               ),
             ),
             SizedBox(width: 48, child: trailing),

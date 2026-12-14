@@ -20,6 +20,9 @@ class AppearanceScreen extends ConsumerWidget {
 
   static const _sample = 1216;
 
+  /// The board draws the preview's figure between the sheet's (46) and Home's (62).
+  static const _previewFigure = 52.0;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(themeSettingsProvider);
@@ -41,8 +44,12 @@ class AppearanceScreen extends ConsumerWidget {
                 label: l10n.setPreview,
                 figure: NumberFormat.decimalPattern(locale).format(_sample),
                 unit: '€',
-                caption: l10n.setPreviewFree(DateFormat.MMMM(locale).format(day)),
-                figureStyle: StrumentoText.figure.copyWith(fontSize: 52),
+                caption: l10n.setPreviewFree(
+                  DateFormat.MMMM(locale).format(day),
+                ),
+                figureStyle: StrumentoText.figure.copyWith(
+                  fontSize: _previewFigure,
+                ),
                 footer: TickRuler(
                   count: DateUtils.getDaysInMonth(day.year, day.month),
                   filled: day.day,
@@ -50,45 +57,49 @@ class AppearanceScreen extends ConsumerWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             Expanded(
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: t.sheet,
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(30),
+                  ),
                 ),
                 child: ListView(
-                  padding: EdgeInsets.fromLTRB(24, 24, 24, MediaQuery.viewPaddingOf(context).bottom + 24),
+                  padding: EdgeInsets.fromLTRB(
+                    24,
+                    24,
+                    24,
+                    MediaQuery.viewPaddingOf(context).bottom + 24,
+                  ),
                   children: [
                     _Label(l10n.setBrightness),
-                    ThemeModeSelector(value: settings.mode, onChanged: notifier.setMode),
+                    ThemeModeSelector(
+                      value: settings.mode,
+                      onChanged: notifier.setMode,
+                    ),
                     const SizedBox(height: 14),
                     _Label(l10n.setLanguage),
                     LanguageSelector(
                       value: ref.watch(localeSettingsProvider).language,
-                      onChanged: ref.read(localeSettingsProvider.notifier).setLanguage,
+                      onChanged: ref
+                          .read(localeSettingsProvider.notifier)
+                          .setLanguage,
                     ),
                     const SizedBox(height: 18),
-                    MergeSemantics(
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => notifier.setAmoled(!settings.amoled),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(l10n.setAmoledBlack, style: StrumentoText.value.copyWith(color: t.ink)),
-                                  const SizedBox(height: 2),
-                                  Text(l10n.setAmoledBlackSubtitle, style: StrumentoText.label.copyWith(color: t.soft)),
-                                ],
-                              ),
-                            ),
-                            Switch(value: settings.amoled, onChanged: notifier.setAmoled),
-                          ],
-                        ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        l10n.setAmoledBlack,
+                        style: StrumentoText.value.copyWith(color: t.ink),
                       ),
+                      subtitle: Text(
+                        l10n.setAmoledBlackSubtitle,
+                        style: StrumentoText.label.copyWith(color: t.soft),
+                      ),
+                      value: settings.amoled,
+                      onChanged: notifier.setAmoled,
                     ),
                   ],
                 ),
@@ -108,7 +119,12 @@ class _Label extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(left: 2, bottom: 2),
-        child: Text(text, style: StrumentoText.detail.copyWith(color: StrumentoTokens.of(context).soft)),
-      );
+    padding: const EdgeInsets.only(left: 2, bottom: 2),
+    child: Text(
+      text,
+      style: StrumentoText.label.copyWith(
+        color: StrumentoTokens.of(context).soft,
+      ),
+    ),
+  );
 }

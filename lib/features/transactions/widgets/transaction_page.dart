@@ -110,7 +110,7 @@ class _TransactionPageState extends ConsumerState<TransactionPage> {
     final isTransfer = _tx.type == 'transfer';
 
     return SafeArea(
-      // The dock floats over the bottom edge; DockMetrics.clearance already
+      // The bar covers the bottom edge; DockMetrics.clearance already
       // counts the gesture-bar inset the SafeArea would take twice.
       bottom: false,
       child: Column(
