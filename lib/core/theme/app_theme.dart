@@ -1,5 +1,5 @@
+import 'package:budgetti/core/theme/strumento.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// Palette choices inspired by OpenHub-Store/Github-Store.
 enum AppPalette {
@@ -44,53 +44,68 @@ enum AppPalette {
 class AppTheme {
   AppTheme._();
 
-  static ColorScheme _buildScheme(
-    AppPalette palette,
-    Brightness brightness,
-  ) =>
-      ColorScheme.fromSeed(
-        seedColor: palette.seed,
-        brightness: brightness,
-      );
+  /// The Strumento theme, light or dark: the boards' tokens and Geist.
+  /// [amoled] only turns the dark body pure black.
+  static ThemeData buildTheme({required Brightness brightness, bool amoled = false}) {
+    final dark = brightness == Brightness.dark;
+    var t = dark ? StrumentoTokens.dark : StrumentoTokens.light;
+    if (dark && amoled) t = t.copyWith(body: const Color(0xFF000000));
 
-  static ThemeData buildTheme({
-    required AppPalette palette,
-    required Brightness brightness,
-    bool amoled = false,
-    ColorScheme? dynamicScheme,
-  }) {
-    var scheme = dynamicScheme ?? _buildScheme(palette, brightness);
-    if (brightness == Brightness.dark && amoled) {
-      scheme = scheme.copyWith(surface: const Color(0xFF000000));
-    }
-
-    final baseText = brightness == Brightness.dark
-        ? ThemeData.dark().textTheme
-        : ThemeData.light().textTheme;
-
-    // Body/labels → Manrope. Display/headline → JetBrains Mono.
-    final bodyText = GoogleFonts.manropeTextTheme(baseText);
-    final textTheme = bodyText.copyWith(
-      displayLarge: GoogleFonts.jetBrainsMono(textStyle: bodyText.displayLarge),
-      displayMedium: GoogleFonts.jetBrainsMono(textStyle: bodyText.displayMedium),
-      displaySmall: GoogleFonts.jetBrainsMono(textStyle: bodyText.displaySmall),
-      headlineLarge: GoogleFonts.jetBrainsMono(textStyle: bodyText.headlineLarge),
-      headlineMedium: GoogleFonts.jetBrainsMono(textStyle: bodyText.headlineMedium),
-      headlineSmall: GoogleFonts.jetBrainsMono(textStyle: bodyText.headlineSmall),
-    ).apply(
-      bodyColor: scheme.onSurface,
-      displayColor: scheme.onSurface,
+    // Colour is reserved (the lamp, the amber key): the accent of a plain
+    // control is the ink, so a selected chip or a button reads as a dark key.
+    final scheme = ColorScheme(
+      brightness: brightness,
+      primary: t.inverseFace,
+      onPrimary: t.inverseText,
+      secondary: t.soft,
+      onSecondary: t.inverseText,
+      tertiary: t.amber,
+      onTertiary: t.onAmber,
+      error: t.lampText,
+      onError: dark ? t.body : t.sheet,
+      surface: t.body,
+      onSurface: t.ink,
+      onSurfaceVariant: t.soft,
+      surfaceContainerLowest: t.screen,
+      surfaceContainerLow: t.body,
+      surfaceContainer: t.sheet,
+      surfaceContainerHigh: t.tile,
+      surfaceContainerHighest: t.tile,
+      outline: t.soft,
+      outlineVariant: t.soft.withValues(alpha: 0.3),
+      inverseSurface: t.ink,
+      onInverseSurface: t.body,
     );
+
+    final textTheme = TextTheme(
+      displayLarge: StrumentoText.figure,
+      displayMedium: StrumentoText.figureSheet,
+      displaySmall: StrumentoText.title,
+      headlineLarge: StrumentoText.title,
+      headlineMedium: StrumentoText.name,
+      headlineSmall: StrumentoText.section,
+      titleLarge: StrumentoText.name,
+      titleMedium: StrumentoText.value,
+      titleSmall: StrumentoText.control,
+      bodyLarge: StrumentoText.body,
+      bodyMedium: StrumentoText.detail,
+      bodySmall: StrumentoText.label,
+      labelLarge: StrumentoText.control,
+      labelMedium: StrumentoText.label,
+      labelSmall: StrumentoText.label,
+    ).apply(bodyColor: t.ink, displayColor: t.ink);
 
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
-      scaffoldBackgroundColor: scheme.surface,
-      canvasColor: scheme.surface,
+      fontFamily: 'Geist',
+      extensions: [t],
+      scaffoldBackgroundColor: t.body,
+      canvasColor: t.body,
       appBarTheme: AppBarTheme(
-        backgroundColor: scheme.surface,
-        foregroundColor: scheme.onSurface,
+        backgroundColor: t.body,
+        foregroundColor: t.ink,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         toolbarHeight: 80,
@@ -99,7 +114,7 @@ class AppTheme {
         actionsPadding: const EdgeInsets.only(right: 8),
       ),
       cardTheme: CardThemeData(
-        color: scheme.surfaceContainerHigh,
+        color: t.tile,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
@@ -108,12 +123,12 @@ class AppTheme {
       textTheme: textTheme,
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: scheme.surfaceContainerHigh,
+        fillColor: t.tile,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
         ),
-        hintStyle: TextStyle(color: scheme.onSurfaceVariant),
+        hintStyle: TextStyle(color: t.soft),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -130,7 +145,7 @@ class AppTheme {
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: scheme.surfaceContainer,
+        backgroundColor: t.sheet,
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(32)),

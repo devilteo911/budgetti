@@ -4,15 +4,16 @@ import 'package:budgetti/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
+
+import 'fixtures/load_geist.dart';
 
 /// The Aspetto selectors broke "Sistema" into "Sistem/a" on a phone: each of the
 /// three equal segments was too narrow for a check mark, an icon and the word.
 /// A label must never wrap, at any phone width, in either language.
 void main() {
-  // Real metrics: the app's own theme and its bundled Manrope, not the test
+  // Real metrics: the app's own theme and its bundled Geist, not the test
   // harness's square placeholder font, which is far wider than any real label.
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+  setUpAll(loadGeist);
 
   // The width the selector gets: phone width − list margins − card padding.
   const widths = {'360dp phone': 296.0, '320dp phone': 256.0, '411dp phone': 344.0};
@@ -20,8 +21,7 @@ void main() {
   Future<void> pump(WidgetTester tester, Widget selector, double width,
       {required String locale}) async {
     await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.buildTheme(
-          palette: AppPalette.values.first, brightness: Brightness.dark),
+      theme: AppTheme.buildTheme(brightness: Brightness.dark),
       locale: Locale(locale),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -29,7 +29,6 @@ void main() {
         body: Center(child: SizedBox(width: width, child: selector)),
       ),
     ));
-    await tester.runAsync(GoogleFonts.pendingFonts);
     await tester.pumpAndSettle();
   }
 

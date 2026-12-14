@@ -39,7 +39,7 @@ void main() {
           tagsProvider.overrideWith((ref) => Stream.value(const <Tag>[])),
         ],
         child: MaterialApp(
-          theme: AppTheme.buildTheme(palette: AppPalette.values.first, brightness: Brightness.dark),
+          theme: AppTheme.buildTheme(brightness: Brightness.dark),
           locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,

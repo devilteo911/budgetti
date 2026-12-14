@@ -106,4 +106,19 @@ flutter:
     # Bundled Google Fonts (google_fonts resolves these before any network
     # fetch — with allowRuntimeFetching = false this is the only source).
     - assets/google_fonts/
+    # Geist's licence (SIL OFL) travels with the font files below.
+    - assets/fonts/OFL.txt
+
+  # Geist, the one family of the Strumento look: bundled, never fetched.
+  fonts:
+    - family: Geist
+      fonts:
+        - asset: assets/fonts/Geist-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Geist-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Geist-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Geist-SemiBold.ttf
+          weight: 600
 

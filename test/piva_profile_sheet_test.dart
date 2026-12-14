@@ -187,7 +187,7 @@ void main() {
         routerConfig: router,
         // The app's own theme: its filled, borderless inputs float their label
         // over the field's top edge, which the default theme does not.
-        theme: AppTheme.buildTheme(palette: AppPalette.values.first, brightness: Brightness.dark),
+        theme: AppTheme.buildTheme(brightness: Brightness.dark),
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,

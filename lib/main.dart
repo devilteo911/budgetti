@@ -4,7 +4,6 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/router/app_router.dart';
 import 'package:budgetti/core/theme/app_theme.dart';
-import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemNavigator;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -369,44 +368,27 @@ class BudgettiApp extends ConsumerWidget {
             : const Locale('en'));
     Intl.defaultLocale = intlLocale.toString();
 
-    return DynamicColorBuilder(
-      builder: (lightDynamic, darkDynamic) {
-        // Monet: use the wallpaper-derived scheme when available
-        // (Android 12+); other palettes and unsupported platforms
-        // fall back to the seed scheme.
-        final dynamic = settings.palette == AppPalette.dynamic;
-        return MaterialApp.router(
-          title: 'Budgetti',
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: localeSettings.resolve(),
-          theme: AppTheme.buildTheme(
-            palette: settings.palette,
-            brightness: Brightness.light,
-            dynamicScheme: dynamic ? lightDynamic : null,
-          ),
-          darkTheme: AppTheme.buildTheme(
-            palette: settings.palette,
-            brightness: Brightness.dark,
-            amoled: settings.amoled,
-            dynamicScheme: dynamic ? darkDynamic : null,
-          ),
-          themeMode: settings.mode,
-          routerConfig: router,
-          // Every Navigator reports whether it can pop, and the last report
-          // wins. Closing a root-navigator overlay (a bottom sheet, the date
-          // picker) over a page pushed on a tab's own navigator reported "can't
-          // pop", so the next back key left the app instead of closing the
-          // page. The router sees all of its navigators; ask it as well.
-          onNavigationNotification: (n) {
-            SystemNavigator.setFrameworkHandlesBack(
-              n.canHandlePop || router.canPop(),
-            );
-            return true;
-          },
-          debugShowCheckedModeBanner: false,
+    return MaterialApp.router(
+      title: 'Budgetti',
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: localeSettings.resolve(),
+      theme: AppTheme.buildTheme(brightness: Brightness.light),
+      darkTheme: AppTheme.buildTheme(brightness: Brightness.dark, amoled: settings.amoled),
+      themeMode: settings.mode,
+      routerConfig: router,
+      // Every Navigator reports whether it can pop, and the last report
+      // wins. Closing a root-navigator overlay (a bottom sheet, the date
+      // picker) over a page pushed on a tab's own navigator reported "can't
+      // pop", so the next back key left the app instead of closing the
+      // page. The router sees all of its navigators; ask it as well.
+      onNavigationNotification: (n) {
+        SystemNavigator.setFrameworkHandlesBack(
+          n.canHandlePop || router.canPop(),
         );
+        return true;
       },
+      debugShowCheckedModeBanner: false,
     );
   }
 }

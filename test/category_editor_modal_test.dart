@@ -60,7 +60,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       child: MaterialApp.router(
         routerConfig: router,
-        theme: AppTheme.buildTheme(palette: AppPalette.values.first, brightness: Brightness.dark),
+        theme: AppTheme.buildTheme(brightness: Brightness.dark),
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,

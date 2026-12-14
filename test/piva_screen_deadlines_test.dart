@@ -262,7 +262,7 @@ void main() {
         child: MaterialApp.router(
           routerConfig: router,
           // The app's own theme: its inputs float their label over the field.
-          theme: AppTheme.buildTheme(palette: AppPalette.values.first, brightness: Brightness.dark),
+          theme: AppTheme.buildTheme(brightness: Brightness.dark),
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,

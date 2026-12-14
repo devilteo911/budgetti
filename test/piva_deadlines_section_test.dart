@@ -189,7 +189,7 @@ void main() {
       ProviderScope(
         overrides: [financeServiceProvider.overrideWithValue(finance), currencyProvider.overrideWithValue(currency)],
         child: MaterialApp(
-          theme: AppTheme.buildTheme(palette: AppPalette.values.first, brightness: Brightness.dark),
+          theme: AppTheme.buildTheme(brightness: Brightness.dark),
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
