@@ -115,6 +115,17 @@ void main() {
       });
     }
 
+    test('an off switch shows where its knob is: 3:1 against the groove, in both themes', () {
+      for (final b in Brightness.values) {
+        final sw = AppTheme.buildTheme(brightness: b).switchTheme;
+        expect(
+          _contrast(sw.thumbColor!.resolve({})!, sw.trackColor!.resolve({})!),
+          greaterThanOrEqualTo(3),
+          reason: '$b',
+        );
+      }
+    });
+
     test('a switch is an amber groove with a dark knob when on, the grey groove when off', () {
       for (final b in Brightness.values) {
         final t = b == Brightness.dark ? StrumentoTokens.dark : StrumentoTokens.light;
@@ -122,7 +133,9 @@ void main() {
         expect(sw.trackColor!.resolve({WidgetState.selected}), t.amber, reason: '$b on');
         expect(sw.trackColor!.resolve({}), t.track, reason: '$b off');
         expect(sw.thumbColor!.resolve({WidgetState.selected}), t.keyFace, reason: '$b knob on');
-        expect(sw.thumbColor!.resolve({}), t.keyFace, reason: '$b knob off');
+        // Light: the same dark knob. Dark: the groove is as dark as the knob, so the
+        // knob turns soft grey (see the test above).
+        expect(sw.thumbColor!.resolve({}), b == Brightness.dark ? t.soft : t.keyFace, reason: '$b knob off');
       }
     });
 

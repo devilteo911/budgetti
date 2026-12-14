@@ -79,7 +79,7 @@ class AppearanceScreen extends ConsumerWidget {
                       value: settings.mode,
                       onChanged: notifier.setMode,
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 11),
                     _Label(l10n.setLanguage),
                     LanguageSelector(
                       value: ref.watch(localeSettingsProvider).language,
@@ -87,7 +87,6 @@ class AppearanceScreen extends ConsumerWidget {
                           .read(localeSettingsProvider.notifier)
                           .setLanguage,
                     ),
-                    const SizedBox(height: 18),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       title: Text(

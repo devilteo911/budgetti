@@ -110,12 +110,14 @@ class AppTheme {
           ),
         ),
       ),
-      // The switch is the board's: amber groove when on, a grey one when off, and the
-      // same dark knob either way.
+      // The switch is the board's: amber groove when on, a grey one when off, a dark
+      // knob. In dark the off groove is as dark as the knob (the board's own knob is
+      // 1.1:1 there), so the off knob turns soft grey: 3:1, where it can be seen.
       switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.disabled) ? t.soft.withValues(alpha: 0.5) : t.keyFace,
-        ),
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) return t.soft.withValues(alpha: 0.5);
+          return dark && !states.contains(WidgetState.selected) ? t.soft : t.keyFace;
+        }),
         trackColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected) ? t.amber : t.track,
         ),

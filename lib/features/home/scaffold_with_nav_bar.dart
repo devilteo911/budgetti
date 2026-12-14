@@ -390,7 +390,7 @@ List<NavSlot> buildNavSlots(
   NavSlot.branch(
     3,
     Icons.wb_sunny_outlined,
-    Icons.wb_sunny,
+    Icons.wb_sunny_outlined,
     l10n.authNavSettings,
   ),
 ];

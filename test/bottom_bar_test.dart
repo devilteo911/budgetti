@@ -122,7 +122,10 @@ void main() {
       );
 
       await pumpBar(tester, current: 3);
-      expect(tester.widget<Icon>(find.byIcon(Icons.wb_sunny)).color, t.ink);
+      expect(
+        tester.widget<Icon>(find.byIcon(Icons.wb_sunny_outlined)).color,
+        t.ink,
+      );
       expect(find.byIcon(Icons.home), findsNothing);
     },
   );
