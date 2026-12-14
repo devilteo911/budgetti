@@ -405,7 +405,8 @@ class _CategoryEditorModalState extends ConsumerState<CategoryEditorModal> {
           children: [
             Expanded(
               child: TextButton(
-                onPressed: () => context.pop(),
+                // maybePop, not go_router's pop: it asks the DiscardGuard.
+                onPressed: () => Navigator.of(context).maybePop(),
                 style: TextButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
