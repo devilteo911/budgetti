@@ -2372,6 +2372,60 @@ abstract class AppLocalizations {
   /// **'Select icon'**
   String get setFieldSelectIcon;
 
+  /// No description provided for @setIconGroupCommon.
+  ///
+  /// In en, this message translates to:
+  /// **'Common'**
+  String get setIconGroupCommon;
+
+  /// No description provided for @setIconGroupFoodDrink.
+  ///
+  /// In en, this message translates to:
+  /// **'Food & Drink'**
+  String get setIconGroupFoodDrink;
+
+  /// No description provided for @setIconGroupTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get setIconGroupTransport;
+
+  /// No description provided for @setIconGroupShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping'**
+  String get setIconGroupShopping;
+
+  /// No description provided for @setIconGroupEntertainment.
+  ///
+  /// In en, this message translates to:
+  /// **'Entertainment'**
+  String get setIconGroupEntertainment;
+
+  /// No description provided for @setIconGroupHealthPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Health & Personal'**
+  String get setIconGroupHealthPersonal;
+
+  /// No description provided for @setIconGroupHomeUtilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Home & Utilities'**
+  String get setIconGroupHomeUtilities;
+
+  /// No description provided for @setIconGroupWorkFinance.
+  ///
+  /// In en, this message translates to:
+  /// **'Work & Finance'**
+  String get setIconGroupWorkFinance;
+
+  /// No description provided for @setIconGroupTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel'**
+  String get setIconGroupTravel;
+
   /// No description provided for @setCategoryNameHint.
   ///
   /// In en, this message translates to:

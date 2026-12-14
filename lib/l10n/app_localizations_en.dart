@@ -1365,6 +1365,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setFieldSelectIcon => 'Select icon';
 
   @override
+  String get setIconGroupCommon => 'Common';
+
+  @override
+  String get setIconGroupFoodDrink => 'Food & Drink';
+
+  @override
+  String get setIconGroupTransport => 'Transport';
+
+  @override
+  String get setIconGroupShopping => 'Shopping';
+
+  @override
+  String get setIconGroupEntertainment => 'Entertainment';
+
+  @override
+  String get setIconGroupHealthPersonal => 'Health & Personal';
+
+  @override
+  String get setIconGroupHomeUtilities => 'Home & Utilities';
+
+  @override
+  String get setIconGroupWorkFinance => 'Work & Finance';
+
+  @override
+  String get setIconGroupTravel => 'Travel';
+
+  @override
   String get setCategoryNameHint => 'e.g. Shopping, Rent...';
 
   @override
