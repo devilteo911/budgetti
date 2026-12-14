@@ -339,7 +339,7 @@ class _CategoryEditorModalState extends ConsumerState<CategoryEditorModal> {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                     child: Text(
-                      group.name.toUpperCase(),
+                      group.label(context.l10n).toUpperCase(),
                       style: TextStyle(
                         color: cs.onSurface.withValues(alpha: 0.3),
                         fontSize: 11,

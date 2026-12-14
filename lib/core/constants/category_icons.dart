@@ -1,14 +1,40 @@
+import 'package:budgetti/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
+enum CategoryIconGroupId {
+  common,
+  foodDrink,
+  transport,
+  shopping,
+  entertainment,
+  healthPersonal,
+  homeUtilities,
+  workFinance,
+  travel,
+}
+
 class CategoryIconGroup {
-  final String name;
+  final CategoryIconGroupId id;
   final List<IconData> icons;
 
-  const CategoryIconGroup(this.name, this.icons);
+  const CategoryIconGroup(this.id, this.icons);
+
+  /// The group's header, in the app's language.
+  String label(AppLocalizations l10n) => switch (id) {
+        CategoryIconGroupId.common => l10n.setIconGroupCommon,
+        CategoryIconGroupId.foodDrink => l10n.setIconGroupFoodDrink,
+        CategoryIconGroupId.transport => l10n.setIconGroupTransport,
+        CategoryIconGroupId.shopping => l10n.setIconGroupShopping,
+        CategoryIconGroupId.entertainment => l10n.setIconGroupEntertainment,
+        CategoryIconGroupId.healthPersonal => l10n.setIconGroupHealthPersonal,
+        CategoryIconGroupId.homeUtilities => l10n.setIconGroupHomeUtilities,
+        CategoryIconGroupId.workFinance => l10n.setIconGroupWorkFinance,
+        CategoryIconGroupId.travel => l10n.setIconGroupTravel,
+      };
 }
 
 const List<CategoryIconGroup> categoryIconGroups = [
-  CategoryIconGroup('Common', [
+  CategoryIconGroup(CategoryIconGroupId.common, [
     Icons.shopping_bag,
     Icons.fastfood,
     Icons.directions_car,
@@ -25,7 +51,7 @@ const List<CategoryIconGroup> categoryIconGroups = [
     Icons.monetization_on,
     Icons.account_balance,
   ]),
-  CategoryIconGroup('Food & Drink', [
+  CategoryIconGroup(CategoryIconGroupId.foodDrink, [
     Icons.restaurant,
     Icons.coffee,
     Icons.local_bar,
@@ -37,7 +63,7 @@ const List<CategoryIconGroup> categoryIconGroups = [
     Icons.egg_alt,
     Icons.kitchen,
   ]),
-  CategoryIconGroup('Transport', [
+  CategoryIconGroup(CategoryIconGroupId.transport, [
     Icons.commute,
     Icons.directions_bus,
     Icons.directions_subway,
@@ -49,7 +75,7 @@ const List<CategoryIconGroup> categoryIconGroups = [
     Icons.anchor,
     Icons.rocket_launch,
   ]),
-  CategoryIconGroup('Shopping', [
+  CategoryIconGroup(CategoryIconGroupId.shopping, [
     Icons.shopping_cart,
     Icons.store,
     Icons.checkroom,
@@ -61,7 +87,7 @@ const List<CategoryIconGroup> categoryIconGroups = [
     Icons.inventory_2,
     Icons.qr_code_2,
   ]),
-  CategoryIconGroup('Entertainment', [
+  CategoryIconGroup(CategoryIconGroupId.entertainment, [
     Icons.celebration,
     Icons.theater_comedy,
     Icons.music_note,
@@ -73,7 +99,7 @@ const List<CategoryIconGroup> categoryIconGroups = [
     Icons.brush,
     Icons.piano,
   ]),
-  CategoryIconGroup('Health & Personal', [
+  CategoryIconGroup(CategoryIconGroupId.healthPersonal, [
     Icons.fitness_center,
     Icons.spa,
     Icons.medication,
@@ -85,7 +111,7 @@ const List<CategoryIconGroup> categoryIconGroups = [
     Icons.soap,
     Icons.face,
   ]),
-  CategoryIconGroup('Home & Utilities', [
+  CategoryIconGroup(CategoryIconGroupId.homeUtilities, [
     Icons.electric_bolt,
     Icons.water_drop,
     Icons.propane,
@@ -97,7 +123,7 @@ const List<CategoryIconGroup> categoryIconGroups = [
     Icons.grass,
     Icons.deck,
   ]),
-  CategoryIconGroup('Work & Finance', [
+  CategoryIconGroup(CategoryIconGroupId.workFinance, [
     Icons.laptop,
     Icons.print,
     Icons.terminal,
@@ -109,7 +135,7 @@ const List<CategoryIconGroup> categoryIconGroups = [
     Icons.euro,
     Icons.credit_card,
   ]),
-  CategoryIconGroup('Travel', [
+  CategoryIconGroup(CategoryIconGroupId.travel, [
     Icons.hotel,
     Icons.map,
     Icons.explore,
