@@ -87,6 +87,7 @@ void main() {
     Map<String, Receivable> byId = const {},
     Size size = const Size(390, 800),
     double textScale = 1,
+    Stream<List<Transaction>>? shareRows,
   }) async {
     SharedPreferences.setMockInitialValues({'notifications_enabled': false});
     final prefs = await SharedPreferences.getInstance();
@@ -113,8 +114,8 @@ void main() {
         toReceiveProvider.overrideWithValue(
             open ?? const AsyncData((total: 0.0, expenses: <Transaction>[]))),
         receivablesProvider.overrideWithValue(AsyncData(byId)),
-        shareTransactionsProvider
-            .overrideWith((ref) => Stream.value(const <Transaction>[])),
+        shareTransactionsProvider.overrideWith(
+            (ref) => shareRows ?? Stream.value(const <Transaction>[])),
         transactionsProvider(null)
             .overrideWith((ref) => Stream.value(const <Transaction>[])),
         sharedPreferencesProvider.overrideWithValue(prefs),
@@ -191,11 +192,14 @@ void main() {
     final fifty = find.text('€50.00');
     expect(fifty, findsNWidgets(2));
     expect(tester.widget<Text>(fifty.first).style?.fontSize, 34);
-    expect(find.byType(InkWell), findsOneWidget);
+    final row = find.ancestor(
+        of: find.text('Dinner'), matching: find.byType(InkWell));
+    expect(row, findsOneWidget);
     expect(find.text('Dinner'), findsOneWidget);
+    expect(find.text('Give up the rest'), findsOneWidget);
     expect(find.text('Jun 24 · €75.00 owed · €25.00 received'), findsOneWidget);
     // A row is at least a touch target tall, and says what a tap does.
-    expect(tester.getSize(find.byType(InkWell)).height, greaterThanOrEqualTo(48));
+    expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
     expect(find.bySemanticsLabel('Open Dinner, €50.00 to receive'),
         findsOneWidget);
     handle.dispose();
@@ -213,7 +217,8 @@ void main() {
       byId: {'newer': figures(75, 25), 'older': figures(40, 0)},
     );
 
-    expect(find.byType(InkWell), findsNWidgets(2));
+    expect(find.text('Give up the rest'), findsNWidgets(2),
+        reason: 'one action per row');
     expect(find.text('€90.00'), findsOneWidget);
     expect(find.text('Holiday'), findsOneWidget);
     expect(find.text('May 2 · €40.00 owed · €0.00 received'), findsOneWidget);
@@ -252,7 +257,7 @@ void main() {
     );
     expect(find.byType(AddTransactionModal), findsNothing);
 
-    await tester.tap(find.byType(InkWell));
+    await tester.tap(find.text('Dinner'));
     await tester.pump();
     await settle(tester);
 
@@ -263,5 +268,43 @@ void main() {
             .transaction
             ?.id,
         'dinner');
+  });
+
+  group('give up the rest', () {
+    Future<void> tapGiveUp(WidgetTester tester) async {
+      await tester.tap(find.text('Give up the rest'));
+      await tester.pump();
+      await settle(tester);
+    }
+
+    testWidgets('asks once the shared rows are loaded', (tester) async {
+      await pump(tester,
+          open: AsyncData(dinnerOpen),
+          byId: dinnerOwed,
+          shareRows: Stream.value([dinner]));
+      // In the app the dashboard's providers keep the rows loaded.
+      ProviderScope.containerOf(tester.element(find.byType(ToReceiveCard)))
+          .listen(shareTransactionsProvider, (_, _) {});
+      await tester.pump();
+
+      await tapGiveUp(tester);
+
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.textContaining('€75.00 will not come back'), findsOneWidget);
+    });
+
+    testWidgets('does nothing while the shared rows are still loading',
+        (tester) async {
+      // Without the reimbursements already received, the share written would
+      // be 0, giving them up too.
+      await pump(tester,
+          open: AsyncData(dinnerOpen),
+          byId: dinnerOwed,
+          shareRows: const Stream<List<Transaction>>.empty());
+
+      await tapGiveUp(tester);
+
+      expect(find.byType(AlertDialog), findsNothing);
+    });
   });
 }

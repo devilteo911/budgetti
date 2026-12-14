@@ -2111,6 +2111,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txSplitIn => 'Dividi in';
 
   @override
+  String get txOfWhichIOffer => 'Di cui offro';
+
+  @override
+  String get txAllAdvanced => 'Tutto anticipato';
+
+  @override
   String get txEnterAmountFirst => 'Inserisci prima l\'importo.';
 
   @override
@@ -2159,9 +2165,23 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txSettled => 'saldata';
 
   @override
-  String txReceivedMore(String amount) {
-    return 'ricevuti $amount in più';
+  String txReimbursementSurplus(String amount) {
+    return '+$amount di rimborso in eccesso';
   }
+
+  @override
+  String get txGiveUpRest => 'Rinuncia al resto';
+
+  @override
+  String get txGiveUpRestTitle => 'Rinunciare al resto?';
+
+  @override
+  String txGiveUpRestBody(String amount, String title) {
+    return '$amount non tornerà: diventa parte della tua quota di $title.';
+  }
+
+  @override
+  String get txGiveUp => 'Rinuncia';
 
   @override
   String get txPaysBackMarker => 'rimborso';

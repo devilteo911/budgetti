@@ -70,7 +70,7 @@ void main() {
     fail('never settled: ${container.read(p)}');
   }
 
-  /// `dinner` owes 75 and got 50 back, `trip` owes 20 and got 30 (over-paid),
+  /// `dinner` owes 75 and got 50 back, `trip` owes 20 and got 30 (a reimbursement surplus),
   /// `lunch` owes 10 and got 10 (settled).
   Future<void> seedFixture() async {
     await insert('dinner', -100, 'expense', ago(14), othersShare: 75);
@@ -97,7 +97,7 @@ void main() {
     await db.close();
   });
 
-  test('receivablesProvider holds every shared expense, over-paid ones too',
+  test('receivablesProvider holds every shared expense, surplus ones too',
       () async {
     await seedFixture();
 
@@ -116,7 +116,7 @@ void main() {
     final v = await until(toReceiveProvider, (v) => v.expenses.isNotEmpty);
 
     expect([for (final t in v.expenses) t.id], ['dinner']);
-    expect(v.total, 25.0, reason: 'the over-paid trip never lowers it');
+    expect(v.total, 25.0, reason: 'the surplus of the trip never lowers it');
   });
 
   test('linking a reimbursement empties the list, with no invalidation',

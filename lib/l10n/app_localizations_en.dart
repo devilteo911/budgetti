@@ -2086,6 +2086,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txSplitIn => 'Split in';
 
   @override
+  String get txOfWhichIOffer => 'Of which I offer';
+
+  @override
+  String get txAllAdvanced => 'All advanced';
+
+  @override
   String get txEnterAmountFirst => 'Enter the amount first.';
 
   @override
@@ -2134,9 +2140,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txSettled => 'settled';
 
   @override
-  String txReceivedMore(String amount) {
-    return 'received $amount more';
+  String txReimbursementSurplus(String amount) {
+    return '+$amount reimbursement surplus';
   }
+
+  @override
+  String get txGiveUpRest => 'Give up the rest';
+
+  @override
+  String get txGiveUpRestTitle => 'Give up the rest?';
+
+  @override
+  String txGiveUpRestBody(String amount, String title) {
+    return '$amount will not come back: it becomes part of your share of $title.';
+  }
+
+  @override
+  String get txGiveUp => 'Give up';
 
   @override
   String get txPaysBackMarker => 'pays back';

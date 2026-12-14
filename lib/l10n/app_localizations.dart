@@ -3596,6 +3596,18 @@ abstract class AppLocalizations {
   /// **'Split in'**
   String get txSplitIn;
 
+  /// No description provided for @txOfWhichIOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Of which I offer'**
+  String get txOfWhichIOffer;
+
+  /// No description provided for @txAllAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'All advanced'**
+  String get txAllAdvanced;
+
   /// No description provided for @txEnterAmountFirst.
   ///
   /// In en, this message translates to:
@@ -3680,11 +3692,35 @@ abstract class AppLocalizations {
   /// **'settled'**
   String get txSettled;
 
-  /// No description provided for @txReceivedMore.
+  /// No description provided for @txReimbursementSurplus.
   ///
   /// In en, this message translates to:
-  /// **'received {amount} more'**
-  String txReceivedMore(String amount);
+  /// **'+{amount} reimbursement surplus'**
+  String txReimbursementSurplus(String amount);
+
+  /// No description provided for @txGiveUpRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Give up the rest'**
+  String get txGiveUpRest;
+
+  /// No description provided for @txGiveUpRestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Give up the rest?'**
+  String get txGiveUpRestTitle;
+
+  /// No description provided for @txGiveUpRestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} will not come back: it becomes part of your share of {title}.'**
+  String txGiveUpRestBody(String amount, String title);
+
+  /// No description provided for @txGiveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Give up'**
+  String get txGiveUp;
 
   /// No description provided for @txPaysBackMarker.
   ///

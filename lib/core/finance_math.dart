@@ -67,7 +67,7 @@ double clampShare(double share, double amount) {
 /// `ownShare` in `web/src/finance.ts` — change one, change both.
 double ownShare(Transaction t) {
   if (t.isExpense && t.othersShare > 0) {
-    // Fully paid back or over-paid: 0, and never a -0.0 that formats "-0,00".
+    // Fully paid back or with a reimbursement surplus: 0, and never a -0.0 that formats "-0,00".
     final own = _round2(t.amount.abs() - t.othersShare);
     return own > 0 ? -own : 0.0;
   }
@@ -105,11 +105,22 @@ Receivable receivable(Transaction expense, List<Transaction> txns) {
   return (owed: owed, received: received, outstanding: _round2(owed - received));
 }
 
-/// "Split in N", the editor's shortcut: the others owe (N − 1)/N of the amount.
+/// "Give up the rest" (write-off): the others' share that settles [expense]'s
+/// [receivable] — what already came back, kept in [0, |amount|] to the cent.
+/// [txns] must be the **raw** list, as for [receivable]. Mirror of
+/// `writeOffShare` in `web/src/finance.ts` — change one, change both.
+double writeOffShare(Transaction expense, List<Transaction> txns) =>
+    clampShare(receivable(expense, txns).received, expense.amount);
+
+/// "Split in N, of which I offer K", the editor's shortcut: the others owe
+/// (N − 1 − K)/N of the amount; the [offered] parts the owner pays for others
+/// without asking back stay in the own share. K = N − 1, or out of range, is 0.
 /// Never stored. Mirror of `splitShare` in `web/src/finance.ts` — change one,
 /// change both.
-double splitShare(double amount, int n) =>
-    n > 1 ? _round2(amount.abs() * (n - 1) / n) : 0.0;
+double splitShare(double amount, int n, {int offered = 0}) =>
+    n > 1 && offered >= 0 && offered <= n - 1
+        ? _round2(amount.abs() * (n - 1 - offered) / n)
+        : 0.0;
 
 /// `2026-08` for a date — the key both clients use for a month bucket.
 String monthKey(DateTime d) => DateFormat(_monthKeyFormat).format(d);

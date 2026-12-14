@@ -556,7 +556,7 @@ void main() {
     }
 
     Future<void> splitIn(WidgetTester tester, int n) async {
-      await tester.tap(find.byType(DropdownButtonFormField<int>));
+      await tester.tap(find.byType(DropdownButtonFormField<int>).first);
       await tester.pumpAndSettle();
       await tester.tap(find.text('$n').last);
       await tester.pumpAndSettle();

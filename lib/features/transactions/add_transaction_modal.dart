@@ -100,7 +100,7 @@ class _AddTransactionModalState extends ConsumerState<AddTransactionModal>
   /// The split and the link are the owner's too: abandoning one must ask.
   String get _typed => '${_amountController.text}|${_descriptionController.text}'
       '|$_selectedTags|$_othersShare|$_reimbursesId';
-  late final String _openedWith;
+  late String _openedWith;
 
   @override
   void initState() {
@@ -847,6 +847,14 @@ class _AddTransactionModalState extends ConsumerState<AddTransactionModal>
         amount: double.tryParse(_amountController.text.replaceAll(',', '.'))
             ?.abs(),
         currencySymbol: ref.read(currencyProvider).currencySymbol,
+        // Already stored: the form follows, and an untouched editor stays
+        // untouched (no "discard?" for a write it did not make).
+        onWrittenOff: (share) {
+          if (!mounted) return;
+          final clean = _typed == _openedWith;
+          setState(() => _othersShare = share);
+          if (clean) _openedWith = _typed;
+        },
       ),
     );
     if (share != null && mounted) setState(() => _othersShare = share);
@@ -911,14 +919,18 @@ class _AddTransactionModalState extends ConsumerState<AddTransactionModal>
 /// Editing an existing expense, it also lists the reimbursements already linked
 /// to it (Unlink) and attaches one more (choose, then Attach). Those are writes
 /// to the OTHER rows and happen at once, not with the form's Save, as in the
-/// plan sheet's linked payments.
+/// plan sheet's linked payments; so does "Give up the rest" (a write-off).
 class _SharedSheet extends ConsumerStatefulWidget {
   const _SharedSheet({
     required this.transaction,
     required this.initial,
     required this.amount,
     required this.currencySymbol,
+    required this.onWrittenOff,
   });
+
+  /// The share "Give up the rest" wrote to the stored row.
+  final void Function(double share) onWrittenOff;
 
   /// The expense being edited, null for a new one (nothing to link to yet).
   final Transaction? transaction;
@@ -938,8 +950,13 @@ class _SharedSheetState extends ConsumerState<_SharedSheet> {
   );
   String? _message;
 
-  /// "Split in" goes back to empty after each pick: a new key rebuilds it.
-  int _picks = 0;
+  /// "Split in N, of which I offer K": both keep showing what wrote the field
+  /// until it is typed by hand or "All advanced" writes it, then go back to
+  /// empty (bumping the generation gives them a new key, which rebuilds them).
+  /// K is offered once N is picked.
+  int _pickerGeneration = 0;
+  int? _n;
+  int _offered = 0;
 
   /// The income chosen in "Attach a reimbursement": choosing writes nothing, the
   /// Attach button does. A new key empties the dropdown once it has.
@@ -954,18 +971,44 @@ class _SharedSheetState extends ConsumerState<_SharedSheet> {
 
   void _say(String text) => setState(() => _message = text);
 
-  void _split(int? n) {
-    if (n == null) return;
+  /// Writes [share] of the editor's amount into the field, or asks for the
+  /// amount first (and forgets the picks). Whether it wrote.
+  bool _write(double Function(double amount) share) {
     final amount = widget.amount ?? 0;
     setState(() {
-      _picks++;
       if (amount > 0) {
-        _field.text = splitShare(amount, n).toStringAsFixed(2);
+        _field.text = share(amount).toStringAsFixed(2);
         _message = null;
       } else {
+        _resetPicks();
         _message = context.l10n.txEnterAmountFirst;
       }
     });
+    return amount > 0;
+  }
+
+  void _resetPicks() {
+    _pickerGeneration++;
+    _n = null;
+    _offered = 0;
+  }
+
+  void _split(int? n) {
+    if (n == null) return;
+    _n = n;
+    _offered = 0;
+    _write((amount) => splitShare(amount, n));
+  }
+
+  void _offer(int? k) {
+    final n = _n;
+    if (k == null || n == null) return;
+    _offered = k;
+    _write((amount) => splitShare(amount, n, offered: k));
+  }
+
+  void _allAdvanced() {
+    if (_write((amount) => clampShare(amount, amount))) setState(_resetPicks);
   }
 
   void _apply() {
@@ -1003,6 +1046,15 @@ class _SharedSheetState extends ConsumerState<_SharedSheet> {
         _attached++;
       });
     }
+  }
+
+  /// "Give up the rest": written straight to the row like a link, then the
+  /// sheet closes and hands the share to the editor.
+  Future<void> _writeOff(Transaction expense) async {
+    final share = await confirmWriteOff(context, ref, expense, _say);
+    if (share == null || !mounted) return;
+    widget.onWrittenOff(share);
+    Navigator.pop(context);
   }
 
   /// The reimbursements of the expense being edited, modelled on the plan
@@ -1059,6 +1111,15 @@ class _SharedSheetState extends ConsumerState<_SharedSheet> {
                 fontSize: 12,
               ),
             ),
+            if (stillOwed(status))
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  icon: const Icon(Icons.money_off, size: 18),
+                  label: Text(l10n.txGiveUpRest),
+                  onPressed: () => _writeOff(expense),
+                ),
+              ),
           ],
           const SizedBox(height: 8),
           for (final t in linked)
@@ -1127,24 +1188,57 @@ class _SharedSheetState extends ConsumerState<_SharedSheet> {
               controller: _field,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
-              onChanged: (_) {
-                if (_message != null) setState(() => _message = null);
-              },
+              onChanged: (_) => setState(() {
+                _message = null;
+                if (_n != null) _resetPicks();
+              }),
               decoration: InputDecoration(
                 labelText: context.l10n.txSharedOthersOwe,
                 prefixText: '${widget.currencySymbol} ',
               ),
             ),
             const SizedBox(height: 16),
-            DropdownButtonFormField<int>(
-              key: ValueKey(_picks),
-              isExpanded: true,
-              decoration: InputDecoration(labelText: context.l10n.txSplitIn),
-              items: [
-                for (var n = 2; n <= 12; n++)
-                  DropdownMenuItem(value: n, child: Text('$n')),
+            Row(
+              children: [
+                Expanded(
+                  child: DropdownButtonFormField<int>(
+                    key: ValueKey('n$_pickerGeneration'),
+                    initialValue: _n,
+                    isExpanded: true,
+                    decoration:
+                        InputDecoration(labelText: context.l10n.txSplitIn),
+                    items: [
+                      for (var n = 2; n <= 12; n++)
+                        DropdownMenuItem(value: n, child: Text('$n')),
+                    ],
+                    onChanged: _split,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: DropdownButtonFormField<int>(
+                    // A new N rebuilds it at 0, with 0…N − 1 to choose from.
+                    key: ValueKey('k$_pickerGeneration-$_n'),
+                    initialValue: _n == null ? null : _offered,
+                    isExpanded: true,
+                    decoration:
+                        InputDecoration(labelText: context.l10n.txOfWhichIOffer),
+                    items: [
+                      if (_n != null)
+                        for (var k = 0; k < _n!; k++)
+                          DropdownMenuItem(value: k, child: Text('$k')),
+                    ],
+                    onChanged: _n == null ? null : _offer,
+                  ),
+                ),
               ],
-              onChanged: _split,
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                onPressed: _allAdvanced,
+                child: Text(context.l10n.txAllAdvanced),
+              ),
             ),
             if (widget.transaction != null) _reimbursements(widget.transaction!),
             InlineSheetMessage(_message),
