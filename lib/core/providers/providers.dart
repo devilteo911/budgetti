@@ -320,7 +320,7 @@ final shareTransactionsProvider = StreamProvider<List<Transaction>>((ref) {
 });
 
 /// What the others owe on each shared expense, by expense id: owed, received,
-/// outstanding. An over-paid expense is in it with a negative outstanding.
+/// outstanding. An expense with a reimbursement surplus is in it with a negative outstanding.
 final receivablesProvider = Provider<AsyncValue<Map<String, Receivable>>>((
   ref,
 ) {
@@ -334,7 +334,7 @@ final receivablesProvider = Provider<AsyncValue<Map<String, Receivable>>>((
 
 /// The data of the "To receive" panel: the shared expenses with money still
 /// outstanding, newest first (the stream's order), and the total still owed.
-/// An over-paid expense is left out and never lowers the total.
+/// An expense with a reimbursement surplus is left out and never lowers the total.
 final toReceiveProvider =
     Provider<AsyncValue<({double total, List<Transaction> expenses})>>((ref) {
       final rows = ref.watch(shareTransactionsProvider).value ?? const [];

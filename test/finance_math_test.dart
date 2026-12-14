@@ -304,7 +304,7 @@ void main() {
       ), reason: 'the own view has no reimbursements left: it takes the raw list');
     });
 
-    test('over-payment: more received than owed moves no analytic', () {
+    test('reimbursement surplus: more received than owed moves no analytic', () {
       final extra = tx(
         50,
         at(2026, 7, 10),
@@ -318,7 +318,7 @@ void main() {
         owed: 75.0,
         received: 100.0,
         outstanding: -25.0,
-      ), reason: 'over-paid');
+      ), reason: 'a reimbursement surplus');
       expect(categorySpendForMonth(ownView(all), now: june15), {
         'Groceries': 50.0,
         'Eating out': 25.0,
@@ -347,7 +347,7 @@ void main() {
         expect(
           [for (final t in v) t.amount],
           [-50, 0, 0],
-          reason: 'shares 50, 0 and 0 (over-paid, never negative)',
+          reason: 'shares 50, 0 and 0 (a reimbursement surplus, never negative)',
         );
         expect(
           [for (final t in v) t.amount.isNegative],

@@ -10,7 +10,7 @@ import 'package:intl/intl.dart';
 /// Whether money is still to come back. The web compares with a half-cent
 /// threshold (`Math.abs(o) < 0.005`) where [Receivable] is already rounded to
 /// the cent, and both clients must say the same word: this is the one place the
-/// phone says it. Over-paid is `outstanding <= -0.005`, settled in between.
+/// phone says it. A reimbursement surplus is `outstanding <= -0.005`, settled in between.
 bool stillOwed(Receivable r) => r.outstanding >= 0.005;
 
 /// What is left to receive on a shared expense, in words: "€75.00 to receive ·
@@ -38,7 +38,8 @@ String receivableBadge(
 /// receive card: one confirmation naming what is given up, then the others'
 /// share drops to what already came back ([writeOffShare]) as an ordinary
 /// update that syncs LWW. Offer it only while [stillOwed]. Returns the share
-/// written, null when cancelled or failed ([say] gets the error).
+/// written, null when cancelled, failed ([say] gets the error) or while the
+/// shared rows are still loading.
 Future<double?> confirmWriteOff(
   BuildContext context,
   WidgetRef ref,
@@ -46,7 +47,10 @@ Future<double?> confirmWriteOff(
   void Function(String) say,
 ) async {
   final l10n = context.l10n;
-  final rows = ref.read(shareTransactionsProvider).value ?? const [];
+  // Not loaded yet: without the reimbursements received the share written
+  // would be 0, giving them up too. Nothing happens; the next tap finds them.
+  final rows = ref.read(shareTransactionsProvider).value;
+  if (rows == null) return null;
   // The stored row, not the caller's copy: an editor opened before a sync would
   // write its stale fields back.
   final current =

@@ -67,7 +67,7 @@ double clampShare(double share, double amount) {
 /// `ownShare` in `web/src/finance.ts` — change one, change both.
 double ownShare(Transaction t) {
   if (t.isExpense && t.othersShare > 0) {
-    // Fully paid back or over-paid: 0, and never a -0.0 that formats "-0,00".
+    // Fully paid back or with a reimbursement surplus: 0, and never a -0.0 that formats "-0,00".
     final own = _round2(t.amount.abs() - t.othersShare);
     return own > 0 ? -own : 0.0;
   }

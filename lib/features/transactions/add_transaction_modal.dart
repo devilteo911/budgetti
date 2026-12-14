@@ -952,8 +952,9 @@ class _SharedSheetState extends ConsumerState<_SharedSheet> {
 
   /// "Split in N, of which I offer K": both keep showing what wrote the field
   /// until it is typed by hand or "All advanced" writes it, then go back to
-  /// empty (a new key rebuilds them). K is offered once N is picked.
-  int _picks = 0;
+  /// empty (bumping the generation gives them a new key, which rebuilds them).
+  /// K is offered once N is picked.
+  int _pickerGeneration = 0;
   int? _n;
   int _offered = 0;
 
@@ -971,8 +972,8 @@ class _SharedSheetState extends ConsumerState<_SharedSheet> {
   void _say(String text) => setState(() => _message = text);
 
   /// Writes [share] of the editor's amount into the field, or asks for the
-  /// amount first (and forgets the picks).
-  void _write(double Function(double amount) share) {
+  /// amount first (and forgets the picks). Whether it wrote.
+  bool _write(double Function(double amount) share) {
     final amount = widget.amount ?? 0;
     setState(() {
       if (amount > 0) {
@@ -983,10 +984,11 @@ class _SharedSheetState extends ConsumerState<_SharedSheet> {
         _message = context.l10n.txEnterAmountFirst;
       }
     });
+    return amount > 0;
   }
 
   void _resetPicks() {
-    _picks++;
+    _pickerGeneration++;
     _n = null;
     _offered = 0;
   }
@@ -1006,8 +1008,7 @@ class _SharedSheetState extends ConsumerState<_SharedSheet> {
   }
 
   void _allAdvanced() {
-    _write((amount) => clampShare(amount, amount));
-    setState(_resetPicks);
+    if (_write((amount) => clampShare(amount, amount))) setState(_resetPicks);
   }
 
   void _apply() {
@@ -1201,7 +1202,7 @@ class _SharedSheetState extends ConsumerState<_SharedSheet> {
               children: [
                 Expanded(
                   child: DropdownButtonFormField<int>(
-                    key: ValueKey('n$_picks'),
+                    key: ValueKey('n$_pickerGeneration'),
                     initialValue: _n,
                     isExpanded: true,
                     decoration:
@@ -1217,7 +1218,7 @@ class _SharedSheetState extends ConsumerState<_SharedSheet> {
                 Expanded(
                   child: DropdownButtonFormField<int>(
                     // A new N rebuilds it at 0, with 0…N − 1 to choose from.
-                    key: ValueKey('k$_picks-$_n'),
+                    key: ValueKey('k$_pickerGeneration-$_n'),
                     initialValue: _n == null ? null : _offered,
                     isExpanded: true,
                     decoration:
