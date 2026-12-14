@@ -77,6 +77,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/installments',
         builder: (context, state) => const InstallmentsScreen(),
       ),
+      // Opened from Impostazioni but drawn without the bar, as the board has it.
+      GoRoute(
+        path: '/settings/appearance',
+        builder: (context, state) => const AppearanceScreen(),
+      ),
       GoRoute(
         path: '/piva',
         builder: (context, state) => PivaScreen(
@@ -152,10 +157,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'wallets',
                     builder: (context, state) => const WalletsScreen(),
-                  ),
-                  GoRoute(
-                    path: 'appearance',
-                    builder: (context, state) => const AppearanceScreen(),
                   ),
                   GoRoute(
                     path: 'preferences',

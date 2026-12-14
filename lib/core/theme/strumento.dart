@@ -17,6 +17,9 @@ class StrumentoTokens extends ThemeExtension<StrumentoTokens> {
     required this.lampText,
     required this.amber,
     required this.onAmber,
+    required this.keyFace,
+    required this.onKey,
+    required this.track,
   });
 
   /// The grey body: the page behind everything.
@@ -49,6 +52,16 @@ class StrumentoTokens extends ThemeExtension<StrumentoTokens> {
   /// The label on the amber key: dark in both themes (the dark theme's ink is light).
   final Color onAmber;
 
+  /// The face of a dark key: the round keys, the irreversible bar button and a
+  /// switch's knob. Lighter than the ink in dark, so it still stands off the body.
+  final Color keyFace;
+
+  /// The icon or label on a [keyFace].
+  final Color onKey;
+
+  /// The groove of a switch that is off.
+  final Color track;
+
   /// A selected chip or segment: the ink face with body-coloured text, so it
   /// stays visible in both themes.
   Color get inverseFace => ink;
@@ -65,6 +78,9 @@ class StrumentoTokens extends ThemeExtension<StrumentoTokens> {
     lampText: Color(0xFFA83508),
     amber: Color(0xFFF1B42F),
     onAmber: Color(0xFF1D1D1F),
+    keyFace: Color(0xFF2E2E32),
+    onKey: Color(0xFFF2F2EF),
+    track: Color(0xFFC4C4C2),
   );
 
   static const dark = StrumentoTokens(
@@ -79,7 +95,17 @@ class StrumentoTokens extends ThemeExtension<StrumentoTokens> {
     lampText: Color(0xFFFF6A2E),
     amber: Color(0xFFF1B42F),
     onAmber: Color(0xFF1D1D1F),
+    keyFace: Color(0xFF3C3C40),
+    onKey: Color(0xFFF2F2EF),
+    track: Color(0xFF3C3C3E),
   );
+
+  /// The tokens of the ambient theme. A theme built without them (a bare
+  /// `ThemeData` in a test) reads as the plain light or dark set.
+  static StrumentoTokens of(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.extension<StrumentoTokens>() ?? (theme.brightness == Brightness.dark ? dark : light);
+  }
 
   @override
   StrumentoTokens copyWith({
@@ -93,6 +119,9 @@ class StrumentoTokens extends ThemeExtension<StrumentoTokens> {
     Color? lampText,
     Color? amber,
     Color? onAmber,
+    Color? keyFace,
+    Color? onKey,
+    Color? track,
   }) =>
       StrumentoTokens(
         body: body ?? this.body,
@@ -105,6 +134,9 @@ class StrumentoTokens extends ThemeExtension<StrumentoTokens> {
         lampText: lampText ?? this.lampText,
         amber: amber ?? this.amber,
         onAmber: onAmber ?? this.onAmber,
+        keyFace: keyFace ?? this.keyFace,
+        onKey: onKey ?? this.onKey,
+        track: track ?? this.track,
       );
 
   @override
@@ -122,6 +154,9 @@ class StrumentoTokens extends ThemeExtension<StrumentoTokens> {
       lampText: mix(lampText, other.lampText),
       amber: mix(amber, other.amber),
       onAmber: mix(onAmber, other.onAmber),
+      keyFace: mix(keyFace, other.keyFace),
+      onKey: mix(onKey, other.onKey),
+      track: mix(track, other.track),
     );
   }
 }

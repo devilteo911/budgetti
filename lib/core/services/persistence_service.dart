@@ -180,15 +180,8 @@ class PersistenceService {
   }
 
   // Appearance / Theme
-  static const _themePaletteKey = 'theme_palette';
   static const _themeBrightnessKey = 'theme_brightness'; // system|light|dark
   static const _themeAmoledKey = 'theme_amoled';
-  static const _themeGlassKey = 'theme_glass';
-
-  String getThemePalette() =>
-      _prefs.getString(_themePaletteKey) ?? 'mint';
-  Future<void> setThemePalette(String p) =>
-      _prefs.setString(_themePaletteKey, p);
 
   String getThemeBrightness() =>
       _prefs.getString(_themeBrightnessKey) ?? 'dark';
@@ -197,9 +190,6 @@ class PersistenceService {
 
   bool getThemeAmoled() => _prefs.getBool(_themeAmoledKey) ?? true;
   Future<void> setThemeAmoled(bool v) => _prefs.setBool(_themeAmoledKey, v);
-
-  bool getThemeGlass() => _prefs.getBool(_themeGlassKey) ?? false;
-  Future<void> setThemeGlass(bool v) => _prefs.setBool(_themeGlassKey, v);
 
   // UI language: 'system' | 'en' | 'it'
   static const _uiLanguageKey = 'ui_language';

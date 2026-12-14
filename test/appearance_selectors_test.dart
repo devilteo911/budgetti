@@ -7,8 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures/load_geist.dart';
 
-/// The Aspetto selectors broke "Sistema" into "Sistem/a" on a phone: each of the
-/// three equal segments was too narrow for a check mark, an icon and the word.
+/// The Aspetto selectors once broke "Sistema" into "Sistem/a" on a phone: each of
+/// the three equal segments was too narrow for a check mark, an icon and the word.
 /// A label must never wrap, at any phone width, in either language.
 void main() {
   // Real metrics: the app's own theme and its bundled Geist, not the test
@@ -75,34 +75,6 @@ void main() {
       });
     }
   }
-
-  testWidgets('the theme selector keeps its icons where they fit',
-      (tester) async {
-    await pump(tester, ThemeModeSelector(value: ThemeMode.dark, onChanged: (_) {}),
-        344, locale: 'it');
-    expect(find.byIcon(Icons.light_mode), findsOneWidget);
-    expect(find.byIcon(Icons.dark_mode), findsOneWidget);
-    expect(find.byIcon(Icons.brightness_auto), findsOneWidget);
-  });
-
-  testWidgets('the test phone: 318 dp of selector, 106 dp a segment, no clipped word',
-      (tester) async {
-    // A segment with an icon pads 12 before and 16 after (28, not 24): "Sistema"
-    // in Geist came out as "Sistem" with the icon kept at this width.
-    await pump(tester, ThemeModeSelector(value: ThemeMode.dark, onChanged: (_) {}),
-        318, locale: 'it');
-    expect(find.byIcon(Icons.light_mode), findsNothing);
-    expect(find.text('Sistema'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('it drops them, not the words, where they do not',
-      (tester) async {
-    await pump(tester, ThemeModeSelector(value: ThemeMode.dark, onChanged: (_) {}),
-        256, locale: 'it');
-    expect(find.byIcon(Icons.light_mode), findsNothing);
-    expect(find.text('Sistema'), findsOneWidget);
-  });
 
   testWidgets('selecting a segment reports it', (tester) async {
     ThemeMode? picked;

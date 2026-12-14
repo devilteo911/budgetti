@@ -1,46 +1,6 @@
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:flutter/material.dart';
 
-/// Palette choices inspired by OpenHub-Store/Github-Store.
-enum AppPalette {
-  ocean,
-  mint,
-  purple,
-  slate,
-  amber,
-  dynamic;
-
-  String get label => switch (this) {
-        AppPalette.ocean => 'Ocean',
-        AppPalette.mint => 'Mint',
-        AppPalette.purple => 'Purple',
-        AppPalette.slate => 'Slate',
-        AppPalette.amber => 'Amber',
-        AppPalette.dynamic => 'Monet',
-      };
-
-  Color get seed => switch (this) {
-        AppPalette.ocean => const Color(0xFF2A638A),
-        AppPalette.mint => const Color(0xFF356859),
-        AppPalette.purple => const Color(0xFF6750A4),
-        AppPalette.slate => const Color(0xFF535E6C),
-        AppPalette.amber => const Color(0xFF8B5000),
-        // Unused: dynamic schemes come from the wallpaper, not a seed.
-        AppPalette.dynamic => const Color(0xFF356859),
-      };
-
-  /// Swatch shown in palette picker (uses dark-mode primary for contrast).
-  /// Placeholder for `dynamic` — the picker paints the live wallpaper color.
-  Color get swatch => switch (this) {
-        AppPalette.ocean => const Color(0xFF98CCF9),
-        AppPalette.mint => const Color(0xFF9CD1BD),
-        AppPalette.purple => const Color(0xFFCFBCFF),
-        AppPalette.slate => const Color(0xFFB4C7D9),
-        AppPalette.amber => const Color(0xFFFFB870),
-        AppPalette.dynamic => const Color(0xFF9CD1BD),
-      };
-}
-
 class AppTheme {
   AppTheme._();
 
@@ -149,6 +109,17 @@ class AppTheme {
             fontSize: 16,
           ),
         ),
+      ),
+      // The switch is the board's: amber groove when on, a grey one when off, and the
+      // same dark knob either way.
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.disabled) ? t.soft.withValues(alpha: 0.5) : t.keyFace,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? t.amber : t.track,
+        ),
+        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: t.sheet,

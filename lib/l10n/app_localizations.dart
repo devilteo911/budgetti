@@ -2069,7 +2069,7 @@ abstract class AppLocalizations {
   /// No description provided for @setAppearanceSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Palette, theme, effects'**
+  /// **'Theme and language'**
   String get setAppearanceSubtitle;
 
   /// No description provided for @setPreferences.
@@ -2144,17 +2144,23 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get setLanguage;
 
-  /// No description provided for @setPalette.
-  ///
-  /// In en, this message translates to:
-  /// **'Palette'**
-  String get setPalette;
-
   /// No description provided for @setBrightness.
   ///
   /// In en, this message translates to:
   /// **'Brightness'**
   String get setBrightness;
+
+  /// No description provided for @setPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get setPreview;
+
+  /// No description provided for @setPreviewFree.
+  ///
+  /// In en, this message translates to:
+  /// **'free in {month}'**
+  String setPreviewFree(String month);
 
   /// No description provided for @setThemeLight.
   ///
@@ -2168,12 +2174,6 @@ abstract class AppLocalizations {
   /// **'Dark'**
   String get setThemeDark;
 
-  /// No description provided for @setEffects.
-  ///
-  /// In en, this message translates to:
-  /// **'Effects'**
-  String get setEffects;
-
   /// No description provided for @setAmoledBlack.
   ///
   /// In en, this message translates to:
@@ -2185,18 +2185,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pure black background in dark mode'**
   String get setAmoledBlackSubtitle;
-
-  /// No description provided for @setLiquidGlass.
-  ///
-  /// In en, this message translates to:
-  /// **'Liquid glass'**
-  String get setLiquidGlass;
-
-  /// No description provided for @setLiquidGlassSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Frosted blur on nav bar and sheets'**
-  String get setLiquidGlassSubtitle;
 
   /// No description provided for @setCategories.
   ///

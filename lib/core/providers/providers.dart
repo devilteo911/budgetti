@@ -22,7 +22,6 @@ import 'package:budgetti/features/piva/piva_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:budgetti/core/services/persistence_service.dart';
-import 'package:budgetti/core/theme/app_theme.dart';
 import 'package:budgetti/core/theme/ledger_style.dart';
 
 import 'package:budgetti/core/services/backup_service.dart';
@@ -500,30 +499,17 @@ final balanceVisibilityProvider = NotifierProvider<BalanceVisibility, bool>(
   BalanceVisibility.new,
 );
 
+/// The appearance a phone can choose: light, dark or the system's, and whether
+/// the dark body is pure black. (Palettes, Monet and the glass skin are gone: a
+/// phone that had stored one just never reads it.)
 class ThemeSettings {
-  final AppPalette palette;
   final ThemeMode mode;
   final bool amoled;
-  final bool glass;
 
-  const ThemeSettings({
-    required this.palette,
-    required this.mode,
-    required this.amoled,
-    required this.glass,
-  });
+  const ThemeSettings({required this.mode, required this.amoled});
 
-  ThemeSettings copyWith({
-    AppPalette? palette,
-    ThemeMode? mode,
-    bool? amoled,
-    bool? glass,
-  }) => ThemeSettings(
-    palette: palette ?? this.palette,
-    mode: mode ?? this.mode,
-    amoled: amoled ?? this.amoled,
-    glass: glass ?? this.glass,
-  );
+  ThemeSettings copyWith({ThemeMode? mode, bool? amoled}) =>
+      ThemeSettings(mode: mode ?? this.mode, amoled: amoled ?? this.amoled);
 }
 
 class ThemeSettingsNotifier extends Notifier<ThemeSettings> {
@@ -531,23 +517,13 @@ class ThemeSettingsNotifier extends Notifier<ThemeSettings> {
   ThemeSettings build() {
     final p = ref.read(persistenceServiceProvider);
     return ThemeSettings(
-      palette: AppPalette.values.firstWhere(
-        (e) => e.name == p.getThemePalette(),
-        orElse: () => AppPalette.mint,
-      ),
       mode: switch (p.getThemeBrightness()) {
         'light' => ThemeMode.light,
         'system' => ThemeMode.system,
         _ => ThemeMode.dark,
       },
       amoled: p.getThemeAmoled(),
-      glass: p.getThemeGlass(),
     );
-  }
-
-  Future<void> setPalette(AppPalette v) async {
-    state = state.copyWith(palette: v);
-    await ref.read(persistenceServiceProvider).setThemePalette(v.name);
   }
 
   Future<void> setMode(ThemeMode v) async {
@@ -563,11 +539,6 @@ class ThemeSettingsNotifier extends Notifier<ThemeSettings> {
   Future<void> setAmoled(bool v) async {
     state = state.copyWith(amoled: v);
     await ref.read(persistenceServiceProvider).setThemeAmoled(v);
-  }
-
-  Future<void> setGlass(bool v) async {
-    state = state.copyWith(glass: v);
-    await ref.read(persistenceServiceProvider).setThemeGlass(v);
   }
 }
 

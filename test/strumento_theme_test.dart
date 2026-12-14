@@ -37,6 +37,25 @@ void main() {
     });
   });
 
+  group('StrumentoTokens.of', () {
+    testWidgets('a bare ThemeData reads as the plain light or dark set', (tester) async {
+      late StrumentoTokens seen;
+      Widget probe(Brightness b) => MaterialApp(
+            theme: ThemeData(brightness: b),
+            home: Builder(builder: (context) {
+              seen = StrumentoTokens.of(context);
+              return const SizedBox();
+            }),
+          );
+
+      await tester.pumpWidget(probe(Brightness.light));
+      expect(seen, StrumentoTokens.light);
+      await tester.pumpWidget(probe(Brightness.dark));
+      await tester.pumpAndSettle();
+      expect(seen, StrumentoTokens.dark);
+    });
+  });
+
   group('ThemeData', () {
     test('light: the grey body, ink text, Geist', () {
       final theme = AppTheme.buildTheme(brightness: Brightness.light);
@@ -95,6 +114,17 @@ void main() {
         });
       });
     }
+
+    test('a switch is an amber groove with a dark knob when on, the grey groove when off', () {
+      for (final b in Brightness.values) {
+        final t = b == Brightness.dark ? StrumentoTokens.dark : StrumentoTokens.light;
+        final sw = AppTheme.buildTheme(brightness: b).switchTheme;
+        expect(sw.trackColor!.resolve({WidgetState.selected}), t.amber, reason: '$b on');
+        expect(sw.trackColor!.resolve({}), t.track, reason: '$b off');
+        expect(sw.thumbColor!.resolve({WidgetState.selected}), t.keyFace, reason: '$b knob on');
+        expect(sw.thumbColor!.resolve({}), t.keyFace, reason: '$b knob off');
+      }
+    });
 
     test('a selected chip or segment wears the inverse pair: the ink key, not grey', () {
       // Material paints a selected SegmentedButton / ChoiceChip / FilterChip with

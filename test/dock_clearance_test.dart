@@ -13,7 +13,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The floating dock covers the bottom of every screen in the shell. A list has
+/// The bottom bar covers the bottom of every screen in the shell. A list has
 /// to be able to scroll its last row clear of it — at the end of the scroll the
 /// last row's bottom edge sits above the dock's top edge, with or without a
 /// gesture-bar inset.
@@ -54,14 +54,11 @@ void main() {
               Positioned(
                 left: 0,
                 right: 0,
-                bottom: MediaQuery.of(context).viewPadding.bottom +
-                    DockMetrics.bottomGap,
-                child: Center(
-                  child: FloatingPillNav(
-                    slots: buildNavSlots(l10n, reviewCount: 0, onAdd: () {}),
-                    currentBranchIndex: 0,
-                    onBranchSelected: (_) {},
-                  ),
+                bottom: 0,
+                child: BottomBar(
+                  slots: buildNavSlots(l10n, reviewCount: 0, onAdd: () {}),
+                  currentBranchIndex: 0,
+                  onBranchSelected: (_) {},
                 ),
               ),
             ]),
@@ -76,14 +73,17 @@ void main() {
       WidgetTester tester, Finder lastRow) async {
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -20000));
     await tester.pumpAndSettle();
-    final dockTop = tester.getTopLeft(find.byType(FloatingPillNav)).dy;
+    final dockTop = tester.getTopLeft(find.byType(BottomBar)).dy;
     expect(tester.getBottomLeft(lastRow).dy, lessThanOrEqualTo(dockTop),
         reason: 'the last row is still under the dock');
   }
 
-  testWidgets('DockMetrics.height is the pill\'s rendered height', (tester) async {
+  testWidgets('DockMetrics.height is the bar\'s rendered height, and the inset comes on top', (tester) async {
     await pumpUnderDock(tester, const SizedBox());
-    expect(tester.getSize(find.byType(FloatingPillNav)).height, DockMetrics.height);
+    expect(tester.getSize(find.byType(BottomBar)).height, DockMetrics.height);
+
+    await pumpUnderDock(tester, const SizedBox(), insetBottom: 24);
+    expect(tester.getSize(find.byType(BottomBar)).height, DockMetrics.height + 24);
   });
 
   for (final inset in [0.0, 24.0]) {

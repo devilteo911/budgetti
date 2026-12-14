@@ -1,0 +1,105 @@
+import 'package:budgetti/core/theme/strumento.dart';
+import 'package:budgetti/core/widgets/instrument/lamp.dart';
+import 'package:flutter/material.dart';
+
+/// The display: the one figure of a screen, on its own panel, with a lamp that
+/// is lit only when the figure needs a decision. No [figure] is a display with
+/// no data (dashes, never a zero); [editing] puts the amber caret after it.
+class InstrumentDisplay extends StatelessWidget {
+  const InstrumentDisplay({
+    super.key,
+    required this.label,
+    this.figure,
+    this.unit,
+    this.caption,
+    this.footer,
+    this.lamp = false,
+    this.editing = false,
+    this.figureStyle,
+  });
+
+  /// What the panel is called in tests.
+  static const faceKey = Key('display-face');
+  static const caretKey = Key('display-caret');
+
+  static const _noData = '––,––';
+
+  final String label;
+  final String? figure;
+
+  /// Beside the figure, at the right edge ("€").
+  final String? unit;
+
+  /// Under the figure ("liberi a dicembre").
+  final String? caption;
+
+  /// Under the caption: a ruler.
+  final Widget? footer;
+  final bool lamp;
+  final bool editing;
+
+  /// The figure's size; the sheet's figure (46) unless the screen asks for more.
+  final TextStyle? figureStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = StrumentoTokens.of(context);
+    final size = figureStyle ?? StrumentoText.figureSheet;
+    final soft = StrumentoText.label.copyWith(color: t.soft);
+
+    return MergeSemantics(
+      child: DecoratedBox(
+        key: faceKey,
+        decoration: BoxDecoration(color: t.screen, borderRadius: BorderRadius.circular(30)),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: Text(label, style: soft)),
+                  Lamp(on: lamp),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Flexible(
+                    child: Text(
+                      figure ?? _noData,
+                      maxLines: 1,
+                      overflow: TextOverflow.fade,
+                      style: size.copyWith(color: figure == null ? t.soft.withValues(alpha: 0.35) : t.ink),
+                    ),
+                  ),
+                  if (editing)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 3),
+                      child: ColoredBox(
+                        key: caretKey,
+                        color: t.amber,
+                        child: SizedBox(width: 2, height: (size.fontSize ?? 46) * 0.7),
+                      ),
+                    ),
+                  const Spacer(),
+                  if (unit != null) Text(unit!, style: StrumentoText.name.copyWith(color: t.soft, fontWeight: FontWeight.w400)),
+                ],
+              ),
+              if (caption != null) ...[
+                const SizedBox(height: 2),
+                Text(caption!, style: soft),
+              ],
+              if (footer != null) ...[
+                const SizedBox(height: 14),
+                footer!,
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

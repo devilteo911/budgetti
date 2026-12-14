@@ -1220,7 +1220,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setAppearance => 'Aspetto';
 
   @override
-  String get setAppearanceSubtitle => 'Tavolozza, tema, effetti';
+  String get setAppearanceSubtitle => 'Tema e lingua';
 
   @override
   String get setPreferences => 'Preferenze';
@@ -1260,10 +1260,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setLanguage => 'Lingua';
 
   @override
-  String get setPalette => 'Tavolozza';
+  String get setBrightness => 'Luminosità';
 
   @override
-  String get setBrightness => 'Luminosità';
+  String get setPreview => 'Anteprima';
+
+  @override
+  String setPreviewFree(String month) {
+    return 'liberi a $month';
+  }
 
   @override
   String get setThemeLight => 'Chiaro';
@@ -1272,20 +1277,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setThemeDark => 'Scuro';
 
   @override
-  String get setEffects => 'Effetti';
-
-  @override
   String get setAmoledBlack => 'Nero AMOLED';
 
   @override
   String get setAmoledBlackSubtitle => 'Sfondo nero puro in modalità scura';
-
-  @override
-  String get setLiquidGlass => 'Vetro liquido';
-
-  @override
-  String get setLiquidGlassSubtitle =>
-      'Sfocatura su barra di navigazione e fogli';
 
   @override
   String get setCategories => 'Categorie';

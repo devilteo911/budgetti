@@ -328,7 +328,7 @@
   "setAccount": "Account",
   "setProfile": "Profile",
   "setAppearance": "Appearance",
-  "setAppearanceSubtitle": "Palette, theme, effects",
+  "setAppearanceSubtitle": "Theme and language",
   "setPreferences": "Preferences",
   "setPreferencesSubtitle": "Currency, scanner, notifications",
   "setIntegrationsBackup": "Integrations & Backup",
@@ -341,15 +341,13 @@
   "setImportQuickenSubtitle": "Load transactions from a .qif file",
   "setSelectQifFile": "Please select a .qif file",
   "setLanguage": "Language",
-  "setPalette": "Palette",
   "setBrightness": "Brightness",
+  "setPreview": "Preview",
+  "setPreviewFree": "free in {month}",
   "setThemeLight": "Light",
   "setThemeDark": "Dark",
-  "setEffects": "Effects",
   "setAmoledBlack": "AMOLED black",
   "setAmoledBlackSubtitle": "Pure black background in dark mode",
-  "setLiquidGlass": "Liquid glass",
-  "setLiquidGlassSubtitle": "Frosted blur on nav bar and sheets",
   "setCategories": "Categories",
   "setTags": "Tags",
   "setWallets": "Wallets",
@@ -1588,5 +1586,12 @@
   "commonDiscardTitle": "Discard changes?",
   "commonDiscardBody": "What you typed here has not been saved.",
   "commonDiscard": "Discard",
-  "commonKeepEditing": "Keep editing"
+  "commonKeepEditing": "Keep editing",
+  "@setPreviewFree": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  }
 }

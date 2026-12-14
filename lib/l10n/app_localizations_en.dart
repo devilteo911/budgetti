@@ -1204,7 +1204,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setAppearance => 'Appearance';
 
   @override
-  String get setAppearanceSubtitle => 'Palette, theme, effects';
+  String get setAppearanceSubtitle => 'Theme and language';
 
   @override
   String get setPreferences => 'Preferences';
@@ -1243,10 +1243,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setLanguage => 'Language';
 
   @override
-  String get setPalette => 'Palette';
+  String get setBrightness => 'Brightness';
 
   @override
-  String get setBrightness => 'Brightness';
+  String get setPreview => 'Preview';
+
+  @override
+  String setPreviewFree(String month) {
+    return 'free in $month';
+  }
 
   @override
   String get setThemeLight => 'Light';
@@ -1255,19 +1260,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setThemeDark => 'Dark';
 
   @override
-  String get setEffects => 'Effects';
-
-  @override
   String get setAmoledBlack => 'AMOLED black';
 
   @override
   String get setAmoledBlackSubtitle => 'Pure black background in dark mode';
-
-  @override
-  String get setLiquidGlass => 'Liquid glass';
-
-  @override
-  String get setLiquidGlassSubtitle => 'Frosted blur on nav bar and sheets';
 
   @override
   String get setCategories => 'Categories';

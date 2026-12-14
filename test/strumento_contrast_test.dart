@@ -32,6 +32,8 @@ void main() {
 
     // The label of the amber key, and the selected chip or segment.
     test('[$name] the label on amber', () => expect(contrast(t.onAmber, t.amber), greaterThanOrEqualTo(aa)));
+    // The icon and the label on a dark key (the round keys, the irreversible bar button).
+    test('[$name] the label on the key face', () => expect(contrast(t.onKey, t.keyFace), greaterThanOrEqualTo(aa)));
     test('[$name] text on the inverse face', () => expect(contrast(t.inverseText, t.inverseFace), greaterThanOrEqualTo(aa)));
   }
 
