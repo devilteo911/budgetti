@@ -98,6 +98,20 @@ void main() {
       expect(editor, findsNothing);
     });
 
+    // Every field counts as typed, not only the name (the one that redraws a preview).
+    testWidgets('[$tag] cancel after typing only a description asks too', (tester) async {
+      await openEditor(tester, locale);
+
+      await tester.enterText(
+          find.widgetWithText(TextField, l10n.setCategoryDescriptionHint), 'monthly bills');
+      await tester.pump();
+      await tester.tap(find.text(l10n.commonCancel));
+      await settle(tester);
+
+      expect(question, findsOneWidget);
+      expect(editor, findsOneWidget);
+    });
+
     testWidgets('[$tag] cancel on an untouched form closes it at once', (tester) async {
       await openEditor(tester, locale);
       expect(editor, findsOneWidget);
