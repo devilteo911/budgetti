@@ -18,8 +18,9 @@ class _Selector<T> extends StatelessWidget {
     required this.onChanged,
   });
 
-  // Material's segment: 12 dp each side, 8 dp between icon (18) and label.
-  static const double _padding = 24;
+  // Material's segment with an icon: 12 dp before, 16 after, 8 dp between icon (18)
+  // and label. (Without an icon it is 12 and 12; the language selector has none.)
+  static const double _padding = 28;
   static const double _iconAndGap = 18 + 8;
 
   @override

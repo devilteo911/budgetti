@@ -85,6 +85,17 @@ void main() {
     expect(find.byIcon(Icons.brightness_auto), findsOneWidget);
   });
 
+  testWidgets('the test phone: 318 dp of selector, 106 dp a segment, no clipped word',
+      (tester) async {
+    // A segment with an icon pads 12 before and 16 after (28, not 24): "Sistema"
+    // in Geist came out as "Sistem" with the icon kept at this width.
+    await pump(tester, ThemeModeSelector(value: ThemeMode.dark, onChanged: (_) {}),
+        318, locale: 'it');
+    expect(find.byIcon(Icons.light_mode), findsNothing);
+    expect(find.text('Sistema'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('it drops them, not the words, where they do not',
       (tester) async {
     await pump(tester, ThemeModeSelector(value: ThemeMode.dark, onChanged: (_) {}),
