@@ -40,6 +40,7 @@ class TransactionAppBar extends ConsumerWidget implements PreferredSizeWidget {
       return AppBar(
         leading: IconButton(
           icon: const Icon(Icons.close),
+          tooltip: context.l10n.txClearSelection,
           onPressed: onClearSelection,
         ),
         title: Text(
@@ -55,6 +56,7 @@ class TransactionAppBar extends ConsumerWidget implements PreferredSizeWidget {
           if (selectedIds.length == 1 && allTransactions != null)
             IconButton(
               icon: Icon(Icons.edit, color: scheme.primary),
+              tooltip: context.l10n.txEditSelected,
               onPressed: () => onEditSelected(allTransactions!),
             ),
           if (allTransactions != null)
@@ -65,10 +67,14 @@ class TransactionAppBar extends ConsumerWidget implements PreferredSizeWidget {
                     : Icons.select_all,
                 color: scheme.primary,
               ),
+              tooltip: selectedIds.length == allTransactions!.length
+                  ? context.l10n.txDeselectAll
+                  : context.l10n.txSelectAll,
               onPressed: onSelectAll,
             ),
           IconButton(
             icon: Icon(Icons.delete, color: scheme.error),
+            tooltip: context.l10n.commonDelete,
             onPressed: onDeleteSelected,
           ),
         ],
@@ -154,6 +160,7 @@ class TransactionAppBar extends ConsumerWidget implements PreferredSizeWidget {
             Icons.filter_list,
             color: filtersActive ? scheme.primary : scheme.onSurface,
           ),
+          tooltip: context.l10n.txFilters,
           onPressed: onFilterTap,
         ),
       ],

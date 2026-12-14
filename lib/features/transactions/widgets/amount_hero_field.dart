@@ -1,6 +1,21 @@
 import 'package:budgetti/core/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
+
+/// [value] as an amount field shows it: two decimals, with the separator of the
+/// UI language (`Intl.defaultLocale` follows it), so "30,00" in Italian. The
+/// fields read either separator back.
+String amountText(double value) => value
+    .toStringAsFixed(2)
+    .replaceAll('.', NumberFormat.decimalPattern().symbols.DECIMAL_SEP);
+
+/// Digits and one decimal separator, a dot or a comma; any other edit (a
+/// letter, a sign, a second separator) is refused and the field keeps its text.
+final amountInputFormatter = TextInputFormatter.withFunction(
+  (old, value) => RegExp(r'^\d*[.,]?\d*$').hasMatch(value.text) ? value : old,
+);
 
 class AmountHeroField extends StatelessWidget {
   final TextEditingController controller;
@@ -74,6 +89,7 @@ class AmountHeroField extends StatelessWidget {
                   autofocus: autofocus,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [amountInputFormatter],
                   cursorColor: color,
                   style: GoogleFonts.jetBrainsMono(
                     color: color,
@@ -83,7 +99,7 @@ class AmountHeroField extends StatelessWidget {
                     height: 1.0,
                   ),
                   decoration: InputDecoration(
-                    hintText: '0.00',
+                    hintText: amountText(0),
                     hintStyle: GoogleFonts.jetBrainsMono(
                       color: color.withValues(alpha: 0.22),
                       fontSize: 52,

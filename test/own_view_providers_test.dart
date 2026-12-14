@@ -87,13 +87,14 @@ void main() {
     expect(container.read(monthlyNetFlowHistoryProvider).last, -25.0);
   });
 
-  test('the dashboard totals are own, its recent rows raw', () async {
+  test('the dashboard totals are own, its recent rows and balance trend raw',
+      () async {
     await settled(accountsProvider);
 
     final stats = await settled(dashboardStatsProvider);
     expect(stats.monthlyExpenses, 25.0);
     expect(stats.monthlyIncome, 0.0);
-    expect(stats.netFlow, -25.0);
+    expect(stats.netFlow, -50.0, reason: 'the balance moved by -100 + 50');
     expect(
       [for (final t in stats.recentTransactions) t.amount],
       unorderedEquals([-100.0, 50.0]),

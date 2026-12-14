@@ -155,8 +155,9 @@ class DashboardStats {
 /// Balance across all wallets, this calendar month's income and expenses, the
 /// rolling 30-day net flow, and the newest [recentCount] rows.
 ///
-/// The totals are the owner's share ([ownView], applied here); the rows are
-/// raw — the dashboard lists a 100 € dinner as 100 € beside its reimbursement.
+/// The month's totals are the owner's share ([ownView], applied here); the rows
+/// and the 30-day net flow (the balance's trend) are raw — the dashboard lists a
+/// 100 € dinner as 100 € beside its reimbursement.
 ///
 /// [transactions] must be the raw list, already newest-first — the caller's
 /// query orders it.
@@ -171,7 +172,6 @@ DashboardStats dashboardStats(
 
   var monthlyIncome = 0.0;
   var monthlyExpenses = 0.0;
-  var netFlow = 0.0;
   for (final t in ownView(transactions)) {
     if (t.date.year == ref.year && t.date.month == ref.month) {
       if (t.isIncome) {
@@ -180,8 +180,12 @@ DashboardStats dashboardStats(
         monthlyExpenses += t.amount.abs();
       }
     }
-    // Transfers excluded: a wallet-to-wallet move is neither, and transfers
-    // are stored positive — summing them raw shows a self-transfer as growth.
+  }
+  // Raw, as the balance it sits beside: how the money in the accounts moved.
+  // Transfers excluded: a wallet-to-wallet move is neither, and transfers are
+  // stored positive — summing them raw shows a self-transfer as growth.
+  var netFlow = 0.0;
+  for (final t in transactions) {
     if (t.date.isAfter(last30Days) && t.type != 'transfer') {
       netFlow += t.amount;
     }

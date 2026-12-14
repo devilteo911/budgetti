@@ -37,4 +37,29 @@ void main() {
     expect(tester.getTopLeft(find.byType(BottomSheet)).dy,
         greaterThanOrEqualTo(48));
   });
+
+  // The editor's "Shared" sheet closed and the Note field took the focus back,
+  // raising the keyboard over the Save button.
+  testWidgets('closing a sheet does not hand the focus back to a field',
+      (tester) async {
+    late BuildContext context;
+    final note = FocusNode();
+    addTearDown(note.dispose);
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(builder: (c) {
+        context = c;
+        return Scaffold(body: TextField(focusNode: note));
+      }),
+    ));
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    expect(note.hasFocus, isTrue);
+
+    showAppSheet(context, builder: (_) => const Text('sheet'));
+    await tester.pumpAndSettle();
+    Navigator.of(tester.element(find.text('sheet'))).pop();
+    await tester.pumpAndSettle();
+
+    expect(note.hasFocus, isFalse);
+  });
 }

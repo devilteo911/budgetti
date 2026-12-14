@@ -35,7 +35,8 @@ class ToReceiveCard extends ConsumerWidget {
       decoration: BoxDecoration(
         border: Border(bottom: border, left: border, right: border),
       ),
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
+      // No bottom padding: the last row's button already leaves its own room.
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -97,15 +98,18 @@ class _Row extends ConsumerWidget {
         child: Container(
           constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.only(top: 8),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+          // The amount on the title's line, so the line below has the whole
+          // width and "… dovuti · … ricevuti" fits on one line.
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Expanded(
+                    child: Text(
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -116,28 +120,28 @@ class _Row extends ConsumerWidget {
                         height: 1.15,
                       ),
                     ),
-                    const SizedBox(height: 3),
-                    // Wraps rather than ellipsizes: what is owed and what came
-                    // back is what the card is for.
-                    Text(
-                      '${DateFormat.MMMd().format(t.date)} · '
-                      '${l10n.dashOwedReceived(currency.format(r.owed), currency.format(r.received))}',
-                      style: GoogleFonts.jetBrainsMono(
-                        color: scheme.onSurfaceVariant,
-                        fontSize: 11,
-                        letterSpacing: 0.3,
-                      ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    outstanding,
+                    style: GoogleFonts.jetBrainsMono(
+                      color: incomeInk(scheme.brightness),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 8),
+              const SizedBox(height: 3),
+              // Wraps rather than ellipsizes: what is owed and what came back
+              // is what the card is for.
               Text(
-                outstanding,
+                '${DateFormat.MMMd().format(t.date)} · '
+                '${l10n.dashOwedReceived(currency.format(r.owed), currency.format(r.received))}',
                 style: GoogleFonts.jetBrainsMono(
-                  color: incomeInk(scheme.brightness),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+                  color: scheme.onSurfaceVariant,
+                  fontSize: 11,
+                  letterSpacing: 0.3,
                 ),
               ),
             ],
@@ -157,18 +161,13 @@ class _Row extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           row,
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: TextButton.icon(
-              icon: const Icon(Icons.money_off, size: 16),
-              label: Text(l10n.txGiveUpRest),
-              onPressed: () => confirmWriteOff(
-                context,
-                ref,
-                t,
-                (msg) => ScaffoldMessenger.of(context)
-                    .showSnackBar(SnackBar(content: Text(msg))),
-              ),
+          GiveUpRestButton(
+            onPressed: () => confirmWriteOff(
+              context,
+              ref,
+              t,
+              (msg) => ScaffoldMessenger.of(context)
+                  .showSnackBar(SnackBar(content: Text(msg))),
             ),
           ),
         ],

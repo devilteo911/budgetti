@@ -7,6 +7,9 @@ import 'package:flutter/material.dart';
 /// and half of them forgot `useRootNavigator`, which lets the shell's bottom
 /// nav bar paint over the sheet. Both are settled here; only genuinely
 /// per-sheet behaviour stays a parameter.
+///
+/// The field focused underneath is let go first: on close the route below would
+/// hand the focus back and raise the keyboard over what the owner taps next.
 Future<T?> showAppSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -20,13 +23,15 @@ Future<T?> showAppSheet<T>(
   bool showDragHandle = false,
   BoxConstraints? constraints,
   bool useSafeArea = false,
-}) =>
-    showModalBottomSheet<T>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: isScrollControlled,
-      showDragHandle: showDragHandle,
-      constraints: constraints,
-      useSafeArea: useSafeArea || isScrollControlled,
-      builder: builder,
-    );
+}) {
+  FocusManager.instance.primaryFocus?.unfocus();
+  return showModalBottomSheet<T>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: isScrollControlled,
+    showDragHandle: showDragHandle,
+    constraints: constraints,
+    useSafeArea: useSafeArea || isScrollControlled,
+    builder: builder,
+  );
+}

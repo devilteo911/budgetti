@@ -470,12 +470,15 @@ void main() {
 
     // Not in the web suite (no dashboard there): note it in the PR so the web
     // may add it.
-    test('dashboardStats: totals at the own share, recent rows raw', () {
+    test('dashboardStats: totals at the own share, recent rows and the balance trend raw', () {
       final stats = dashboardStats(split, const [], now: at(2026, 6, 25));
 
       expect(stats.monthlyExpenses, 75.0, reason: 'dinner 25 + groceries 50');
       expect(stats.monthlyIncome, 2000.0, reason: 'no reimbursement in it');
-      expect(stats.netFlow, 1925.0, reason: '30 days: 2000 - 50 - 25');
+      // The trend beside the balance is how the balance moved: the dinner left
+      // the account whole and the reimbursements came back into it.
+      expect(stats.netFlow, 1900.0,
+          reason: '30 days raw: 2000 - 50 - 100 + 25 + 25, transfer out');
       expect(
         [for (final t in stats.recentTransactions) t.amount],
         [2000, -50, -100, 25, 25, 300],
