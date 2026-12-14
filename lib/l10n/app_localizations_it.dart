@@ -1383,7 +1383,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setFieldSelectIcon => 'Seleziona icona';
 
   @override
-  String get setIconGroupCommon => 'Comuni';
+  String get setIconGroupCommon => 'Più comuni';
 
   @override
   String get setIconGroupFoodDrink => 'Cibo e bevande';
@@ -1398,7 +1398,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setIconGroupEntertainment => 'Intrattenimento';
 
   @override
-  String get setIconGroupHealthPersonal => 'Salute e persona';
+  String get setIconGroupHealthPersonal => 'Salute e benessere';
 
   @override
   String get setIconGroupHomeUtilities => 'Casa e utenze';

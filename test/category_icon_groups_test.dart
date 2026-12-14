@@ -47,8 +47,8 @@ void main() {
 
   // The first group's header, as the picker shows it (upper-cased).
   for (final (tag, locale, header, other) in [
-    ('it', const Locale('it'), 'COMUNI', 'COMMON'),
-    ('en', const Locale('en'), 'COMMON', 'COMUNI'),
+    ('it', const Locale('it'), 'PIÙ COMUNI', 'COMMON'),
+    ('en', const Locale('en'), 'COMMON', 'PIÙ COMUNI'),
   ]) {
     testWidgets('[$tag] the icon picker names its first group in the app language', (tester) async {
       await openEditor(tester, locale);
@@ -63,7 +63,7 @@ void main() {
     (
       'it',
       AppLocalizationsIt(),
-      ['Comuni', 'Cibo e bevande', 'Trasporti', 'Shopping', 'Intrattenimento', 'Salute e persona', 'Casa e utenze', 'Lavoro e finanza', 'Viaggi'],
+      ['Più comuni', 'Cibo e bevande', 'Trasporti', 'Shopping', 'Intrattenimento', 'Salute e benessere', 'Casa e utenze', 'Lavoro e finanza', 'Viaggi'],
     ),
     (
       'en',
