@@ -34,19 +34,10 @@ class _Account implements GoogleSignInAccount {
 }
 
 class _Google implements GoogleAuthService {
+  _Google({this.signedIn = false});
+  final bool signedIn;
   @override
-  GoogleSignInAccount? get currentUser => _Account();
-  @override
-  Stream<GoogleSignInAccount?> get onCurrentUserChanged => const Stream.empty();
-  @override
-  Future<GoogleSignInAccount?> signInSilently() async => null;
-  @override
-  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
-}
-
-class _NoGoogle implements GoogleAuthService {
-  @override
-  GoogleSignInAccount? get currentUser => null;
+  GoogleSignInAccount? get currentUser => signedIn ? _Account() : null;
   @override
   Stream<GoogleSignInAccount?> get onCurrentUserChanged => const Stream.empty();
   @override
@@ -75,7 +66,7 @@ class _Backup implements BackupService {
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 
-class _Auth implements AuthService {
+class _PocketBaseAuth implements AuthService {
   int adopted = 0;
   @override
   Future<void> adoptLocalData() async => adopted++;
@@ -89,7 +80,6 @@ class _Listener implements NotificationListenerService {
   @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
-
 
 /// Hands back one backup file without opening the system picker.
 class _Picker extends FilePicker {
@@ -148,9 +138,9 @@ void main() {
     ('en', const Locale('en'), AppLocalizationsEn(), 'this phone', 'cannot be undone'),
   ]) {
     late _Backup backup;
-    late _Auth auth;
+    late _PocketBaseAuth auth;
 
-    Future<void> small(WidgetTester tester, {double height = 4000}) async {
+    Future<void> setView(WidgetTester tester, {double height = 4000}) async {
       tester.view.physicalSize = Size(1080, height);
       tester.view.devicePixelRatio = 3;
       addTearDown(() {
@@ -194,12 +184,12 @@ void main() {
         SharedPreferences.setMockInitialValues({});
         final prefs = await SharedPreferences.getInstance();
         backup = _Backup();
-        auth = _Auth();
-        await small(tester);
+        auth = _PocketBaseAuth();
+        await setView(tester);
         await tester.pumpWidget(app([
           sharedPreferencesProvider.overrideWithValue(prefs),
           notificationListenerProvider.overrideWithValue(_Listener()),
-          googleAuthServiceProvider.overrideWithValue(_Google()),
+          googleAuthServiceProvider.overrideWithValue(_Google(signedIn: true)),
           googleDriveServiceProvider.overrideWithValue(_Drive()),
           backupServiceProvider.overrideWithValue(backup),
           authServiceProvider.overrideWithValue(auth),
@@ -229,6 +219,16 @@ void main() {
         expect(find.text(l10n.setRestoreDone), findsNothing);
       });
 
+      testWidgets('declining leaves the restore available', (tester) async {
+        await tapTheBackup(tester);
+        await tester.tap(find.text(l10n.commonCancel));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.setRestoreFromBackup));
+        await tester.pumpAndSettle();
+
+        expect(find.text('budgetti_backup_1.json'), findsOneWidget);
+      });
+
       testWidgets('accepting restores that backup', (tester) async {
         await tapTheBackup(tester);
         await tester.tap(find.text(l10n.setRestore));
@@ -240,100 +240,84 @@ void main() {
       });
     });
 
-    group('[$tag] file import in Settings', () {
-      Future<void> pickTheFile(WidgetTester tester) async {
-        SharedPreferences.setMockInitialValues({});
-        final prefs = await SharedPreferences.getInstance();
-        backup = _Backup();
-        auth = _Auth();
-        FilePicker.platform = _Picker();
-        await small(tester);
-        await tester.pumpWidget(app([
-          sharedPreferencesProvider.overrideWithValue(prefs),
-          notificationListenerProvider.overrideWithValue(_Listener()),
-          googleAuthServiceProvider.overrideWithValue(_NoGoogle()),
-          backupServiceProvider.overrideWithValue(backup),
-          authServiceProvider.overrideWithValue(auth),
-        ], home: const IntegrationsScreen()));
-        await tester.pumpAndSettle();
-        // The list builds its rows lazily: scroll the tile into being.
-        await tester.scrollUntilVisible(find.text(l10n.setImportBackup), 300);
-        await tester.ensureVisible(find.text(l10n.setImportBackup));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(l10n.setImportBackup));
-        await tester.pumpAndSettle();
-      }
+    // Two ways to choose a backup file: both ask before importing it.
+    Future<void> pickInSettings(WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      backup = _Backup();
+      auth = _PocketBaseAuth();
+      FilePicker.platform = _Picker();
+      await setView(tester);
+      await tester.pumpWidget(app([
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        notificationListenerProvider.overrideWithValue(_Listener()),
+        googleAuthServiceProvider.overrideWithValue(_Google()),
+        backupServiceProvider.overrideWithValue(backup),
+        authServiceProvider.overrideWithValue(auth),
+      ], home: const IntegrationsScreen()));
+      await tester.pumpAndSettle();
+      // The list builds its rows lazily: scroll the tile into being.
+      await tester.scrollUntilVisible(find.text(l10n.setImportBackup), 300);
+      await tester.ensureVisible(find.text(l10n.setImportBackup));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.setImportBackup));
+      await tester.pumpAndSettle();
+    }
 
-      testWidgets('asks, and declining imports nothing', (tester) async {
-        await pickTheFile(tester);
-        expectsTheQuestion(tester);
-        expect(backup.fileImports, isEmpty);
+    Future<void> pickOnFirstSignIn(WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final db = AppDatabase.forExecutor(NativeDatabase.memory());
+      addTearDown(db.close);
+      backup = _Backup();
+      auth = _PocketBaseAuth();
+      FilePicker.platform = _Picker();
+      await setView(tester, height: 2400);
+      final router = GoRouter(routes: [
+        GoRoute(path: '/', builder: (_, __) => const SyncSetupScreen()),
+        GoRoute(path: '/onboarding', builder: (_, __) => const Text('onboarding')),
+        GoRoute(path: '/dashboard', builder: (_, __) => const Text('dashboard')),
+      ]);
+      await tester.pumpWidget(app([
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        databaseProvider.overrideWithValue(db),
+        pocketbaseClientProvider.overrideWithValue(_PbClient()),
+        pocketBaseSyncServiceProvider.overrideWithValue(_Sync()),
+        backupServiceProvider.overrideWithValue(backup),
+        authServiceProvider.overrideWithValue(auth),
+      ], router: router));
+      // The screen counts the local rows on the database, outside the test clock.
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.authRestoreBackup));
+      await tester.pumpAndSettle();
+    }
 
-        await tester.tap(find.text(l10n.commonCancel));
-        await tester.pumpAndSettle();
-        expect(backup.fileImports, isEmpty);
-        expect(auth.adopted, 0);
+    for (final (where, pickTheFile) in [
+      ('file import in Settings', pickInSettings),
+      ('file restore on the first sign-in', pickOnFirstSignIn),
+    ]) {
+      group('[$tag] $where', () {
+        testWidgets('asks, and declining imports nothing', (tester) async {
+          await pickTheFile(tester);
+          expectsTheQuestion(tester);
+          expect(backup.fileImports, isEmpty);
+
+          await tester.tap(find.text(l10n.commonCancel));
+          await tester.pumpAndSettle();
+          expect(backup.fileImports, isEmpty);
+          expect(auth.adopted, 0);
+        });
+
+        testWidgets('accepting imports the file', (tester) async {
+          await pickTheFile(tester);
+          await tester.tap(find.text(l10n.setRestore));
+          await tester.pumpAndSettle();
+
+          expect(backup.fileImports.map((f) => f.path), ['/backups/backup.json']);
+          expect(auth.adopted, 1);
+        });
       });
-
-      testWidgets('accepting imports the file', (tester) async {
-        await pickTheFile(tester);
-        await tester.tap(find.text(l10n.setRestore));
-        await tester.pumpAndSettle();
-
-        expect(backup.fileImports.map((f) => f.path), ['/backups/backup.json']);
-        expect(auth.adopted, 1);
-      });
-    });
-
-    group('[$tag] file restore on the first sign-in', () {
-      Future<void> pickTheFile(WidgetTester tester) async {
-        SharedPreferences.setMockInitialValues({});
-        final prefs = await SharedPreferences.getInstance();
-        final db = AppDatabase.forExecutor(NativeDatabase.memory());
-        addTearDown(db.close);
-        backup = _Backup();
-        auth = _Auth();
-        FilePicker.platform = _Picker();
-        await small(tester, height: 2400);
-        final router = GoRouter(routes: [
-          GoRoute(path: '/', builder: (_, __) => const SyncSetupScreen()),
-          GoRoute(path: '/onboarding', builder: (_, __) => const Text('onboarding')),
-          GoRoute(path: '/dashboard', builder: (_, __) => const Text('dashboard')),
-        ]);
-        await tester.pumpWidget(app([
-          sharedPreferencesProvider.overrideWithValue(prefs),
-          databaseProvider.overrideWithValue(db),
-          pocketbaseClientProvider.overrideWithValue(_PbClient()),
-          pocketBaseSyncServiceProvider.overrideWithValue(_Sync()),
-          backupServiceProvider.overrideWithValue(backup),
-          authServiceProvider.overrideWithValue(auth),
-        ], router: router));
-        // The screen counts the local rows on the database, outside the test clock.
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(l10n.authRestoreBackup));
-        await tester.pumpAndSettle();
-      }
-
-      testWidgets('asks, and declining imports nothing', (tester) async {
-        await pickTheFile(tester);
-        expectsTheQuestion(tester);
-        expect(backup.fileImports, isEmpty);
-
-        await tester.tap(find.text(l10n.commonCancel));
-        await tester.pumpAndSettle();
-        expect(backup.fileImports, isEmpty);
-        expect(auth.adopted, 0);
-      });
-
-      testWidgets('accepting imports the file', (tester) async {
-        await pickTheFile(tester);
-        await tester.tap(find.text(l10n.setRestore));
-        await tester.pumpAndSettle();
-
-        expect(backup.fileImports.map((f) => f.path), ['/backups/backup.json']);
-        expect(auth.adopted, 1);
-      });
-    });
+    }
   }
 }
