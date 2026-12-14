@@ -36,9 +36,10 @@ void main() {
     });
 
     test('still owed, something back', () {
-      expect(badge(en, r(75, 25, 50)), '€75.00 to receive · €25.00 received');
-      expect(
-          badge(it, r(75, 25, 50)), '€75.00 da ricevere · €25.00 ricevuti');
+      // The first figure is what was owed in all, not what is still out: the
+      // words say so, as the To receive card does.
+      expect(badge(en, r(75, 25, 50)), '€75.00 owed · €25.00 received');
+      expect(badge(it, r(75, 25, 50)), '€75.00 dovuti · €25.00 ricevuti');
     });
 
     test('settled', () {
@@ -59,7 +60,7 @@ void main() {
     });
 
     test('0.005 is still owed and -0.005 is a reimbursement surplus', () {
-      expect(badge(en, r(75, 74.995, 0.005)), startsWith('€75.00 to receive'));
+      expect(badge(en, r(75, 74.995, 0.005)), startsWith('€75.00 owed'));
       expect(badge(en, r(75, 75.005, -0.005)), endsWith('reimbursement surplus'));
     });
 
@@ -85,8 +86,9 @@ void main() {
       expect(short(en, r(75, 0, 75)), '€75.00 due');
       expect(short(en, r(75, 75, 0)), 'settled');
       expect(short(it, r(75, 75, 0)), 'saldata');
-      expect(short(en, r(75, 80, -5)), '+€5.00');
-      expect(short(it, r(75, 80, -5)), '+€5.00');
+      // Not a bare "+€5.00", which reads as a plain amount.
+      expect(short(en, r(75, 80, -5)), '+€5.00 surplus');
+      expect(short(it, r(75, 80, -5)), '+€5.00 in eccesso');
     });
 
     test('the same half-cent thresholds as the full form', () {
@@ -140,7 +142,7 @@ void main() {
           type: 'income',
           reimbursesId: reimbursesId,
         );
-    const full = '€75.00 to receive · €25.00 received';
+    const full = '€75.00 owed · €25.00 received';
 
     /// Tests draw text in the Ahem font (every glyph a full em wide), so a row
     /// that fits on a phone needs a far wider screen here: 1000 for "room to

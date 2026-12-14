@@ -88,7 +88,12 @@ void main() {
 
   testWidgets('an income stays positive', (tester) async {
     final result = await open(tester, tx(amount: 100, type: 'income'));
-    await fill(tester, amount: '-250.00');
+    // A sign cannot be typed (the amount formatter refuses it): the direction
+    // is the row's own.
+    final amount = find.byType(TextFormField).first;
+    await tester.enterText(amount, '-250.00');
+    expect(tester.widget<TextFormField>(amount).controller!.text, '100.00');
+    await fill(tester, amount: '250.00');
     expect(result()!.amount, 250);
   });
 

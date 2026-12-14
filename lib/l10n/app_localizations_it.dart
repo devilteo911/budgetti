@@ -2158,7 +2158,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String txToReceiveReceived(String owed, String received) {
-    return '$owed da ricevere · $received ricevuti';
+    return '$owed dovuti · $received ricevuti';
   }
 
   @override
@@ -2196,7 +2196,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String txMoreShort(String amount) {
-    return '+$amount';
+    return '+$amount in eccesso';
   }
 
   @override
@@ -2352,6 +2352,18 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get txSearchClear => 'Cancella';
+
+  @override
+  String get txClearSelection => 'Annulla selezione';
+
+  @override
+  String get txEditSelected => 'Modifica';
+
+  @override
+  String get txSelectAll => 'Seleziona tutto';
+
+  @override
+  String get txDeselectAll => 'Deseleziona tutto';
 
   @override
   String get txSearchClose => 'Chiudi ricerca';

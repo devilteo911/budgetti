@@ -33,7 +33,7 @@ class _QuickEditSheetState extends ConsumerState<QuickEditSheet> {
   final _formKey = GlobalKey<FormState>();
   late final _title = TextEditingController(text: widget.transaction.description);
   late final _amount = TextEditingController(
-    text: widget.transaction.amount.abs().toStringAsFixed(2),
+    text: amountText(widget.transaction.amount.abs()),
   );
 
   String? _error;

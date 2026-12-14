@@ -90,6 +90,27 @@ Future<double?> confirmWriteOff(
   }
 }
 
+/// The "Give up the rest" button, on the card and in the editor alike: at the
+/// end of the line, its label flush with the amounts above it (no end padding).
+class GiveUpRestButton extends StatelessWidget {
+  const GiveUpRestButton({super.key, required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: TextButton.icon(
+          style: TextButton.styleFrom(
+            padding: const EdgeInsetsDirectional.only(start: 12),
+          ),
+          icon: const Icon(Icons.money_off, size: 16),
+          label: Text(context.l10n.txGiveUpRest),
+          onPressed: onPressed,
+        ),
+      );
+}
+
 /// The same three states in a form that always fits a tight line: "€50.00
 /// due", "settled", "+€5.00" (the web's `sb-short`).
 String receivableBadgeShort(

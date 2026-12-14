@@ -3599,7 +3599,7 @@ abstract class AppLocalizations {
   /// No description provided for @txOfWhichIOffer.
   ///
   /// In en, this message translates to:
-  /// **'Of which I offer'**
+  /// **'I offer'**
   String get txOfWhichIOffer;
 
   /// No description provided for @txAllAdvanced.
@@ -3683,7 +3683,7 @@ abstract class AppLocalizations {
   /// No description provided for @txToReceiveReceived.
   ///
   /// In en, this message translates to:
-  /// **'{owed} to receive · {received} received'**
+  /// **'{owed} owed · {received} received'**
   String txToReceiveReceived(String owed, String received);
 
   /// No description provided for @txSettled.
@@ -3743,7 +3743,7 @@ abstract class AppLocalizations {
   /// No description provided for @txMoreShort.
   ///
   /// In en, this message translates to:
-  /// **'+{amount}'**
+  /// **'+{amount} surplus'**
   String txMoreShort(String amount);
 
   /// No description provided for @txPaysBackShort.
@@ -4027,6 +4027,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear'**
   String get txSearchClear;
+
+  /// No description provided for @txClearSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear selection'**
+  String get txClearSelection;
+
+  /// No description provided for @txEditSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get txEditSelected;
+
+  /// No description provided for @txSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get txSelectAll;
+
+  /// No description provided for @txDeselectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Deselect all'**
+  String get txDeselectAll;
 
   /// No description provided for @txSearchClose.
   ///

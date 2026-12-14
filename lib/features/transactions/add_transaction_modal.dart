@@ -122,7 +122,7 @@ class _AddTransactionModalState extends ConsumerState<AddTransactionModal>
     final t = widget.transaction ?? widget.prefill;
     if (t != null) {
       _amountController.text =
-          isPrefill && t.amount == 0 ? '' : t.amount.abs().toStringAsFixed(2);
+          isPrefill && t.amount == 0 ? '' : amountText(t.amount.abs());
       _descriptionController.text = t.description;
       // A prefill leaves what it doesn't know empty, for the defaults below to
       // fill. An existing row keeps exactly what it has, empty or not.
@@ -249,7 +249,7 @@ class _AddTransactionModalState extends ConsumerState<AddTransactionModal>
       final ocr = ref.read(ocrServiceProvider);
       final result = await ocr.recognizeReceipt(image.path);
       if (result.amount != null) {
-        _amountController.text = result.amount!.toStringAsFixed(2);
+        _amountController.text = amountText(result.amount!);
       }
       if (result.merchant != null) {
         _descriptionController.text = result.merchant!;
@@ -718,7 +718,7 @@ class _AddTransactionModalState extends ConsumerState<AddTransactionModal>
                     // still empty, rather than making the user retype it.
                     if (_amountController.text.trim().isEmpty) {
                       _amountController.text =
-                          p.amountPerInstallment.toStringAsFixed(2);
+                          amountText(p.amountPerInstallment);
                     }
                   });
                   Navigator.pop(sheetContext);
@@ -822,7 +822,7 @@ class _AddTransactionModalState extends ConsumerState<AddTransactionModal>
                     // is still empty, as a rate's amount is.
                     final owed = receivables?[e.id]?.outstanding ?? 0;
                     if (owed > 0 && _amountController.text.trim().isEmpty) {
-                      _amountController.text = owed.toStringAsFixed(2);
+                      _amountController.text = amountText(owed);
                     }
                   });
                   Navigator.pop(sheetContext);
@@ -946,7 +946,7 @@ class _SharedSheet extends ConsumerStatefulWidget {
 
 class _SharedSheetState extends ConsumerState<_SharedSheet> {
   late final _field = TextEditingController(
-    text: widget.initial > 0 ? widget.initial.toStringAsFixed(2) : '',
+    text: widget.initial > 0 ? amountText(widget.initial) : '',
   );
   String? _message;
 
@@ -977,7 +977,7 @@ class _SharedSheetState extends ConsumerState<_SharedSheet> {
     final amount = widget.amount ?? 0;
     setState(() {
       if (amount > 0) {
-        _field.text = share(amount).toStringAsFixed(2);
+        _field.text = amountText(share(amount));
         _message = null;
       } else {
         _resetPicks();
@@ -1112,14 +1112,7 @@ class _SharedSheetState extends ConsumerState<_SharedSheet> {
               ),
             ),
             if (stillOwed(status))
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  icon: const Icon(Icons.money_off, size: 18),
-                  label: Text(l10n.txGiveUpRest),
-                  onPressed: () => _writeOff(expense),
-                ),
-              ),
+              GiveUpRestButton(onPressed: () => _writeOff(expense)),
           ],
           const SizedBox(height: 8),
           for (final t in linked)
@@ -1188,6 +1181,7 @@ class _SharedSheetState extends ConsumerState<_SharedSheet> {
               controller: _field,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [amountInputFormatter],
               onChanged: (_) => setState(() {
                 _message = null;
                 if (_n != null) _resetPicks();

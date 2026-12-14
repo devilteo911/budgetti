@@ -2086,7 +2086,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txSplitIn => 'Split in';
 
   @override
-  String get txOfWhichIOffer => 'Of which I offer';
+  String get txOfWhichIOffer => 'I offer';
 
   @override
   String get txAllAdvanced => 'All advanced';
@@ -2133,7 +2133,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String txToReceiveReceived(String owed, String received) {
-    return '$owed to receive · $received received';
+    return '$owed owed · $received received';
   }
 
   @override
@@ -2171,7 +2171,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String txMoreShort(String amount) {
-    return '+$amount';
+    return '+$amount surplus';
   }
 
   @override
@@ -2327,6 +2327,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get txSearchClear => 'Clear';
+
+  @override
+  String get txClearSelection => 'Clear selection';
+
+  @override
+  String get txEditSelected => 'Edit';
+
+  @override
+  String get txSelectAll => 'Select all';
+
+  @override
+  String get txDeselectAll => 'Deselect all';
 
   @override
   String get txSearchClose => 'Close search';

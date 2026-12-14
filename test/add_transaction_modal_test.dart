@@ -682,7 +682,10 @@ void main() {
       await pump(tester);
       await typeAmount(tester, '100');
       await openSharedSheet(tester);
+      // Letters never get in (the amount formatter); a lone separator does.
       await tester.enterText(sharedField, 'abc');
+      expect(tester.widget<TextField>(sharedField).controller!.text, '');
+      await tester.enterText(sharedField, '.');
 
       await applySharedSheet(tester);
 
@@ -841,7 +844,7 @@ void main() {
 
         await openPicker(tester);
         expect(find.text('Dinner'), findsOneWidget);
-        expect(find.text('Jun 10 · €75.00 to receive · €25.00 received'),
+        expect(find.text('Jun 10 · €75.00 owed · €25.00 received'),
             findsOneWidget);
         await tester.tap(find.text('Dinner'));
         await tester.pumpAndSettle();
@@ -950,7 +953,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('REIMBURSEMENTS'), findsOneWidget);
-        expect(find.text('€75.00 to receive · €25.00 received'),
+        expect(find.text('€75.00 owed · €25.00 received'),
             findsOneWidget);
         expect(find.text('Jun 11, 2026 · €25.00 · Back'), findsOneWidget);
 
@@ -989,7 +992,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(await linkOf(tester, 'spare'), 'dinner');
-        expect(find.text('€75.00 to receive · €25.00 received'),
+        expect(find.text('€75.00 owed · €25.00 received'),
             findsOneWidget);
         expect(find.byTooltip('Unlink'), findsOneWidget);
         await unmount(tester);
