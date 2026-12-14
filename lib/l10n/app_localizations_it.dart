@@ -1332,6 +1332,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setRestore => 'Ripristina';
 
   @override
+  String get setRestoreConfirmTitle => 'Sostituire i dati del telefono?';
+
+  @override
+  String get setRestoreConfirmBody =>
+      'Il backup sostituisce tutto ciò che è salvato su questo telefono. Non si può annullare.';
+
+  @override
   String get setCategoriesRestored => 'Categorie predefinite ripristinate';
 
   @override
@@ -1861,16 +1868,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get setImportBackupSubtitle => 'Ripristina da file locale';
-
-  @override
-  String get setImportBackupTitle => 'Importa backup';
-
-  @override
-  String get setImportBackupBody =>
-      'Sostituirà TUTTI i dati attuali. Questa azione non può essere annullata.';
-
-  @override
-  String get setImport => 'Importa';
 
   @override
   String get statsTitle => 'Statistiche';

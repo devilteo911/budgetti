@@ -2282,6 +2282,18 @@ abstract class AppLocalizations {
   /// **'Restore'**
   String get setRestore;
 
+  /// No description provided for @setRestoreConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace this phone\'s data?'**
+  String get setRestoreConfirmTitle;
+
+  /// No description provided for @setRestoreConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup replaces everything stored on this phone. This cannot be undone.'**
+  String get setRestoreConfirmBody;
+
   /// No description provided for @setCategoriesRestored.
   ///
   /// In en, this message translates to:
@@ -3175,24 +3187,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restore from local file'**
   String get setImportBackupSubtitle;
-
-  /// No description provided for @setImportBackupTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Import Backup'**
-  String get setImportBackupTitle;
-
-  /// No description provided for @setImportBackupBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This will REPLACE all your current data. This action cannot be undone.'**
-  String get setImportBackupBody;
-
-  /// No description provided for @setImport.
-  ///
-  /// In en, this message translates to:
-  /// **'Import'**
-  String get setImport;
 
   /// No description provided for @statsTitle.
   ///
