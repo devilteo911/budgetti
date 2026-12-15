@@ -100,7 +100,7 @@ void main() {
 
     await pickDestination(tester, 'Widiba');
 
-    expect(find.text('Please select a different destination wallet'),
+    expect(find.text('Please select a different destination account'),
         findsOneWidget);
     expect(finance.saved, isEmpty);
     expect(updated, isEmpty);

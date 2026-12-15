@@ -59,7 +59,7 @@ void main() {
     });
 
     test('is titled without a count, in both languages', () {
-      expect(AppLocalizationsIt().notifBankDraftsSummary, 'Transazioni da rivedere');
+      expect(AppLocalizationsIt().notifBankDraftsSummary, 'Movimenti da rivedere');
       expect(AppLocalizationsEn().notifBankDraftsSummary, 'Transactions to review');
     });
   });

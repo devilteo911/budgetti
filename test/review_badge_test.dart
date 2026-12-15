@@ -66,11 +66,11 @@ void main() {
   group('the bottom bar slots', () {
     final l10n = AppLocalizationsEn();
 
-    test('only History carries the count', () {
+    test('only Movimenti carries the count', () {
       final s = buildNavSlots(l10n, reviewCount: 3, onAdd: () {});
 
       expect([for (final x in s) x.badge], [0, 3, 0, 0, 0]);
-      expect(s[1].label, 'History');
+      expect(s[1].label, 'Transactions');
     });
   });
 }

@@ -90,13 +90,13 @@ class FinanceService {
     final hasAny = await _hasAnyUserData();
 
     if (!hasAny) {
-      // Create Main Wallet for this user
+      // Create the main account for this user
       await _db
           .into(_db.accounts)
           .insert(
             AccountsCompanion.insert(
               id: '${_userId}_main',
-              name: 'Main Wallet',
+              name: 'Main Account',
               balance: const Value(0.0),
               currency: const Value('EUR'),
               providerName: const Value('Local'),

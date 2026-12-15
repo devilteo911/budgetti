@@ -36,6 +36,16 @@ void main() {
     expect(await db.select(db.accounts).get(), hasLength(1));
   });
 
+  // GLOSSARY.md: the place where money sits is an account, never a wallet.
+  test('the account a new install starts with is not called a wallet', () async {
+    final db = AppDatabase.forExecutor(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    final accounts = await FinanceService(db, 'user-a').getAccounts();
+
+    expect(accounts.single.name.toLowerCase(), isNot(contains('wallet')));
+  });
+
   // The tag-pagination bug: the filter ran in memory *after* SQL LIMIT/OFFSET,
   // so a tag-filtered page came back short, hasMore flipped false, and rows
   // past the first page went missing. The filter must run in SQL.

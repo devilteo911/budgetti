@@ -191,7 +191,7 @@ abstract class AppLocalizations {
   /// No description provided for @commonWallet.
   ///
   /// In en, this message translates to:
-  /// **'Wallet'**
+  /// **'Account'**
   String get commonWallet;
 
   /// No description provided for @commonTags.
@@ -461,7 +461,7 @@ abstract class AppLocalizations {
   /// No description provided for @authNavHistory.
   ///
   /// In en, this message translates to:
-  /// **'History'**
+  /// **'Transactions'**
   String get authNavHistory;
 
   /// No description provided for @authNavStats.
@@ -551,19 +551,19 @@ abstract class AppLocalizations {
   /// No description provided for @dashWalletsLabel.
   ///
   /// In en, this message translates to:
-  /// **'Wallets'**
+  /// **'Accounts'**
   String get dashWalletsLabel;
 
   /// No description provided for @dashWalletsLoadError.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t load wallets'**
+  /// **'Couldn\'t load accounts'**
   String get dashWalletsLoadError;
 
   /// No description provided for @dashNoWallets.
   ///
   /// In en, this message translates to:
-  /// **'No wallets yet'**
+  /// **'No accounts yet'**
   String get dashNoWallets;
 
   /// No description provided for @dashWalletsMore.
@@ -1031,7 +1031,7 @@ abstract class AppLocalizations {
   /// No description provided for @instWalletOptional.
   ///
   /// In en, this message translates to:
-  /// **'Wallet (optional)'**
+  /// **'Account (optional)'**
   String get instWalletOptional;
 
   /// No description provided for @instUpdatePlan.
@@ -1835,7 +1835,7 @@ abstract class AppLocalizations {
   /// No description provided for @importSelectWalletError.
   ///
   /// In en, this message translates to:
-  /// **'Please select a wallet'**
+  /// **'Please select an account'**
   String get importSelectWalletError;
 
   /// No description provided for @importSuccess.
@@ -1853,7 +1853,7 @@ abstract class AppLocalizations {
   /// No description provided for @importSelectWalletTitle.
   ///
   /// In en, this message translates to:
-  /// **'Select Wallet'**
+  /// **'Select Account'**
   String get importSelectWalletTitle;
 
   /// No description provided for @importPreviewTitle.
@@ -1865,7 +1865,7 @@ abstract class AppLocalizations {
   /// No description provided for @importToWallet.
   ///
   /// In en, this message translates to:
-  /// **'Import to Wallet'**
+  /// **'Import to Account'**
   String get importToWallet;
 
   /// No description provided for @importFound.
@@ -1931,13 +1931,13 @@ abstract class AppLocalizations {
   /// No description provided for @uiSelectWallet.
   ///
   /// In en, this message translates to:
-  /// **'Select Wallet'**
+  /// **'Select Account'**
   String get uiSelectWallet;
 
   /// No description provided for @uiAllWallets.
   ///
   /// In en, this message translates to:
-  /// **'All Wallets'**
+  /// **'All Accounts'**
   String get uiAllWallets;
 
   /// No description provided for @notifBackupDone.
@@ -2201,7 +2201,7 @@ abstract class AppLocalizations {
   /// No description provided for @setWallets.
   ///
   /// In en, this message translates to:
-  /// **'Wallets'**
+  /// **'Accounts'**
   String get setWallets;
 
   /// No description provided for @setNoCategories.
@@ -2225,7 +2225,7 @@ abstract class AppLocalizations {
   /// No description provided for @setNoWallets.
   ///
   /// In en, this message translates to:
-  /// **'No wallets yet'**
+  /// **'No accounts yet'**
   String get setNoWallets;
 
   /// No description provided for @setExpenses.
@@ -2687,7 +2687,7 @@ abstract class AppLocalizations {
   /// No description provided for @setPushEverythingSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Upload all local data (categories, tags, wallets, transactions, budgets) to the server'**
+  /// **'Upload all local data (categories, tags, accounts, transactions, budgets) to the server'**
   String get setPushEverythingSubtitle;
 
   /// No description provided for @setPullEverything.
@@ -3407,7 +3407,7 @@ abstract class AppLocalizations {
   /// No description provided for @txAllWallets.
   ///
   /// In en, this message translates to:
-  /// **'All Wallets'**
+  /// **'All Accounts'**
   String get txAllWallets;
 
   /// No description provided for @txAlreadyInAccount.
@@ -3431,7 +3431,7 @@ abstract class AppLocalizations {
   /// No description provided for @txBetweenYourWallets.
   ///
   /// In en, this message translates to:
-  /// **'Between your wallets'**
+  /// **'Between your accounts'**
   String get txBetweenYourWallets;
 
   /// No description provided for @txCategories.
@@ -3479,7 +3479,7 @@ abstract class AppLocalizations {
   /// No description provided for @txDestinationWallet.
   ///
   /// In en, this message translates to:
-  /// **'Destination wallet'**
+  /// **'Destination account'**
   String get txDestinationWallet;
 
   /// No description provided for @txEditExpense.
@@ -3563,7 +3563,7 @@ abstract class AppLocalizations {
   /// No description provided for @txFilterByWallet.
   ///
   /// In en, this message translates to:
-  /// **'Filter by Wallet'**
+  /// **'Filter by Account'**
   String get txFilterByWallet;
 
   /// No description provided for @txFilters.
@@ -3827,13 +3827,13 @@ abstract class AppLocalizations {
   /// No description provided for @txMovements.
   ///
   /// In en, this message translates to:
-  /// **'Movements'**
+  /// **'Transactions'**
   String get txMovements;
 
   /// No description provided for @txMovementUndecided.
   ///
   /// In en, this message translates to:
-  /// **'Movement — to decide'**
+  /// **'Transaction — to decide'**
   String get txMovementUndecided;
 
   /// No description provided for @txNewExpense.
@@ -3899,7 +3899,7 @@ abstract class AppLocalizations {
   /// No description provided for @txNoWalletSelected.
   ///
   /// In en, this message translates to:
-  /// **'No wallet selected'**
+  /// **'No account selected'**
   String get txNoWalletSelected;
 
   /// No description provided for @txNotARate.
@@ -3953,13 +3953,13 @@ abstract class AppLocalizations {
   /// No description provided for @txPleaseSelectOtherWallet.
   ///
   /// In en, this message translates to:
-  /// **'Please select a different destination wallet'**
+  /// **'Please select a different destination account'**
   String get txPleaseSelectOtherWallet;
 
   /// No description provided for @txPleaseSelectWallet.
   ///
   /// In en, this message translates to:
-  /// **'Please select a wallet'**
+  /// **'Please select an account'**
   String get txPleaseSelectWallet;
 
   /// No description provided for @txReceiptScanned.
@@ -4019,7 +4019,7 @@ abstract class AppLocalizations {
   /// No description provided for @txSelectFromWallet.
   ///
   /// In en, this message translates to:
-  /// **'Select From Wallet'**
+  /// **'Select From Account'**
   String get txSelectFromWallet;
 
   /// No description provided for @txSelectSource.
@@ -4037,13 +4037,13 @@ abstract class AppLocalizations {
   /// No description provided for @txSelectToWallet.
   ///
   /// In en, this message translates to:
-  /// **'Select To Wallet'**
+  /// **'Select To Account'**
   String get txSelectToWallet;
 
   /// No description provided for @txSelectWallet.
   ///
   /// In en, this message translates to:
-  /// **'Select wallet'**
+  /// **'Select account'**
   String get txSelectWallet;
 
   /// No description provided for @txSearch.
@@ -4109,7 +4109,7 @@ abstract class AppLocalizations {
   /// No description provided for @txSourceWallet.
   ///
   /// In en, this message translates to:
-  /// **'Source wallet'**
+  /// **'Source account'**
   String get txSourceWallet;
 
   /// No description provided for @txSwipeNext.

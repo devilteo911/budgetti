@@ -278,7 +278,7 @@ void main() {
   });
 
   group('validation errors are shown inside the sheet', () {
-    const noDestination = 'Please select a different destination wallet';
+    const noDestination = 'Please select a different destination account';
 
     Transaction transfer({String? to}) => Transaction(
           id: 't2',
@@ -343,7 +343,7 @@ void main() {
       await tester.tap(find.text('SAVE'));
       await tester.pumpAndSettle();
 
-      expect(inlineMessage('Please select a wallet'), findsOneWidget);
+      expect(inlineMessage('Please select an account'), findsOneWidget);
       expect(find.byType(SnackBar), findsNothing);
       expect(find.byType(AddTransactionModal), findsOneWidget);
     });

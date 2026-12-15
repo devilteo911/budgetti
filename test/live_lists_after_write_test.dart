@@ -118,19 +118,19 @@ void main() {
   testWidgets('the ledger follows an add, an edit and a delete',
       (tester) async {
     await pump(tester, const TransactionsScreen());
-    expect(texts(tester), contains('MOVEMENTS | 0'));
+    expect(texts(tester), contains('TRANSACTIONS | 0'));
 
     await add(tester);
     expect(texts(tester), contains('Pizzeria | Dining | -€42.00'));
-    expect(texts(tester), contains('EXPENSE | €42.00 | MOVEMENTS | 1'));
+    expect(texts(tester), contains('EXPENSE | €42.00 | TRANSACTIONS | 1'));
 
     await edit(tester);
     expect(texts(tester), contains('Trattoria | Dining | -€50.00'));
-    expect(texts(tester), contains('EXPENSE | €50.00 | MOVEMENTS | 1'));
+    expect(texts(tester), contains('EXPENSE | €50.00 | TRANSACTIONS | 1'));
 
     await delete(tester);
     expect(texts(tester), isNot(contains('Trattoria')));
-    expect(texts(tester), contains('EXPENSE | €0.00 | MOVEMENTS | 0'));
+    expect(texts(tester), contains('EXPENSE | €0.00 | TRANSACTIONS | 0'));
     await unmount(tester);
   });
 

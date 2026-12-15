@@ -73,7 +73,7 @@ void main() {
     (tester) async {
       await pumpBar(tester);
 
-      final names = ['Dashboard', 'History', 'Add', 'Stats', 'Settings'];
+      final names = ['Dashboard', 'Transactions', 'Add', 'Stats', 'Settings'];
       var lastX = -1.0;
       for (final name in names) {
         final x = tester.getCenter(find.bySemanticsLabel(name)).dx;
@@ -117,7 +117,7 @@ void main() {
         containsSemantics(isSelected: true),
       );
       expect(
-        tester.getSemantics(find.bySemanticsLabel('History')),
+        tester.getSemantics(find.bySemanticsLabel('Transactions')),
         isNot(containsSemantics(isSelected: true)),
       );
 
@@ -164,7 +164,7 @@ void main() {
       // …and the count is said in words, not drawn as a badge.
       expect(find.byType(Badge), findsNothing);
       expect(
-        find.bySemanticsLabel('History, 3 transactions to review'),
+        find.bySemanticsLabel('Transactions, 3 transactions to review'),
         findsOneWidget,
       );
     },

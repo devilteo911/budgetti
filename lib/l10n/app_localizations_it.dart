@@ -45,7 +45,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get commonExpense => 'Spesa';
 
   @override
-  String get commonTransfer => 'Trasferimento';
+  String get commonTransfer => 'Giroconto';
 
   @override
   String get commonDate => 'Data';
@@ -54,7 +54,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get commonCategory => 'Categoria';
 
   @override
-  String get commonWallet => 'Portafoglio';
+  String get commonWallet => 'Conto';
 
   @override
   String get commonTags => 'Tag';
@@ -136,8 +136,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count transazioni',
-      one: '1 transazione',
+      other: '$count movimenti',
+      one: '1 movimento',
     );
     return 'Il server ha già dati per questo account ($_temp0).';
   }
@@ -157,8 +157,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count transazioni',
-      one: '1 transazione',
+      other: '$count movimenti',
+      one: '1 movimento',
     );
     return 'Scarica tutto su questo dispositivo ($_temp0)';
   }
@@ -171,8 +171,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count transazioni',
-      one: '1 transazione',
+      other: '$count movimenti',
+      one: '1 movimento',
     );
     return 'Invia tutti i dati locali al server ($_temp0)';
   }
@@ -226,7 +226,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get authNavDashboard => 'Dashboard';
 
   @override
-  String get authNavHistory => 'Storico';
+  String get authNavHistory => 'Movimenti';
 
   @override
   String get authNavStats => 'Statistiche';
@@ -274,13 +274,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dashTrend30d => '30g';
 
   @override
-  String get dashWalletsLabel => 'Portafogli';
+  String get dashWalletsLabel => 'Conti';
 
   @override
-  String get dashWalletsLoadError => 'Impossibile caricare i portafogli';
+  String get dashWalletsLoadError => 'Impossibile caricare i conti';
 
   @override
-  String get dashNoWallets => 'Ancora nessun portafoglio';
+  String get dashNoWallets => 'Ancora nessun conto';
 
   @override
   String dashWalletsMore(int count) {
@@ -335,7 +335,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dashAllLabel => 'Tutte';
 
   @override
-  String get dashNoTransactions => 'Ancora nessuna transazione';
+  String get dashNoTransactions => 'Ancora nessun movimento';
 
   @override
   String get dashYesterdayShort => 'IERI';
@@ -567,7 +567,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get instCategoryOptional => 'Categoria (opzionale)';
 
   @override
-  String get instWalletOptional => 'Portafoglio (opzionale)';
+  String get instWalletOptional => 'Conto (opzionale)';
 
   @override
   String get instUpdatePlan => 'Aggiorna piano';
@@ -583,7 +583,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String instMissingRates(int missing, int due) {
-    return '$missing delle $due rate scadute finora non hanno una transazione collegata.';
+    return '$missing delle $due rate scadute finora non hanno un movimento collegato.';
   }
 
   @override
@@ -1084,11 +1084,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get importSelectWalletError => 'Seleziona un portafoglio';
+  String get importSelectWalletError => 'Seleziona un conto';
 
   @override
   String importSuccess(int count) {
-    return 'Transazioni importate: $count';
+    return 'Movimenti importati: $count';
   }
 
   @override
@@ -1097,17 +1097,17 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get importSelectWalletTitle => 'Seleziona portafoglio';
+  String get importSelectWalletTitle => 'Seleziona conto';
 
   @override
   String get importPreviewTitle => 'Anteprima importazione';
 
   @override
-  String get importToWallet => 'Importa nel portafoglio';
+  String get importToWallet => 'Importa nel conto';
 
   @override
   String importFound(int count) {
-    return 'Transazioni trovate: $count';
+    return 'Movimenti trovati: $count';
   }
 
   @override
@@ -1144,10 +1144,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get uiNoCategories => 'Nessuna categoria trovata';
 
   @override
-  String get uiSelectWallet => 'Seleziona portafoglio';
+  String get uiSelectWallet => 'Seleziona conto';
 
   @override
-  String get uiAllWallets => 'Tutti i portafogli';
+  String get uiAllWallets => 'Tutti i conti';
 
   @override
   String get notifBackupDone => 'Backup automatico completato.';
@@ -1199,7 +1199,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get notifEmailIncome => 'Accredito da rivedere';
 
   @override
-  String get notifBankDraftsSummary => 'Transazioni da rivedere';
+  String get notifBankDraftsSummary => 'Movimenti da rivedere';
 
   @override
   String get notifEmailReview => 'Bonifico da rivedere';
@@ -1251,7 +1251,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setImportQuicken => 'Importa Quicken (QIF)';
 
   @override
-  String get setImportQuickenSubtitle => 'Carica transazioni da un file .qif';
+  String get setImportQuickenSubtitle => 'Carica movimenti da un file .qif';
 
   @override
   String get setSelectQifFile => 'Seleziona un file .qif';
@@ -1289,7 +1289,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setTags => 'Tag';
 
   @override
-  String get setWallets => 'Portafogli';
+  String get setWallets => 'Conti';
 
   @override
   String get setNoCategories => 'Ancora nessuna categoria';
@@ -1301,7 +1301,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setNoTags => 'Ancora nessun tag';
 
   @override
-  String get setNoWallets => 'Ancora nessun portafoglio';
+  String get setNoWallets => 'Ancora nessun conto';
 
   @override
   String get setExpenses => 'Spese';
@@ -1349,7 +1349,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setDeleteTagTitle => 'Elimina tag';
 
   @override
-  String get setDeleteWalletTitle => 'Elimina portafoglio';
+  String get setDeleteWalletTitle => 'Elimina conto';
 
   @override
   String setDeleteConfirmBody(String name) {
@@ -1358,7 +1358,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String setDeleteWalletBody(String name) {
-    return 'Eliminare \'$name\'? Le transazioni non verranno eliminate ma potrebbero restare senza portafoglio.';
+    return 'Eliminare \'$name\'? I movimenti non verranno eliminati ma potrebbero restare senza conto.';
   }
 
   @override
@@ -1443,13 +1443,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setUpdateTag => 'Aggiorna tag';
 
   @override
-  String get setNewWallet => 'Nuovo portafoglio';
+  String get setNewWallet => 'Nuovo conto';
 
   @override
-  String get setEditWallet => 'Modifica portafoglio';
+  String get setEditWallet => 'Modifica conto';
 
   @override
-  String get setWalletNameHint => 'Nome portafoglio (es. PayPal, Banca)';
+  String get setWalletNameHint => 'Nome conto (es. PayPal, Banca)';
 
   @override
   String get setInitialAmount => 'Importo iniziale';
@@ -1458,16 +1458,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setStartingDate => 'Data di inizio';
 
   @override
-  String get setAllTransactions => 'Tutte le transazioni';
+  String get setAllTransactions => 'Tutti i movimenti';
 
   @override
   String get setSetAsDefault => 'Imposta come predefinito';
 
   @override
-  String get setCreateWallet => 'Crea portafoglio';
+  String get setCreateWallet => 'Crea conto';
 
   @override
-  String get setUpdateWallet => 'Aggiorna portafoglio';
+  String get setUpdateWallet => 'Aggiorna conto';
 
   @override
   String setWalletSince(String date) {
@@ -1545,7 +1545,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get setPushEverythingSubtitle =>
-      'Carica tutti i dati locali (categorie, tag, portafogli, transazioni, budget) sul server';
+      'Carica tutti i dati locali (categorie, tag, conti, movimenti, budget) sul server';
 
   @override
   String get setPullEverything => 'Scarica tutto';
@@ -1692,8 +1692,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count nuove transazioni da rivedere',
-      one: '1 nuova transazione da rivedere',
+      other: '$count nuovi movimenti da rivedere',
+      one: '1 nuovo movimento da rivedere',
     );
     return '$_temp0';
   }
@@ -1710,7 +1710,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get setNoNewTransactions => 'Nessuna nuova transazione';
+  String get setNoNewTransactions => 'Nessun nuovo movimento';
 
   @override
   String setEmailSyncFailed(String error) {
@@ -1814,7 +1814,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get setNoTransactionsInFile => 'Nessuna transazione trovata nel file';
+  String get setNoTransactionsInFile => 'Nessun movimento trovato nel file';
 
   @override
   String get setReview => 'Rivedi';
@@ -1906,11 +1906,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get statsTrend12Months => 'Tendenza a 12 mesi';
 
   @override
-  String get statsTransactions => 'Transazioni';
+  String get statsTransactions => 'Movimenti';
 
   @override
   String statsNoTransactionsIn(String label) {
-    return 'Nessuna transazione in $label.';
+    return 'Nessun movimento in $label.';
   }
 
   @override
@@ -1996,7 +1996,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txAllTime => 'Sempre';
 
   @override
-  String get txAllWallets => 'Tutti i portafogli';
+  String get txAllWallets => 'Tutti i conti';
 
   @override
   String get txAlreadyInAccount => 'Già nel conto';
@@ -2008,7 +2008,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txApprove => 'Approva';
 
   @override
-  String get txBetweenYourWallets => 'Giro tra i tuoi portafogli';
+  String get txBetweenYourWallets => 'Giroconto tra i tuoi conti';
 
   @override
   String get txCategories => 'Categorie';
@@ -2034,13 +2034,13 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get txDeleteTransactionsTitle => 'Eliminare le transazioni?';
+  String get txDeleteTransactionsTitle => 'Eliminare i movimenti?';
 
   @override
   String get txDetails => 'Dettagli';
 
   @override
-  String get txDestinationWallet => 'Portafoglio di destinazione';
+  String get txDestinationWallet => 'Conto di destinazione';
 
   @override
   String get txEditExpense => 'Modifica spesa';
@@ -2049,7 +2049,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txEditIncome => 'Modifica entrata';
 
   @override
-  String get txEditTransfer => 'Modifica trasferimento';
+  String get txEditTransfer => 'Modifica giroconto';
 
   @override
   String get txEmail => 'Email';
@@ -2090,7 +2090,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txFastCategorization => 'Categorizzazione rapida';
 
   @override
-  String get txFilterByWallet => 'Filtra per portafoglio';
+  String get txFilterByWallet => 'Filtra per conto';
 
   @override
   String get txFilters => 'Filtri';
@@ -2252,7 +2252,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txNewIncome => 'Nuova entrata';
 
   @override
-  String get txNewTransfer => 'Nuovo trasferimento';
+  String get txNewTransfer => 'Nuovo giroconto';
 
   @override
   String get txNoActivity => 'Nessuna attività';
@@ -2271,13 +2271,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Prova un\'altra parola, o allarga filtri e periodo';
 
   @override
-  String get txNoTransactionsPeriod => 'Nessuna transazione in questo periodo';
+  String get txNoTransactionsPeriod => 'Nessun movimento in questo periodo';
 
   @override
-  String get txNoTransactionsToReview => 'Nessuna transazione da rivedere';
+  String get txNoTransactionsToReview => 'Nessun movimento da rivedere';
 
   @override
-  String get txNoWalletSelected => 'Nessun portafoglio selezionato';
+  String get txNoWalletSelected => 'Nessun conto selezionato';
 
   @override
   String get txNotARate => 'Non è una rata';
@@ -2293,7 +2293,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get txNowLooksDuplicate =>
-      'Sembra un doppione di una transazione già registrata — controlla';
+      'Sembra un doppione di un movimento già registrato — controlla';
 
   @override
   String txOcrError(String error) {
@@ -2308,10 +2308,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get txPleaseSelectOtherWallet =>
-      'Seleziona un portafoglio di destinazione diverso';
+      'Seleziona un conto di destinazione diverso';
 
   @override
-  String get txPleaseSelectWallet => 'Seleziona un portafoglio';
+  String get txPleaseSelectWallet => 'Seleziona un conto';
 
   @override
   String get txReceiptScanned => 'Ricevuta scansionata';
@@ -2324,8 +2324,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count transazioni da rivedere',
-      one: '1 transazione da rivedere',
+      other: '$count movimenti da rivedere',
+      one: '1 movimento da rivedere',
     );
     return '$_temp0';
   }
@@ -2349,7 +2349,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txSelectFromAccount => 'Seleziona conto di origine';
 
   @override
-  String get txSelectFromWallet => 'Seleziona portafoglio di origine';
+  String get txSelectFromWallet => 'Seleziona conto di origine';
 
   @override
   String get txSelectSource => 'Seleziona origine';
@@ -2358,10 +2358,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txSelectToAccount => 'Seleziona conto di destinazione';
 
   @override
-  String get txSelectToWallet => 'Seleziona portafoglio di destinazione';
+  String get txSelectToWallet => 'Seleziona conto di destinazione';
 
   @override
-  String get txSelectWallet => 'Seleziona portafoglio';
+  String get txSelectWallet => 'Seleziona conto';
 
   @override
   String get txSearch => 'Cerca';
@@ -2402,22 +2402,22 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txSepaUndecided => 'Bonifico SEPA — da decidere';
 
   @override
-  String get txSourceWallet => 'Portafoglio di origine';
+  String get txSourceWallet => 'Conto di origine';
 
   @override
-  String get txSwipeNext => 'Scorri per la transazione successiva';
+  String get txSwipeNext => 'Scorri per il movimento successivo';
 
   @override
   String get txTo => 'A';
 
   @override
-  String get txTransferDetails => 'Dettagli trasferimento';
+  String get txTransferDetails => 'Dettagli giroconto';
 
   @override
-  String get txTransactionAdded => 'Transazione aggiunta';
+  String get txTransactionAdded => 'Movimento aggiunto';
 
   @override
-  String get txTransactionUpdated => 'Transazione aggiornata';
+  String get txTransactionUpdated => 'Movimento aggiornato';
 
   @override
   String txUnrecognizedCount(int count) {

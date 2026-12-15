@@ -54,7 +54,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonCategory => 'Category';
 
   @override
-  String get commonWallet => 'Wallet';
+  String get commonWallet => 'Account';
 
   @override
   String get commonTags => 'Tags';
@@ -225,7 +225,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authNavDashboard => 'Dashboard';
 
   @override
-  String get authNavHistory => 'History';
+  String get authNavHistory => 'Transactions';
 
   @override
   String get authNavStats => 'Stats';
@@ -271,13 +271,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashTrend30d => '30d';
 
   @override
-  String get dashWalletsLabel => 'Wallets';
+  String get dashWalletsLabel => 'Accounts';
 
   @override
-  String get dashWalletsLoadError => 'Couldn\'t load wallets';
+  String get dashWalletsLoadError => 'Couldn\'t load accounts';
 
   @override
-  String get dashNoWallets => 'No wallets yet';
+  String get dashNoWallets => 'No accounts yet';
 
   @override
   String dashWalletsMore(int count) {
@@ -551,7 +551,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get instCategoryOptional => 'Category (optional)';
 
   @override
-  String get instWalletOptional => 'Wallet (optional)';
+  String get instWalletOptional => 'Account (optional)';
 
   @override
   String get instUpdatePlan => 'Update plan';
@@ -1065,7 +1065,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get importSelectWalletError => 'Please select a wallet';
+  String get importSelectWalletError => 'Please select an account';
 
   @override
   String importSuccess(int count) {
@@ -1084,13 +1084,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get importSelectWalletTitle => 'Select Wallet';
+  String get importSelectWalletTitle => 'Select Account';
 
   @override
   String get importPreviewTitle => 'Import Preview';
 
   @override
-  String get importToWallet => 'Import to Wallet';
+  String get importToWallet => 'Import to Account';
 
   @override
   String importFound(int count) {
@@ -1131,10 +1131,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiNoCategories => 'No categories found';
 
   @override
-  String get uiSelectWallet => 'Select Wallet';
+  String get uiSelectWallet => 'Select Account';
 
   @override
-  String get uiAllWallets => 'All Wallets';
+  String get uiAllWallets => 'All Accounts';
 
   @override
   String get notifBackupDone => 'Auto-backup completed successfully.';
@@ -1272,7 +1272,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setTags => 'Tags';
 
   @override
-  String get setWallets => 'Wallets';
+  String get setWallets => 'Accounts';
 
   @override
   String get setNoCategories => 'No categories yet';
@@ -1284,7 +1284,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setNoTags => 'No tags yet';
 
   @override
-  String get setNoWallets => 'No wallets yet';
+  String get setNoWallets => 'No accounts yet';
 
   @override
   String get setExpenses => 'Expenses';
@@ -1528,7 +1528,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setPushEverythingSubtitle =>
-      'Upload all local data (categories, tags, wallets, transactions, budgets) to the server';
+      'Upload all local data (categories, tags, accounts, transactions, budgets) to the server';
 
   @override
   String get setPullEverything => 'Pull everything';
@@ -1972,7 +1972,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txAllTime => 'All Time';
 
   @override
-  String get txAllWallets => 'All Wallets';
+  String get txAllWallets => 'All Accounts';
 
   @override
   String get txAlreadyInAccount => 'Already in the account';
@@ -1984,7 +1984,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txApprove => 'Approve';
 
   @override
-  String get txBetweenYourWallets => 'Between your wallets';
+  String get txBetweenYourWallets => 'Between your accounts';
 
   @override
   String get txCategories => 'Categories';
@@ -2016,7 +2016,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txDetails => 'Details';
 
   @override
-  String get txDestinationWallet => 'Destination wallet';
+  String get txDestinationWallet => 'Destination account';
 
   @override
   String get txEditExpense => 'Edit expense';
@@ -2066,7 +2066,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txFastCategorization => 'Fast Categorization';
 
   @override
-  String get txFilterByWallet => 'Filter by Wallet';
+  String get txFilterByWallet => 'Filter by Account';
 
   @override
   String get txFilters => 'Filters';
@@ -2216,10 +2216,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txLedger => 'Ledger';
 
   @override
-  String get txMovements => 'Movements';
+  String get txMovements => 'Transactions';
 
   @override
-  String get txMovementUndecided => 'Movement — to decide';
+  String get txMovementUndecided => 'Transaction — to decide';
 
   @override
   String get txNewExpense => 'New expense';
@@ -2253,7 +2253,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txNoTransactionsToReview => 'No transactions to review';
 
   @override
-  String get txNoWalletSelected => 'No wallet selected';
+  String get txNoWalletSelected => 'No account selected';
 
   @override
   String get txNotARate => 'Not a rate';
@@ -2284,10 +2284,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get txPleaseSelectOtherWallet =>
-      'Please select a different destination wallet';
+      'Please select a different destination account';
 
   @override
-  String get txPleaseSelectWallet => 'Please select a wallet';
+  String get txPleaseSelectWallet => 'Please select an account';
 
   @override
   String get txReceiptScanned => 'Receipt scanned';
@@ -2325,7 +2325,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txSelectFromAccount => 'Select From Account';
 
   @override
-  String get txSelectFromWallet => 'Select From Wallet';
+  String get txSelectFromWallet => 'Select From Account';
 
   @override
   String get txSelectSource => 'Select source';
@@ -2334,10 +2334,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txSelectToAccount => 'Select To Account';
 
   @override
-  String get txSelectToWallet => 'Select To Wallet';
+  String get txSelectToWallet => 'Select To Account';
 
   @override
-  String get txSelectWallet => 'Select wallet';
+  String get txSelectWallet => 'Select account';
 
   @override
   String get txSearch => 'Search';
@@ -2378,7 +2378,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txSepaUndecided => 'SEPA transfer — to decide';
 
   @override
-  String get txSourceWallet => 'Source wallet';
+  String get txSourceWallet => 'Source account';
 
   @override
   String get txSwipeNext => 'Swipe for next transaction';

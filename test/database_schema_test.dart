@@ -643,7 +643,7 @@ void main() {
     addTearDown(db.close);
     final service = FinanceService(db, 'user-a');
 
-    final accounts = await service.getAccounts(); // seeds Main Wallet
+    final accounts = await service.getAccounts(); // seeds the main account
     final walletId = accounts.single.id;
 
     final balances = <double>[];
