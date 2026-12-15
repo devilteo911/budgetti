@@ -48,7 +48,7 @@ void main() {
     expect(it.authServerHasData(2),
         'Il server ha già dati per questo account (2 movimenti).');
     expect(en.authServerHasData(1),
-        'The server already has data for this account (1 transaction).');
+        'The server already has data for this user (1 transaction).');
     expect(en.authUseServerDataSubtitle(2),
         'Download everything to this device (2 transactions)');
     expect(it.authUploadDeviceDataSubtitle(1),

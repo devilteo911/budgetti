@@ -120,7 +120,7 @@ sync's own imports and deletes (or a sync would start a sync) and for the draft 
 which follows up once after its DB transaction commits. The PocketBase sync, the backup
 restore and the background isolate are **not** callers: they write elsewhere, or build
 the service without the two collaborators. The write also refuses a transfer into its
-own wallet; the screens say it first (`txPleaseSelectOtherWallet`). A list that is a
+own account; the screens say it first (`txPleaseSelectOtherWallet`). A list that is a
 live query (`accountsProvider`, `transactionsProvider`, the budgets) is **not** refreshed
 by hand after a write. Approving a draft goes through `PendingTransactionService.tryApprove`,
 which answers what it still needs or how it ended (`ApprovalStatus`; `booked` is the only
@@ -507,6 +507,10 @@ while the amount is an estimate and plain once it is the accountant's. A tap ope
   (`ponytail:` note in `syncPivaReminders`); the estimates move with `now`, so the
   estimate reminders are rewritten as months pass.
 
+### Vocabulary
+
+User-facing words follow `GLOSSARY.md`: *conto* / Account, *movimento* / Transaction, *giroconto* / Transfer, and the list is *Movimenti* / Transactions. The ARB **keys kept their old names** (`commonWallet` says "Conto"/"Account", `txMovements` and `authNavHistory` say "Movimenti"/"Transactions", `txBetweenYourWallets` a giroconto): renaming ~60 keys across the screens would be churn for no reader; the value is the truth. `test/vocabulary_test.dart` scans both ARB files for the avoided words ("partita di giro" is a tax term and stays). A bank's *bonifico* is "bank transfer" in English, so it never collides with Transfer. Dart identifiers (`wallet`, `Account`) and the seed's `Main Account` name are not user-visible vocabulary; an install that started before #64 keeps "Main Wallet" in its own data.
+
 ### Transaction types
 
 Three types: income, expense, and transfer (moves money between accounts via `toAccountId`). Expenses are stored as negative amounts. An expense can be shared (`othersShare`) and an income can be the reimbursement of one (`reimbursesId`): see "Shared expenses".
@@ -525,7 +529,7 @@ payment from the PayPal balance has no other witness, which is why outgoing push
 are captured at all. Noise (codes, promos) never reaches the inbox (it leaves only
 an `ignored` dedup row, invisible), and an unknown wording with an amount surfaces
 as an unreadable notification with its raw text. A PayPal draft books into the
-wallet named "PayPal" (the inbox asks once and remembers it); the owner links a
+account named "PayPal" (the inbox asks once and remembers it); the owner links a
 credit to the shared expense afterwards.
 
 **Foreign currency.** A push in USD/GBP (any source) keeps its original figure in

@@ -43,7 +43,7 @@ void main() {
 
     final accounts = await FinanceService(db, 'user-a').getAccounts();
 
-    expect(accounts.single.name.toLowerCase(), isNot(contains('wallet')));
+    expect(accounts.single.name, 'Main Account');
   });
 
   // The tag-pagination bug: the filter ran in memory *after* SQL LIMIT/OFFSET,

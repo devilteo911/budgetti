@@ -19,7 +19,7 @@ void main() {
 
     expect(en.notifEmailExpense, 'Payment to review');
     expect(en.notifEmailIncome, 'Credit to review');
-    expect(en.notifEmailReview, 'Transfer to review');
+    expect(en.notifEmailReview, 'Bank transfer to review');
   });
 
   // A busy morning of captures should collapse into one stack in the shade, not

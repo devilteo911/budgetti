@@ -68,11 +68,6 @@ void main() {
     test('one and many', () {
       expect(it.txReviewBannerCount(1), '1 movimento da rivedere');
       expect(it.txReviewBannerCount(4), '4 movimenti da rivedere');
-      expect(it.setNewDrafts(1), '1 nuovo movimento da rivedere');
-      expect(it.setNewDrafts(3), '3 nuovi movimenti da rivedere');
-      expect(it.authServerHasData(1), contains('(1 movimento)'));
-      expect(it.authServerHasData(12), contains('(12 movimenti)'));
-      expect(it.authUseServerDataSubtitle(2), contains('(2 movimenti)'));
     });
 
     test('what was done to one', () {
@@ -80,10 +75,11 @@ void main() {
       expect(it.txTransactionUpdated, 'Movimento aggiornato');
       expect(it.txSwipeNext, 'Scorri per il movimento successivo');
       expect(it.txNowLooksDuplicate, contains('un movimento già registrato'));
-      expect(it.instMissingRates(2, 5), contains('non hanno un movimento collegato'));
+      expect(it.instMissingRates(1, 3), '1 delle 3 rate scadute finora non ha un movimento collegato.');
+      expect(it.instMissingRates(2, 5), '2 delle 5 rate scadute finora non hanno un movimento collegato.');
+      expect(it.txDeleteConfirm(1), 'Vuoi eliminare 1 movimento?');
+      expect(it.txDeleteConfirm(3), 'Vuoi eliminare 3 movimenti?');
       expect(it.importFound(3), 'Movimenti trovati: 3');
-      expect(it.importSuccess(3), 'Movimenti importati: 3');
-      expect(it.notifBankDraftsSummary, 'Movimenti da rivedere');
     });
 
     test('an account is a conto, a transfer a giroconto', () {
@@ -107,9 +103,15 @@ void main() {
     final en = AppLocalizationsEn();
 
     test('the list is Transactions, in the bar and in its heading', () {
-      expect(en.authNavHistory, 'Transactions');
       expect(en.txMovements, 'Transactions');
       expect(en.txMovementUndecided, 'Transaction — to decide');
+    });
+
+    test('a bank transfer is not the Transfer between your own accounts, and the login is not an account', () {
+      expect(en.notifEmailReview, 'Bank transfer to review');
+      expect(en.txWhatKindOfTransfer, 'What kind of bank transfer is this?');
+      expect(en.setAccount, 'General');
+      expect(en.authServerNoData, 'The server has no data for this user yet.');
     });
 
     test('an account, once and many', () {

@@ -583,7 +583,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String instMissingRates(int missing, int due) {
-    return '$missing delle $due rate scadute finora non hanno un movimento collegato.';
+    String _temp0 = intl.Intl.pluralLogic(
+      missing,
+      locale: localeName,
+      other:
+          '$missing delle $due rate scadute finora non hanno un movimento collegato.',
+      one: '1 delle $due rate scadute finora non ha un movimento collegato.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2027,8 +2034,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Vuoi eliminare $count elementi?',
-      one: 'Vuoi eliminare 1 elemento?',
+      other: 'Vuoi eliminare $count movimenti?',
+      one: 'Vuoi eliminare 1 movimento?',
     );
     return '$_temp0';
   }

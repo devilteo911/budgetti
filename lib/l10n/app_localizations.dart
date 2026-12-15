@@ -335,13 +335,13 @@ abstract class AppLocalizations {
   /// No description provided for @authServerHasData.
   ///
   /// In en, this message translates to:
-  /// **'The server already has data for this account ({count, plural, =1 {1 transaction} other {{count} transactions}}).'**
+  /// **'The server already has data for this user ({count, plural, =1 {1 transaction} other {{count} transactions}}).'**
   String authServerHasData(int count);
 
   /// No description provided for @authServerNoData.
   ///
   /// In en, this message translates to:
-  /// **'The server has no data for this account yet.'**
+  /// **'The server has no data for this user yet.'**
   String get authServerNoData;
 
   /// No description provided for @authRetrySubtitle.
@@ -1055,7 +1055,7 @@ abstract class AppLocalizations {
   /// No description provided for @instMissingRates.
   ///
   /// In en, this message translates to:
-  /// **'{missing} of the {due} rates due so far have no transaction attached.'**
+  /// **'{missing, plural, =1 {1 of the {due} rates due so far has no transaction attached.} other {{missing} of the {due} rates due so far have no transaction attached.}}'**
   String instMissingRates(int missing, int due);
 
   /// No description provided for @instUnlink.
@@ -2033,7 +2033,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifEmailReview.
   ///
   /// In en, this message translates to:
-  /// **'Transfer to review'**
+  /// **'Bank transfer to review'**
   String get notifEmailReview;
 
   /// No description provided for @notifEmailExpense.
@@ -2051,7 +2051,7 @@ abstract class AppLocalizations {
   /// No description provided for @setAccount.
   ///
   /// In en, this message translates to:
-  /// **'Account'**
+  /// **'General'**
   String get setAccount;
 
   /// No description provided for @setProfile.
@@ -3461,7 +3461,7 @@ abstract class AppLocalizations {
   /// No description provided for @txDeleteConfirm.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1 {Are you sure you want to delete 1 item?} other {Are you sure you want to delete {count} items?}}'**
+  /// **'{count, plural, =1 {Are you sure you want to delete 1 transaction?} other {Are you sure you want to delete {count} transactions?}}'**
   String txDeleteConfirm(int count);
 
   /// No description provided for @txDeleteTransactionsTitle.
@@ -4175,7 +4175,7 @@ abstract class AppLocalizations {
   /// No description provided for @txWhatKindOfTransfer.
   ///
   /// In en, this message translates to:
-  /// **'What kind of transfer is this?'**
+  /// **'What kind of bank transfer is this?'**
   String get txWhatKindOfTransfer;
 
   /// No description provided for @txYesSame.

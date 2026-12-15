@@ -139,11 +139,11 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count transactions',
       one: '1 transaction',
     );
-    return 'The server already has data for this account ($_temp0).';
+    return 'The server already has data for this user ($_temp0).';
   }
 
   @override
-  String get authServerNoData => 'The server has no data for this account yet.';
+  String get authServerNoData => 'The server has no data for this user yet.';
 
   @override
   String get authRetrySubtitle => 'Check the server connection again';
@@ -566,7 +566,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String instMissingRates(int missing, int due) {
-    return '$missing of the $due rates due so far have no transaction attached.';
+    String _temp0 = intl.Intl.pluralLogic(
+      missing,
+      locale: localeName,
+      other:
+          '$missing of the $due rates due so far have no transaction attached.',
+      one: '1 of the $due rates due so far has no transaction attached.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1186,7 +1193,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifBankDraftsSummary => 'Transactions to review';
 
   @override
-  String get notifEmailReview => 'Transfer to review';
+  String get notifEmailReview => 'Bank transfer to review';
 
   @override
   String get notifEmailExpense => 'Payment to review';
@@ -1195,7 +1202,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setSettings => 'Settings';
 
   @override
-  String get setAccount => 'Account';
+  String get setAccount => 'General';
 
   @override
   String get setProfile => 'Profile';
@@ -2003,8 +2010,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Are you sure you want to delete $count items?',
-      one: 'Are you sure you want to delete 1 item?',
+      other: 'Are you sure you want to delete $count transactions?',
+      one: 'Are you sure you want to delete 1 transaction?',
     );
     return '$_temp0';
   }
@@ -2421,7 +2428,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txUpdate => 'Update';
 
   @override
-  String get txWhatKindOfTransfer => 'What kind of transfer is this?';
+  String get txWhatKindOfTransfer => 'What kind of bank transfer is this?';
 
   @override
   String get txYesSame => 'Yes, it\'s the same';
