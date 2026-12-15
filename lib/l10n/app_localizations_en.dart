@@ -625,64 +625,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Regime forfettario: income, tax and contributions';
 
   @override
-  String get pivaEmptyKicker => 'NO PROFILE';
-
-  @override
   String get pivaEmptyHint =>
-      'Set up your flat-rate Partita IVA to see your compensi, the estimate of tax and contributions, and your deadlines.';
+      'Set up your Partita IVA to see your compensi, the estimate of tax and contributions, and your deadlines. You need the ATECO code, the year you opened and the fund.';
 
   @override
-  String get pivaProfileLabel => 'PROFILE';
+  String get pivaTileAverage => 'Average a month';
 
   @override
-  String pivaSince(String year) {
-    return 'since $year';
-  }
-
-  @override
-  String get pivaPrevYear => 'Previous year';
-
-  @override
-  String get pivaNextYear => 'Next year';
-
-  @override
-  String get pivaTileAverage => 'Monthly average';
-
-  @override
-  String pivaTileAverageSub(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'over $count months',
-      one: 'over 1 month',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get pivaTileFirstMonth => 'first month';
-
-  @override
-  String get pivaTilePayments => 'Payments counted';
-
-  @override
-  String pivaTilePaymentsSub(String amount) {
-    return 'avg $amount each';
-  }
-
-  @override
-  String get pivaNoneYet => 'none yet';
+  String get pivaTilePayments => 'Receipts';
 
   @override
   String get pivaTileBest => 'Best month';
-
-  @override
-  String pivaVsYear(String year) {
-    return 'vs $year';
-  }
-
-  @override
-  String get pivaNew => 'new';
 
   @override
   String pivaNoIncome(String year) {
@@ -699,39 +652,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pick the income categories in your profile and they show up here.';
 
   @override
-  String get pivaReconIntegrativo =>
-      'Contributo integrativo collected · to remit';
+  String get pivaReconIntegrativo => 'Contributo integrativo, to remit';
 
   @override
   String get pivaReconBank => 'Incassi at the bank';
 
   @override
-  String pivaEstimateLabel(String year) {
-    return 'ESTIMATE · TAX YEAR $year';
-  }
-
-  @override
-  String get pivaNet => 'Net';
-
-  @override
-  String get pivaPassThroughNote => 'pass-through: not income, not deductible';
-
-  @override
   String get pivaEstimateFoot =>
-      'An estimate from the income in your ledger. Your accountant\'s figures replace it, deadline by deadline.';
+      'An estimate from the income in the ledger. Your accountant\'s figures replace it.';
 
   @override
   String pivaChartSemantics(String year, String total, String prior) {
     return 'Compensi by month in $year, $total in total, against $prior';
   }
-
-  @override
-  String pivaCardNet(String amount) {
-    return 'estimated net $amount';
-  }
-
-  @override
-  String get pivaCardSetAside => 'Tax and contributions';
 
   @override
   String get pivaProfileNew => 'Set up your partita IVA';
@@ -834,11 +767,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pivaDlAdd => 'Add deadline';
 
   @override
-  String pivaDlDueByDec(int year) {
-    return 'Due by Dec $year';
-  }
-
-  @override
   String pivaDlCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -853,26 +781,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pivaDlOverdue => 'Overdue';
 
   @override
-  String pivaDlOverdueCount(int count) {
-    return '$count overdue';
-  }
-
-  @override
-  String get pivaDlNothingOverdue => 'nothing overdue';
-
-  @override
   String get pivaDlNotRecorded => 'Not recorded';
-
-  @override
-  String pivaDlNotRecordedHint(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count past deadlines',
-      one: '1 past deadline',
-    );
-    return '$_temp0 · mark paid or set the amount';
-  }
 
   @override
   String get pivaDlNext => 'Next deadline';
@@ -881,23 +790,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pivaDlNothingUpcoming => 'nothing upcoming';
 
   @override
-  String get pivaDlGroupUnrecorded => 'PAST · NOT RECORDED';
+  String get pivaDlGroupUnrecorded => 'Past, not recorded';
 
   @override
-  String get pivaDlGroupPaid => 'PAID';
-
-  @override
-  String get pivaDlChipEstimate => 'Estimate';
-
-  @override
-  String get pivaDlChipOfficial => 'Official';
-
-  @override
-  String get pivaDlChipNotRecorded => 'Not recorded';
+  String get pivaDlGroupPaid => 'Paid';
 
   @override
   String pivaDlPaidOn(String date) {
-    return 'Paid $date';
+    return 'Paid on $date';
   }
 
   @override
@@ -909,9 +809,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pivaDlMarkPaid => 'Mark paid';
-
-  @override
-  String get pivaDlUndoPaid => 'Undo';
 
   @override
   String get pivaDlEmpty =>
@@ -1030,28 +927,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String pivaDeclBannerTitle(String year) {
-    return 'Your ledger doesn\'t cover $year';
+    return 'The ledger doesn\'t cover all of $year';
   }
 
   @override
   String pivaDeclBannerStart(String date, String year, String next) {
-    return 'It starts on $date — the saldo $year and the acconti $next are estimated on what you collected in $year.';
+    return 'It starts on $date. The saldo $year and the acconti $next rest on what you collected that year.';
   }
 
   @override
   String pivaDeclBannerEmpty(String year, String next) {
-    return 'It has no transactions yet — the saldo $year and the acconti $next are estimated on what you collected in $year.';
-  }
-
-  @override
-  String get pivaDeclEnter => 'Enter it';
-
-  @override
-  String get pivaDeclFromLedger => 'Derive it from the ledger';
-
-  @override
-  String pivaDeclBannerLedger(String amount) {
-    return '$amount in the ledger';
+    return 'It has no transactions yet. The saldo $year and the acconti $next rest on what you collected that year.';
   }
 
   @override
@@ -1074,9 +960,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String pivaDeclFieldError(String year) {
     return 'Enter what you collected in $year as an amount, like 41600.';
   }
-
-  @override
-  String get pivaDeclNoMonths => 'declared · no months';
 
   @override
   String pivaDeclPrior(String year, String amount) {
@@ -1102,6 +985,163 @@ class AppLocalizationsEn extends AppLocalizations {
   String pivaDeclEstimateFoot(String year) {
     return 'Compensi $year from the figure you declared. Your accountant\'s figures replace the estimate, deadline by deadline.';
   }
+
+  @override
+  String get pivaTabEstimate => 'Estimate';
+
+  @override
+  String pivaNextLine(String date, String when) {
+    return '$date, $when.';
+  }
+
+  @override
+  String pivaWhen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'in $count days',
+      one: 'tomorrow',
+      zero: 'today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pivaRulerToday => 'today';
+
+  @override
+  String pivaTileBy(String month) {
+    return 'By $month';
+  }
+
+  @override
+  String get pivaDlNone => 'none';
+
+  @override
+  String pivaDlPastCount(int count) {
+    return '$count past';
+  }
+
+  @override
+  String pivaThenIn(String year) {
+    return 'Then, in $year';
+  }
+
+  @override
+  String pivaItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pivaKindEstimate => 'estimate';
+
+  @override
+  String get pivaKindOfficial => 'official';
+
+  @override
+  String get pivaAllDeadlines => 'All deadlines';
+
+  @override
+  String get pivaDlGroupDue => 'To pay';
+
+  @override
+  String get pivaDlPassThrough => 'pass-through';
+
+  @override
+  String get pivaDlMarkedPaid => 'Marked as paid.';
+
+  @override
+  String pivaPctUp(int percent, String year, String article, String same) {
+    String _temp0 = intl.Intl.selectLogic(same, {
+      'yes': ', at the same date',
+      'other': '',
+    });
+    return '$percent% more than $year$_temp0.';
+  }
+
+  @override
+  String pivaPctDown(int percent, String year, String article, String same) {
+    String _temp0 = intl.Intl.selectLogic(same, {
+      'yes': ', at the same date',
+      'other': '',
+    });
+    return '$percent% less than $year$_temp0.';
+  }
+
+  @override
+  String pivaPctFlat(String year, String same) {
+    String _temp0 = intl.Intl.selectLogic(same, {
+      'yes': ', at the same date',
+      'other': '',
+    });
+    return 'The same as $year$_temp0.';
+  }
+
+  @override
+  String pivaPctNew(String year) {
+    return 'New: nothing was collected in $year.';
+  }
+
+  @override
+  String get pivaLimitTitle => 'Flat-rate limit';
+
+  @override
+  String pivaLimitLeft(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String pivaLimitOver(String amount) {
+    return '$amount over the limit';
+  }
+
+  @override
+  String pivaLimitNote(String limit, String exit) {
+    return 'Over $limit you leave the regime the year after, over $exit at once.';
+  }
+
+  @override
+  String pivaNetEstimated(String year) {
+    return 'Estimated net $year';
+  }
+
+  @override
+  String pivaNetProvisional(String year) {
+    return 'Estimated net $year, provisional';
+  }
+
+  @override
+  String pivaKeepPct(int percent, String article) {
+    return '$percent% of your compensi stays with you.';
+  }
+
+  @override
+  String get pivaStay => 'You keep';
+
+  @override
+  String get pivaStepTitle => 'The tax, step by step';
+
+  @override
+  String get pivaDeclBannerLabel => 'Missing a figure';
+
+  @override
+  String pivaDeclWrite(String year) {
+    return 'Write what you collected in $year';
+  }
+
+  @override
+  String pivaDeclUseLedger(String amount) {
+    return 'Use the ledger, $amount';
+  }
+
+  @override
+  String get pivaEmptyTitle => 'Are you in the flat-rate regime?';
 
   @override
   String get importSelectWalletError => 'Please select an account';

@@ -13,6 +13,8 @@ import 'package:budgetti/features/transactions/to_receive_screen.dart';
 import 'package:budgetti/features/stats/stats_screen.dart';
 import 'package:budgetti/features/budget/budget_screen.dart';
 import 'package:budgetti/features/installments/installments_screen.dart';
+import 'package:budgetti/features/piva/piva_deadlines_screen.dart';
+import 'package:budgetti/features/piva/piva_deadlines_tab.dart' show pivaAllDeadlinesPath;
 import 'package:budgetti/features/piva/piva_screen.dart';
 import 'package:budgetti/features/settings/settings_screen.dart';
 import 'package:budgetti/features/settings/appearance_screen.dart';
@@ -40,12 +42,15 @@ void openReviewInbox(GoRouter router) {
 }
 
 /// Opens the Partita IVA screen on its deadlines from a reminder's tap. Already
-/// on `/piva` it is replaced rather than stacked — and rebuilt, so it scrolls to
-/// the deadlines again even if the user had moved away from them. `matchedLocation`
-/// is the path without the query, so `/piva?section=deadlines` still matches.
+/// on `/piva` it is replaced rather than stacked — and rebuilt, so it is back on
+/// *Scadenze* even if the user had moved to another tab. `matchedLocation` is the
+/// path without the query, so `/piva?section=deadlines` still matches.
 void openPivaDeadlines(GoRouter router) {
   final top = router.routerDelegate.currentConfiguration.matches.lastOrNull;
-  if (top?.matchedLocation == '/piva') {
+  // *Tutte le scadenze* is replaced too: the tap says "the deadlines", and the
+  // Scadenze tab is where they are
+  if (top?.matchedLocation == '/piva' ||
+      top?.matchedLocation == '/piva/deadlines') {
     router.pushReplacement(pivaDeadlinesLocation);
   } else {
     router.push(pivaDeadlinesLocation);
@@ -89,9 +94,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/piva',
-        builder: (context, state) => PivaScreen(
-          openDeadlines: state.uri.queryParameters['section'] == 'deadlines',
-        ),
+        // `?section=deadlines` (a reminder's tap) names where it goes: the screen
+        // opens on *Scadenze* anyway
+        builder: (context, state) => const PivaScreen(),
+      ),
+      // *Tutte le scadenze*, opened from the Scadenze tab: a screen of its own
+      // over the bar, like the page it comes from.
+      GoRoute(
+        path: pivaAllDeadlinesPath,
+        builder: (context, state) => const PivaDeadlinesScreen(),
       ),
       GoRoute(
         path: reviewInboxPath,

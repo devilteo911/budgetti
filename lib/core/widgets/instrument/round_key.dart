@@ -18,7 +18,8 @@ enum RoundKeyTone {
 
 /// A round key. 44 in a screen's controls, 36 in a bar's, 48 for the add key; the
 /// touch area is always at least 48. [lamp] lights the dot at its corner; no
-/// [onPressed] is a key that is off.
+/// [onPressed] is a key that is off. [onSheet] is a light key laid on the white
+/// sheet, not on the body: one step in from the sheet, as the sheet's tiles.
 class RoundKey extends StatelessWidget {
   const RoundKey({
     super.key,
@@ -28,6 +29,7 @@ class RoundKey extends StatelessWidget {
     this.lamp = false,
     this.size = 44,
     this.tone = RoundKeyTone.dark,
+    this.onSheet = false,
   });
 
   /// What the face of the key is called in tests.
@@ -41,6 +43,7 @@ class RoundKey extends StatelessWidget {
   final bool lamp;
   final double size;
   final RoundKeyTone tone;
+  final bool onSheet;
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +85,7 @@ class RoundKey extends StatelessWidget {
                           ),
                           RoundKeyTone.light => BoxDecoration(
                             shape: BoxShape.circle,
-                            color: t.tile,
+                            color: onSheet ? t.sheetTile : t.tile,
                           ),
                           RoundKeyTone.amber => BoxDecoration(
                             shape: BoxShape.circle,

@@ -290,33 +290,17 @@
   },
   "pivaTitle": "Partita IVA",
   "pivaSettingsSubtitle": "Regime forfettario: income, tax and contributions",
-  "pivaEmptyKicker": "NO PROFILE",
-  "pivaEmptyHint": "Set up your flat-rate Partita IVA to see your compensi, the estimate of tax and contributions, and your deadlines.",
-  "pivaProfileLabel": "PROFILE",
-  "pivaSince": "since {year}",
-  "pivaPrevYear": "Previous year",
-  "pivaNextYear": "Next year",
-  "pivaTileAverage": "Monthly average",
-  "pivaTileAverageSub": "{count, plural, =1 {over 1 month} other {over {count} months}}",
-  "pivaTileFirstMonth": "first month",
-  "pivaTilePayments": "Payments counted",
-  "pivaTilePaymentsSub": "avg {amount} each",
-  "pivaNoneYet": "none yet",
+  "pivaEmptyHint": "Set up your Partita IVA to see your compensi, the estimate of tax and contributions, and your deadlines. You need the ATECO code, the year you opened and the fund.",
+  "pivaTileAverage": "Average a month",
+  "pivaTilePayments": "Receipts",
   "pivaTileBest": "Best month",
-  "pivaVsYear": "vs {year}",
-  "pivaNew": "new",
   "pivaNoIncome": "No incassi in {year} yet.",
   "pivaNoIncomeHint": "Income filed under {categories} shows up here.",
   "pivaNoIncomeNoCategories": "Pick the income categories in your profile and they show up here.",
-  "pivaReconIntegrativo": "Contributo integrativo collected · to remit",
+  "pivaReconIntegrativo": "Contributo integrativo, to remit",
   "pivaReconBank": "Incassi at the bank",
-  "pivaEstimateLabel": "ESTIMATE · TAX YEAR {year}",
-  "pivaNet": "Net",
-  "pivaPassThroughNote": "pass-through: not income, not deductible",
-  "pivaEstimateFoot": "An estimate from the income in your ledger. Your accountant's figures replace it, deadline by deadline.",
+  "pivaEstimateFoot": "An estimate from the income in the ledger. Your accountant's figures replace it.",
   "pivaChartSemantics": "Compensi by month in {year}, {total} in total, against {prior}",
-  "pivaCardNet": "estimated net {amount}",
-  "pivaCardSetAside": "Tax and contributions",
   "pivaProfileNew": "Set up your partita IVA",
   "pivaProfileEdit": "Edit profile",
   "pivaProfileAtecoLabel": "ATECO code",
@@ -345,25 +329,17 @@
   "pivaProfileErrCategories": "Pick at least one income category.",
   "pivaDlTitle": "Deadlines",
   "pivaDlAdd": "Add deadline",
-  "pivaDlDueByDec": "Due by Dec {year}",
   "pivaDlCount": "{count, plural, =1 {1 deadline} other {{count} deadlines}}",
   "pivaDlOverdue": "Overdue",
-  "pivaDlOverdueCount": "{count} overdue",
-  "pivaDlNothingOverdue": "nothing overdue",
   "pivaDlNotRecorded": "Not recorded",
-  "pivaDlNotRecordedHint": "{count, plural, =1 {1 past deadline} other {{count} past deadlines}} · mark paid or set the amount",
   "pivaDlNext": "Next deadline",
   "pivaDlNothingUpcoming": "nothing upcoming",
-  "pivaDlGroupUnrecorded": "PAST · NOT RECORDED",
-  "pivaDlGroupPaid": "PAID",
-  "pivaDlChipEstimate": "Estimate",
-  "pivaDlChipOfficial": "Official",
-  "pivaDlChipNotRecorded": "Not recorded",
-  "pivaDlPaidOn": "Paid {date}",
+  "pivaDlGroupUnrecorded": "Past, not recorded",
+  "pivaDlGroupPaid": "Paid",
+  "pivaDlPaidOn": "Paid on {date}",
   "pivaDlNoDate": "No date",
   "pivaDlTypePassThrough": "Integrativo · pass-through, not deductible",
   "pivaDlMarkPaid": "Mark paid",
-  "pivaDlUndoPaid": "Undo",
   "pivaDlEmpty": "No deadlines yet. They appear once your ledger has income in the categories of your profile.",
   "pivaDlNew": "NEW DEADLINE",
   "pivaDlEdit": "EDIT DEADLINE",
@@ -397,23 +373,207 @@
   "pivaRemNoProfile": "Set up the Partita IVA profile first",
   "pivaRemMasterOff": "Turn on push notifications first",
   "pivaRemBlocked": "Notifications are blocked by the system",
-  "pivaDeclBannerTitle": "Your ledger doesn't cover {year}",
-  "pivaDeclBannerStart": "It starts on {date} — the saldo {year} and the acconti {next} are estimated on what you collected in {year}.",
-  "pivaDeclBannerEmpty": "It has no transactions yet — the saldo {year} and the acconti {next} are estimated on what you collected in {year}.",
-  "pivaDeclEnter": "Enter it",
-  "pivaDeclFromLedger": "Derive it from the ledger",
-  "pivaDeclBannerLedger": "{amount} in the ledger",
+  "pivaDeclBannerTitle": "The ledger doesn't cover all of {year}",
+  "pivaDeclBannerStart": "It starts on {date}. The saldo {year} and the acconti {next} rest on what you collected that year.",
+  "pivaDeclBannerEmpty": "It has no transactions yet. The saldo {year} and the acconti {next} rest on what you collected that year.",
   "pivaDeclared": "declared",
   "pivaDeclFieldLabel": "Collected in {year} (€)",
   "pivaDeclFieldNote": "Gross, as banked. Empty: read from the ledger.",
   "pivaDeclFieldNoteCassa": "Gross, as banked, contributo integrativo included. Empty: read from the ledger.",
   "pivaDeclFieldError": "Enter what you collected in {year} as an amount, like 41600.",
-  "pivaDeclNoMonths": "declared · no months",
   "pivaDeclPrior": "{year} declared: {amount}",
   "pivaDeclChartNote": "{year} was declared as one yearly figure — {gross} collected, {total} compensi. There are no months to draw.",
   "pivaDeclChartPriorNote": "{year}: declared as a yearly total, no months to compare",
   "pivaDeclChartSemantics": "Compensi by month in {year}, {total} in total",
   "pivaDeclEstimateFoot": "Compensi {year} from the figure you declared. Your accountant's figures replace the estimate, deadline by deadline.",
+  "pivaTabEstimate": "Estimate",
+  "pivaNextLine": "{date}, {when}.",
+  "@pivaNextLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaWhen": "{count, plural, =0{today} =1{tomorrow} other{in {count} days}}",
+  "@pivaWhen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pivaRulerToday": "today",
+  "pivaTileBy": "By {month}",
+  "@pivaTileBy": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaDlNone": "none",
+  "pivaDlPastCount": "{count} past",
+  "@pivaDlPastCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pivaThenIn": "Then, in {year}",
+  "@pivaThenIn": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaItems": "{count, plural, =1{1 item} other{{count} items}}",
+  "@pivaItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pivaKindEstimate": "estimate",
+  "pivaKindOfficial": "official",
+  "pivaAllDeadlines": "All deadlines",
+  "pivaDlGroupDue": "To pay",
+  "pivaDlPassThrough": "pass-through",
+  "pivaDlMarkedPaid": "Marked as paid.",
+  "pivaPctUp": "{percent}% more than {year}{same, select, yes{, at the same date} other{}}.",
+  "@pivaPctUp": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "year": {
+        "type": "String"
+      },
+      "article": {
+        "type": "String"
+      },
+      "same": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaPctDown": "{percent}% less than {year}{same, select, yes{, at the same date} other{}}.",
+  "@pivaPctDown": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "year": {
+        "type": "String"
+      },
+      "article": {
+        "type": "String"
+      },
+      "same": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaPctFlat": "The same as {year}{same, select, yes{, at the same date} other{}}.",
+  "@pivaPctFlat": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "same": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaPctNew": "New: nothing was collected in {year}.",
+  "@pivaPctNew": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaLimitTitle": "Flat-rate limit",
+  "pivaLimitLeft": "{amount} left",
+  "@pivaLimitLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaLimitOver": "{amount} over the limit",
+  "@pivaLimitOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaLimitNote": "Over {limit} you leave the regime the year after, over {exit} at once.",
+  "@pivaLimitNote": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      },
+      "exit": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaNetEstimated": "Estimated net {year}",
+  "@pivaNetEstimated": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaNetProvisional": "Estimated net {year}, provisional",
+  "@pivaNetProvisional": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaKeepPct": "{percent}% of your compensi stays with you.",
+  "@pivaKeepPct": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "article": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaStay": "You keep",
+  "pivaStepTitle": "The tax, step by step",
+  "pivaDeclBannerLabel": "Missing a figure",
+  "pivaDeclWrite": "Write what you collected in {year}",
+  "@pivaDeclWrite": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaDeclUseLedger": "Use the ledger, {amount}",
+  "@pivaDeclUseLedger": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaEmptyTitle": "Are you in the flat-rate regime?",
   "importSelectWalletError": "Please select an account",
   "importSuccess": "{count, plural, =1 {Successfully imported 1 transaction} other {Successfully imported {count} transactions}}",
   "importError": "Error importing: {error}",
@@ -920,34 +1080,6 @@
       }
     }
   },
-  "@pivaSince": {
-    "placeholders": {
-      "year": {
-        "type": "String"
-      }
-    }
-  },
-  "@pivaTileAverageSub": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@pivaTilePaymentsSub": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "@pivaVsYear": {
-    "placeholders": {
-      "year": {
-        "type": "String"
-      }
-    }
-  },
   "@pivaNoIncome": {
     "placeholders": {
       "year": {
@@ -962,13 +1094,6 @@
       }
     }
   },
-  "@pivaEstimateLabel": {
-    "placeholders": {
-      "year": {
-        "type": "String"
-      }
-    }
-  },
   "@pivaChartSemantics": {
     "placeholders": {
       "year": {
@@ -978,13 +1103,6 @@
         "type": "String"
       },
       "prior": {
-        "type": "String"
-      }
-    }
-  },
-  "@pivaCardNet": {
-    "placeholders": {
-      "amount": {
         "type": "String"
       }
     }
@@ -1003,28 +1121,7 @@
       }
     }
   },
-  "@pivaDlDueByDec": {
-    "placeholders": {
-      "year": {
-        "type": "int"
-      }
-    }
-  },
   "@pivaDlCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@pivaDlOverdueCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@pivaDlNotRecordedHint": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -1125,13 +1222,6 @@
         "type": "String"
       },
       "next": {
-        "type": "String"
-      }
-    }
-  },
-  "@pivaDeclBannerLedger": {
-    "placeholders": {
-      "amount": {
         "type": "String"
       }
     }

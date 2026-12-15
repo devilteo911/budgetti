@@ -50,6 +50,8 @@ class StatsReading extends StatelessWidget {
     this.title,
     this.footer,
     this.figureSize = 46,
+    this.fraction,
+    this.muted = false,
   });
 
   /// What a test finds the figure by.
@@ -66,6 +68,12 @@ class StatsReading extends StatelessWidget {
   /// The figure's size: the month's sheet reads at 46, a category's at 54.
   final double figureSize;
 
+  /// The cents, small after the whole part (",26"): a figure to the cent.
+  final String? fraction;
+
+  /// A figure that is only provisional: drawn in the soft grey, not the ink.
+  final bool muted;
+
   @override
   Widget build(BuildContext context) {
     final t = StrumentoTokens.of(context);
@@ -75,7 +83,11 @@ class StatsReading extends StatelessWidget {
       fontSize: figureSize,
       letterSpacing: -0.05 * figureSize,
       height: 1,
-      color: figure == null ? t.soft.withValues(alpha: 0.35) : t.ink,
+      color: figure == null
+          ? t.soft.withValues(alpha: 0.35)
+          : muted
+          ? t.soft
+          : t.ink,
     );
     final unit = StrumentoText.name.copyWith(
       color: t.soft,
@@ -102,6 +114,8 @@ class StatsReading extends StatelessWidget {
                   if (figure != null && sign.isNotEmpty) TextSpan(text: sign),
                   if (before) TextSpan(text: symbol, style: unit),
                   TextSpan(text: figure ?? '––,––'),
+                  if (figure != null && fraction != null)
+                    TextSpan(text: fraction, style: unit),
                   if (!before) TextSpan(text: '\u00A0$symbol', style: unit),
                 ],
               ),

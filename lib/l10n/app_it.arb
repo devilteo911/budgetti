@@ -290,33 +290,17 @@
   },
   "pivaTitle": "Partita IVA",
   "pivaSettingsSubtitle": "Regime forfettario: compensi, imposta e contributi",
-  "pivaEmptyKicker": "NESSUN PROFILO",
-  "pivaEmptyHint": "Imposta la tua partita IVA forfettaria per vedere compensi, stima di imposta e contributi, e scadenze.",
-  "pivaProfileLabel": "PROFILO",
-  "pivaSince": "dal {year}",
-  "pivaPrevYear": "Anno precedente",
-  "pivaNextYear": "Anno successivo",
-  "pivaTileAverage": "Media mensile",
-  "pivaTileAverageSub": "{count, plural, =1 {su 1 mese} other {su {count} mesi}}",
-  "pivaTileFirstMonth": "primo mese",
-  "pivaTilePayments": "Incassi contati",
-  "pivaTilePaymentsSub": "in media {amount} l'uno",
-  "pivaNoneYet": "ancora nessuno",
+  "pivaEmptyHint": "Imposta la partita IVA per vedere i compensi, la stima di imposta e contributi, e le scadenze. Servono il codice ATECO, l'anno di apertura e la cassa.",
+  "pivaTileAverage": "Media al mese",
+  "pivaTilePayments": "Incassi",
   "pivaTileBest": "Mese migliore",
-  "pivaVsYear": "sul {year}",
-  "pivaNew": "nuovo",
   "pivaNoIncome": "Nessun incasso nel {year}.",
   "pivaNoIncomeHint": "Le entrate registrate in {categories} compaiono qui.",
   "pivaNoIncomeNoCategories": "Scegli le categorie di entrata nel profilo e compaiono qui.",
-  "pivaReconIntegrativo": "Contributo integrativo incassato · da versare",
+  "pivaReconIntegrativo": "Contributo integrativo, da versare",
   "pivaReconBank": "Incassi in banca",
-  "pivaEstimateLabel": "STIMA · ANNO D'IMPOSTA {year}",
-  "pivaNet": "Netto",
-  "pivaPassThroughNote": "partita di giro: non è reddito, non è deducibile",
-  "pivaEstimateFoot": "Una stima dalle entrate del tuo registro. Le cifre della commercialista la sostituiscono, scadenza per scadenza.",
+  "pivaEstimateFoot": "Stima dalle entrate del registro. Le cifre della commercialista la sostituiscono.",
   "pivaChartSemantics": "Compensi per mese nel {year}, {total} in totale, a confronto con il {prior}",
-  "pivaCardNet": "netto stimato {amount}",
-  "pivaCardSetAside": "Imposta e contributi",
   "pivaProfileNew": "Imposta la partita IVA",
   "pivaProfileEdit": "Modifica profilo",
   "pivaProfileAtecoLabel": "Codice ATECO",
@@ -345,25 +329,17 @@
   "pivaProfileErrCategories": "Scegli almeno una categoria di entrata.",
   "pivaDlTitle": "Scadenze",
   "pivaDlAdd": "Aggiungi scadenza",
-  "pivaDlDueByDec": "Da versare entro dic {year}",
   "pivaDlCount": "{count, plural, =1 {1 scadenza} other {{count} scadenze}}",
   "pivaDlOverdue": "In ritardo",
-  "pivaDlOverdueCount": "{count} in ritardo",
-  "pivaDlNothingOverdue": "niente in ritardo",
   "pivaDlNotRecorded": "Non registrate",
-  "pivaDlNotRecordedHint": "{count, plural, =1 {1 scadenza passata} other {{count} scadenze passate}} · segna pagata o imposta l'importo",
   "pivaDlNext": "Prossima scadenza",
   "pivaDlNothingUpcoming": "niente in programma",
-  "pivaDlGroupUnrecorded": "PASSATE · NON REGISTRATE",
-  "pivaDlGroupPaid": "PAGATE",
-  "pivaDlChipEstimate": "Stima",
-  "pivaDlChipOfficial": "Ufficiale",
-  "pivaDlChipNotRecorded": "Non registrata",
+  "pivaDlGroupUnrecorded": "Passate, non registrate",
+  "pivaDlGroupPaid": "Pagate",
   "pivaDlPaidOn": "Pagata il {date}",
   "pivaDlNoDate": "Senza data",
   "pivaDlTypePassThrough": "Integrativo · partita di giro, non deducibile",
   "pivaDlMarkPaid": "Segna pagata",
-  "pivaDlUndoPaid": "Annulla pagamento",
   "pivaDlEmpty": "Nessuna scadenza per ora. Compaiono quando il ledger ha entrate nelle categorie del profilo.",
   "pivaDlNew": "NUOVA SCADENZA",
   "pivaDlEdit": "MODIFICA SCADENZA",
@@ -397,23 +373,51 @@
   "pivaRemNoProfile": "Imposta prima il profilo partita IVA",
   "pivaRemMasterOff": "Attiva prima le notifiche push",
   "pivaRemBlocked": "Notifiche bloccate dal sistema",
-  "pivaDeclBannerTitle": "Il tuo registro non copre il {year}",
-  "pivaDeclBannerStart": "Comincia il {date} — il saldo {year} e gli acconti {next} sono stimati su quanto hai incassato nel {year}.",
-  "pivaDeclBannerEmpty": "Non ha ancora movimenti — il saldo {year} e gli acconti {next} sono stimati su quanto hai incassato nel {year}.",
-  "pivaDeclEnter": "Inseriscilo",
-  "pivaDeclFromLedger": "Ricavalo dal registro",
-  "pivaDeclBannerLedger": "{amount} nel registro",
+  "pivaDeclBannerTitle": "Il registro non copre tutto il {year}",
+  "pivaDeclBannerStart": "Comincia il {date}. Il saldo {year} e gli acconti {next} si basano su quanto hai incassato quell'anno.",
+  "pivaDeclBannerEmpty": "Non ha ancora movimenti. Il saldo {year} e gli acconti {next} si basano su quanto hai incassato quell'anno.",
   "pivaDeclared": "dichiarato",
   "pivaDeclFieldLabel": "Incassato nel {year} (€)",
   "pivaDeclFieldNote": "Lordo, come incassato in banca. Vuoto: si legge dal registro.",
   "pivaDeclFieldNoteCassa": "Lordo, come incassato in banca, contributo integrativo compreso. Vuoto: si legge dal registro.",
   "pivaDeclFieldError": "Inserisci quanto hai incassato nel {year} come importo, ad esempio 41600.",
-  "pivaDeclNoMonths": "dichiarato · senza mesi",
   "pivaDeclPrior": "{year} dichiarato: {amount}",
   "pivaDeclChartNote": "Il {year} è stato dichiarato come un unico importo annuo — {gross} incassati, {total} di compensi. Non ci sono mesi da disegnare.",
   "pivaDeclChartPriorNote": "{year}: dichiarato come totale annuo, nessun mese da confrontare",
   "pivaDeclChartSemantics": "Compensi per mese nel {year}, {total} in totale",
   "pivaDeclEstimateFoot": "I compensi {year} vengono dalla cifra che hai dichiarato. Le cifre della commercialista sostituiscono la stima, scadenza per scadenza.",
+  "pivaTabEstimate": "Stima",
+  "pivaNextLine": "{date}, {when}.",
+  "pivaWhen": "{count, plural, =0{oggi} =1{domani} other{fra {count} giorni}}",
+  "pivaRulerToday": "oggi",
+  "pivaTileBy": "Entro {month}",
+  "pivaDlNone": "niente",
+  "pivaDlPastCount": "{count, plural, =1{1 passata} other{{count} passate}}",
+  "pivaThenIn": "Poi, nel {year}",
+  "pivaItems": "{count, plural, =1{1 voce} other{{count} voci}}",
+  "pivaKindEstimate": "stima",
+  "pivaKindOfficial": "ufficiale",
+  "pivaAllDeadlines": "Tutte le scadenze",
+  "pivaDlGroupDue": "Da versare",
+  "pivaDlPassThrough": "partita di giro",
+  "pivaDlMarkedPaid": "Segnata come pagata.",
+  "pivaPctUp": "{article, select, yes{L'} other{Il }}{percent}% in più del {year}{same, select, yes{, alla stessa data} other{}}.",
+  "pivaPctDown": "{article, select, yes{L'} other{Il }}{percent}% in meno del {year}{same, select, yes{, alla stessa data} other{}}.",
+  "pivaPctFlat": "Come il {year}{same, select, yes{, alla stessa data} other{}}.",
+  "pivaPctNew": "Nuovo: nel {year} non c'erano incassi.",
+  "pivaLimitTitle": "Limite del forfettario",
+  "pivaLimitLeft": "mancano {amount}",
+  "pivaLimitOver": "{amount} oltre il limite",
+  "pivaLimitNote": "Oltre {limit} esci dal regime dall'anno dopo, oltre {exit} subito.",
+  "pivaNetEstimated": "Netto stimato {year}",
+  "pivaNetProvisional": "Netto stimato {year}, provvisorio",
+  "pivaKeepPct": "{article, select, yes{L'} other{Il }}{percent}% dei compensi resta a te.",
+  "pivaStay": "Ti resta",
+  "pivaStepTitle": "L'imposta, passo per passo",
+  "pivaDeclBannerLabel": "Manca un dato",
+  "pivaDeclWrite": "Scrivi l'incasso del {year}",
+  "pivaDeclUseLedger": "Usa il registro, {amount}",
+  "pivaEmptyTitle": "Sei in regime forfettario?",
   "importSelectWalletError": "Seleziona un conto",
   "importSuccess": "Movimenti importati: {count}",
   "importError": "Errore durante l'importazione: {error}",
@@ -920,34 +924,6 @@
       }
     }
   },
-  "@pivaSince": {
-    "placeholders": {
-      "year": {
-        "type": "String"
-      }
-    }
-  },
-  "@pivaTileAverageSub": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@pivaTilePaymentsSub": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "@pivaVsYear": {
-    "placeholders": {
-      "year": {
-        "type": "String"
-      }
-    }
-  },
   "@pivaNoIncome": {
     "placeholders": {
       "year": {
@@ -962,13 +938,6 @@
       }
     }
   },
-  "@pivaEstimateLabel": {
-    "placeholders": {
-      "year": {
-        "type": "String"
-      }
-    }
-  },
   "@pivaChartSemantics": {
     "placeholders": {
       "year": {
@@ -978,13 +947,6 @@
         "type": "String"
       },
       "prior": {
-        "type": "String"
-      }
-    }
-  },
-  "@pivaCardNet": {
-    "placeholders": {
-      "amount": {
         "type": "String"
       }
     }

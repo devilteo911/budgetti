@@ -532,8 +532,8 @@ owner, one profile), built in small steps (#16–#21), in four pieces:
   (`test/piva_test.dart`, `web/src/piva.test.ts`). The web's simulations are not
   in the app, and **estimates are never stored**: tax, contributions and
   deadlines are derived at every read; only what the accountant says is saved.
-- **Screens** — `/piva` (the last-year banner, profile, compensi, prospetto,
-  deadlines), the Home's Partita IVA key, `PivaProfileSheet` and `PivaDeadlineSheet`.
+- **Screens** — `/piva` (Scadenze | Compensi | Stima), `/piva/deadlines` (*Tutte le
+  scadenze*), the Home's Partita IVA key, `PivaProfileSheet` and `PivaDeadlineSheet`.
 - **Reminders** — a local notification before each unpaid deadline, planned by
   the pure `lib/core/services/piva_reminders.dart` (below, "reminders").
 
@@ -658,13 +658,53 @@ TZ=Europe/Rome PIVA_EXPECT_OFFSET_MIN=60 flutter test test/piva_test.dart
 ### Partita IVA screen
 
 `/piva` (`lib/features/piva/`, a top-level route outside the
-shell like `/installments`) is reached from the Home's Partita IVA key and from the
+shell like `/installments`) is the *Partita IVA* board (`PartitaIVA.png`,
+`KitPartitaIVA.png`), reached from the Home's Partita IVA key and from the
 deadline rows of *In arrivo* (`/piva?section=deadlines`) — and from the
-permanent "Partita IVA" entry in Settings, which is also how the empty state is
-reachable. It shows the profile, the compensi of the chosen year (stepper from
-`startYear` to the current year, four tiles, a chart against the year before,
-and for a `cassa` with an integrativo the bank-vs-compensi reconciliation) and
-the prospetto of the year.
+permanent "Partita IVA" entry in Settings, which is also how the no-profile state is
+reachable. `PivaScreen` is a head (`InstrumentHeader`, the pencil opening
+`PivaProfileSheet(existing)`, only with a profile) over `InstrumentSegments`
+**Scadenze | Compensi | Stima** (Scadenze first; `openDeadlines` is kept for the
+reminder payload and is a no-op, Scadenze being the default tab) and a white sheet
+(`PivaPage`, `piva_parts.dart` holds the pieces the tabs share). Compensi and Stima
+choose the year on a `MonthRuler` of years (`PivaYearRuler` over `pivaYears`, from
+`startYear` to the current year, bound to `pivaYearProvider`; under five names the
+ruler spreads groups of five ticks edge to edge). **The decisions are pure**, in
+`lib/core/piva_rules.dart` (`test/piva_rules_test.dart`, `today` injected, figures of
+the board by hand): `nextPivaDeadline`, `dayRuler`, `scadenzeTiles`, `thenGroups`,
+`deadlineSections`, `deadlineSign`, `showsMarkPaid`, `canRevertToEstimate`, `pctLine`,
+`limitReading`, `stepPivaYear`, `integrativoReceipt` / `taxReceipt`, `netStack`. The
+widgets draw; the **lamp** is `deadlineLit` of `home_rules.dart` (public: the Home's
+key and the *Prossima scadenza* display agree — an official deadline within 7 days or
+overdue; an estimate or a 0 € one never lights it).
+
+- **Scadenze** (`piva_deadlines_tab.dart`): the display *Prossima scadenza* (figure,
+  name, "Mercoledì 16 dicembre, fra 2 giorni."), the day ruler of the month
+  (`PivaDayRuler`), an amber *Segna pagata*, three tiles (imposta / contributi / the
+  rest of the year) and *Poi, nel <anno>* by day, ending in *Tutte le scadenze ›*.
+  `PivaCalendar` (`piva_calendar.dart`) is the calendar the tab and the list read and
+  the one place that opens the sheet or marks paid: an **official** row is written at
+  once (`paidDate` now) with a toast whose *Annulla* writes `paidDate: null`; an
+  **estimate** opens `PivaDeadlineSheet` with `markPaid` (saving freezes it).
+- **Tutte le scadenze** (`piva_deadlines_screen.dart`, top-level route
+  `pivaAllDeadlinesPath` = `/piva/deadlines`): *Da versare* / *Passate, non registrate*
+  / *Pagate*, a row each (sign mark, name, "16 dicembre, ufficiale", amount, a check
+  key where `showsMarkPaid`); a row opens the sheet, `+` opens it empty.
+- **Compensi** (`piva_income_tab.dart`): *Compensi 2026* (+ "· dichiarato"), the
+  sentence against the year before at the same date, the paired bars, three tiles, the
+  limit bar against 85.000 / 100.000; a `cassa` with an integrativo adds the bank →
+  compensi receipt.
+- **Stima** (`piva_estimate_tab.dart`): the net with its cents, the stacked bar (net /
+  contributions / tax) and *L'imposta, passo per passo*. **The missing-year card**
+  (`PivaMissingCard`) takes the ruler's place on the current year when
+  `askDeclaredIncome` asks (see below); the net is then "provvisorio" and grey. It
+  lives on Stima only: the other tabs need no nudge.
+- **No profile**: the display with dashes and a pale lamp, "Sei in regime forfettario?"
+  and an amber *Imposta il profilo*; no pencil, no tabs.
+
+Removed with this look: the stepper, the profile summary, the prospetto and the four
+tiles of the old screen, the bar-touch tooltip, `piva_deadlines_section.dart`,
+`piva_income_section.dart` and `SectionLabel`.
 
 Reads live in `FinanceService` (`get`/`watch` of `PivaProfile`, `PivaPayments`
 and `PivaIncome` — the last one is the whole income history with no date window,
@@ -713,11 +753,12 @@ on the back key; a downward drag on a dirty sheet just doesn't close it.
 the previous-year field of `PivaProfileForm.tsx`, `PivaIncome.tsx` and
 `PivaForecast.tsx`). When `askDeclaredIncome(profile, ledgerStart, now)` returns a
 year — the ledger does not reach back to 1 January of last year and the profile
-holds no answer for it, not even `null` — a banner tops `/piva` (`_DeclaredBanner`
-in `piva_screen.dart`; none while the ledger start is still loading). "Enter it"
+holds no answer for it, not even `null` — Stima shows the missing-year card on the
+current year (none while the ledger start is still loading). "Scrivi l'incasso"
 opens `PivaProfileSheet` with `focusDeclared` (the field takes the focus, and the
-sheet scrolls to keep its hint above the keyboard); "Derive it from the ledger"
-saves `null` for that year through `savePivaProfile`. Either way **the whole map
+sheet scrolls to keep its hint above the keyboard); "Usa il registro, <whole>"
+saves `null` for that year through `savePivaProfile` (both buttons wait while it
+writes; a failure is a toast and they come back). Either way **the whole map
 goes out**: a PocketBase write replaces the json object, so an answer carrying only
 its own year would erase every other. The sheet's field (always offered, as on the
 web) follows `declaredFromForm`: a number saves the number, an emptied declared
@@ -726,17 +767,17 @@ a field left as it opened carries the map through exactly as it is. The map is
 merged into the profile **as it is at save time** (`getPivaProfile`), not as the
 sheet opened on it: an answer a sync brought meanwhile must not be written back
 over, since the newer `lastUpdated` would make the phone win. A year with a number
-is *declared* (`declaredFor`, no gating on the year, as on the web): its tile reads
+is *declared* (`declaredFor`, no gating on the year, as on the web): its figure reads
 "Compensi 2025 · dichiarato" and `compensiForYear`'s figure, the average and
 best-month tiles read "—", a note stands where the chart would be, the bank row of
-the reconciliation is the declared gross, and the prospetto says so; the year after
-it draws one rod per month and names the declared figure instead of a delta
+the receipt is the declared gross, and Stima's first receipt line says so; the year after
+it draws one bar per month and names the declared figure instead of a delta
 (`PivaYearView.declared` / `priorDeclared` / `noStretch` / `noPrev`). `noPrev` hides
 the delta of a previous year with nothing in it and outside the ledger. The wording
 is the web's (ARB keys `pivaDecl…`, `pivaDeclared`), the fiscal words stay Italian.
 
-**Deadlines are managed on the phone** (`piva_deadlines_section.dart`, mounted under
-the prospetto, and `piva_deadline_sheet.dart`; the mirror is
+**Deadlines are managed on the phone** (Scadenze and *Tutte le scadenze* above, and
+`piva_deadline_sheet.dart`; the mirror is
 `web/src/components/PivaForecast.tsx`). The rows are the engine's `deadlines(...)`
 and nothing fiscal is computed in the widgets. The four states: `due`, `paid`,
 `overdue` (past, unpaid, **official**: the only red in the section) and
@@ -744,8 +785,8 @@ and nothing fiscal is computed in the widgets. The four states: `due`, `paid`,
 entered, so neutral, never red, and not counted in "Da versare"). A tap on a row
 opens the sheet; "Segna pagata" on an estimate opens the sheet with the estimate
 prefilled (saving freezes it as the official amount, so it asks first), on an
-official row it writes at once, and "Annulla pagamento" takes the payment back
-leaving the row official. `FinanceService.savePivaPayment` / `deletePivaPayment`
+official row it writes at once and the toast's *Annulla* takes the payment back
+leaving the row official (a paid row has no key: the sheet's Paid switch does it too). `FinanceService.savePivaPayment` / `deletePivaPayment`
 write the whole row (a delete is a stamped soft delete) with both days at **local
 noon**, as the web's `dayIso`, so the other client reads the same day; `dueDate`
 can be null (a row created through the API or the admin UI) and then reads "Senza
@@ -753,9 +794,8 @@ data", never "next" and never past. An amount of 0 is a real answer. "Torna alla
 stima" is offered only if `canRevertToEstimate` — a recomputation of the engine
 without that row — still finds an estimate with the same `key` (an official
 contributions amount also moves the estimated tax rows); otherwise it is "Elimina".
-Destructive actions ask first. `nextPivaDeadline` is the one definition of the
-"next deadline" (first unpaid row from today on that has a day), used by the third
-tile; the Home's key reads its own `pivaKeyState` (`lib/core/home_rules.dart`). The sheet reads its form once, at open: a sync that changes the row
+Destructive actions ask first. `nextPivaDeadline` (`piva_rules.dart`) is the one definition of the
+"next deadline" (first unpaid row from today on that has a day), the Scadenze display; the Home's key reads its own `pivaKeyState` (`lib/core/home_rules.dart`). The sheet reads its form once, at open: a sync that changes the row
 underneath does not touch what is being typed, and the phone's save then wins whole
 (newer `lastUpdated`); a *rejected* LWW write (the web was newer) is applied by the
 sync and shows nothing on this screen, as for every other collection. A label that
@@ -801,7 +841,7 @@ while the amount is an estimate and plain once it is the accountant's. A tap ope
   profile; the row says why when it is off ("no profile", "turn notifications on
   first", "blocked by the system" with the permission fix row).
 - **Tap** — the payload starts with `piva:`; `openFromNotification` routes it to
-  `/piva?section=deadlines` (`PivaScreen.openDeadlines` scrolls to the deadlines),
+  `/piva?section=deadlines` (Scadenze, the first tab, is what opens),
   every other payload (bank drafts) still opens the review inbox, and the daily
   reminder, which has none, only brings the app up.
 - **Inexact, so late.** Scheduled with `inexactAllowWhileIdle`: an exact alarm needs

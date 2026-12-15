@@ -1088,95 +1088,29 @@ abstract class AppLocalizations {
   /// **'Regime forfettario: income, tax and contributions'**
   String get pivaSettingsSubtitle;
 
-  /// No description provided for @pivaEmptyKicker.
-  ///
-  /// In en, this message translates to:
-  /// **'NO PROFILE'**
-  String get pivaEmptyKicker;
-
   /// No description provided for @pivaEmptyHint.
   ///
   /// In en, this message translates to:
-  /// **'Set up your flat-rate Partita IVA to see your compensi, the estimate of tax and contributions, and your deadlines.'**
+  /// **'Set up your Partita IVA to see your compensi, the estimate of tax and contributions, and your deadlines. You need the ATECO code, the year you opened and the fund.'**
   String get pivaEmptyHint;
-
-  /// No description provided for @pivaProfileLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'PROFILE'**
-  String get pivaProfileLabel;
-
-  /// No description provided for @pivaSince.
-  ///
-  /// In en, this message translates to:
-  /// **'since {year}'**
-  String pivaSince(String year);
-
-  /// No description provided for @pivaPrevYear.
-  ///
-  /// In en, this message translates to:
-  /// **'Previous year'**
-  String get pivaPrevYear;
-
-  /// No description provided for @pivaNextYear.
-  ///
-  /// In en, this message translates to:
-  /// **'Next year'**
-  String get pivaNextYear;
 
   /// No description provided for @pivaTileAverage.
   ///
   /// In en, this message translates to:
-  /// **'Monthly average'**
+  /// **'Average a month'**
   String get pivaTileAverage;
-
-  /// No description provided for @pivaTileAverageSub.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1 {over 1 month} other {over {count} months}}'**
-  String pivaTileAverageSub(int count);
-
-  /// No description provided for @pivaTileFirstMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'first month'**
-  String get pivaTileFirstMonth;
 
   /// No description provided for @pivaTilePayments.
   ///
   /// In en, this message translates to:
-  /// **'Payments counted'**
+  /// **'Receipts'**
   String get pivaTilePayments;
-
-  /// No description provided for @pivaTilePaymentsSub.
-  ///
-  /// In en, this message translates to:
-  /// **'avg {amount} each'**
-  String pivaTilePaymentsSub(String amount);
-
-  /// No description provided for @pivaNoneYet.
-  ///
-  /// In en, this message translates to:
-  /// **'none yet'**
-  String get pivaNoneYet;
 
   /// No description provided for @pivaTileBest.
   ///
   /// In en, this message translates to:
   /// **'Best month'**
   String get pivaTileBest;
-
-  /// No description provided for @pivaVsYear.
-  ///
-  /// In en, this message translates to:
-  /// **'vs {year}'**
-  String pivaVsYear(String year);
-
-  /// No description provided for @pivaNew.
-  ///
-  /// In en, this message translates to:
-  /// **'new'**
-  String get pivaNew;
 
   /// No description provided for @pivaNoIncome.
   ///
@@ -1199,7 +1133,7 @@ abstract class AppLocalizations {
   /// No description provided for @pivaReconIntegrativo.
   ///
   /// In en, this message translates to:
-  /// **'Contributo integrativo collected · to remit'**
+  /// **'Contributo integrativo, to remit'**
   String get pivaReconIntegrativo;
 
   /// No description provided for @pivaReconBank.
@@ -1208,28 +1142,10 @@ abstract class AppLocalizations {
   /// **'Incassi at the bank'**
   String get pivaReconBank;
 
-  /// No description provided for @pivaEstimateLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'ESTIMATE · TAX YEAR {year}'**
-  String pivaEstimateLabel(String year);
-
-  /// No description provided for @pivaNet.
-  ///
-  /// In en, this message translates to:
-  /// **'Net'**
-  String get pivaNet;
-
-  /// No description provided for @pivaPassThroughNote.
-  ///
-  /// In en, this message translates to:
-  /// **'pass-through: not income, not deductible'**
-  String get pivaPassThroughNote;
-
   /// No description provided for @pivaEstimateFoot.
   ///
   /// In en, this message translates to:
-  /// **'An estimate from the income in your ledger. Your accountant\'s figures replace it, deadline by deadline.'**
+  /// **'An estimate from the income in the ledger. Your accountant\'s figures replace it.'**
   String get pivaEstimateFoot;
 
   /// No description provided for @pivaChartSemantics.
@@ -1237,18 +1153,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Compensi by month in {year}, {total} in total, against {prior}'**
   String pivaChartSemantics(String year, String total, String prior);
-
-  /// No description provided for @pivaCardNet.
-  ///
-  /// In en, this message translates to:
-  /// **'estimated net {amount}'**
-  String pivaCardNet(String amount);
-
-  /// No description provided for @pivaCardSetAside.
-  ///
-  /// In en, this message translates to:
-  /// **'Tax and contributions'**
-  String get pivaCardSetAside;
 
   /// No description provided for @pivaProfileNew.
   ///
@@ -1418,12 +1322,6 @@ abstract class AppLocalizations {
   /// **'Add deadline'**
   String get pivaDlAdd;
 
-  /// No description provided for @pivaDlDueByDec.
-  ///
-  /// In en, this message translates to:
-  /// **'Due by Dec {year}'**
-  String pivaDlDueByDec(int year);
-
   /// No description provided for @pivaDlCount.
   ///
   /// In en, this message translates to:
@@ -1436,29 +1334,11 @@ abstract class AppLocalizations {
   /// **'Overdue'**
   String get pivaDlOverdue;
 
-  /// No description provided for @pivaDlOverdueCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} overdue'**
-  String pivaDlOverdueCount(int count);
-
-  /// No description provided for @pivaDlNothingOverdue.
-  ///
-  /// In en, this message translates to:
-  /// **'nothing overdue'**
-  String get pivaDlNothingOverdue;
-
   /// No description provided for @pivaDlNotRecorded.
   ///
   /// In en, this message translates to:
   /// **'Not recorded'**
   String get pivaDlNotRecorded;
-
-  /// No description provided for @pivaDlNotRecordedHint.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1 {1 past deadline} other {{count} past deadlines}} · mark paid or set the amount'**
-  String pivaDlNotRecordedHint(int count);
 
   /// No description provided for @pivaDlNext.
   ///
@@ -1475,37 +1355,19 @@ abstract class AppLocalizations {
   /// No description provided for @pivaDlGroupUnrecorded.
   ///
   /// In en, this message translates to:
-  /// **'PAST · NOT RECORDED'**
+  /// **'Past, not recorded'**
   String get pivaDlGroupUnrecorded;
 
   /// No description provided for @pivaDlGroupPaid.
   ///
   /// In en, this message translates to:
-  /// **'PAID'**
+  /// **'Paid'**
   String get pivaDlGroupPaid;
-
-  /// No description provided for @pivaDlChipEstimate.
-  ///
-  /// In en, this message translates to:
-  /// **'Estimate'**
-  String get pivaDlChipEstimate;
-
-  /// No description provided for @pivaDlChipOfficial.
-  ///
-  /// In en, this message translates to:
-  /// **'Official'**
-  String get pivaDlChipOfficial;
-
-  /// No description provided for @pivaDlChipNotRecorded.
-  ///
-  /// In en, this message translates to:
-  /// **'Not recorded'**
-  String get pivaDlChipNotRecorded;
 
   /// No description provided for @pivaDlPaidOn.
   ///
   /// In en, this message translates to:
-  /// **'Paid {date}'**
+  /// **'Paid on {date}'**
   String pivaDlPaidOn(String date);
 
   /// No description provided for @pivaDlNoDate.
@@ -1525,12 +1387,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mark paid'**
   String get pivaDlMarkPaid;
-
-  /// No description provided for @pivaDlUndoPaid.
-  ///
-  /// In en, this message translates to:
-  /// **'Undo'**
-  String get pivaDlUndoPaid;
 
   /// No description provided for @pivaDlEmpty.
   ///
@@ -1733,38 +1589,20 @@ abstract class AppLocalizations {
   /// No description provided for @pivaDeclBannerTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your ledger doesn\'t cover {year}'**
+  /// **'The ledger doesn\'t cover all of {year}'**
   String pivaDeclBannerTitle(String year);
 
   /// No description provided for @pivaDeclBannerStart.
   ///
   /// In en, this message translates to:
-  /// **'It starts on {date} — the saldo {year} and the acconti {next} are estimated on what you collected in {year}.'**
+  /// **'It starts on {date}. The saldo {year} and the acconti {next} rest on what you collected that year.'**
   String pivaDeclBannerStart(String date, String year, String next);
 
   /// No description provided for @pivaDeclBannerEmpty.
   ///
   /// In en, this message translates to:
-  /// **'It has no transactions yet — the saldo {year} and the acconti {next} are estimated on what you collected in {year}.'**
+  /// **'It has no transactions yet. The saldo {year} and the acconti {next} rest on what you collected that year.'**
   String pivaDeclBannerEmpty(String year, String next);
-
-  /// No description provided for @pivaDeclEnter.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter it'**
-  String get pivaDeclEnter;
-
-  /// No description provided for @pivaDeclFromLedger.
-  ///
-  /// In en, this message translates to:
-  /// **'Derive it from the ledger'**
-  String get pivaDeclFromLedger;
-
-  /// No description provided for @pivaDeclBannerLedger.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} in the ledger'**
-  String pivaDeclBannerLedger(String amount);
 
   /// No description provided for @pivaDeclared.
   ///
@@ -1796,12 +1634,6 @@ abstract class AppLocalizations {
   /// **'Enter what you collected in {year} as an amount, like 41600.'**
   String pivaDeclFieldError(String year);
 
-  /// No description provided for @pivaDeclNoMonths.
-  ///
-  /// In en, this message translates to:
-  /// **'declared · no months'**
-  String get pivaDeclNoMonths;
-
   /// No description provided for @pivaDeclPrior.
   ///
   /// In en, this message translates to:
@@ -1831,6 +1663,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Compensi {year} from the figure you declared. Your accountant\'s figures replace the estimate, deadline by deadline.'**
   String pivaDeclEstimateFoot(String year);
+
+  /// No description provided for @pivaTabEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate'**
+  String get pivaTabEstimate;
+
+  /// No description provided for @pivaNextLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, {when}.'**
+  String pivaNextLine(String date, String when);
+
+  /// No description provided for @pivaWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{today} =1{tomorrow} other{in {count} days}}'**
+  String pivaWhen(int count);
+
+  /// No description provided for @pivaRulerToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get pivaRulerToday;
+
+  /// No description provided for @pivaTileBy.
+  ///
+  /// In en, this message translates to:
+  /// **'By {month}'**
+  String pivaTileBy(String month);
+
+  /// No description provided for @pivaDlNone.
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get pivaDlNone;
+
+  /// No description provided for @pivaDlPastCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} past'**
+  String pivaDlPastCount(int count);
+
+  /// No description provided for @pivaThenIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Then, in {year}'**
+  String pivaThenIn(String year);
+
+  /// No description provided for @pivaItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String pivaItems(int count);
+
+  /// No description provided for @pivaKindEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'estimate'**
+  String get pivaKindEstimate;
+
+  /// No description provided for @pivaKindOfficial.
+  ///
+  /// In en, this message translates to:
+  /// **'official'**
+  String get pivaKindOfficial;
+
+  /// No description provided for @pivaAllDeadlines.
+  ///
+  /// In en, this message translates to:
+  /// **'All deadlines'**
+  String get pivaAllDeadlines;
+
+  /// No description provided for @pivaDlGroupDue.
+  ///
+  /// In en, this message translates to:
+  /// **'To pay'**
+  String get pivaDlGroupDue;
+
+  /// No description provided for @pivaDlPassThrough.
+  ///
+  /// In en, this message translates to:
+  /// **'pass-through'**
+  String get pivaDlPassThrough;
+
+  /// No description provided for @pivaDlMarkedPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as paid.'**
+  String get pivaDlMarkedPaid;
+
+  /// No description provided for @pivaPctUp.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% more than {year}{same, select, yes{, at the same date} other{}}.'**
+  String pivaPctUp(int percent, String year, String article, String same);
+
+  /// No description provided for @pivaPctDown.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% less than {year}{same, select, yes{, at the same date} other{}}.'**
+  String pivaPctDown(int percent, String year, String article, String same);
+
+  /// No description provided for @pivaPctFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'The same as {year}{same, select, yes{, at the same date} other{}}.'**
+  String pivaPctFlat(String year, String same);
+
+  /// No description provided for @pivaPctNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New: nothing was collected in {year}.'**
+  String pivaPctNew(String year);
+
+  /// No description provided for @pivaLimitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat-rate limit'**
+  String get pivaLimitTitle;
+
+  /// No description provided for @pivaLimitLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String pivaLimitLeft(String amount);
+
+  /// No description provided for @pivaLimitOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over the limit'**
+  String pivaLimitOver(String amount);
+
+  /// No description provided for @pivaLimitNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Over {limit} you leave the regime the year after, over {exit} at once.'**
+  String pivaLimitNote(String limit, String exit);
+
+  /// No description provided for @pivaNetEstimated.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated net {year}'**
+  String pivaNetEstimated(String year);
+
+  /// No description provided for @pivaNetProvisional.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated net {year}, provisional'**
+  String pivaNetProvisional(String year);
+
+  /// No description provided for @pivaKeepPct.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of your compensi stays with you.'**
+  String pivaKeepPct(int percent, String article);
+
+  /// No description provided for @pivaStay.
+  ///
+  /// In en, this message translates to:
+  /// **'You keep'**
+  String get pivaStay;
+
+  /// No description provided for @pivaStepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The tax, step by step'**
+  String get pivaStepTitle;
+
+  /// No description provided for @pivaDeclBannerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing a figure'**
+  String get pivaDeclBannerLabel;
+
+  /// No description provided for @pivaDeclWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write what you collected in {year}'**
+  String pivaDeclWrite(String year);
+
+  /// No description provided for @pivaDeclUseLedger.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the ledger, {amount}'**
+  String pivaDeclUseLedger(String amount);
+
+  /// No description provided for @pivaEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you in the flat-rate regime?'**
+  String get pivaEmptyTitle;
 
   /// No description provided for @importSelectWalletError.
   ///

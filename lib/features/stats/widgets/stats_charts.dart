@@ -462,9 +462,15 @@ class BarsChart extends StatelessWidget {
     this.letters,
     this.onScrub,
     this.slots,
+    this.previous,
   });
 
   final List<double> values;
+
+  /// A second series drawn beside each bar, in the grey, to its left (the year
+  /// before, month by month): then [values] are all the ink and [highlight] only
+  /// bolds a letter. Same length as [values]; empty, the ink bars stand alone.
+  final List<double>? previous;
 
   /// How many bars the width holds, when there are fewer [values] than that: a
   /// month's days up to today sit in the slots of the whole month, as the
@@ -524,25 +530,46 @@ class _BarsPainter extends CustomPainter {
     final lettersH = c.letters == null ? 0.0 : 26.0;
     const top = 26.0;
     final base = size.height - lettersH;
-    final peak = math.max(c.values.fold<double>(0, math.max), c.average ?? 0);
+    final prev = c.previous;
+    final peak = math.max(
+      [...c.values, ...?prev].fold<double>(0, math.max),
+      c.average ?? 0,
+    );
     final slot = size.width / n;
-    final barW = math.min(slot * 0.55, 18.0);
+    // a pair: two thin bars and a 2 px gap, centred in the slot
+    const gap = 2.0;
+    final paired = prev != null && prev.isNotEmpty;
+    final barW = !paired
+        ? math.min(slot * 0.55, 18.0)
+        : math.min((slot * 0.7 - gap) / 2, 10.0);
     double y(double v) => peak <= 0 ? base : base - v / peak * (base - top);
 
     final grey = Paint()..color = _grey(t);
     final ink = Paint()..color = t.ink;
-    for (var i = 0; i < c.values.length; i++) {
-      final v = c.values[i];
-      if (v <= 0) continue;
-      final left = slot * i + (slot - barW) / 2;
+    void bar(double left, double v, Paint paint) {
+      if (v <= 0) return;
       canvas.drawRRect(
         RRect.fromRectAndCorners(
           Rect.fromLTRB(left, y(v), left + barW, base),
           topLeft: const Radius.circular(2),
           topRight: const Radius.circular(2),
         ),
-        i == c.highlight ? ink : grey,
+        paint,
       );
+    }
+
+    for (var i = 0; i < c.values.length; i++) {
+      if (!paired) {
+        bar(
+          slot * i + (slot - barW) / 2,
+          c.values[i],
+          prev != null || i == c.highlight ? ink : grey,
+        );
+      } else {
+        final left = slot * i + (slot - 2 * barW - gap) / 2;
+        bar(left, prev[i], grey);
+        bar(left + barW + gap, c.values[i], ink);
+      }
     }
     canvas.drawLine(
       Offset(0, base),

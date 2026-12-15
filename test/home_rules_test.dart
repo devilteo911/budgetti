@@ -171,6 +171,59 @@ void main() {
     });
   });
 
+  // The per-deadline rule the Home key, the Partita IVA display and the rows of
+  // "Tutte le scadenze" all read: one function, the four states of the engine.
+  group('deadlineLit: one deadline, four states', () {
+    bool lit(PivaDeadline d) => deadlineLit(d, today);
+
+    test('paid: never, whatever its day', () {
+      final paid = DateTime(2026, 12, 10);
+      expect(lit(deadline('a', DateTime(2026, 12, 16), paid: paid)), isFalse);
+      expect(lit(deadline('b', DateTime(2026, 12, 1), paid: paid)), isFalse);
+    });
+
+    test('due: an official one within 7 days lights it (today and day 7 too)', () {
+      expect(lit(deadline('a', DateTime(2026, 12, 16))), isTrue);
+      expect(lit(deadline('b', DateTime(2026, 12, 14))), isTrue);
+      expect(lit(deadline('c', DateTime(2026, 12, 21))), isTrue);
+    });
+
+    test('due: beyond day 7, an estimate, or 0 € does not', () {
+      expect(lit(deadline('a', DateTime(2026, 12, 22))), isFalse);
+      expect(
+        lit(deadline('b', DateTime(2026, 12, 16), estimated: true)),
+        isFalse,
+      );
+      expect(lit(deadline('c', DateTime(2026, 12, 16), amount: 0)), isFalse);
+    });
+
+    test('due with no day: nothing to count down to', () {
+      expect(lit(deadline('a', null)), isFalse);
+    });
+
+    test('overdue: an official one past its day, unpaid, lights it', () {
+      expect(lit(deadline('a', DateTime(2026, 12, 1))), isTrue);
+      expect(lit(deadline('b', DateTime(2025, 6, 30))), isTrue, reason: 'old');
+      expect(
+        lit(deadline('c', DateTime(2026, 12, 1), amount: 0)),
+        isFalse,
+        reason: 'acconto non dovuto',
+      );
+    });
+
+    test('unrecorded: an estimate past its day is neutral, never lit', () {
+      final d = deadline('a', DateTime(2026, 11, 30), estimated: true);
+      expect(deadlineState(d, today), DeadlineState.unrecorded);
+      expect(lit(d), isFalse);
+    });
+
+    test('daysBetween counts calendar days, negative once past', () {
+      expect(daysBetween(today, DateTime(2026, 12, 16)), 2);
+      expect(daysBetween(today, DateTime(2026, 12, 14, 23)), 0);
+      expect(daysBetween(today, DateTime(2026, 12, 1)), -13);
+    });
+  });
+
   group('In arrivo', () {
     final divano = plan(
       'Divano',

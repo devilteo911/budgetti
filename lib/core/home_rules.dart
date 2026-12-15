@@ -46,7 +46,7 @@ class LampFacts {
 bool lampLit(LampSection section, LampFacts f, DateTime today) =>
     switch (section) {
       LampSection.review => f.drafts > 0,
-      LampSection.piva => f.deadlines.any((d) => _officialAndNear(d, today)),
+      LampSection.piva => f.deadlines.any((d) => deadlineLit(d, today)),
       LampSection.budget => budgetPace(
         f.budgetSpent,
         f.budgetLimit,
@@ -56,7 +56,13 @@ bool lampLit(LampSection section, LampFacts f, DateTime today) =>
       LampSection.rates || LampSection.toReceive => false,
     };
 
-bool _officialAndNear(PivaDeadline d, DateTime today) {
+/// Whether one Partita IVA deadline lights a lamp: the Home key's, the display
+/// of the screen and the dot of a row in "Tutte le scadenze" all ask here. An
+/// official one past its day (`overdue`) does, and an official one within
+/// [lampWindowDays] (`due`); an estimate never does, near or past (`unrecorded`
+/// is neutral: most likely paid and never entered), nor does a paid one, one
+/// with no day, or one of 0 € ("acconto non dovuto").
+bool deadlineLit(PivaDeadline d, DateTime today) {
   if (d.amount <= 0) return false; // "acconto non dovuto": nothing to pay
   switch (deadlineState(d, today)) {
     case DeadlineState.overdue:
@@ -65,7 +71,7 @@ bool _officialAndNear(PivaDeadline d, DateTime today) {
       final due = d.dueDate;
       return !d.estimated &&
           due != null &&
-          _daysBetween(today, due) <= lampWindowDays;
+          daysBetween(today, due) <= lampWindowDays;
     case DeadlineState.paid || DeadlineState.unrecorded:
       return false;
   }
@@ -134,7 +140,7 @@ List<UpcomingItem> upcoming(
           day: _dayOf(d.dueDate!),
           title: d.label,
           amount: d.amount,
-          daysAway: _daysBetween(today, d.dueDate!),
+          daysAway: daysBetween(today, d.dueDate!),
         ),
     for (final p in plans)
       if (p.nextDueDate(today) case final due?)
@@ -143,7 +149,7 @@ List<UpcomingItem> upcoming(
           day: _dayOf(due),
           title: p.description,
           amount: p.amountPerInstallment,
-          daysAway: _daysBetween(today, due),
+          daysAway: daysBetween(today, due),
           rateNumber: p.paidCount(today) + 1,
           rateTotal: p.installmentCount,
         ),
@@ -167,7 +173,7 @@ typedef PivaKeyState = ({PivaKeyKind kind, int days, DateTime? day});
 /// The line under the Partita IVA key: an official deadline past its day, else
 /// the nearest unpaid one as "in N days" (within [lampWindowDays], 0 = today) or
 /// as its day; nothing when none is unpaid (the same "next" as
-/// `nextPivaDeadline`, which lives beside a widget). A deadline of 0 € is no payment,
+/// `nextPivaDeadline` in `piva_rules.dart`). A deadline of 0 € is no payment,
 /// here and in the lamp and in [upcoming], as in the reminders. Unlike the lamp, an estimate counts
 /// here: the key says what is next, the lamp says what to decide.
 PivaKeyState pivaKeyState(List<PivaDeadline> rows, DateTime today) {
@@ -186,7 +192,7 @@ PivaKeyState pivaKeyState(List<PivaDeadline> rows, DateTime today) {
     }
   }
   if (next == null) return (kind: PivaKeyKind.none, days: 0, day: null);
-  final days = _daysBetween(today, next);
+  final days = daysBetween(today, next);
   final kind = deadlineWhen(days) == DeadlineWhen.soon
       ? PivaKeyKind.soon
       : PivaKeyKind.later;
@@ -254,7 +260,7 @@ DateTime _dayOf(DateTime d) {
 
 /// Whole calendar days from [from] to [to]; negative when [to] is earlier.
 /// Through UTC midnights, so a clock change never makes a day 23 or 25 hours.
-int _daysBetween(DateTime from, DateTime to) {
+int daysBetween(DateTime from, DateTime to) {
   final a = _dayOf(from);
   final b = _dayOf(to);
   return DateTime.utc(

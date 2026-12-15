@@ -8,6 +8,17 @@ import 'package:intl/intl.dart';
 /// through `currencyProvider`.
 String pivaNumber(num value) => NumberFormat('0.####').format(value);
 
+/// A day as the boards write it: "16 dicembre" / "December 16", with the year
+/// "30 giugno 2027" / "June 30, 2027"; Italian writes the first of a month "1°".
+String pivaDay(DateTime d, String locale, {bool year = false}) {
+  final s = (year ? DateFormat.yMMMMd(locale) : DateFormat.MMMMd(locale)).format(d);
+  return locale.startsWith('it') && d.day == 1 ? s.replaceFirst('1 ', '1° ') : s;
+}
+
+/// "Mercoledì 16 dicembre" / "Wednesday, December 16".
+String pivaWeekdayDay(DateTime d, String locale) =>
+    toBeginningOfSentenceCase(DateFormat.MMMMEEEEd(locale).format(d), locale);
+
 /// A label as the lists show it: the no-break space before each ` · ` keeps the
 /// dot on the line of the word it follows, where a plain wrap would leave it
 /// dangling at the start of the next one. Display only — never saved, never
@@ -19,12 +30,13 @@ String pivaNoBreak(String s) => s.replaceAll(' · ', '\u00A0· ');
 // more place to get it wrong. Same words as the web (`PivaForecast.tsx`,
 // `PivaProfileForm.tsx`).
 const pivaCompensi = 'Compensi';
-const pivaAteco = 'ATECO';
-const pivaCoefficient = 'coefficiente';
-const pivaGrossIncome = 'Reddito lordo · coefficiente di redditività';
-const pivaContributionsPaid = 'Contributi dedotti';
+const pivaGrossIncome = 'reddito lordo';
 const pivaTaxable = 'Imponibile';
 const pivaFlatTax = 'Imposta sostitutiva';
+const pivaTaxLine = 'imposta';
+
+/// The line of the receipt that takes the contributions of the year off.
+String pivaContributionsPaidIn(int year) => 'Contributi versati nel $year';
 const pivaContributions = 'Contributi';
 
 /// `fundType` → the name of the fund. A `fundType` that is not here has no name.

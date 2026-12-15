@@ -6,7 +6,10 @@ import 'package:intl/intl.dart';
 /// every fifth one, the chosen month on a tall dark tick and in bold. A tap on a
 /// name chooses that month; a swipe moves one month, the way a ruler is dragged.
 /// Which months it shows, and that none is after today, is `rulerMonths` /
-/// `stepMonth` in `models/period.dart`.
+/// `stepMonth` in `models/period.dart`. With fewer than five names (the years
+/// of a Partita IVA that opened last year) the scale is not stretched: each name
+/// gets its own group of five ticks at the same spacing, the first group at the
+/// left edge and the last at the right one.
 class MonthRuler extends StatelessWidget {
   const MonthRuler({
     super.key,
@@ -48,6 +51,10 @@ class MonthRuler extends StatelessWidget {
         locale,
       ).replaceAll('.', '');
 
+  /// The tick of the chosen name, −1 when none is chosen: the middle one of its
+  /// group of five, in either layout.
+  static int _chosenTick(int at) => at < 0 ? -1 : _first + _every * at;
+
   @override
   Widget build(BuildContext context) {
     final t = StrumentoTokens.of(context);
@@ -68,31 +75,48 @@ class MonthRuler extends StatelessWidget {
         height: _height,
         child: LayoutBuilder(
           builder: (context, box) {
-            // the centre of tick i, ticks and names on the one scale
-            double x(int i) => 0.5 + i * (box.maxWidth - 1) / (_ticks - 1);
+            // the centre of every tick and of every name: five names (the
+            // scale of Movimenti) on one grid of 25 ticks; fewer, a group of
+            // five ticks under each, the name on the middle one
+            final n = months.length;
+            final full = n >= _every;
+            final gap = (box.maxWidth - 1) / (_ticks - 1);
+            double grid(int i) => 0.5 + i * gap;
+            final span = (_every - 1) * gap;
+            final names = [
+              for (var k = 0; k < n; k++)
+                full
+                    ? grid(_first + _every * k)
+                    : n == 1
+                    ? box.maxWidth / 2
+                    : 0.5 + span / 2 + k * (box.maxWidth - 1 - span) / (n - 1),
+            ];
+            final ticks = full
+                ? [for (var i = 0; i < _ticks; i++) grid(i)]
+                : [
+                    for (final c in names)
+                      for (var j = -_first; j <= _first; j++) c + j * gap,
+                  ];
             return Stack(
               children: [
-                for (var i = 0; i < _ticks; i++)
+                for (var i = 0; i < ticks.length; i++)
                   Positioned(
-                    left:
-                        x(i) - (at >= 0 && i == _first + _every * at ? 1 : 0.5),
+                    left: ticks[i] - (i == _chosenTick(at) ? 1 : 0.5),
                     top: 0,
                     child: ColoredBox(
-                      key: at >= 0 && i == _first + _every * at
+                      key: i == _chosenTick(at)
                           ? tickKey(months[at])
                           : null,
-                      color: at >= 0 && i == _first + _every * at
-                          ? t.ink
-                          : pale,
+                      color: i == _chosenTick(at) ? t.ink : pale,
                       child: SizedBox(
-                        width: at >= 0 && i == _first + _every * at ? 2 : 1,
-                        height: at >= 0 && i == _first + _every * at ? 14 : 8,
+                        width: i == _chosenTick(at) ? 2 : 1,
+                        height: i == _chosenTick(at) ? 14 : 8,
                       ),
                     ),
                   ),
-                for (var i = 0; i < months.length; i++)
+                for (var i = 0; i < n; i++)
                   Positioned(
-                    left: x(_first + _every * i) - _nameWidth / 2,
+                    left: names[i] - _nameWidth / 2,
                     top: 0,
                     child: _Name(
                       text: (nameOf ?? label)(months[i], locale),

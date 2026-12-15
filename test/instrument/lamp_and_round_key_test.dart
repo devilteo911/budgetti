@@ -45,6 +45,54 @@ void main() {
   });
 
   group('RoundKey', () {
+    testWidgets('on the sheet a light key takes the sheet\'s step, on the body the tile\'s', (
+      tester,
+    ) async {
+      Color face() {
+        final box = tester.widget<DecoratedBox>(
+          find.descendant(
+            of: find.byKey(RoundKey.faceKey),
+            matching: find.byType(DecoratedBox),
+          ),
+        );
+        return (box.decoration as BoxDecoration).color!;
+      }
+
+      for (final (brightness, tokens) in [
+        (Brightness.light, StrumentoTokens.light),
+        (Brightness.dark, StrumentoTokens.dark),
+      ]) {
+        await tester.pumpWidget(
+          host(
+            RoundKey(
+              icon: Icons.check,
+              label: 'Segna pagata',
+              tone: RoundKeyTone.light,
+              onSheet: true,
+              onPressed: () {},
+            ),
+            brightness: brightness,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(face(), tokens.sheetTile);
+
+        await tester.pumpWidget(
+          host(
+            RoundKey(
+              icon: Icons.check,
+              label: 'Segna pagata',
+              tone: RoundKeyTone.light,
+              onPressed: () {},
+            ),
+            brightness: brightness,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(face(), tokens.tile);
+      }
+    });
+
     testWidgets('says its label to a screen reader and runs its action', (
       tester,
     ) async {
