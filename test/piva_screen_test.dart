@@ -612,41 +612,48 @@ void main() {
     // Gestione Separata: the board's "Contributi, Gestione Separata"
     final gs = pivaProfile(fundType: 'gestione_separata', startYear: 2023);
 
-    testWidgets(
-      'the figure with its cents, the sentence, the bar and its key',
-      (tester) async {
-        await pumpPiva(tester, profile: gs, view: (_) => boardView());
-        await tab(tester, PivaTab.estimate);
+    testWidgets('the figure with its cents, the sentence, the bar and its key', (
+      tester,
+    ) async {
+      await pumpPiva(tester, profile: gs, view: (_) => boardView());
+      await tab(tester, PivaTab.estimate);
 
-        expect(find.text('Netto stimato 2026'), findsOneWidget);
-        expect(figure(tester), nb('40.377,26 €'));
-        expect(find.text('L\'81% dei compensi resta a te.'), findsOneWidget);
-        for (final (name, amount) in [
-          ('Ti resta', '40.377,26'),
-          ('Contributi, Gestione Separata INPS', '8.750,92'),
-          ('Imposta sostitutiva', '971,82'),
-        ]) {
-          final row = find.ancestor(
-            of: find.text(name),
-            matching: find.byType(MergeSemantics),
-          );
-          expect(
-            find.descendant(of: row.first, matching: find.text(amount)),
-            findsOneWidget,
-            reason: name,
-          );
-        }
-        // the parts are shares of the compensi: 80.6 %, 17.5 %, 1.9 %
-        final w = [
-          for (var i = 0; i < 3; i++)
-            tester.getSize(find.byKey(PivaStack.partKey(i))).width,
-        ];
-        final all = w.fold<double>(0, (a, b) => a + b) + 4; // the two 2 px gaps
-        expect(w[0] / all, closeTo(40377.26 / 50100, 0.01));
-        expect(w[1] / all, closeTo(8750.92 / 50100, 0.01));
-        expect(w[2] / all, closeTo(971.82 / 50100, 0.01));
-      },
-    );
+      expect(find.text('Netto stimato 2026'), findsOneWidget);
+      expect(figure(tester), nb('40.377,26 €'));
+      expect(find.text('L\'81% dei compensi resta a te.'), findsOneWidget);
+      for (final (name, amount) in [
+        ('Ti resta', '40.377,26'),
+        ('Contributi, Gestione Separata INPS', '8.750,92'),
+        ('Imposta sostitutiva', '971,82'),
+      ]) {
+        final row = find.ancestor(
+          of: find.text(name),
+          matching: find.byType(MergeSemantics),
+        );
+        expect(
+          find.descendant(of: row.first, matching: find.text(amount)),
+          findsOneWidget,
+          reason: name,
+        );
+      }
+      // the parts are shares of the compensi: 80.6 %, 17.5 %, 1.9 %
+      final w = [
+        for (var i = 0; i < 3; i++)
+          tester.getSize(find.byKey(PivaStack.partKey(i))).width,
+      ];
+      final all = w.fold<double>(0, (a, b) => a + b) + 4; // the two 2 px gaps
+      expect(w[0] / all, closeTo(40377.26 / 50100, 0.01));
+      expect(w[1] / all, closeTo(8750.92 / 50100, 0.01));
+      expect(w[2] / all, closeTo(971.82 / 50100, 0.01));
+      // and they are seen: a child-less box in a Row would have no height at all
+      for (var i = 0; i < 3; i++) {
+        expect(
+          tester.getSize(find.byKey(PivaStack.partKey(i))).height,
+          14,
+          reason: 'part $i',
+        );
+      }
+    });
 
     testWidgets(
       'the tax, step by step: five lines, the total heavier, the footnote',

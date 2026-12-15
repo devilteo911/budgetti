@@ -471,6 +471,8 @@ class PivaStack extends StatelessWidget {
         SizedBox(
           height: 14,
           child: Row(
+            // stretch: a child-less box in a Row is laid out at no height at all
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (var i = 0; i < 3; i++)
                 if (shares[i] > 0) ...[
