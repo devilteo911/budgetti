@@ -1,6 +1,6 @@
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/providers/providers.dart';
-import 'package:budgetti/core/theme/ledger_style.dart' show categoryIcon;
+import 'package:budgetti/core/constants/category_icons.dart' show categoryIcon;
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/figure.dart';
 import 'package:budgetti/features/transactions/widgets/day_label.dart';

@@ -7,7 +7,6 @@
   "commonClose": "Close",
   "commonOk": "OK",
   "commonRetry": "Retry",
-  "commonError": "Error",
   "commonNone": "None",
   "commonIncome": "Income",
   "commonExpense": "Expense",
@@ -49,33 +48,9 @@
   "authNavSettings": "Settings",
   "dashNoAccounts": "No accounts found",
   "dashSetUpBudgets": "Set up budgets",
-  "dashSetUpBudgetsSubtitle": "Track category spending each month",
-  "dashMonthlyBudgetLabel": "Monthly budget",
-  "dashCategoriesLabel": "Categories",
-  "dashNoSpendYet": "Nothing spent yet",
-  "dashTotalBalance": "Total Balance",
-  "dashTrend30d": "30d",
   "dashWalletsLabel": "Accounts",
-  "dashWalletsLoadError": "Couldn't load accounts",
-  "dashNoWallets": "No accounts yet",
-  "dashWalletsMore": "{count} more",
-  "dashStatIn": "In",
-  "dashStatOut": "Out",
-  "dashStatNet": "Net",
-  "dashStillOwedLabel": "Still owed",
   "dashPerMonth": "{amount} / month",
-  "dashPlansLabel": "Plans",
-  "dashMorePlans": "+{count} more",
-  "dashNextDue": "Next {date}",
-  "dashRecentLabel": "Recent",
-  "dashLastCount": "Last {count}",
-  "dashAllLabel": "All",
-  "dashNoTransactions": "No transactions yet",
-  "dashYesterdayShort": "YDA",
-  "dashDaysAgoShort": "{days}D",
   "dashToReceive": "To receive",
-  "dashOwedReceived": "{owed} owed · {received} received",
-  "dashOpenToReceive": "Open {title}, {amount} to receive",
   "budgetScreenTitle": "Budget",
   "budgetTracked": "Tracked",
   "budgetUntracked": "No limit",
@@ -271,7 +246,6 @@
     }
   },
   "pivaTitle": "Partita IVA",
-  "pivaSettingsSubtitle": "Regime forfettario: income, tax and contributions",
   "pivaEmptyHint": "Set up your Partita IVA to see your compensi, the estimate of tax and contributions, and your deadlines. You need the ATECO code, the year you opened and the fund.",
   "pivaTileAverage": "Average a month",
   "pivaTilePayments": "Receipts",
@@ -564,10 +538,6 @@
   "importFoundLabel": "Found in the file",
   "importCaptionQif": "Total {total}. Swipe a row to take it off.",
   "importCaptionStatement": "Total {total}. The new ones land in To review.",
-  "chartNoDataYear": "No data available for this year",
-  "chartWeekShort": "W{week}",
-  "uiSelectCategory": "Select Category",
-  "uiNoCategories": "No categories found",
   "uiSelectWallet": "Select Account",
   "uiAllWallets": "All Accounts",
   "notifBackupDone": "Auto-backup completed successfully.",
@@ -588,8 +558,6 @@
   "notifEmailReview": "Bank transfer to review",
   "notifEmailExpense": "Payment to review",
   "setSettings": "Settings",
-  "setAccount": "General",
-  "setProfile": "Profile",
   "setAppearance": "Appearance",
   "setAppearanceSubtitle": "Theme and language",
   "setPreferences": "Preferences",
@@ -597,7 +565,6 @@
   "setIntegrationsBackup": "Integrations & Backup",
   "setIntegrationsBackupSubtitle": "Server, bank, backup",
   "setData": "Data",
-  "setAbout": "About",
   "setSourceCode": "Source code",
   "setSignOut": "Sign out",
   "setImportQuicken": "Import from Quicken",
@@ -632,7 +599,6 @@
   "setDeleteWalletTitle": "Delete account?",
   "setDeleteConfirmBody": "Are you sure you want to delete '{name}'?",
   "setDeleteWalletBody": "Delete '{name}'? This won't delete transactions but they might become unassigned.",
-  "setErrorWithDetails": "Error: {error}",
   "setNewCategory": "New category",
   "setEditCategory": "Edit category",
   "setFieldName": "Name",
@@ -659,7 +625,6 @@
   "setAllTransactions": "All transactions",
   "setSetAsDefault": "Set as default",
   "setWalletSince": "From {date}",
-  "setGeneral": "General",
   "setCurrency": "Currency",
   "setSelectCurrency": "Select currency",
   "setCurrencyEur": "Euro",
@@ -668,7 +633,6 @@
   "setCurrencyJpy": "Japanese Yen",
   "setNotifications": "Notifications",
   "setFixPermissions": "Fix permissions",
-  "setFixPermissionsSubtitle": "Tap to enable notifications",
   "setProfileAccount": "Sign-in",
   "setChangePicture": "Change picture",
   "setNotifBlockedTitle": "The phone is blocking them",
@@ -759,49 +723,23 @@
   "txAllWallets": "All Accounts",
   "txAlreadyInAccount": "Already in the account",
   "txApprove": "Approve",
-  "txBetweenYourWallets": "Between your accounts",
   "txCategories": "Categories",
-  "txCredit": "Credit",
   "txDateRange": "Date range",
-  "txDetails": "Details",
-  "txDestinationWallet": "Destination account",
-  "txEditExpense": "Edit expense",
-  "txEditIncome": "Edit income",
-  "txEditTransfer": "Edit transfer",
-  "txEmail": "Email",
   "txEnterAmount": "Enter amount",
   "txEnterDescription": "Enter description",
-  "txEditAndApprove": "Edit and approve",
   "txError": "Error: {error}",
-  "txErrorLoadingAccounts": "Error loading accounts: {error}",
-  "txErrorLoadingCategories": "Error loading categories: {error}",
-  "txErrorLoadingTags": "Error loading tags: {error}",
-  "txExternalOutflow": "Money going out",
   "txFilterByWallet": "Filter by Account",
   "txFilters": "Filters",
   "txFrom": "From",
   "txFromEmail": "From the message",
   "txIgnore": "Ignore",
   "txInstallment": "Installment",
-  "txInstallmentOption": "{amount} × {count} · {paid} due so far",
-  "txShared": "Shared",
-  "txSharedOthersOwe": "Shared — others owe",
-  "txNotShared": "Not shared",
-  "txOthersOwe": "others owe {amount}",
-  "txSplitIn": "Split in",
-  "txOfWhichIOffer": "I offer",
-  "txAllAdvanced": "All advanced",
-  "txEnterAmountFirst": "Enter the amount first.",
-  "txShareInvalid": "Enter what the others owe as an amount, or leave it empty.",
   "txShareTooMuch": "The others can't owe more than the whole expense.",
   "txPaysBack": "Pays back",
   "txNotAReimbursement": "Not a reimbursement",
   "txLinkedMissing": "Linked to an expense that is not there",
-  "txReimbursements": "Reimbursements",
-  "txAttachReimbursement": "Attach a reimbursement",
   "txAttach": "Attach",
   "txUnlink": "Unlink",
-  "txNoUnlinkedIncomes": "No unlinked incomes to attach.",
   "txToReceive": "{owed} to receive",
   "txToReceiveReceived": "{owed} owed · {received} received",
   "txSettled": "settled",
@@ -816,27 +754,15 @@
   "txMoreShort": "+{amount} surplus",
   "txPaysBackShort": "← pays back",
   "txPaysBackMissingShort": "← missing",
-  "txInvalidAmount": "Invalid",
-  "txIsSameExpense": "Is this the same expense?",
   "txMovements": "Transactions",
-  "txMovementUndecided": "Transaction — to decide",
-  "txNewExpense": "New expense",
-  "txNewIncome": "New income",
-  "txNewTransfer": "New transfer",
   "txNoContent": "(no content)",
   "txNoDifferent": "No, it's different",
   "txNoResults": "No results",
   "txNoResultsHint": "Try another word, or widen the filters and period",
   "txNoTransactionsPeriod": "No transactions in this period",
-  "txNoTransactionsToReview": "No transactions to review",
-  "txNoWalletSelected": "No account selected",
-  "txNotARate": "Not an installment",
   "txNote": "Note",
-  "txNoteHint": "What was this for?",
-  "txNotification": "Notification",
   "txNowLooksDuplicate": "It looks like a duplicate of a transaction already recorded — check it",
   "txOcrError": "OCR Error: {error}",
-  "txPayment": "Payment",
   "txPossiblyAlreadyRecorded": "Possibly already recorded",
   "txPleaseSelectOtherWallet": "Please select a different destination account",
   "txPleaseSelectWallet": "Please select an account",
@@ -846,36 +772,15 @@
   "txReviewInbox": "To review",
   "txScan": "Scan",
   "txSelect": "Select",
-  "txSelectCategory": "Select Category",
-  "txSelectDestination": "Select destination",
-  "txSelectFromAccount": "Select From Account",
-  "txSelectFromWallet": "Select From Account",
-  "txSelectSource": "Select source",
-  "txSelectToAccount": "Select To Account",
-  "txSelectToWallet": "Select To Account",
   "txSelectWallet": "Select account",
   "txSearch": "Search",
   "txSearchClear": "Clear",
   "txClearSelection": "Clear selection",
   "txSelectAll": "Select all",
   "txDeselectAll": "Deselect all",
-  "txSepaUndecided": "SEPA transfer — to decide",
-  "txSourceWallet": "Source account",
-  "txSwipeNext": "Swipe for next transaction",
   "txTo": "To",
-  "txTransferDetails": "Transfer Details",
   "txTransactionAdded": "Transaction added",
-  "txTransactionUpdated": "Transaction updated",
-  "txUnrecognizedCount": "{count, plural, =1 {1 unrecognized message} other {{count} unrecognized messages}}",
-  "txUnrecognizedMessages": "Unrecognized messages",
-  "txUnreadableMessage": "{kind} from {source} on {date} — couldn't read it",
-  "txTitleLabel": "Title",
-  "txUpdate": "Update",
-  "txWhatKindOfTransfer": "What kind of bank transfer is this?",
   "txYesSame": "Yes, it's the same",
-  "txYouReceived": "You received",
-  "txYouSpent": "You spent",
-  "txYouTransferred": "You transferred",
   "@authNameMinLength": {
     "placeholders": {
       "min": {
@@ -916,63 +821,8 @@
       }
     }
   },
-  "@dashWalletsMore": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@dashPerMonth": {
     "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "@dashMorePlans": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@dashNextDue": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "@dashLastCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@dashDaysAgoShort": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "@dashOwedReceived": {
-    "placeholders": {
-      "owed": {
-        "type": "String"
-      },
-      "received": {
-        "type": "String"
-      }
-    }
-  },
-  "@dashOpenToReceive": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
       "amount": {
         "type": "String"
       }
@@ -1237,13 +1087,6 @@
       }
     }
   },
-  "@chartWeekShort": {
-    "placeholders": {
-      "week": {
-        "type": "int"
-      }
-    }
-  },
   "@notifBudgetReached": {
     "placeholders": {
       "category": {
@@ -1271,13 +1114,6 @@
   "@setDeleteWalletBody": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "@setErrorWithDetails": {
-    "placeholders": {
-      "error": {
         "type": "String"
       }
     }
@@ -1401,47 +1237,6 @@
       }
     }
   },
-  "@txErrorLoadingAccounts": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@txErrorLoadingCategories": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@txErrorLoadingTags": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@txInstallmentOption": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      },
-      "paid": {
-        "type": "int"
-      }
-    }
-  },
-  "@txOthersOwe": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "@txToReceive": {
     "placeholders": {
       "owed": {
@@ -1501,26 +1296,6 @@
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "@txUnrecognizedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@txUnreadableMessage": {
-    "placeholders": {
-      "kind": {
-        "type": "String"
-      },
-      "source": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
       }
     }
   },
@@ -2013,7 +1788,6 @@
   },
   "revCategorySuggested": "Category, suggested",
   "revNoCategory": "None",
-  "revPickAccount": "Pick the account to book it on.",
   "revDuplicateCaption": "It may already be in the account. The dot marks what differs.",
   "revFieldName": "Name",
   "revFieldAmount": "Amount",

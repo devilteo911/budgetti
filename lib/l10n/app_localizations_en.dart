@@ -30,9 +30,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonRetry => 'Retry';
 
   @override
-  String get commonError => 'Error';
-
-  @override
   String get commonNone => 'None';
 
   @override
@@ -188,48 +185,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashSetUpBudgets => 'Set up budgets';
 
   @override
-  String get dashSetUpBudgetsSubtitle => 'Track category spending each month';
-
-  @override
-  String get dashMonthlyBudgetLabel => 'Monthly budget';
-
-  @override
-  String get dashCategoriesLabel => 'Categories';
-
-  @override
-  String get dashNoSpendYet => 'Nothing spent yet';
-
-  @override
-  String get dashTotalBalance => 'Total Balance';
-
-  @override
-  String get dashTrend30d => '30d';
-
-  @override
   String get dashWalletsLabel => 'Accounts';
-
-  @override
-  String get dashWalletsLoadError => 'Couldn\'t load accounts';
-
-  @override
-  String get dashNoWallets => 'No accounts yet';
-
-  @override
-  String dashWalletsMore(int count) {
-    return '$count more';
-  }
-
-  @override
-  String get dashStatIn => 'In';
-
-  @override
-  String get dashStatOut => 'Out';
-
-  @override
-  String get dashStatNet => 'Net';
-
-  @override
-  String get dashStillOwedLabel => 'Still owed';
 
   @override
   String dashPerMonth(String amount) {
@@ -237,52 +193,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get dashPlansLabel => 'Plans';
-
-  @override
-  String dashMorePlans(int count) {
-    return '+$count more';
-  }
-
-  @override
-  String dashNextDue(String date) {
-    return 'Next $date';
-  }
-
-  @override
-  String get dashRecentLabel => 'Recent';
-
-  @override
-  String dashLastCount(int count) {
-    return 'Last $count';
-  }
-
-  @override
-  String get dashAllLabel => 'All';
-
-  @override
-  String get dashNoTransactions => 'No transactions yet';
-
-  @override
-  String get dashYesterdayShort => 'YDA';
-
-  @override
-  String dashDaysAgoShort(int days) {
-    return '${days}D';
-  }
-
-  @override
   String get dashToReceive => 'To receive';
-
-  @override
-  String dashOwedReceived(String owed, String received) {
-    return '$owed owed · $received received';
-  }
-
-  @override
-  String dashOpenToReceive(String title, String amount) {
-    return 'Open $title, $amount to receive';
-  }
 
   @override
   String get budgetScreenTitle => 'Budget';
@@ -560,10 +471,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pivaTitle => 'Partita IVA';
-
-  @override
-  String get pivaSettingsSubtitle =>
-      'Regime forfettario: income, tax and contributions';
 
   @override
   String get pivaEmptyHint =>
@@ -1122,20 +1029,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get chartNoDataYear => 'No data available for this year';
-
-  @override
-  String chartWeekShort(int week) {
-    return 'W$week';
-  }
-
-  @override
-  String get uiSelectCategory => 'Select Category';
-
-  @override
-  String get uiNoCategories => 'No categories found';
-
-  @override
   String get uiSelectWallet => 'Select Account';
 
   @override
@@ -1200,12 +1093,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setSettings => 'Settings';
 
   @override
-  String get setAccount => 'General';
-
-  @override
-  String get setProfile => 'Profile';
-
-  @override
   String get setAppearance => 'Appearance';
 
   @override
@@ -1225,9 +1112,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setData => 'Data';
-
-  @override
-  String get setAbout => 'About';
 
   @override
   String get setSourceCode => 'Source code';
@@ -1339,11 +1223,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String setErrorWithDetails(String error) {
-    return 'Error: $error';
-  }
-
-  @override
   String get setNewCategory => 'New category';
 
   @override
@@ -1424,9 +1303,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get setGeneral => 'General';
-
-  @override
   String get setCurrency => 'Currency';
 
   @override
@@ -1449,9 +1325,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setFixPermissions => 'Fix permissions';
-
-  @override
-  String get setFixPermissionsSubtitle => 'Tap to enable notifications';
 
   @override
   String get setProfileAccount => 'Sign-in';
@@ -1786,34 +1659,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txApprove => 'Approve';
 
   @override
-  String get txBetweenYourWallets => 'Between your accounts';
-
-  @override
   String get txCategories => 'Categories';
 
   @override
-  String get txCredit => 'Credit';
-
-  @override
   String get txDateRange => 'Date range';
-
-  @override
-  String get txDetails => 'Details';
-
-  @override
-  String get txDestinationWallet => 'Destination account';
-
-  @override
-  String get txEditExpense => 'Edit expense';
-
-  @override
-  String get txEditIncome => 'Edit income';
-
-  @override
-  String get txEditTransfer => 'Edit transfer';
-
-  @override
-  String get txEmail => 'Email';
 
   @override
   String get txEnterAmount => 'Enter amount';
@@ -1822,30 +1671,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txEnterDescription => 'Enter description';
 
   @override
-  String get txEditAndApprove => 'Edit and approve';
-
-  @override
   String txError(String error) {
     return 'Error: $error';
   }
-
-  @override
-  String txErrorLoadingAccounts(String error) {
-    return 'Error loading accounts: $error';
-  }
-
-  @override
-  String txErrorLoadingCategories(String error) {
-    return 'Error loading categories: $error';
-  }
-
-  @override
-  String txErrorLoadingTags(String error) {
-    return 'Error loading tags: $error';
-  }
-
-  @override
-  String get txExternalOutflow => 'Money going out';
 
   @override
   String get txFilterByWallet => 'Filter by Account';
@@ -1866,41 +1694,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txInstallment => 'Installment';
 
   @override
-  String txInstallmentOption(String amount, int count, int paid) {
-    return '$amount × $count · $paid due so far';
-  }
-
-  @override
-  String get txShared => 'Shared';
-
-  @override
-  String get txSharedOthersOwe => 'Shared — others owe';
-
-  @override
-  String get txNotShared => 'Not shared';
-
-  @override
-  String txOthersOwe(String amount) {
-    return 'others owe $amount';
-  }
-
-  @override
-  String get txSplitIn => 'Split in';
-
-  @override
-  String get txOfWhichIOffer => 'I offer';
-
-  @override
-  String get txAllAdvanced => 'All advanced';
-
-  @override
-  String get txEnterAmountFirst => 'Enter the amount first.';
-
-  @override
-  String get txShareInvalid =>
-      'Enter what the others owe as an amount, or leave it empty.';
-
-  @override
   String get txShareTooMuch =>
       'The others can\'t owe more than the whole expense.';
 
@@ -1914,19 +1707,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txLinkedMissing => 'Linked to an expense that is not there';
 
   @override
-  String get txReimbursements => 'Reimbursements';
-
-  @override
-  String get txAttachReimbursement => 'Attach a reimbursement';
-
-  @override
   String get txAttach => 'Attach';
 
   @override
   String get txUnlink => 'Unlink';
-
-  @override
-  String get txNoUnlinkedIncomes => 'No unlinked incomes to attach.';
 
   @override
   String txToReceive(String owed) {
@@ -1983,25 +1767,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txPaysBackMissingShort => '← missing';
 
   @override
-  String get txInvalidAmount => 'Invalid';
-
-  @override
-  String get txIsSameExpense => 'Is this the same expense?';
-
-  @override
   String get txMovements => 'Transactions';
-
-  @override
-  String get txMovementUndecided => 'Transaction — to decide';
-
-  @override
-  String get txNewExpense => 'New expense';
-
-  @override
-  String get txNewIncome => 'New income';
-
-  @override
-  String get txNewTransfer => 'New transfer';
 
   @override
   String get txNoContent => '(no content)';
@@ -2020,22 +1786,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txNoTransactionsPeriod => 'No transactions in this period';
 
   @override
-  String get txNoTransactionsToReview => 'No transactions to review';
-
-  @override
-  String get txNoWalletSelected => 'No account selected';
-
-  @override
-  String get txNotARate => 'Not an installment';
-
-  @override
   String get txNote => 'Note';
-
-  @override
-  String get txNoteHint => 'What was this for?';
-
-  @override
-  String get txNotification => 'Notification';
 
   @override
   String get txNowLooksDuplicate =>
@@ -2045,9 +1796,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String txOcrError(String error) {
     return 'OCR Error: $error';
   }
-
-  @override
-  String get txPayment => 'Payment';
 
   @override
   String get txPossiblyAlreadyRecorded => 'Possibly already recorded';
@@ -2086,27 +1834,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txSelect => 'Select';
 
   @override
-  String get txSelectCategory => 'Select Category';
-
-  @override
-  String get txSelectDestination => 'Select destination';
-
-  @override
-  String get txSelectFromAccount => 'Select From Account';
-
-  @override
-  String get txSelectFromWallet => 'Select From Account';
-
-  @override
-  String get txSelectSource => 'Select source';
-
-  @override
-  String get txSelectToAccount => 'Select To Account';
-
-  @override
-  String get txSelectToWallet => 'Select To Account';
-
-  @override
   String get txSelectWallet => 'Select account';
 
   @override
@@ -2125,65 +1852,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txDeselectAll => 'Deselect all';
 
   @override
-  String get txSepaUndecided => 'SEPA transfer — to decide';
-
-  @override
-  String get txSourceWallet => 'Source account';
-
-  @override
-  String get txSwipeNext => 'Swipe for next transaction';
-
-  @override
   String get txTo => 'To';
-
-  @override
-  String get txTransferDetails => 'Transfer Details';
 
   @override
   String get txTransactionAdded => 'Transaction added';
 
   @override
-  String get txTransactionUpdated => 'Transaction updated';
-
-  @override
-  String txUnrecognizedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count unrecognized messages',
-      one: '1 unrecognized message',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get txUnrecognizedMessages => 'Unrecognized messages';
-
-  @override
-  String txUnreadableMessage(String kind, String source, String date) {
-    return '$kind from $source on $date — couldn\'t read it';
-  }
-
-  @override
-  String get txTitleLabel => 'Title';
-
-  @override
-  String get txUpdate => 'Update';
-
-  @override
-  String get txWhatKindOfTransfer => 'What kind of bank transfer is this?';
-
-  @override
   String get txYesSame => 'Yes, it\'s the same';
-
-  @override
-  String get txYouReceived => 'You received';
-
-  @override
-  String get txYouSpent => 'You spent';
-
-  @override
-  String get txYouTransferred => 'You transferred';
 
   @override
   String get errNetwork =>
@@ -2643,9 +2318,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get revNoCategory => 'None';
-
-  @override
-  String get revPickAccount => 'Pick the account to book it on.';
 
   @override
   String get revDuplicateCaption =>

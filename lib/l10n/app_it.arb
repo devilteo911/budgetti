@@ -7,7 +7,6 @@
   "commonClose": "Chiudi",
   "commonOk": "OK",
   "commonRetry": "Riprova",
-  "commonError": "Errore",
   "commonNone": "Nessuno",
   "commonIncome": "Entrata",
   "commonExpense": "Spesa",
@@ -49,33 +48,9 @@
   "authNavSettings": "Impostazioni",
   "dashNoAccounts": "Nessun conto trovato",
   "dashSetUpBudgets": "Imposta i budget",
-  "dashSetUpBudgetsSubtitle": "Traccia le spese per categoria ogni mese",
-  "dashMonthlyBudgetLabel": "Budget mensile",
-  "dashCategoriesLabel": "Categorie",
-  "dashNoSpendYet": "Ancora nessuna spesa",
-  "dashTotalBalance": "Saldo totale",
-  "dashTrend30d": "30g",
   "dashWalletsLabel": "Conti",
-  "dashWalletsLoadError": "Impossibile caricare i conti",
-  "dashNoWallets": "Ancora nessun conto",
-  "dashWalletsMore": "altri {count}",
-  "dashStatIn": "Entrate",
-  "dashStatOut": "Uscite",
-  "dashStatNet": "Netto",
-  "dashStillOwedLabel": "Ancora da pagare",
   "dashPerMonth": "{amount} al mese",
-  "dashPlansLabel": "Piani",
-  "dashMorePlans": "+{count} altri",
-  "dashNextDue": "Prossima {date}",
-  "dashRecentLabel": "Recenti",
-  "dashLastCount": "{count, plural, =1 {Ultima} other {Ultimi {count}}}",
-  "dashAllLabel": "Tutte",
-  "dashNoTransactions": "Ancora nessun movimento",
-  "dashYesterdayShort": "IERI",
-  "dashDaysAgoShort": "{days}G",
   "dashToReceive": "Da ricevere",
-  "dashOwedReceived": "{owed} dovuti · {received} ricevuti",
-  "dashOpenToReceive": "Apri {title}, {amount} da ricevere",
   "budgetScreenTitle": "Budget",
   "budgetTracked": "Tracciati",
   "budgetUntracked": "Senza limite",
@@ -271,7 +246,6 @@
     }
   },
   "pivaTitle": "Partita IVA",
-  "pivaSettingsSubtitle": "Regime forfettario: compensi, imposta e contributi",
   "pivaEmptyHint": "Imposta la partita IVA per vedere i compensi, la stima di imposta e contributi, e le scadenze. Servono il codice ATECO, l'anno di apertura e la cassa.",
   "pivaTileAverage": "Media al mese",
   "pivaTilePayments": "Incassi",
@@ -408,10 +382,6 @@
   "importFoundLabel": "Trovate nel file",
   "importCaptionQif": "Totale {total}. Scorri una riga per toglierla.",
   "importCaptionStatement": "Totale {total}. Le nuove finiscono in Da rivedere.",
-  "chartNoDataYear": "Nessun dato disponibile per quest'anno",
-  "chartWeekShort": "S{week}",
-  "uiSelectCategory": "Seleziona categoria",
-  "uiNoCategories": "Nessuna categoria trovata",
   "uiSelectWallet": "Seleziona conto",
   "uiAllWallets": "Tutti i conti",
   "notifBackupDone": "Backup automatico completato.",
@@ -432,8 +402,6 @@
   "notifEmailReview": "Bonifico da rivedere",
   "notifEmailExpense": "Pagamento da rivedere",
   "setSettings": "Impostazioni",
-  "setAccount": "Account",
-  "setProfile": "Profilo",
   "setAppearance": "Aspetto",
   "setAppearanceSubtitle": "Tema e lingua",
   "setPreferences": "Preferenze",
@@ -441,7 +409,6 @@
   "setIntegrationsBackup": "Integrazioni e backup",
   "setIntegrationsBackupSubtitle": "Server, banca, backup",
   "setData": "Dati",
-  "setAbout": "Informazioni",
   "setSourceCode": "Codice sorgente",
   "setSignOut": "Esci",
   "setImportQuicken": "Importa da Quicken",
@@ -476,7 +443,6 @@
   "setDeleteWalletTitle": "Eliminare il conto?",
   "setDeleteConfirmBody": "Eliminare '{name}'?",
   "setDeleteWalletBody": "Eliminare '{name}'? I movimenti non verranno eliminati ma potrebbero restare senza conto.",
-  "setErrorWithDetails": "Errore: {error}",
   "setNewCategory": "Nuova categoria",
   "setEditCategory": "Modifica categoria",
   "setFieldName": "Nome",
@@ -503,7 +469,6 @@
   "setAllTransactions": "Tutti i movimenti",
   "setSetAsDefault": "Imposta come predefinito",
   "setWalletSince": "Dal {date}",
-  "setGeneral": "Generali",
   "setCurrency": "Valuta",
   "setSelectCurrency": "Seleziona valuta",
   "setCurrencyEur": "Euro",
@@ -512,7 +477,6 @@
   "setCurrencyJpy": "Yen giapponese",
   "setNotifications": "Notifiche",
   "setFixPermissions": "Correggi permessi",
-  "setFixPermissionsSubtitle": "Tocca per attivare le notifiche",
   "setProfileAccount": "Account",
   "setChangePicture": "Cambia foto",
   "setNotifBlockedTitle": "Il telefono le blocca",
@@ -603,49 +567,23 @@
   "txAllWallets": "Tutti i conti",
   "txAlreadyInAccount": "Già nel conto",
   "txApprove": "Approva",
-  "txBetweenYourWallets": "Giroconto tra i tuoi conti",
   "txCategories": "Categorie",
-  "txCredit": "Accredito",
   "txDateRange": "Periodo",
-  "txDetails": "Dettagli",
-  "txDestinationWallet": "Conto di destinazione",
-  "txEditExpense": "Modifica spesa",
-  "txEditIncome": "Modifica entrata",
-  "txEditTransfer": "Modifica giroconto",
-  "txEmail": "Email",
   "txEnterAmount": "Inserisci l'importo",
   "txEnterDescription": "Inserisci una descrizione",
-  "txEditAndApprove": "Modifica e approva",
   "txError": "Errore: {error}",
-  "txErrorLoadingAccounts": "Errore nel caricamento dei conti: {error}",
-  "txErrorLoadingCategories": "Errore nel caricamento delle categorie: {error}",
-  "txErrorLoadingTags": "Errore nel caricamento dei tag: {error}",
-  "txExternalOutflow": "Uscita verso esterno",
   "txFilterByWallet": "Filtra per conto",
   "txFilters": "Filtri",
   "txFrom": "Da",
   "txFromEmail": "Dal messaggio",
   "txIgnore": "Ignora",
   "txInstallment": "Rata",
-  "txInstallmentOption": "{amount} × {count} · {paid} pagate finora",
-  "txShared": "Condivisa",
-  "txSharedOthersOwe": "Condivisa — gli altri devono",
-  "txNotShared": "Non condivisa",
-  "txOthersOwe": "gli altri devono {amount}",
-  "txSplitIn": "Dividi in",
-  "txOfWhichIOffer": "Di cui offro",
-  "txAllAdvanced": "Tutto anticipato",
-  "txEnterAmountFirst": "Inserisci prima l'importo.",
-  "txShareInvalid": "Inserisci quanto devono gli altri come importo, o lascia vuoto.",
   "txShareTooMuch": "Gli altri non possono dovere più dell'intera spesa.",
   "txPaysBack": "Rimborsa",
   "txNotAReimbursement": "Non è un rimborso",
   "txLinkedMissing": "Collegato a una spesa che non c'è",
-  "txReimbursements": "Rimborsi",
-  "txAttachReimbursement": "Collega un rimborso",
   "txAttach": "Collega",
   "txUnlink": "Scollega",
-  "txNoUnlinkedIncomes": "Nessuna entrata da collegare.",
   "txToReceive": "{owed} da ricevere",
   "txToReceiveReceived": "{owed} dovuti · {received} ricevuti",
   "txSettled": "saldata",
@@ -660,27 +598,15 @@
   "txMoreShort": "+{amount} in eccesso",
   "txPaysBackShort": "← rimborso",
   "txPaysBackMissingShort": "← mancante",
-  "txInvalidAmount": "Non valido",
-  "txIsSameExpense": "È la stessa spesa?",
   "txMovements": "Movimenti",
-  "txMovementUndecided": "Movimento — da decidere",
-  "txNewExpense": "Nuova spesa",
-  "txNewIncome": "Nuova entrata",
-  "txNewTransfer": "Nuovo giroconto",
   "txNoContent": "(nessun contenuto)",
   "txNoDifferent": "No, è diversa",
   "txNoResults": "Nessun risultato",
   "txNoResultsHint": "Prova un'altra parola, o allarga filtri e periodo",
   "txNoTransactionsPeriod": "Nessun movimento in questo periodo",
-  "txNoTransactionsToReview": "Nessun movimento da rivedere",
-  "txNoWalletSelected": "Nessun conto selezionato",
-  "txNotARate": "Non è una rata",
   "txNote": "Nota",
-  "txNoteHint": "Per cosa era?",
-  "txNotification": "Notifica",
   "txNowLooksDuplicate": "Sembra un doppione di un movimento già registrato — controlla",
   "txOcrError": "Errore OCR: {error}",
-  "txPayment": "Pagamento",
   "txPossiblyAlreadyRecorded": "Forse già registrata",
   "txPleaseSelectOtherWallet": "Seleziona un conto di destinazione diverso",
   "txPleaseSelectWallet": "Seleziona un conto",
@@ -690,36 +616,15 @@
   "txReviewInbox": "Da rivedere",
   "txScan": "Scansiona",
   "txSelect": "Seleziona",
-  "txSelectCategory": "Seleziona categoria",
-  "txSelectDestination": "Seleziona destinazione",
-  "txSelectFromAccount": "Seleziona conto di origine",
-  "txSelectFromWallet": "Seleziona conto di origine",
-  "txSelectSource": "Seleziona origine",
-  "txSelectToAccount": "Seleziona conto di destinazione",
-  "txSelectToWallet": "Seleziona conto di destinazione",
   "txSelectWallet": "Seleziona conto",
   "txSearch": "Cerca",
   "txSearchClear": "Cancella",
   "txClearSelection": "Annulla selezione",
   "txSelectAll": "Seleziona tutto",
   "txDeselectAll": "Deseleziona tutto",
-  "txSepaUndecided": "Bonifico SEPA — da decidere",
-  "txSourceWallet": "Conto di origine",
-  "txSwipeNext": "Scorri per il movimento successivo",
   "txTo": "A",
-  "txTransferDetails": "Dettagli giroconto",
   "txTransactionAdded": "Movimento aggiunto",
-  "txTransactionUpdated": "Movimento aggiornato",
-  "txUnrecognizedCount": "{count, plural, =1 {1 messaggio non riconosciuto} other {{count} messaggi non riconosciuti}}",
-  "txUnrecognizedMessages": "Messaggi non riconosciuti",
-  "txUnreadableMessage": "{kind} {source} del {date} — non sono riuscito a leggerla",
-  "txTitleLabel": "Titolo",
-  "txUpdate": "Aggiorna",
-  "txWhatKindOfTransfer": "Che tipo di bonifico è?",
   "txYesSame": "Sì, è la stessa",
-  "txYouReceived": "Hai ricevuto",
-  "txYouSpent": "Hai speso",
-  "txYouTransferred": "Hai trasferito",
   "@authNameMinLength": {
     "placeholders": {
       "min": {
@@ -760,63 +665,8 @@
       }
     }
   },
-  "@dashWalletsMore": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@dashPerMonth": {
     "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "@dashMorePlans": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@dashNextDue": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "@dashLastCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@dashDaysAgoShort": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "@dashOwedReceived": {
-    "placeholders": {
-      "owed": {
-        "type": "String"
-      },
-      "received": {
-        "type": "String"
-      }
-    }
-  },
-  "@dashOpenToReceive": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
       "amount": {
         "type": "String"
       }
@@ -915,13 +765,6 @@
       }
     }
   },
-  "@chartWeekShort": {
-    "placeholders": {
-      "week": {
-        "type": "int"
-      }
-    }
-  },
   "@notifBudgetReached": {
     "placeholders": {
       "category": {
@@ -949,13 +792,6 @@
   "@setDeleteWalletBody": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "@setErrorWithDetails": {
-    "placeholders": {
-      "error": {
         "type": "String"
       }
     }
@@ -1079,47 +915,6 @@
       }
     }
   },
-  "@txErrorLoadingAccounts": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@txErrorLoadingCategories": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@txErrorLoadingTags": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@txInstallmentOption": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      },
-      "paid": {
-        "type": "int"
-      }
-    }
-  },
-  "@txOthersOwe": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "@txToReceive": {
     "placeholders": {
       "owed": {
@@ -1179,26 +974,6 @@
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "@txUnrecognizedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@txUnreadableMessage": {
-    "placeholders": {
-      "kind": {
-        "type": "String"
-      },
-      "source": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
       }
     }
   },
@@ -1670,7 +1445,6 @@
   },
   "revCategorySuggested": "Categoria, suggerita",
   "revNoCategory": "Nessuna",
-  "revPickAccount": "Scegli il conto su cui registrarla.",
   "revDuplicateCaption": "Forse è già nel conto. Il pallino segna cosa è diverso.",
   "revFieldName": "Nome",
   "revFieldAmount": "Importo",

@@ -23,7 +23,7 @@ import 'package:budgetti/features/piva/piva_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:budgetti/core/services/persistence_service.dart';
-import 'package:budgetti/core/theme/ledger_style.dart';
+import 'package:budgetti/core/constants/category_icons.dart' show categoryIcon;
 
 import 'package:budgetti/core/services/backup_service.dart';
 import 'package:budgetti/core/services/notification_logic.dart';
@@ -323,8 +323,8 @@ final accountsProvider = StreamProvider<List<Account>>((ref) {
 /// Rolling 12-month window — the unbounded full-table watch fed six
 /// aggregators, and every emission re-mapped every row on the UI isolate.
 /// Everything these aggregators compute looks at the last 12 months at most;
-/// the stats year picker and the installment screens have their own scoped
-/// variants ([periodTransactionsProvider], [installmentTransactionsProvider]).
+/// the installment screens have their own scoped variant
+/// ([installmentTransactionsProvider]), the stats `statsRowsProvider`.
 final transactionsProvider = StreamProvider.family<List<Transaction>, String?>((
   ref,
   accountId,
@@ -336,18 +336,6 @@ final transactionsProvider = StreamProvider.family<List<Transaction>, String?>((
     startDate: DateTime(now.year, now.month - 11, 1),
   );
 });
-
-/// Stats periods can reach further back than the rolling window — this
-/// family scopes the watch to exactly the selected year (month filtering
-/// happens client-side, as before).
-final periodTransactionsProvider =
-    StreamProvider.family<List<Transaction>, StatsPeriod>((ref, period) {
-      final service = ref.watch(financeServiceProvider);
-      return service.watchTransactions(
-        startDate: DateTime(period.year, 1, 1),
-        endDate: DateTime(period.year, 12, 31, 23, 59, 59, 999),
-      );
-    });
 
 /// Linked payments + attach-a-payment candidates for the installment screens,
 /// without watching (and re-mapping) the whole ledger.
@@ -535,25 +523,6 @@ final currencyProvider = Provider<NumberFormat>((ref) {
     locale: language == 'system' ? null : language,
   );
 });
-
-class BalanceVisibility extends Notifier<bool> {
-  @override
-  bool build() {
-    final persistenceService = ref.read(persistenceServiceProvider);
-    return persistenceService.getBalanceVisibility();
-  }
-
-  void toggle() async {
-    final newValue = !state;
-    state = newValue;
-    final persistenceService = ref.read(persistenceServiceProvider);
-    await persistenceService.setBalanceVisibility(newValue);
-  }
-}
-
-final balanceVisibilityProvider = NotifierProvider<BalanceVisibility, bool>(
-  BalanceVisibility.new,
-);
 
 /// The appearance a phone can choose: light, dark or the system's, and whether
 /// the dark body is pure black. (Palettes, Monet and the glass skin are gone: a
@@ -858,18 +827,9 @@ final accountMapProvider = Provider<Map<String, Account>>((ref) {
   return {for (var a in accounts) a.id: a};
 });
 
-// Cache providers for colors and icons to avoid per-frame allocations.
-// Both resolve through core/theme/ledger_style.dart rather than the stored
-// colorHex/iconCode — see that file for why.
-final categoryColorCacheProvider =
-    Provider.family<Map<String, Color>, Brightness>((ref, brightness) {
-      final categories = ref.watch(categoriesProvider).value ?? [];
-      return buildCategoryColors([
-        for (final c in categories)
-          (id: c.id, name: c.name, type: c.type, slot: c.colorSlot),
-      ], brightness);
-    });
-
+// Cache of the glyph each category shows, to avoid per-frame allocations.
+// It resolves through categoryIcon (constants/category_icons.dart), not the
+// stored iconCode alone: see there for why.
 final categoryIconCacheProvider = Provider<Map<String, IconData>>((ref) {
   final categories = ref.watch(categoriesProvider).value ?? [];
   return {
@@ -880,11 +840,6 @@ final categoryIconCacheProvider = Provider<Map<String, IconData>>((ref) {
         isIncome: c.type == 'income',
       ),
   };
-});
-
-final tagColorCacheProvider = Provider<Map<String, Color>>((ref) {
-  final tags = ref.watch(tagsProvider).value ?? [];
-  return {for (var t in tags) t.name: Color(t.colorHex)};
 });
 
 final dashboardStatsProvider = Provider<AsyncValue<DashboardStats>>((ref) {
@@ -902,11 +857,6 @@ final dashboardStatsProvider = Provider<AsyncValue<DashboardStats>>((ref) {
   );
 });
 
-final monthlyNetFlowHistoryProvider = Provider<List<double>>((ref) {
-  final transactions = ref.watch(transactionsProvider(null)).value ?? [];
-  return monthlyNetFlow(ownView(transactions));
-});
-
 final budgetMapProvider = Provider<Map<String, Budget>>((ref) {
   final budgets = ref.watch(budgetsProvider).value ?? [];
   return {for (var b in budgets) b.category: b};
@@ -916,35 +866,6 @@ final budgetStatsProvider = Provider<AsyncValue<Map<String, double>>>((ref) {
   return ref
       .watch(transactionsProvider(null))
       .whenData((txs) => categorySpendForMonth(ownView(txs)));
-});
-
-final statsDataProvider = Provider.family<AsyncValue<StatsData>, StatsPeriod>((
-  ref,
-  period,
-) {
-  return ref
-      .watch(periodTransactionsProvider(period))
-      .whenData((txs) => statsForPeriod(ownView(txs), period));
-});
-
-class ChartGranularityNotifier extends Notifier<ChartGranularity> {
-  @override
-  ChartGranularity build() => ChartGranularity.daily;
-
-  void set(ChartGranularity value) => state = value;
-}
-
-final chartGranularityProvider =
-    NotifierProvider<ChartGranularityNotifier, ChartGranularity>(
-      ChartGranularityNotifier.new,
-    );
-
-final chartsDataProvider = Provider<AsyncValue<ChartSeries>>((ref) {
-  final granularity = ref.watch(chartGranularityProvider);
-  final period = ref.watch(selectedStatsPeriodProvider);
-  return ref
-      .watch(periodTransactionsProvider(period))
-      .whenData((txs) => chartSeries(ownView(txs), period, granularity));
 });
 
 class PaginatedTransactionsState {

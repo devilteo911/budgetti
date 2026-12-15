@@ -1,10 +1,7 @@
-import 'package:budgetti/core/error_text.dart';
-import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/l10n/app_localizations.dart';
 import 'package:budgetti/models/transaction.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 /// Whether money is still to come back. The web compares with a half-cent
@@ -32,83 +29,6 @@ String receivableBadge(
     return l10n.txReimbursementSurplus(currency.format(-r.outstanding));
   }
   return l10n.txSettled;
-}
-
-/// "Give up the rest" (write-off) on [expense], from the editor or the To
-/// receive card: one confirmation naming what is given up, then the others'
-/// share drops to what already came back ([writeOffShare]) as an ordinary
-/// update that syncs LWW. Offer it only while [stillOwed]. Returns the share
-/// written, null when cancelled, failed ([say] gets the error) or while the
-/// shared rows are still loading.
-Future<double?> confirmWriteOff(
-  BuildContext context,
-  WidgetRef ref,
-  Transaction expense,
-  void Function(String) say,
-) async {
-  final l10n = context.l10n;
-  // Not loaded yet: without the reimbursements received the share written
-  // would be 0, giving them up too. Nothing happens; the next tap finds them.
-  final rows = ref.read(shareTransactionsProvider).value;
-  if (rows == null) return null;
-  // The stored row, not the caller's copy: an editor opened before a sync would
-  // write its stale fields back.
-  final current =
-      rows.where((t) => t.id == expense.id).firstOrNull ?? expense;
-  final givenUp = receivable(current, rows).outstanding;
-  final title = current.description.trim().isEmpty
-      ? current.category
-      : current.description.trim();
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(l10n.txGiveUpRestTitle),
-      content: Text(l10n.txGiveUpRestBody(
-          ref.read(currencyProvider).format(givenUp), title)),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, false),
-          child: Text(l10n.commonCancel),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, true),
-          child: Text(l10n.txGiveUp),
-        ),
-      ],
-    ),
-  );
-  if (ok != true || !context.mounted) return null;
-  final share = writeOffShare(current, rows);
-  try {
-    await ref
-        .read(financeServiceProvider)
-        .updateTransaction(current.copyWith(othersShare: share));
-    return share;
-  } catch (e, st) {
-    if (context.mounted) say(l10n.txError(errorText(context, e, st)));
-    return null;
-  }
-}
-
-/// The "Give up the rest" button, on the card and in the editor alike: at the
-/// end of the line, its label flush with the amounts above it (no end padding).
-class GiveUpRestButton extends StatelessWidget {
-  const GiveUpRestButton({super.key, required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => Align(
-        alignment: AlignmentDirectional.centerEnd,
-        child: TextButton.icon(
-          style: TextButton.styleFrom(
-            padding: const EdgeInsetsDirectional.only(start: 12),
-          ),
-          icon: const Icon(Icons.money_off, size: 16),
-          label: Text(context.l10n.txGiveUpRest),
-          onPressed: onPressed,
-        ),
-      );
 }
 
 /// The same three states in a form that always fits a tight line: "€50.00

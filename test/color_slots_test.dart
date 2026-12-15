@@ -3,10 +3,8 @@ import 'dart:ffi';
 import 'package:budgetti/core/database/database.dart';
 import 'package:budgetti/core/services/color_slots.dart';
 import 'package:budgetti/core/services/finance_service.dart';
-import 'package:budgetti/core/theme/ledger_style.dart';
 import 'package:budgetti/models/category.dart' as model;
 import 'package:drift/drift.dart' show BooleanExpressionOperators, Value;
-import 'package:flutter/material.dart' show Brightness;
 import 'package:drift/native.dart' show NativeDatabase;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/open.dart' as sqlite3open;
@@ -341,19 +339,23 @@ void main() {
     });
   });
 
-  group('rendering', () {
-    test('a stored slot wins over the id hash, NULL falls back to it', () {
-      // 'a' hashes to slot 0 and '' to slot 1.
-      final colors = buildCategoryColors([
-        (id: 'a', name: 'Stored', type: 'expense', slot: 5),
-        (id: 'a', name: 'Hashed', type: 'expense', slot: null),
-        (id: '', name: 'Other', type: 'expense', slot: null),
-      ], Brightness.dark);
-      expect(colors['Stored'], isNot(colors['Hashed']));
-      expect(colors['Hashed'], isNot(colors['Other']));
-      final slot0 = buildCategoryColors(
-          [(id: 'x', name: 'Z', type: 'expense', slot: 0)], Brightness.dark);
-      expect(colors['Hashed'], slot0['Z']);
+  group('categorySlot', () {
+    // Same vectors as web/src/finance.test.ts: a category has to land on the same
+    // palette slot on the phone and on the dashboard. Change one, change both.
+    const vectors = {
+      '': 1,
+      'a': 0,
+      'uidA_cat_Groceries': 1,
+      'uidA_cat_Bills': 4,
+      '85d564f1-217c-4edc-aaf8-3df30c1d62fc_cat_Bills': 4,
+      '1767781286735Transport': 7,
+      '03099f5d-9cf3-4166-8b5f-ebb73cb80a38': 4,
+      'Caffè': 2, // a non-ASCII UTF-16 unit
+      'x\u{1F600}y': 3, // a surrogate pair is two units
+    };
+
+    test('is FNV-1a over UTF-16 units folded to 8 slots, like the web', () {
+      vectors.forEach((id, slot) => expect(categorySlot(id), slot, reason: id));
     });
   });
 }

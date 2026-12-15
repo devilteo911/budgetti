@@ -90,10 +90,6 @@ void main() {
     expect(it.instMonthlyActive('185', 2), '185 al mese, 2 piani attivi.');
     expect(it.instPreview(1, '90', 'marzo'), '1 rata da 90, l\'ultima a marzo.');
     expect(it.instPreview(12, '90', 'marzo'), '12 rate da 90, l\'ultima a marzo.');
-    expect(it.dashLastCount(1), 'Ultima');
-    expect(it.dashLastCount(5), 'Ultimi 5');
-    expect(en.dashLastCount(1), 'Last 1');
-    expect(en.dashLastCount(5), 'Last 5');
   });
 
   test('zero is plural', () {

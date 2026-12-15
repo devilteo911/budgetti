@@ -6,16 +6,6 @@ class PersistenceService {
 
   PersistenceService(this._prefs);
 
-  static const _balanceVisibilityKey = 'balance_visibility';
-
-  bool getBalanceVisibility() {
-    return _prefs.getBool(_balanceVisibilityKey) ?? true;
-  }
-
-  Future<void> setBalanceVisibility(bool visible) async {
-    await _prefs.setBool(_balanceVisibilityKey, visible);
-  }
-
   // Notification Settings
   static const _notificationsEnabledKey = 'notifications_enabled';
   static const _budgetAlertsEnabledKey = 'budget_alerts_enabled';

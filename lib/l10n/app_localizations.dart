@@ -140,12 +140,6 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get commonRetry;
 
-  /// No description provided for @commonError.
-  ///
-  /// In en, this message translates to:
-  /// **'Error'**
-  String get commonError;
-
   /// No description provided for @commonNone.
   ///
   /// In en, this message translates to:
@@ -392,89 +386,11 @@ abstract class AppLocalizations {
   /// **'Set up budgets'**
   String get dashSetUpBudgets;
 
-  /// No description provided for @dashSetUpBudgetsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Track category spending each month'**
-  String get dashSetUpBudgetsSubtitle;
-
-  /// No description provided for @dashMonthlyBudgetLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Monthly budget'**
-  String get dashMonthlyBudgetLabel;
-
-  /// No description provided for @dashCategoriesLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Categories'**
-  String get dashCategoriesLabel;
-
-  /// No description provided for @dashNoSpendYet.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing spent yet'**
-  String get dashNoSpendYet;
-
-  /// No description provided for @dashTotalBalance.
-  ///
-  /// In en, this message translates to:
-  /// **'Total Balance'**
-  String get dashTotalBalance;
-
-  /// No description provided for @dashTrend30d.
-  ///
-  /// In en, this message translates to:
-  /// **'30d'**
-  String get dashTrend30d;
-
   /// No description provided for @dashWalletsLabel.
   ///
   /// In en, this message translates to:
   /// **'Accounts'**
   String get dashWalletsLabel;
-
-  /// No description provided for @dashWalletsLoadError.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t load accounts'**
-  String get dashWalletsLoadError;
-
-  /// No description provided for @dashNoWallets.
-  ///
-  /// In en, this message translates to:
-  /// **'No accounts yet'**
-  String get dashNoWallets;
-
-  /// No description provided for @dashWalletsMore.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} more'**
-  String dashWalletsMore(int count);
-
-  /// No description provided for @dashStatIn.
-  ///
-  /// In en, this message translates to:
-  /// **'In'**
-  String get dashStatIn;
-
-  /// No description provided for @dashStatOut.
-  ///
-  /// In en, this message translates to:
-  /// **'Out'**
-  String get dashStatOut;
-
-  /// No description provided for @dashStatNet.
-  ///
-  /// In en, this message translates to:
-  /// **'Net'**
-  String get dashStatNet;
-
-  /// No description provided for @dashStillOwedLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Still owed'**
-  String get dashStillOwedLabel;
 
   /// No description provided for @dashPerMonth.
   ///
@@ -482,77 +398,11 @@ abstract class AppLocalizations {
   /// **'{amount} / month'**
   String dashPerMonth(String amount);
 
-  /// No description provided for @dashPlansLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Plans'**
-  String get dashPlansLabel;
-
-  /// No description provided for @dashMorePlans.
-  ///
-  /// In en, this message translates to:
-  /// **'+{count} more'**
-  String dashMorePlans(int count);
-
-  /// No description provided for @dashNextDue.
-  ///
-  /// In en, this message translates to:
-  /// **'Next {date}'**
-  String dashNextDue(String date);
-
-  /// No description provided for @dashRecentLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Recent'**
-  String get dashRecentLabel;
-
-  /// No description provided for @dashLastCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Last {count}'**
-  String dashLastCount(int count);
-
-  /// No description provided for @dashAllLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get dashAllLabel;
-
-  /// No description provided for @dashNoTransactions.
-  ///
-  /// In en, this message translates to:
-  /// **'No transactions yet'**
-  String get dashNoTransactions;
-
-  /// No description provided for @dashYesterdayShort.
-  ///
-  /// In en, this message translates to:
-  /// **'YDA'**
-  String get dashYesterdayShort;
-
-  /// No description provided for @dashDaysAgoShort.
-  ///
-  /// In en, this message translates to:
-  /// **'{days}D'**
-  String dashDaysAgoShort(int days);
-
   /// No description provided for @dashToReceive.
   ///
   /// In en, this message translates to:
   /// **'To receive'**
   String get dashToReceive;
-
-  /// No description provided for @dashOwedReceived.
-  ///
-  /// In en, this message translates to:
-  /// **'{owed} owed · {received} received'**
-  String dashOwedReceived(String owed, String received);
-
-  /// No description provided for @dashOpenToReceive.
-  ///
-  /// In en, this message translates to:
-  /// **'Open {title}, {amount} to receive'**
-  String dashOpenToReceive(String title, String amount);
 
   /// No description provided for @budgetScreenTitle.
   ///
@@ -973,12 +823,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Partita IVA'**
   String get pivaTitle;
-
-  /// No description provided for @pivaSettingsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Regime forfettario: income, tax and contributions'**
-  String get pivaSettingsSubtitle;
 
   /// No description provided for @pivaEmptyHint.
   ///
@@ -1796,30 +1640,6 @@ abstract class AppLocalizations {
   /// **'Total {total}. The new ones land in To review.'**
   String importCaptionStatement(String total);
 
-  /// No description provided for @chartNoDataYear.
-  ///
-  /// In en, this message translates to:
-  /// **'No data available for this year'**
-  String get chartNoDataYear;
-
-  /// No description provided for @chartWeekShort.
-  ///
-  /// In en, this message translates to:
-  /// **'W{week}'**
-  String chartWeekShort(int week);
-
-  /// No description provided for @uiSelectCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Category'**
-  String get uiSelectCategory;
-
-  /// No description provided for @uiNoCategories.
-  ///
-  /// In en, this message translates to:
-  /// **'No categories found'**
-  String get uiNoCategories;
-
   /// No description provided for @uiSelectWallet.
   ///
   /// In en, this message translates to:
@@ -1940,18 +1760,6 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get setSettings;
 
-  /// No description provided for @setAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'General'**
-  String get setAccount;
-
-  /// No description provided for @setProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'Profile'**
-  String get setProfile;
-
   /// No description provided for @setAppearance.
   ///
   /// In en, this message translates to:
@@ -1993,12 +1801,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Data'**
   String get setData;
-
-  /// No description provided for @setAbout.
-  ///
-  /// In en, this message translates to:
-  /// **'About'**
-  String get setAbout;
 
   /// No description provided for @setSourceCode.
   ///
@@ -2204,12 +2006,6 @@ abstract class AppLocalizations {
   /// **'Delete \'{name}\'? This won\'t delete transactions but they might become unassigned.'**
   String setDeleteWalletBody(String name);
 
-  /// No description provided for @setErrorWithDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {error}'**
-  String setErrorWithDetails(String error);
-
   /// No description provided for @setNewCategory.
   ///
   /// In en, this message translates to:
@@ -2366,12 +2162,6 @@ abstract class AppLocalizations {
   /// **'From {date}'**
   String setWalletSince(String date);
 
-  /// No description provided for @setGeneral.
-  ///
-  /// In en, this message translates to:
-  /// **'General'**
-  String get setGeneral;
-
   /// No description provided for @setCurrency.
   ///
   /// In en, this message translates to:
@@ -2419,12 +2209,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fix permissions'**
   String get setFixPermissions;
-
-  /// No description provided for @setFixPermissionsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap to enable notifications'**
-  String get setFixPermissionsSubtitle;
 
   /// No description provided for @setProfileAccount.
   ///
@@ -2966,65 +2750,17 @@ abstract class AppLocalizations {
   /// **'Approve'**
   String get txApprove;
 
-  /// No description provided for @txBetweenYourWallets.
-  ///
-  /// In en, this message translates to:
-  /// **'Between your accounts'**
-  String get txBetweenYourWallets;
-
   /// No description provided for @txCategories.
   ///
   /// In en, this message translates to:
   /// **'Categories'**
   String get txCategories;
 
-  /// No description provided for @txCredit.
-  ///
-  /// In en, this message translates to:
-  /// **'Credit'**
-  String get txCredit;
-
   /// No description provided for @txDateRange.
   ///
   /// In en, this message translates to:
   /// **'Date range'**
   String get txDateRange;
-
-  /// No description provided for @txDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'Details'**
-  String get txDetails;
-
-  /// No description provided for @txDestinationWallet.
-  ///
-  /// In en, this message translates to:
-  /// **'Destination account'**
-  String get txDestinationWallet;
-
-  /// No description provided for @txEditExpense.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit expense'**
-  String get txEditExpense;
-
-  /// No description provided for @txEditIncome.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit income'**
-  String get txEditIncome;
-
-  /// No description provided for @txEditTransfer.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit transfer'**
-  String get txEditTransfer;
-
-  /// No description provided for @txEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Email'**
-  String get txEmail;
 
   /// No description provided for @txEnterAmount.
   ///
@@ -3038,41 +2774,11 @@ abstract class AppLocalizations {
   /// **'Enter description'**
   String get txEnterDescription;
 
-  /// No description provided for @txEditAndApprove.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit and approve'**
-  String get txEditAndApprove;
-
   /// No description provided for @txError.
   ///
   /// In en, this message translates to:
   /// **'Error: {error}'**
   String txError(String error);
-
-  /// No description provided for @txErrorLoadingAccounts.
-  ///
-  /// In en, this message translates to:
-  /// **'Error loading accounts: {error}'**
-  String txErrorLoadingAccounts(String error);
-
-  /// No description provided for @txErrorLoadingCategories.
-  ///
-  /// In en, this message translates to:
-  /// **'Error loading categories: {error}'**
-  String txErrorLoadingCategories(String error);
-
-  /// No description provided for @txErrorLoadingTags.
-  ///
-  /// In en, this message translates to:
-  /// **'Error loading tags: {error}'**
-  String txErrorLoadingTags(String error);
-
-  /// No description provided for @txExternalOutflow.
-  ///
-  /// In en, this message translates to:
-  /// **'Money going out'**
-  String get txExternalOutflow;
 
   /// No description provided for @txFilterByWallet.
   ///
@@ -3110,66 +2816,6 @@ abstract class AppLocalizations {
   /// **'Installment'**
   String get txInstallment;
 
-  /// No description provided for @txInstallmentOption.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} × {count} · {paid} due so far'**
-  String txInstallmentOption(String amount, int count, int paid);
-
-  /// No description provided for @txShared.
-  ///
-  /// In en, this message translates to:
-  /// **'Shared'**
-  String get txShared;
-
-  /// No description provided for @txSharedOthersOwe.
-  ///
-  /// In en, this message translates to:
-  /// **'Shared — others owe'**
-  String get txSharedOthersOwe;
-
-  /// No description provided for @txNotShared.
-  ///
-  /// In en, this message translates to:
-  /// **'Not shared'**
-  String get txNotShared;
-
-  /// No description provided for @txOthersOwe.
-  ///
-  /// In en, this message translates to:
-  /// **'others owe {amount}'**
-  String txOthersOwe(String amount);
-
-  /// No description provided for @txSplitIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Split in'**
-  String get txSplitIn;
-
-  /// No description provided for @txOfWhichIOffer.
-  ///
-  /// In en, this message translates to:
-  /// **'I offer'**
-  String get txOfWhichIOffer;
-
-  /// No description provided for @txAllAdvanced.
-  ///
-  /// In en, this message translates to:
-  /// **'All advanced'**
-  String get txAllAdvanced;
-
-  /// No description provided for @txEnterAmountFirst.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter the amount first.'**
-  String get txEnterAmountFirst;
-
-  /// No description provided for @txShareInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter what the others owe as an amount, or leave it empty.'**
-  String get txShareInvalid;
-
   /// No description provided for @txShareTooMuch.
   ///
   /// In en, this message translates to:
@@ -3194,18 +2840,6 @@ abstract class AppLocalizations {
   /// **'Linked to an expense that is not there'**
   String get txLinkedMissing;
 
-  /// No description provided for @txReimbursements.
-  ///
-  /// In en, this message translates to:
-  /// **'Reimbursements'**
-  String get txReimbursements;
-
-  /// No description provided for @txAttachReimbursement.
-  ///
-  /// In en, this message translates to:
-  /// **'Attach a reimbursement'**
-  String get txAttachReimbursement;
-
   /// No description provided for @txAttach.
   ///
   /// In en, this message translates to:
@@ -3217,12 +2851,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlink'**
   String get txUnlink;
-
-  /// No description provided for @txNoUnlinkedIncomes.
-  ///
-  /// In en, this message translates to:
-  /// **'No unlinked incomes to attach.'**
-  String get txNoUnlinkedIncomes;
 
   /// No description provided for @txToReceive.
   ///
@@ -3308,47 +2936,11 @@ abstract class AppLocalizations {
   /// **'← missing'**
   String get txPaysBackMissingShort;
 
-  /// No description provided for @txInvalidAmount.
-  ///
-  /// In en, this message translates to:
-  /// **'Invalid'**
-  String get txInvalidAmount;
-
-  /// No description provided for @txIsSameExpense.
-  ///
-  /// In en, this message translates to:
-  /// **'Is this the same expense?'**
-  String get txIsSameExpense;
-
   /// No description provided for @txMovements.
   ///
   /// In en, this message translates to:
   /// **'Transactions'**
   String get txMovements;
-
-  /// No description provided for @txMovementUndecided.
-  ///
-  /// In en, this message translates to:
-  /// **'Transaction — to decide'**
-  String get txMovementUndecided;
-
-  /// No description provided for @txNewExpense.
-  ///
-  /// In en, this message translates to:
-  /// **'New expense'**
-  String get txNewExpense;
-
-  /// No description provided for @txNewIncome.
-  ///
-  /// In en, this message translates to:
-  /// **'New income'**
-  String get txNewIncome;
-
-  /// No description provided for @txNewTransfer.
-  ///
-  /// In en, this message translates to:
-  /// **'New transfer'**
-  String get txNewTransfer;
 
   /// No description provided for @txNoContent.
   ///
@@ -3380,41 +2972,11 @@ abstract class AppLocalizations {
   /// **'No transactions in this period'**
   String get txNoTransactionsPeriod;
 
-  /// No description provided for @txNoTransactionsToReview.
-  ///
-  /// In en, this message translates to:
-  /// **'No transactions to review'**
-  String get txNoTransactionsToReview;
-
-  /// No description provided for @txNoWalletSelected.
-  ///
-  /// In en, this message translates to:
-  /// **'No account selected'**
-  String get txNoWalletSelected;
-
-  /// No description provided for @txNotARate.
-  ///
-  /// In en, this message translates to:
-  /// **'Not an installment'**
-  String get txNotARate;
-
   /// No description provided for @txNote.
   ///
   /// In en, this message translates to:
   /// **'Note'**
   String get txNote;
-
-  /// No description provided for @txNoteHint.
-  ///
-  /// In en, this message translates to:
-  /// **'What was this for?'**
-  String get txNoteHint;
-
-  /// No description provided for @txNotification.
-  ///
-  /// In en, this message translates to:
-  /// **'Notification'**
-  String get txNotification;
 
   /// No description provided for @txNowLooksDuplicate.
   ///
@@ -3427,12 +2989,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'OCR Error: {error}'**
   String txOcrError(String error);
-
-  /// No description provided for @txPayment.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment'**
-  String get txPayment;
 
   /// No description provided for @txPossiblyAlreadyRecorded.
   ///
@@ -3488,48 +3044,6 @@ abstract class AppLocalizations {
   /// **'Select'**
   String get txSelect;
 
-  /// No description provided for @txSelectCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Category'**
-  String get txSelectCategory;
-
-  /// No description provided for @txSelectDestination.
-  ///
-  /// In en, this message translates to:
-  /// **'Select destination'**
-  String get txSelectDestination;
-
-  /// No description provided for @txSelectFromAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Select From Account'**
-  String get txSelectFromAccount;
-
-  /// No description provided for @txSelectFromWallet.
-  ///
-  /// In en, this message translates to:
-  /// **'Select From Account'**
-  String get txSelectFromWallet;
-
-  /// No description provided for @txSelectSource.
-  ///
-  /// In en, this message translates to:
-  /// **'Select source'**
-  String get txSelectSource;
-
-  /// No description provided for @txSelectToAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Select To Account'**
-  String get txSelectToAccount;
-
-  /// No description provided for @txSelectToWallet.
-  ///
-  /// In en, this message translates to:
-  /// **'Select To Account'**
-  String get txSelectToWallet;
-
   /// No description provided for @txSelectWallet.
   ///
   /// In en, this message translates to:
@@ -3566,35 +3080,11 @@ abstract class AppLocalizations {
   /// **'Deselect all'**
   String get txDeselectAll;
 
-  /// No description provided for @txSepaUndecided.
-  ///
-  /// In en, this message translates to:
-  /// **'SEPA transfer — to decide'**
-  String get txSepaUndecided;
-
-  /// No description provided for @txSourceWallet.
-  ///
-  /// In en, this message translates to:
-  /// **'Source account'**
-  String get txSourceWallet;
-
-  /// No description provided for @txSwipeNext.
-  ///
-  /// In en, this message translates to:
-  /// **'Swipe for next transaction'**
-  String get txSwipeNext;
-
   /// No description provided for @txTo.
   ///
   /// In en, this message translates to:
   /// **'To'**
   String get txTo;
-
-  /// No description provided for @txTransferDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'Transfer Details'**
-  String get txTransferDetails;
 
   /// No description provided for @txTransactionAdded.
   ///
@@ -3602,71 +3092,11 @@ abstract class AppLocalizations {
   /// **'Transaction added'**
   String get txTransactionAdded;
 
-  /// No description provided for @txTransactionUpdated.
-  ///
-  /// In en, this message translates to:
-  /// **'Transaction updated'**
-  String get txTransactionUpdated;
-
-  /// No description provided for @txUnrecognizedCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1 {1 unrecognized message} other {{count} unrecognized messages}}'**
-  String txUnrecognizedCount(int count);
-
-  /// No description provided for @txUnrecognizedMessages.
-  ///
-  /// In en, this message translates to:
-  /// **'Unrecognized messages'**
-  String get txUnrecognizedMessages;
-
-  /// No description provided for @txUnreadableMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'{kind} from {source} on {date} — couldn\'t read it'**
-  String txUnreadableMessage(String kind, String source, String date);
-
-  /// No description provided for @txTitleLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Title'**
-  String get txTitleLabel;
-
-  /// No description provided for @txUpdate.
-  ///
-  /// In en, this message translates to:
-  /// **'Update'**
-  String get txUpdate;
-
-  /// No description provided for @txWhatKindOfTransfer.
-  ///
-  /// In en, this message translates to:
-  /// **'What kind of bank transfer is this?'**
-  String get txWhatKindOfTransfer;
-
   /// No description provided for @txYesSame.
   ///
   /// In en, this message translates to:
   /// **'Yes, it\'s the same'**
   String get txYesSame;
-
-  /// No description provided for @txYouReceived.
-  ///
-  /// In en, this message translates to:
-  /// **'You received'**
-  String get txYouReceived;
-
-  /// No description provided for @txYouSpent.
-  ///
-  /// In en, this message translates to:
-  /// **'You spent'**
-  String get txYouSpent;
-
-  /// No description provided for @txYouTransferred.
-  ///
-  /// In en, this message translates to:
-  /// **'You transferred'**
-  String get txYouTransferred;
 
   /// No description provided for @errNetwork.
   ///
@@ -4297,12 +3727,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'None'**
   String get revNoCategory;
-
-  /// No description provided for @revPickAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick the account to book it on.'**
-  String get revPickAccount;
 
   /// No description provided for @revDuplicateCaption.
   ///

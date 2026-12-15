@@ -1,6 +1,5 @@
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/features/home/scaffold_with_nav_bar.dart';
-import 'package:budgetti/features/settings/widgets/settings_scaffold.dart';
 import 'package:budgetti/l10n/app_localizations.dart';
 import 'package:budgetti/l10n/app_localizations_en.dart';
 import 'package:flutter/material.dart';
@@ -81,16 +80,19 @@ void main() {
 
   for (final inset in [0.0, 24.0]) {
     group('with a ${inset.toInt()}dp gesture-bar inset', () {
-      testWidgets('SettingsScaffold (Settings, Appearance, Preferences, Integrations)',
+      testWidgets('a list that ends with DockMetrics.clearance',
           (tester) async {
         await pumpUnderDock(
           tester,
-          SettingsScaffold(
-            title: 'T',
-            children: [
-              for (var i = 0; i < 30; i++)
-                SizedBox(height: 80, child: Text('row $i', key: Key('row$i'))),
-            ],
+          Builder(
+            builder: (context) => ListView(
+              padding: EdgeInsets.only(bottom: DockMetrics.clearance(context)),
+              children: [
+                for (var i = 0; i < 30; i++)
+                  SizedBox(
+                      height: 80, child: Text('row $i', key: Key('row$i'))),
+              ],
+            ),
           ),
           insetBottom: inset,
         );

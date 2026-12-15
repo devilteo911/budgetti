@@ -30,9 +30,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get commonRetry => 'Riprova';
 
   @override
-  String get commonError => 'Errore';
-
-  @override
   String get commonNone => 'Nessuno';
 
   @override
@@ -188,49 +185,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dashSetUpBudgets => 'Imposta i budget';
 
   @override
-  String get dashSetUpBudgetsSubtitle =>
-      'Traccia le spese per categoria ogni mese';
-
-  @override
-  String get dashMonthlyBudgetLabel => 'Budget mensile';
-
-  @override
-  String get dashCategoriesLabel => 'Categorie';
-
-  @override
-  String get dashNoSpendYet => 'Ancora nessuna spesa';
-
-  @override
-  String get dashTotalBalance => 'Saldo totale';
-
-  @override
-  String get dashTrend30d => '30g';
-
-  @override
   String get dashWalletsLabel => 'Conti';
-
-  @override
-  String get dashWalletsLoadError => 'Impossibile caricare i conti';
-
-  @override
-  String get dashNoWallets => 'Ancora nessun conto';
-
-  @override
-  String dashWalletsMore(int count) {
-    return 'altri $count';
-  }
-
-  @override
-  String get dashStatIn => 'Entrate';
-
-  @override
-  String get dashStatOut => 'Uscite';
-
-  @override
-  String get dashStatNet => 'Netto';
-
-  @override
-  String get dashStillOwedLabel => 'Ancora da pagare';
 
   @override
   String dashPerMonth(String amount) {
@@ -238,58 +193,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get dashPlansLabel => 'Piani';
-
-  @override
-  String dashMorePlans(int count) {
-    return '+$count altri';
-  }
-
-  @override
-  String dashNextDue(String date) {
-    return 'Prossima $date';
-  }
-
-  @override
-  String get dashRecentLabel => 'Recenti';
-
-  @override
-  String dashLastCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Ultimi $count',
-      one: 'Ultima',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get dashAllLabel => 'Tutte';
-
-  @override
-  String get dashNoTransactions => 'Ancora nessun movimento';
-
-  @override
-  String get dashYesterdayShort => 'IERI';
-
-  @override
-  String dashDaysAgoShort(int days) {
-    return '${days}G';
-  }
-
-  @override
   String get dashToReceive => 'Da ricevere';
-
-  @override
-  String dashOwedReceived(String owed, String received) {
-    return '$owed dovuti · $received ricevuti';
-  }
-
-  @override
-  String dashOpenToReceive(String title, String amount) {
-    return 'Apri $title, $amount da ricevere';
-  }
 
   @override
   String get budgetScreenTitle => 'Budget';
@@ -577,10 +481,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get pivaTitle => 'Partita IVA';
-
-  @override
-  String get pivaSettingsSubtitle =>
-      'Regime forfettario: compensi, imposta e contributi';
 
   @override
   String get pivaEmptyHint =>
@@ -1152,20 +1052,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get chartNoDataYear => 'Nessun dato disponibile per quest\'anno';
-
-  @override
-  String chartWeekShort(int week) {
-    return 'S$week';
-  }
-
-  @override
-  String get uiSelectCategory => 'Seleziona categoria';
-
-  @override
-  String get uiNoCategories => 'Nessuna categoria trovata';
-
-  @override
   String get uiSelectWallet => 'Seleziona conto';
 
   @override
@@ -1233,12 +1119,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setSettings => 'Impostazioni';
 
   @override
-  String get setAccount => 'Account';
-
-  @override
-  String get setProfile => 'Profilo';
-
-  @override
   String get setAppearance => 'Aspetto';
 
   @override
@@ -1258,9 +1138,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get setData => 'Dati';
-
-  @override
-  String get setAbout => 'Informazioni';
 
   @override
   String get setSourceCode => 'Codice sorgente';
@@ -1372,11 +1249,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String setErrorWithDetails(String error) {
-    return 'Errore: $error';
-  }
-
-  @override
   String get setNewCategory => 'Nuova categoria';
 
   @override
@@ -1457,9 +1329,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get setGeneral => 'Generali';
-
-  @override
   String get setCurrency => 'Valuta';
 
   @override
@@ -1482,9 +1351,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get setFixPermissions => 'Correggi permessi';
-
-  @override
-  String get setFixPermissionsSubtitle => 'Tocca per attivare le notifiche';
 
   @override
   String get setProfileAccount => 'Account';
@@ -1826,34 +1692,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txApprove => 'Approva';
 
   @override
-  String get txBetweenYourWallets => 'Giroconto tra i tuoi conti';
-
-  @override
   String get txCategories => 'Categorie';
 
   @override
-  String get txCredit => 'Accredito';
-
-  @override
   String get txDateRange => 'Periodo';
-
-  @override
-  String get txDetails => 'Dettagli';
-
-  @override
-  String get txDestinationWallet => 'Conto di destinazione';
-
-  @override
-  String get txEditExpense => 'Modifica spesa';
-
-  @override
-  String get txEditIncome => 'Modifica entrata';
-
-  @override
-  String get txEditTransfer => 'Modifica giroconto';
-
-  @override
-  String get txEmail => 'Email';
 
   @override
   String get txEnterAmount => 'Inserisci l\'importo';
@@ -1862,30 +1704,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txEnterDescription => 'Inserisci una descrizione';
 
   @override
-  String get txEditAndApprove => 'Modifica e approva';
-
-  @override
   String txError(String error) {
     return 'Errore: $error';
   }
-
-  @override
-  String txErrorLoadingAccounts(String error) {
-    return 'Errore nel caricamento dei conti: $error';
-  }
-
-  @override
-  String txErrorLoadingCategories(String error) {
-    return 'Errore nel caricamento delle categorie: $error';
-  }
-
-  @override
-  String txErrorLoadingTags(String error) {
-    return 'Errore nel caricamento dei tag: $error';
-  }
-
-  @override
-  String get txExternalOutflow => 'Uscita verso esterno';
 
   @override
   String get txFilterByWallet => 'Filtra per conto';
@@ -1906,41 +1727,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txInstallment => 'Rata';
 
   @override
-  String txInstallmentOption(String amount, int count, int paid) {
-    return '$amount × $count · $paid pagate finora';
-  }
-
-  @override
-  String get txShared => 'Condivisa';
-
-  @override
-  String get txSharedOthersOwe => 'Condivisa — gli altri devono';
-
-  @override
-  String get txNotShared => 'Non condivisa';
-
-  @override
-  String txOthersOwe(String amount) {
-    return 'gli altri devono $amount';
-  }
-
-  @override
-  String get txSplitIn => 'Dividi in';
-
-  @override
-  String get txOfWhichIOffer => 'Di cui offro';
-
-  @override
-  String get txAllAdvanced => 'Tutto anticipato';
-
-  @override
-  String get txEnterAmountFirst => 'Inserisci prima l\'importo.';
-
-  @override
-  String get txShareInvalid =>
-      'Inserisci quanto devono gli altri come importo, o lascia vuoto.';
-
-  @override
   String get txShareTooMuch =>
       'Gli altri non possono dovere più dell\'intera spesa.';
 
@@ -1954,19 +1740,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txLinkedMissing => 'Collegato a una spesa che non c\'è';
 
   @override
-  String get txReimbursements => 'Rimborsi';
-
-  @override
-  String get txAttachReimbursement => 'Collega un rimborso';
-
-  @override
   String get txAttach => 'Collega';
 
   @override
   String get txUnlink => 'Scollega';
-
-  @override
-  String get txNoUnlinkedIncomes => 'Nessuna entrata da collegare.';
 
   @override
   String txToReceive(String owed) {
@@ -2023,25 +1800,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txPaysBackMissingShort => '← mancante';
 
   @override
-  String get txInvalidAmount => 'Non valido';
-
-  @override
-  String get txIsSameExpense => 'È la stessa spesa?';
-
-  @override
   String get txMovements => 'Movimenti';
-
-  @override
-  String get txMovementUndecided => 'Movimento — da decidere';
-
-  @override
-  String get txNewExpense => 'Nuova spesa';
-
-  @override
-  String get txNewIncome => 'Nuova entrata';
-
-  @override
-  String get txNewTransfer => 'Nuovo giroconto';
 
   @override
   String get txNoContent => '(nessun contenuto)';
@@ -2060,22 +1819,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txNoTransactionsPeriod => 'Nessun movimento in questo periodo';
 
   @override
-  String get txNoTransactionsToReview => 'Nessun movimento da rivedere';
-
-  @override
-  String get txNoWalletSelected => 'Nessun conto selezionato';
-
-  @override
-  String get txNotARate => 'Non è una rata';
-
-  @override
   String get txNote => 'Nota';
-
-  @override
-  String get txNoteHint => 'Per cosa era?';
-
-  @override
-  String get txNotification => 'Notifica';
 
   @override
   String get txNowLooksDuplicate =>
@@ -2085,9 +1829,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String txOcrError(String error) {
     return 'Errore OCR: $error';
   }
-
-  @override
-  String get txPayment => 'Pagamento';
 
   @override
   String get txPossiblyAlreadyRecorded => 'Forse già registrata';
@@ -2126,27 +1867,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txSelect => 'Seleziona';
 
   @override
-  String get txSelectCategory => 'Seleziona categoria';
-
-  @override
-  String get txSelectDestination => 'Seleziona destinazione';
-
-  @override
-  String get txSelectFromAccount => 'Seleziona conto di origine';
-
-  @override
-  String get txSelectFromWallet => 'Seleziona conto di origine';
-
-  @override
-  String get txSelectSource => 'Seleziona origine';
-
-  @override
-  String get txSelectToAccount => 'Seleziona conto di destinazione';
-
-  @override
-  String get txSelectToWallet => 'Seleziona conto di destinazione';
-
-  @override
   String get txSelectWallet => 'Seleziona conto';
 
   @override
@@ -2165,65 +1885,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txDeselectAll => 'Deseleziona tutto';
 
   @override
-  String get txSepaUndecided => 'Bonifico SEPA — da decidere';
-
-  @override
-  String get txSourceWallet => 'Conto di origine';
-
-  @override
-  String get txSwipeNext => 'Scorri per il movimento successivo';
-
-  @override
   String get txTo => 'A';
-
-  @override
-  String get txTransferDetails => 'Dettagli giroconto';
 
   @override
   String get txTransactionAdded => 'Movimento aggiunto';
 
   @override
-  String get txTransactionUpdated => 'Movimento aggiornato';
-
-  @override
-  String txUnrecognizedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count messaggi non riconosciuti',
-      one: '1 messaggio non riconosciuto',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get txUnrecognizedMessages => 'Messaggi non riconosciuti';
-
-  @override
-  String txUnreadableMessage(String kind, String source, String date) {
-    return '$kind $source del $date — non sono riuscito a leggerla';
-  }
-
-  @override
-  String get txTitleLabel => 'Titolo';
-
-  @override
-  String get txUpdate => 'Aggiorna';
-
-  @override
-  String get txWhatKindOfTransfer => 'Che tipo di bonifico è?';
-
-  @override
   String get txYesSame => 'Sì, è la stessa';
-
-  @override
-  String get txYouReceived => 'Hai ricevuto';
-
-  @override
-  String get txYouSpent => 'Hai speso';
-
-  @override
-  String get txYouTransferred => 'Hai trasferito';
 
   @override
   String get errNetwork =>
@@ -2689,9 +2357,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get revNoCategory => 'Nessuna';
-
-  @override
-  String get revPickAccount => 'Scegli il conto su cui registrarla.';
 
   @override
   String get revDuplicateCaption =>

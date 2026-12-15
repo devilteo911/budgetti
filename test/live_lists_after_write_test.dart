@@ -15,7 +15,6 @@ import 'package:drift/native.dart' show NativeDatabase;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/open.dart' as sqlite3open;
@@ -37,10 +36,7 @@ void _ensureSqlite() {
 /// `ref.invalidate` — has to reach what is on screen. The write sites (editor,
 /// draft approval, the page of a transaction, bulk delete, CSV import) rely on exactly this.
 void main() {
-  setUpAll(() {
-    _ensureSqlite();
-    GoogleFonts.config.allowRuntimeFetching = false;
-  });
+  setUpAll(_ensureSqlite);
 
   late FinanceService service;
 

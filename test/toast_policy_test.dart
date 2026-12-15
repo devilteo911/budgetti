@@ -11,9 +11,8 @@ void main() {
       for (final f in Directory('lib').listSync(recursive: true))
         if (f is File &&
             f.path.endsWith('.dart') &&
-            // the kit's own toast, and the old editor that #83 deletes
+            // the kit's own toast
             !f.path.endsWith('instrument/toast.dart') &&
-            !f.path.endsWith('add_transaction_modal.dart') &&
             raw.hasMatch(f.readAsStringSync()))
           f.path,
     ];

@@ -57,11 +57,9 @@ void main() {
     });
 
     test('nothing yet, in each place that says it', () {
-      expect(it.dashNoTransactions, 'Ancora nessun movimento');
       expect(it.setNoNewTransactions, 'Nessun nuovo movimento');
       expect(it.setNoTransactionsInFile, 'Nessun movimento trovato nel file');
       expect(it.txNoTransactionsPeriod, 'Nessun movimento in questo periodo');
-      expect(it.txNoTransactionsToReview, 'Nessun movimento da rivedere');
       expect(it.statsNoTransactionsIn('dicembre'), 'Nessun movimento in dicembre.');
     });
 
@@ -72,8 +70,6 @@ void main() {
 
     test('what was done to one', () {
       expect(it.txTransactionAdded, 'Movimento aggiunto');
-      expect(it.txTransactionUpdated, 'Movimento aggiornato');
-      expect(it.txSwipeNext, 'Scorri per il movimento successivo');
       expect(it.txNowLooksDuplicate, contains('un movimento già registrato'));
       expect(it.instMissing(1), '1 rata scaduta non ha un movimento.');
       expect(it.instMissing(2), '2 rate scadute non hanno un movimento.');
@@ -85,17 +81,10 @@ void main() {
     test('an account is a conto, a transfer a giroconto', () {
       expect(it.commonWallet, 'Conto');
       expect(it.setWallets, 'Conti');
-      expect(it.dashNoWallets, 'Ancora nessun conto');
       expect(it.uiAllWallets, 'Tutti i conti');
       expect(it.setNewWallet, 'Nuovo conto');
-      expect(it.txSourceWallet, 'Conto di origine');
-      expect(it.txDestinationWallet, 'Conto di destinazione');
       expect(it.setDeleteWalletBody('PayPal'), contains('I movimenti non verranno eliminati ma potrebbero restare senza conto'));
       expect(it.commonTransfer, 'Giroconto');
-      expect(it.txNewTransfer, 'Nuovo giroconto');
-      expect(it.txEditTransfer, 'Modifica giroconto');
-      expect(it.txTransferDetails, 'Dettagli giroconto');
-      expect(it.txBetweenYourWallets, 'Giroconto tra i tuoi conti');
     });
   });
 
@@ -104,22 +93,16 @@ void main() {
 
     test('the list is Transactions, in the bar and in its heading', () {
       expect(en.txMovements, 'Transactions');
-      expect(en.txMovementUndecided, 'Transaction — to decide');
     });
 
     test('a bank transfer is not the Transfer between your own accounts, and the login is not an account', () {
       expect(en.notifEmailReview, 'Bank transfer to review');
-      expect(en.txWhatKindOfTransfer, 'What kind of bank transfer is this?');
-      expect(en.setAccount, 'General');
       expect(en.authNameMinLength(3), isNot(contains('Username')));
     });
 
     test('an account, once and many', () {
       expect(en.commonWallet, 'Account');
       expect(en.setWallets, 'Accounts');
-      expect(en.dashNoWallets, 'No accounts yet');
-      expect(en.txSourceWallet, 'Source account');
-      expect(en.txBetweenYourWallets, 'Between your accounts');
     });
   });
 }

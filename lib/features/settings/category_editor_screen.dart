@@ -4,7 +4,6 @@ import 'package:budgetti/core/constants/category_icons.dart';
 import 'package:budgetti/core/error_text.dart';
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/providers/providers.dart';
-import 'package:budgetti/core/theme/ledger_style.dart';
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/discard_guard.dart';
 import 'package:budgetti/core/widgets/instrument/bar_button.dart';

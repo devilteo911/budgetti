@@ -8,7 +8,6 @@ import 'package:budgetti/models/transaction.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 /// The one function that says what is owed on a shared expense, in both
@@ -119,8 +118,6 @@ void main() {
   });
 
   group('on a ledger row', () {
-    setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
-
     final dinner = Transaction(
       id: 'dinner',
       accountId: 'w1',

@@ -80,13 +80,6 @@ void main() {
     expect(await settled(budgetStatsProvider), {'Eating out': 25.0});
   });
 
-  test('the summary sparkline nets the own share, not the reimbursement',
-      () async {
-    await settled(transactionsProvider(null));
-
-    expect(container.read(monthlyNetFlowHistoryProvider).last, -25.0);
-  });
-
   test('the dashboard totals are own, its recent rows and balance trend raw',
       () async {
     await settled(accountsProvider);
@@ -99,17 +92,5 @@ void main() {
       [for (final t in stats.recentTransactions) t.amount],
       unorderedEquals([-100.0, 50.0]),
     );
-  });
-
-  test('the stats and the chart count the own share', () async {
-    final period = container.read(selectedStatsPeriodProvider);
-
-    final stats = await settled(statsDataProvider(period));
-    expect(stats.categoryTotals, {'Eating out': 25.0});
-    expect(stats.totalExpenses, 25.0);
-
-    final series = await settled(chartsDataProvider);
-    expect([for (final p in series.expenses) p.amount], [25.0]);
-    expect(series.income, isEmpty, reason: 'a reimbursement is not income');
   });
 }
