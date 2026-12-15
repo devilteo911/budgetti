@@ -1,16 +1,8 @@
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/features/dashboard/widgets/dashboard_skeletons.dart';
-import 'package:budgetti/features/dashboard/widgets/budget_overview_card.dart';
-import 'package:budgetti/features/dashboard/widgets/installments_card.dart';
-import 'package:budgetti/features/dashboard/widgets/piva_card.dart';
-import 'package:budgetti/features/dashboard/widgets/to_receive_card.dart';
-import 'package:budgetti/features/dashboard/widgets/dashboard_header.dart';
-import 'package:budgetti/features/dashboard/widgets/dashboard_carousel.dart';
-import 'package:budgetti/features/dashboard/widgets/dashboard_stat_grid.dart';
-import 'package:budgetti/features/dashboard/widgets/recent_transactions_panel.dart';
+import 'package:budgetti/features/dashboard/widgets/home_body.dart';
 import 'package:budgetti/core/widgets/skeleton.dart';
-import 'package:budgetti/features/home/scaffold_with_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -136,35 +128,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       const ShimmerLoading(child: DashboardSkeleton()),
                   error: (err, stack) => Center(
                       child: Text(context.l10n.dashErrorCalculatingStats)),
-                  data: (stats) {
-                    return SingleChildScrollView(
-                      padding: EdgeInsets.fromLTRB(
-                        16,
-                        24,
-                        16,
-                        DockMetrics.clearance(context),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const DashboardHeader(),
-                          const DashboardCarousel(),
-                          const SizedBox(height: 14),
-                          const DashboardStatGrid(),
-                          const BudgetOverviewCard(),
-                          const InstallmentsCard(),
-                          const ToReceiveCard(),
-                          const PivaCard(),
-                          const SizedBox(height: 14),
-                          RepaintBoundary(
-                            child: RecentTransactionsPanel(
-                              transactions: stats.recentTransactions,
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                  data: (stats) => const HomeBody(),
                 );
               },
             );

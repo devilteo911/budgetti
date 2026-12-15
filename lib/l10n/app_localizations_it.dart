@@ -2490,4 +2490,91 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get commonKeepEditing => 'Continua a modificare';
+
+  @override
+  String homeBalanceOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Saldo su $count conti',
+      one: 'Saldo su 1 conto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeAccountsLink => 'Conti';
+
+  @override
+  String homeBudgetOf(String month) {
+    return 'Budget di $month';
+  }
+
+  @override
+  String homeBudgetFree(String amount) {
+    return '$amount liberi';
+  }
+
+  @override
+  String homeBudgetOver(String amount) {
+    return '$amount oltre il budget';
+  }
+
+  @override
+  String get homeToday => 'oggi';
+
+  @override
+  String homeBudgetAhead(String spent, String limit, String ahead) {
+    return 'Spesi $spent di $limit, $ahead oltre il ritmo.';
+  }
+
+  @override
+  String homeBudgetUnder(String spent, String limit) {
+    return 'Spesi $spent di $limit, sotto il ritmo.';
+  }
+
+  @override
+  String get homeKeyRates => 'Rate';
+
+  @override
+  String homeKeyNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nuovi',
+      one: '1 nuovo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeNothing => 'niente';
+
+  @override
+  String homeInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'fra $days giorni',
+      one: 'domani',
+      zero: 'oggi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeOverdue => 'scaduta';
+
+  @override
+  String homeRunning(int count) {
+    return '$count in corso';
+  }
+
+  @override
+  String get homeComingUp => 'In arrivo';
+
+  @override
+  String homeRateOf(int n, int total) {
+    return 'Rata $n di $total';
+  }
 }

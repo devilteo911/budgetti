@@ -4243,6 +4243,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep editing'**
   String get commonKeepEditing;
+
+  /// No description provided for @homeBalanceOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {Balance on 1 account} other {Balance across {count} accounts}}'**
+  String homeBalanceOn(int count);
+
+  /// No description provided for @homeAccountsLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get homeAccountsLink;
+
+  /// No description provided for @homeBudgetOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} budget'**
+  String homeBudgetOf(String month);
+
+  /// No description provided for @homeBudgetFree.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String homeBudgetFree(String amount);
+
+  /// No description provided for @homeBudgetOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over budget'**
+  String homeBudgetOver(String amount);
+
+  /// No description provided for @homeToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get homeToday;
+
+  /// No description provided for @homeBudgetAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent {spent} of {limit}, {ahead} ahead of pace.'**
+  String homeBudgetAhead(String spent, String limit, String ahead);
+
+  /// No description provided for @homeBudgetUnder.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent {spent} of {limit}, under pace.'**
+  String homeBudgetUnder(String spent, String limit);
+
+  /// No description provided for @homeKeyRates.
+  ///
+  /// In en, this message translates to:
+  /// **'Installments'**
+  String get homeKeyRates;
+
+  /// No description provided for @homeKeyNew.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} new'**
+  String homeKeyNew(int count);
+
+  /// No description provided for @homeNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'nothing'**
+  String get homeNothing;
+
+  /// No description provided for @homeInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0 {today} =1 {tomorrow} other {in {days} days}}'**
+  String homeInDays(int days);
+
+  /// No description provided for @homeOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'overdue'**
+  String get homeOverdue;
+
+  /// No description provided for @homeRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} running'**
+  String homeRunning(int count);
+
+  /// No description provided for @homeComingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get homeComingUp;
+
+  /// No description provided for @homeRateOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Installment {n} of {total}'**
+  String homeRateOf(int n, int total);
 }
 
 class _AppLocalizationsDelegate

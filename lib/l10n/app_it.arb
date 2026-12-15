@@ -1385,5 +1385,103 @@
   "commonDiscardTitle": "Scartare le modifiche?",
   "commonDiscardBody": "Quello che hai scritto qui non è stato salvato.",
   "commonDiscard": "Scarta",
-  "commonKeepEditing": "Continua a modificare"
+  "commonKeepEditing": "Continua a modificare",
+  "homeBalanceOn": "{count, plural, =1 {Saldo su 1 conto} other {Saldo su {count} conti}}",
+  "@homeBalanceOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeAccountsLink": "Conti",
+  "homeBudgetOf": "Budget di {month}",
+  "@homeBudgetOf": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBudgetFree": "{amount} liberi",
+  "@homeBudgetFree": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBudgetOver": "{amount} oltre il budget",
+  "@homeBudgetOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeToday": "oggi",
+  "homeBudgetAhead": "Spesi {spent} di {limit}, {ahead} oltre il ritmo.",
+  "@homeBudgetAhead": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      },
+      "ahead": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBudgetUnder": "Spesi {spent} di {limit}, sotto il ritmo.",
+  "@homeBudgetUnder": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "homeKeyRates": "Rate",
+  "homeKeyNew": "{count, plural, =1 {1 nuovo} other {{count} nuovi}}",
+  "@homeKeyNew": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNothing": "niente",
+  "homeInDays": "{days, plural, =0 {oggi} =1 {domani} other {fra {days} giorni}}",
+  "@homeInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homeOverdue": "scaduta",
+  "homeRunning": "{count} in corso",
+  "@homeRunning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeComingUp": "In arrivo",
+  "homeRateOf": "Rata {n} di {total}",
+  "@homeRateOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

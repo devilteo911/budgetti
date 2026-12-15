@@ -17,7 +17,7 @@ import 'package:budgetti/models/tag.dart';
 import 'package:budgetti/models/budget.dart';
 import 'package:budgetti/models/installment.dart';
 import 'package:budgetti/models/period.dart' show defaultFilterRange;
-import 'package:budgetti/models/piva.dart' show PivaPaymentData, PivaProfileData;
+import 'package:budgetti/models/piva.dart' show PivaDeadline, PivaPaymentData, PivaProfileData, deadlines;
 import 'package:budgetti/features/piva/piva_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -394,6 +394,17 @@ final pivaPaymentsProvider = StreamProvider<List<PivaPaymentData>>((ref) {
 /// [FinanceService.watchPivaIncome]).
 final pivaTransactionsProvider = StreamProvider<List<Transaction>>((ref) {
   return ref.watch(financeServiceProvider).watchPivaIncome();
+});
+
+/// The Partita IVA calendar around today (paid rows included), for the Home's
+/// lamp, key and "In arrivo"; empty without a profile or while a source loads.
+/// The clock is read once per derivation, like [pivaViewProvider].
+final pivaDeadlinesProvider = Provider<List<PivaDeadline>>((ref) {
+  final profile = ref.watch(pivaProfileProvider).value;
+  final payments = ref.watch(pivaPaymentsProvider).value;
+  final txns = ref.watch(pivaTransactionsProvider).value;
+  if (profile == null || payments == null || txns == null) return const [];
+  return deadlines(profile, txns, payments, DateTime.now());
 });
 
 /// The date of the first live transaction of any type; `null` = empty ledger.

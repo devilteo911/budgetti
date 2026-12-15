@@ -1593,5 +1593,103 @@
         "type": "String"
       }
     }
+  },
+  "homeBalanceOn": "{count, plural, =1 {Balance on 1 account} other {Balance across {count} accounts}}",
+  "@homeBalanceOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeAccountsLink": "Accounts",
+  "homeBudgetOf": "{month} budget",
+  "@homeBudgetOf": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBudgetFree": "{amount} left",
+  "@homeBudgetFree": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBudgetOver": "{amount} over budget",
+  "@homeBudgetOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeToday": "today",
+  "homeBudgetAhead": "Spent {spent} of {limit}, {ahead} ahead of pace.",
+  "@homeBudgetAhead": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      },
+      "ahead": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBudgetUnder": "Spent {spent} of {limit}, under pace.",
+  "@homeBudgetUnder": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "homeKeyRates": "Installments",
+  "homeKeyNew": "{count} new",
+  "@homeKeyNew": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNothing": "nothing",
+  "homeInDays": "{days, plural, =0 {today} =1 {tomorrow} other {in {days} days}}",
+  "@homeInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homeOverdue": "overdue",
+  "homeRunning": "{count} running",
+  "@homeRunning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeComingUp": "Coming up",
+  "homeRateOf": "Installment {n} of {total}",
+  "@homeRateOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

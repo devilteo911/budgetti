@@ -2465,4 +2465,85 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonKeepEditing => 'Keep editing';
+
+  @override
+  String homeBalanceOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Balance across $count accounts',
+      one: 'Balance on 1 account',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeAccountsLink => 'Accounts';
+
+  @override
+  String homeBudgetOf(String month) {
+    return '$month budget';
+  }
+
+  @override
+  String homeBudgetFree(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String homeBudgetOver(String amount) {
+    return '$amount over budget';
+  }
+
+  @override
+  String get homeToday => 'today';
+
+  @override
+  String homeBudgetAhead(String spent, String limit, String ahead) {
+    return 'Spent $spent of $limit, $ahead ahead of pace.';
+  }
+
+  @override
+  String homeBudgetUnder(String spent, String limit) {
+    return 'Spent $spent of $limit, under pace.';
+  }
+
+  @override
+  String get homeKeyRates => 'Installments';
+
+  @override
+  String homeKeyNew(int count) {
+    return '$count new';
+  }
+
+  @override
+  String get homeNothing => 'nothing';
+
+  @override
+  String homeInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'in $days days',
+      one: 'tomorrow',
+      zero: 'today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeOverdue => 'overdue';
+
+  @override
+  String homeRunning(int count) {
+    return '$count running';
+  }
+
+  @override
+  String get homeComingUp => 'Coming up';
+
+  @override
+  String homeRateOf(int n, int total) {
+    return 'Installment $n of $total';
+  }
 }

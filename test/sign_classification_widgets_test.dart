@@ -3,7 +3,6 @@ import 'dart:ffi';
 import 'package:budgetti/core/database/database.dart' show AppDatabase;
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/services/finance_service.dart';
-import 'package:budgetti/features/dashboard/widgets/recent_transactions_panel.dart';
 import 'package:budgetti/features/installments/add_installment_modal.dart';
 import 'package:budgetti/l10n/app_localizations.dart';
 import 'package:budgetti/models/account.dart';
@@ -66,39 +65,6 @@ void main() {
       ),
     ));
   }
-
-  group('RECENTI panel', () {
-    Future<void> showRows(WidgetTester tester) => pump(
-          tester,
-          RecentTransactionsPanel(transactions: [
-            tx('legacy-positive-expense', 11.95, 'expense'),
-            tx('negative-income', -5, 'income'),
-            tx('a-transfer', 500, 'transfer'),
-          ]),
-          [receivablesProvider.overrideWithValue(const AsyncData({}))],
-        );
-
-    testWidgets('a positive row booked as expense shows as money in',
-        (tester) async {
-      await showRows(tester);
-      expect(find.text('+€11.95'), findsOneWidget);
-      expect(find.text('−€11.95'), findsNothing);
-    });
-
-    testWidgets('a negative row typed income shows as money out',
-        (tester) async {
-      await showRows(tester);
-      expect(find.text('−€5.00'), findsOneWidget);
-      expect(find.text('+€5.00'), findsNothing);
-    });
-
-    testWidgets('a transfer carries no sign, like the ledger row',
-        (tester) async {
-      await showRows(tester);
-      expect(find.text('€500.00'), findsOneWidget);
-      expect(find.text('−€500.00'), findsNothing);
-    });
-  });
 
   group('installment attach-a-payment list', () {
     testWidgets('offers unlinked outgoing rows by sign, never a positive one',

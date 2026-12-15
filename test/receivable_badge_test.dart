@@ -1,5 +1,4 @@
 import 'package:budgetti/core/providers/providers.dart';
-import 'package:budgetti/features/dashboard/widgets/recent_transactions_panel.dart';
 import 'package:budgetti/features/stats/widgets/transaction_ledger_row.dart';
 import 'package:budgetti/features/transactions/widgets/receivable_badge.dart';
 import 'package:budgetti/features/transactions/widgets/transaction_ledger_item.dart';
@@ -242,21 +241,6 @@ void main() {
       await pumpRow(tester, income(), {'dinner': r(75, 25, 50)}, width: 320);
       expect(find.byType(ShareTagLine), findsNothing);
       await noOverflowAt64(tester);
-    });
-
-    testWidgets('the dashboard\'s recent rows say it on the caption line',
-        (tester) async {
-      final panel = RecentTransactionsPanel(
-        transactions: [dinner, income(reimbursesId: 'dinner')],
-      );
-      final byId = {'dinner': r(75, 25, 50)};
-      await pumpIn(tester, panel, byId, width: 1000);
-      expect(find.textContaining(full), findsOneWidget);
-      expect(find.textContaining('pays back'), findsOneWidget);
-
-      await pumpIn(tester, panel, byId, width: 320);
-      expect(find.textContaining('€50.00 due'), findsOneWidget);
-      expect(tester.takeException(), isNull);
     });
 
     testWidgets('a category\'s detail list says it under the description',

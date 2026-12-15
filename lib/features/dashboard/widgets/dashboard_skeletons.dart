@@ -1,5 +1,4 @@
 import 'package:budgetti/core/widgets/skeleton.dart';
-import 'package:budgetti/features/dashboard/widgets/summary_card.dart';
 import 'package:flutter/material.dart';
 
 class TransactionItemSkeleton extends StatelessWidget {
@@ -89,52 +88,39 @@ class TransactionLedgerItemSkeleton extends StatelessWidget {
   }
 }
 
+/// The Home while it loads: the balance, the budget ruler, four keys, a sheet.
 class DashboardSkeleton extends StatelessWidget {
   const DashboardSkeleton({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(26, 16, 26, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header row (wordmark + date)
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: const [
-              Skeleton(height: 20, width: 90),
-              Skeleton(height: 14, width: 100),
+              Skeleton(height: 16, width: 130),
+              Skeleton(height: 16, width: 70),
             ],
           ),
-          const SizedBox(height: 20),
-          // Carousel (3-card swipable) — one card's worth of skeleton
-          const SizedBox(height: 168, child: SummaryCardSkeleton()),
-          const SizedBox(height: 10),
-          // Page indicator
+          const SizedBox(height: 36),
+          const Skeleton(height: 14, width: 110),
+          const SizedBox(height: 14),
+          const Skeleton(height: 56, width: 250),
+          const SizedBox(height: 40),
+          const Skeleton(height: 16, width: 150),
+          const SizedBox(height: 14),
+          const Skeleton(height: 20, width: double.infinity),
+          const SizedBox(height: 36),
           Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: const [
-              Skeleton(height: 6, width: 18, borderRadius: 3),
-              SizedBox(width: 6),
-              Skeleton(height: 6, width: 6, borderRadius: 3),
-              SizedBox(width: 6),
-              Skeleton(height: 6, width: 6, borderRadius: 3),
-            ],
-          ),
-          const SizedBox(height: 24),
-          // Recent Transactions
-          Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: const [
-                  Skeleton(height: 24, width: 180),
-                ],
-              ),
-              const SizedBox(height: 16),
-              ...List.generate(5, (index) => const TransactionItemSkeleton()),
-            ],
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: List.generate(
+              4,
+              (_) => const Skeleton(height: 60, width: 60, borderRadius: 30),
+            ),
           ),
         ],
       ),

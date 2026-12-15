@@ -134,23 +134,24 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('the dashboard totals follow an add, an edit and a delete',
+  testWidgets('the Home follows an add, an edit and a delete',
       (tester) async {
     await pump(tester, const DashboardScreen());
-    expect(texts(tester), contains('TOTAL BALANCE | €0.00'));
+    expect(texts(tester), contains('| 0 | .00 €'));
+    expect(texts(tester), contains('Spent 0 of €200,'));
 
     await add(tester);
-    expect(texts(tester), contains('TOTAL BALANCE | -€42.00'));
-    expect(texts(tester), contains('OUT | −42 | NET | −42'));
-    expect(texts(tester), contains('Pizzeria | DINING | −€42.00'));
+    expect(texts(tester), contains('| -42 | .00 €'));
+    expect(texts(tester), contains('Spent 42 of €200,'));
 
     await edit(tester);
-    expect(texts(tester), contains('TOTAL BALANCE | -€50.00'));
-    expect(texts(tester), contains('OUT | −50 | NET | −50'));
-    expect(texts(tester), contains('Trattoria | DINING | −€50.00'));
+    expect(texts(tester), contains('| -50 | .00 €'));
+    expect(texts(tester), contains('Spent 50 of €200,'));
 
     await delete(tester);
-    expect(texts(tester), contains('TOTAL BALANCE | €0.00'));
+    expect(texts(tester), contains('| 0 | .00 €'));
+    expect(texts(tester), contains('Spent 0 of €200,'));
+    // recent transactions are not on the Home any more
     expect(texts(tester), isNot(contains('Trattoria')));
     await unmount(tester);
   });
