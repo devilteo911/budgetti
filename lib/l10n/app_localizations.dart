@@ -5023,6 +5023,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to home'**
   String get revBackHome;
+
+  /// No description provided for @rcvOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You are owed'**
+  String get rcvOwe;
+
+  /// No description provided for @rcvOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{On 1 shared expense.} other{On {count} shared expenses.}}'**
+  String rcvOn(int count);
+
+  /// No description provided for @rcvLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}. {owed} owed, {received} received.'**
+  String rcvLine(String date, String owed, String received);
+
+  /// No description provided for @rcvLineNone.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}. {owed} owed, nothing received.'**
+  String rcvLineNone(String date, String owed);
+
+  /// No description provided for @rcvEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to receive'**
+  String get rcvEmptyTitle;
+
+  /// No description provided for @rcvEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When you split an expense, what you are owed appears here.'**
+  String get rcvEmptyBody;
 }
 
 class _AppLocalizationsDelegate

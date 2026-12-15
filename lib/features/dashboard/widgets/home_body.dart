@@ -220,8 +220,7 @@ List<_KeySpec> _keys(
                 : currency.format(owed))
           : l10n.homeNothing,
       lamp: lit(LampSection.toReceive),
-      // wired in its own ticket, with the Da ricevere screen
-      onPressed: null,
+      onPressed: () => context.push('/to-receive'),
     ),
   ];
 }

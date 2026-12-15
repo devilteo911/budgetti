@@ -1937,5 +1937,41 @@
   "revOffSingular": "spenta",
   "revOffPlural": "spente",
   "revAllSeen": "Tutte viste",
-  "revBackHome": "Torna alla home"
+  "revBackHome": "Torna alla home",
+  "rcvOwe": "Ti devono",
+  "rcvOn": "{count, plural, =1{Su 1 spesa condivisa.} other{Su {count} spese condivise.}}",
+  "@rcvOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rcvLine": "{date}. {owed} dovuti, {received} ricevuti.",
+  "@rcvLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "owed": {
+        "type": "String"
+      },
+      "received": {
+        "type": "String"
+      }
+    }
+  },
+  "rcvLineNone": "{date}. {owed} dovuti, niente ricevuto.",
+  "@rcvLineNone": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "owed": {
+        "type": "String"
+      }
+    }
+  },
+  "rcvEmptyTitle": "Niente da ricevere",
+  "rcvEmptyBody": "Quando dividi una spesa, quello che ti devono compare qui."
 }

@@ -13,11 +13,23 @@ import 'package:intl/intl.dart';
 /// empty outline, what is missing. Never orange: an open reimbursement is not an
 /// alarm. [parts] are euros; the segments are as wide as their cents.
 class ShareBar extends StatelessWidget {
-  const ShareBar({super.key, required this.parts});
+  const ShareBar({
+    super.key,
+    required this.parts,
+    this.receivedColor,
+    this.thickness = height,
+  });
 
   final ({double own, double received, double missing, double surplus}) parts;
 
+  /// What came back, in ink on the screen that has no part of its own to tell it
+  /// from (Da ricevere); null is the page's mid grey.
+  final Color? receivedColor;
+
   static const height = 12.0;
+
+  /// The page's bar is [height] high; a row of a list has a thinner one.
+  final double thickness;
 
   @override
   Widget build(BuildContext context) {
@@ -25,11 +37,11 @@ class ShareBar extends StatelessWidget {
     int flexOf(double v) => (v * 100).round();
     final segments = [
       (flexOf(parts.own), t.ink, false),
-      (flexOf(parts.received), t.soft, false),
+      (flexOf(parts.received), receivedColor ?? t.soft, false),
       (flexOf(parts.missing), t.ink, true),
     ].where((s) => s.$1 > 0).toList();
     return SizedBox(
-      height: height,
+      height: thickness,
       child: Row(
         // A segment has no child to give it a height: it takes the bar's.
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -45,9 +57,9 @@ class ShareBar extends StatelessWidget {
                       ? Border.all(color: segments[i].$2, width: 1.5)
                       : null,
                   borderRadius: BorderRadius.horizontal(
-                    left: Radius.circular(i == 0 ? height / 2 : 2),
+                    left: Radius.circular(i == 0 ? thickness / 2 : 2),
                     right: Radius.circular(
-                      i == segments.length - 1 ? height / 2 : 2,
+                      i == segments.length - 1 ? thickness / 2 : 2,
                     ),
                   ),
                 ),

@@ -1,4 +1,3 @@
-import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/review_rules.dart';
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/lamp.dart';
@@ -475,36 +474,4 @@ class ReviewRow extends StatelessWidget {
       ],
     );
   }
-}
-
-/// The toast of the board: an inverse pill floating above the foot (Ignore and
-/// Approve are the next touch, so it must not cover them), "Annulla" in amber.
-SnackBar reviewSnack(
-  BuildContext context,
-  String message, {
-  VoidCallback? undo,
-}) {
-  final t = StrumentoTokens.of(context);
-  final light = Theme.of(context).brightness == Brightness.light;
-  return SnackBar(
-    content: Text(
-      message,
-      style: StrumentoText.text.copyWith(color: t.inverseText),
-    ),
-    backgroundColor: t.inverseFace,
-    behavior: SnackBarBehavior.floating,
-    // The ticks and the buttons are 118 high under the screen's edge.
-    margin: const EdgeInsets.fromLTRB(14, 0, 14, 132),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-    duration: const Duration(seconds: 5),
-    action: undo == null
-        ? null
-        : SnackBarAction(
-            label: context.l10n.detUndo,
-            // Amber on the dark pill; on the light pill of the dark theme the
-            // dark text, amber would not read.
-            textColor: light ? t.amber : t.inverseText,
-            onPressed: undo,
-          ),
-  );
 }

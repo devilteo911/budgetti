@@ -105,6 +105,7 @@ void main() {
         stub('/review-inbox'),
         stub('/piva'),
         stub('/installments'),
+        stub('/to-receive'),
         stub('/settings/wallets'),
         stub('/budgets'),
       ],
@@ -390,6 +391,7 @@ void main() {
         ('review', '/review-inbox'),
         ('piva', '/piva'),
         ('rates', '/installments'),
+        ('toReceive', '/to-receive'),
       ]) {
         await tester.tap(find.byKey(Key('home-key-$name')));
         await tester.pumpAndSettle();

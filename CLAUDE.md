@@ -209,10 +209,17 @@ from −0.005); rows and the editor call them.
 - **Modifica** (`edit_transaction_screen.dart`, opened by touching the page's display: amount, note and kind)
   refuses to lower a shared expense below what the others owe (`txShareTooMuch`, on its display), as the web
   does, instead of letting `updateTransaction` clamp the share down silently.
-- **The Home's Da ricevere key** shows `toReceiveProvider.total` ("niente" at 0) and
-  is off (40% opacity, no tap) until its own ticket builds the screen that lists the
-  expenses with money outstanding; it never lights its lamp (a receivable is expected,
-  not a decision).
+- **The Home's Da ricevere key** shows `toReceiveProvider.total` ("niente" at 0) and opens
+  `/to-receive`; it never lights its lamp (a receivable is expected, not a decision).
+- **Da ricevere** (`to_receive_screen.dart`, route `/to-receive`, top-level like `/installments`): the display
+  is *Ti devono* + the total + "Su N spese condivise.", the white sheet a row per shared expense still owed
+  (`toReceiveProvider`, newest first; a settled or over-paid one is not there). A row is its name and what is
+  missing, "13 dicembre. 43,00 dovuti, niente ricevuto." (or "…, 86,00 ricevuti."), a box bar of the others' share
+  (what came back filled, what is missing hollow, from `shareParts`), *Collega* (`showLinkReimbursementSheet`
+  over the 12-month ledger, then `linkReimbursement`, with an *Annulla* toast) and *Rinuncia al resto*
+  (`showGiveUpSheet`, then `writeOffShare` as an ordinary update, only once the raw rows are loaded). Touching
+  the row opens the expense on its page. Nothing owed: a zero and "Niente da ricevere". The toast is
+  `instrumentToast` (`instrument/toast.dart`, shared with the review inbox).
 
 ### The Home
 

@@ -14,6 +14,7 @@ import 'package:budgetti/core/widgets/instrument/figure.dart';
 import 'package:budgetti/core/widgets/instrument/header.dart';
 import 'package:budgetti/core/widgets/instrument/round_key.dart';
 import 'package:budgetti/core/widgets/instrument/segments.dart';
+import 'package:budgetti/core/widgets/instrument/toast.dart';
 import 'package:budgetti/features/transactions/widgets/review_card.dart';
 import 'package:budgetti/features/transactions/widgets/review_parts.dart';
 import 'package:budgetti/models/transaction.dart' as model;
@@ -97,7 +98,14 @@ class _EmailInboxScreenState extends ConsumerState<EmailInboxScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
-      ..showSnackBar(reviewSnack(context, message, undo: undo));
+      ..showSnackBar(
+        instrumentToast(
+          context,
+          message,
+          undo: undo,
+          clearance: reviewFootClearance,
+        ),
+      );
   }
 
   String _nameOf(PendingTransaction d) => _draftName(context, d);

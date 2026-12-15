@@ -3022,4 +3022,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get revBackHome => 'Back to home';
+
+  @override
+  String get rcvOwe => 'You are owed';
+
+  @override
+  String rcvOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'On $count shared expenses.',
+      one: 'On 1 shared expense.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rcvLine(String date, String owed, String received) {
+    return '$date. $owed owed, $received received.';
+  }
+
+  @override
+  String rcvLineNone(String date, String owed) {
+    return '$date. $owed owed, nothing received.';
+  }
+
+  @override
+  String get rcvEmptyTitle => 'Nothing to receive';
+
+  @override
+  String get rcvEmptyBody =>
+      'When you split an expense, what you are owed appears here.';
 }

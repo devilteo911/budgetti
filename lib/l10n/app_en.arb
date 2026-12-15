@@ -2152,5 +2152,41 @@
   "revOffSingular": "off",
   "revOffPlural": "off",
   "revAllSeen": "All seen",
-  "revBackHome": "Back to home"
+  "revBackHome": "Back to home",
+  "rcvOwe": "You are owed",
+  "rcvOn": "{count, plural, =1{On 1 shared expense.} other{On {count} shared expenses.}}",
+  "@rcvOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rcvLine": "{date}. {owed} owed, {received} received.",
+  "@rcvLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "owed": {
+        "type": "String"
+      },
+      "received": {
+        "type": "String"
+      }
+    }
+  },
+  "rcvLineNone": "{date}. {owed} owed, nothing received.",
+  "@rcvLineNone": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "owed": {
+        "type": "String"
+      }
+    }
+  },
+  "rcvEmptyTitle": "Nothing to receive",
+  "rcvEmptyBody": "When you split an expense, what you are owed appears here."
 }

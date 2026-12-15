@@ -11,6 +11,7 @@ import 'package:budgetti/core/widgets/instrument/figure.dart';
 import 'package:budgetti/core/widgets/instrument/dials.dart';
 import 'package:budgetti/core/widgets/instrument/keypad.dart';
 import 'package:budgetti/core/widgets/instrument/tile.dart';
+import 'package:budgetti/core/widgets/instrument/toast.dart';
 import 'package:budgetti/core/database/database.dart' show PendingTransaction;
 import 'package:budgetti/features/transactions/add_transaction_screen.dart';
 import 'package:budgetti/features/transactions/widgets/add_panels.dart';
@@ -34,6 +35,10 @@ typedef ApproveArgs = ({
   double othersShare,
   double? euroAmount,
 });
+
+/// The ticks and the buttons stand 118 high under the screen's edge: a toast
+/// keeps clear of them, so Ignore and Approve are the next touch.
+const double reviewFootClearance = 132;
 
 /// The keys of the review inbox, for tests and the screen that owns them.
 class ReviewKeys {
@@ -260,7 +265,13 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
-      ..showSnackBar(reviewSnack(context, context.l10n.revCopied));
+      ..showSnackBar(
+        instrumentToast(
+          context,
+          context.l10n.revCopied,
+          clearance: reviewFootClearance,
+        ),
+      );
   }
 
   // A drag takes the card with the finger; letting go far enough is the key it
