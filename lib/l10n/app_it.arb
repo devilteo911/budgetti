@@ -571,7 +571,6 @@
   "txErrorLoadingCategories": "Errore nel caricamento delle categorie: {error}",
   "txErrorLoadingTags": "Errore nel caricamento dei tag: {error}",
   "txExternalOutflow": "Uscita verso esterno",
-  "txFastCategorization": "Categorizzazione rapida",
   "txFilterByWallet": "Filtra per conto",
   "txFilters": "Filtri",
   "txFrom": "Da",
@@ -1650,5 +1649,119 @@
       }
     }
   },
-  "addReimbursesMissing": "Non conta come entrata: la spesa che chiude non c'è più."
+  "addReimbursesMissing": "Non conta come entrata: la spesa che chiude non c'è più.",
+  "detShared": "Spesa condivisa",
+  "detNotIncome": "Un rimborso non conta come entrata.",
+  "detYours": "Tua parte",
+  "detReceived": "Ricevuti",
+  "detMissing": "Mancano",
+  "detBecomes": "Diventa",
+  "detBalance": "saldo {amount}",
+  "@detBalance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "detOthers": "Altri {amount}",
+  "@detOthers": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "detNotInstallment": "Non è una rata",
+  "detPlanTitle": "Piano {name}",
+  "@detPlanTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detPlanFigures": "{count} da {amount}",
+  "@detPlanFigures": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "detPlanProgress": "{paid} di {count} pagate, {linked} collegate a un movimento.",
+  "@detPlanProgress": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "linked": {
+        "type": "int"
+      }
+    }
+  },
+  "detOpenPlan": "Apri il piano",
+  "detReimbursements": "Rimborsi",
+  "detLinkTitle": "Collega un rimborso",
+  "detLinkBody": "Mancano {amount}. Sono le entrate non ancora collegate.",
+  "@detLinkBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "detLinkNone": "Nessuna entrata libera da collegare.",
+  "detLinked": "Rimborso collegato",
+  "detUnlinked": "Rimborso scollegato",
+  "detUndo": "Annulla",
+  "detRepaidOf": "{date}, ricevuti {received} di {owed}",
+  "@detRepaidOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "received": {
+        "type": "String"
+      },
+      "owed": {
+        "type": "String"
+      }
+    }
+  },
+  "detTransferNote": "Un giroconto tra i tuoi conti: non conta né tra le spese né tra le entrate.",
+  "detSwap": "Inverti i conti",
+  "detEdit": "Modifica",
+  "detAmount": "Importo",
+  "detNoPlans": "Nessun piano a rate. Aggiungine uno da Home, Rate.",
+  "detPosition": "{n} di {m}",
+  "@detPosition": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "detSplitOffer": "In {count}, offri {offered}",
+  "@detSplitOffer": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "offered": {
+        "type": "int"
+      }
+    }
+  },
+  "detYourShare": "La tua parte",
+  "detLinkBodyDone": "Sono le entrate non ancora collegate."
 }

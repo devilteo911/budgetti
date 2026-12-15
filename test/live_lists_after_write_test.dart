@@ -35,7 +35,7 @@ void _ensureSqlite() {
 /// The screens over the real providers and an in-memory database: a
 /// transaction written through [FinanceService] — and nothing else, no
 /// `ref.invalidate` — has to reach what is on screen. The write sites (editor,
-/// draft approval, quick edit, bulk delete, CSV import) rely on exactly this.
+/// draft approval, the page of a transaction, bulk delete, CSV import) rely on exactly this.
 void main() {
   setUpAll(() {
     _ensureSqlite();

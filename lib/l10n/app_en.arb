@@ -571,7 +571,6 @@
   "txErrorLoadingCategories": "Error loading categories: {error}",
   "txErrorLoadingTags": "Error loading tags: {error}",
   "txExternalOutflow": "Money going out",
-  "txFastCategorization": "Fast Categorization",
   "txFilterByWallet": "Filter by Account",
   "txFilters": "Filters",
   "txFrom": "From",
@@ -1865,5 +1864,119 @@
       }
     }
   },
-  "addReimbursesMissing": "Doesn't count as income: the expense it closes is no longer there."
+  "addReimbursesMissing": "Doesn't count as income: the expense it closes is no longer there.",
+  "detShared": "Shared expense",
+  "detNotIncome": "A reimbursement does not count as income.",
+  "detYours": "Your share",
+  "detReceived": "Received",
+  "detMissing": "Missing",
+  "detBecomes": "Becomes",
+  "detBalance": "balance {amount}",
+  "@detBalance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "detOthers": "Others {amount}",
+  "@detOthers": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "detNotInstallment": "Not an installment",
+  "detPlanTitle": "{name} plan",
+  "@detPlanTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detPlanFigures": "{count} × {amount}",
+  "@detPlanFigures": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "detPlanProgress": "{paid} of {count} paid, {linked} linked to a transaction.",
+  "@detPlanProgress": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "linked": {
+        "type": "int"
+      }
+    }
+  },
+  "detOpenPlan": "Open the plan",
+  "detReimbursements": "Reimbursements",
+  "detLinkTitle": "Link a reimbursement",
+  "detLinkBody": "{amount} still to come back. These are the incomes not yet linked.",
+  "@detLinkBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "detLinkNone": "No free income to link.",
+  "detLinked": "Reimbursement linked",
+  "detUnlinked": "Reimbursement unlinked",
+  "detUndo": "Undo",
+  "detRepaidOf": "{date}, received {received} of {owed}",
+  "@detRepaidOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "received": {
+        "type": "String"
+      },
+      "owed": {
+        "type": "String"
+      }
+    }
+  },
+  "detTransferNote": "A transfer between your accounts: it counts as neither an expense nor an income.",
+  "detSwap": "Swap the accounts",
+  "detEdit": "Edit",
+  "detAmount": "Amount",
+  "detNoPlans": "No installment plans yet. Add one from Home, Installments.",
+  "detPosition": "{n} of {m}",
+  "@detPosition": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "detSplitOffer": "In {count}, I offer {offered}",
+  "@detSplitOffer": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "offered": {
+        "type": "int"
+      }
+    }
+  },
+  "detYourShare": "Your share",
+  "detLinkBodyDone": "These are the incomes not yet linked."
 }

@@ -13,6 +13,8 @@ Future<bool> showConfirmSheet(
   required String body,
   required String cancelLabel,
   required String confirmLabel,
+  Widget? figures,
+  BarButtonTone confirmTone = BarButtonTone.irreversible,
 }) async {
   final yes = await showAppSheet<bool>(
     context,
@@ -21,6 +23,8 @@ Future<bool> showConfirmSheet(
       body: body,
       cancelLabel: cancelLabel,
       confirmLabel: confirmLabel,
+      figures: figures,
+      confirmTone: confirmTone,
     ),
   );
   return yes ?? false;
@@ -33,6 +37,8 @@ class ConfirmSheet extends StatelessWidget {
     required this.body,
     required this.cancelLabel,
     required this.confirmLabel,
+    this.figures,
+    this.confirmTone = BarButtonTone.irreversible,
   });
 
   /// What a test finds the sheet by.
@@ -42,6 +48,14 @@ class ConfirmSheet extends StatelessWidget {
   final String body;
   final String cancelLabel;
   final String confirmLabel;
+
+  /// What the deed changes, between the question and the buttons (the owner's
+  /// share before and after): the board's "Rinunciare al resto?".
+  final Widget? figures;
+
+  /// The deed's button: dark with its lamp for what is lost, amber for what is
+  /// only given up.
+  final BarButtonTone confirmTone;
 
   @override
   Widget build(BuildContext context) {
@@ -72,6 +86,7 @@ class ConfirmSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 15),
+          if (figures != null) ...[figures!, const SizedBox(height: 15)],
           Row(
             children: [
               Flexible(
@@ -89,7 +104,7 @@ class ConfirmSheet extends StatelessWidget {
                 flex: 7,
                 child: BarButton(
                   label: confirmLabel,
-                  tone: BarButtonTone.irreversible,
+                  tone: confirmTone,
                   wide: true,
                   onPressed: () => Navigator.of(context).pop(true),
                 ),

@@ -12,6 +12,9 @@ enum BarButtonTone {
 
   /// Dark with a lamp: what cannot be undone.
   irreversible,
+
+  /// Dark, no lamp: the main of two quiet choices ("Apri il piano").
+  dark,
 }
 
 /// A bar button: a capsule with a word. No [onPressed] is a button that is not
@@ -57,7 +60,7 @@ class BarButton extends StatelessWidget {
     final (face, ink) = switch (tone) {
       BarButtonTone.action => (t.amber, t.onAmber),
       BarButtonTone.secondary => (onSheet ? t.sheetTile : t.tile, t.ink),
-      BarButtonTone.irreversible => (t.keyFace, t.onKey),
+      BarButtonTone.irreversible || BarButtonTone.dark => (t.keyFace, t.onKey),
     };
     final active = onPressed != null && !busy;
     final amber = tone == BarButtonTone.action;
@@ -112,12 +115,11 @@ class BarButton extends StatelessWidget {
                                 const Lamp(on: true),
                                 const SizedBox(width: 8),
                               ],
+                              // A label that does not fit gets smaller, not cut.
                               Flexible(
-                                child: Text(
-                                  label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: text,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(label, maxLines: 1, style: text),
                                 ),
                               ),
                             ],

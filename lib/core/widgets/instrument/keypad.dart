@@ -12,6 +12,7 @@ class Keypad extends StatelessWidget {
     required this.decimal,
     required this.onKey,
     required this.onScan,
+    this.showScan = true,
     required this.onSave,
     required this.saveLabel,
     required this.scanLabel,
@@ -28,6 +29,10 @@ class Keypad extends StatelessWidget {
   final String decimal;
   final ValueChanged<String> onKey;
   final VoidCallback? onScan;
+
+  /// False on a screen that cannot scan: its slot stays empty (a key that
+  /// never works is worse than none), the grid does not move.
+  final bool showScan;
 
   /// Null while a save is on its way: the key is off, not a second save.
   final VoidCallback? onSave;
@@ -70,17 +75,19 @@ class Keypad extends StatelessWidget {
       ),
     );
     final scan = Expanded(
-      child: _Key(
-        id: 'scan',
-        label: scanLabel,
-        tone: _KeyTone.scan,
-        onPressed: onScan,
-        child: Icon(
-          Icons.document_scanner_outlined,
-          size: 24,
-          color: t.onAmber,
-        ),
-      ),
+      child: showScan
+          ? _Key(
+              id: 'scan',
+              label: scanLabel,
+              tone: _KeyTone.scan,
+              onPressed: onScan,
+              child: Icon(
+                Icons.document_scanner_outlined,
+                size: 24,
+                color: t.onAmber,
+              ),
+            )
+          : const SizedBox.shrink(),
     );
     final save = _Key(
       id: 'save',

@@ -12,12 +12,12 @@ import 'package:budgetti/core/widgets/discard_guard.dart';
 import 'package:budgetti/core/widgets/instrument/dials.dart';
 import 'package:budgetti/core/widgets/instrument/figure.dart';
 import 'package:budgetti/core/widgets/instrument/keypad.dart';
-import 'package:budgetti/core/widgets/instrument/lamp.dart';
 import 'package:budgetti/core/widgets/instrument/round_key.dart';
 import 'package:budgetti/core/widgets/instrument/segments.dart';
 import 'package:budgetti/core/widgets/instrument/tile.dart';
 import 'package:budgetti/features/transactions/transaction_detail_screen.dart';
 import 'package:budgetti/features/transactions/widgets/add_panels.dart';
+import 'package:budgetti/features/transactions/widgets/add_parts.dart';
 import 'package:budgetti/models/account.dart';
 import 'package:budgetti/models/category.dart';
 import 'package:budgetti/models/transaction.dart';
@@ -515,7 +515,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       chosen: categoryChosen,
       leading: categoryChosen || categoryName == null
           ? null
-          : _CategoryDisc(icon: icons[categoryName] ?? Icons.category_outlined),
+          : IconDisc(icon: icons[categoryName] ?? Icons.category_outlined),
       onPressed: () => _open(_Panel.category),
     );
     final accountTile = InstrumentTile(
@@ -570,7 +570,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                 '${DateFormat('d MMM', locale).format(linked.date)}',
       height: _tileHeight,
       chosen: _panel == _Panel.reimburses,
-      adornment: _reimbursesId == null ? null : const _LinkDisc(),
+      adornment: _reimbursesId == null ? null : const LinkDisc(),
       onPressed: () => _open(_Panel.reimburses),
     );
     // On the board an income that pays an expense back has no category (a
@@ -618,7 +618,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                     ],
                   ),
                 ),
-                _AddDisplay(
+                AddDisplay(
                   key: AddTransactionScreen.displayKey,
                   label: _dateLine(locale),
                   figure: shown == null
@@ -631,7 +631,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                 const SizedBox(height: 11),
                 _row([
                   _tile(
-                    _DescriptionTile(
+                    DescriptionTile(
                       key: AddTransactionScreen.descriptionKey,
                       controller: _description,
                       focus: _descriptionFocus,
@@ -753,247 +753,6 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// The display of the board: the day, the amount big with the amber caret, the
-/// currency at its foot, a hairline and what the screen has to say (a refusal, or
-/// what the ledger knows). 200 high whatever the caption: the caption is anchored
-/// at the foot and the amount stands above it. No [figure] is dashes, never a zero.
-/// ponytail: the numbers are measured on `Aggiungi3.png`; the shared
-/// `InstrumentDisplay` has other proportions (a 62 figure, no hairline, no caption).
-/// Fold the two when a third screen wants this one's, not before.
-class _AddDisplay extends StatelessWidget {
-  const _AddDisplay({
-    super.key,
-    required this.label,
-    required this.figure,
-    required this.unit,
-    required this.noFigure,
-    required this.caption,
-  });
-
-  final String label;
-  final String? figure;
-  final String unit;
-
-  /// What stands for no amount yet, with the separator of the language.
-  final String noFigure;
-  final ({String text, bool error})? caption;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = StrumentoTokens.of(context);
-    final soft = StrumentoText.label.copyWith(color: t.soft);
-    final style = StrumentoText.figureSheet.copyWith(
-      fontSize: 72,
-      letterSpacing: -3.6,
-      height: 1,
-      color: figure == null ? t.soft.withValues(alpha: 0.35) : t.ink,
-    );
-    final c = caption;
-    return MergeSemantics(
-      child: SizedBox(
-        height: 200,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: t.screen,
-            borderRadius: BorderRadius.circular(30),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(child: Text(label, style: soft)),
-                    const Lamp(on: true),
-                  ],
-                ),
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.bottomLeft,
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 2, bottom: 9),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          // A long amount shrinks to the room it has.
-                          Expanded(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    figure ?? noFigure,
-                                    maxLines: 1,
-                                    style: style,
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.only(left: 12),
-                                    child: ColoredBox(
-                                      color: t.amber,
-                                      child: const SizedBox(
-                                        width: 2,
-                                        height: 52,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 4),
-                            child: Text(
-                              unit,
-                              style: StrumentoText.name.copyWith(
-                                fontSize: 24,
-                                color: t.soft,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                ColoredBox(
-                  color: t.ink.withValues(alpha: 0.1),
-                  child: const SizedBox(height: 1, width: double.infinity),
-                ),
-                const SizedBox(height: 10),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 17),
-                  child: Text(
-                    c?.text ?? '',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: soft.copyWith(
-                      color: c != null && c.error ? t.lampText : t.soft,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The category's icon on a dark disc, where its tile's label would be.
-class _CategoryDisc extends StatelessWidget {
-  const _CategoryDisc({required this.icon});
-
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = StrumentoTokens.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(shape: BoxShape.circle, color: t.keyFace),
-      child: SizedBox.square(
-        dimension: 32,
-        child: Icon(icon, size: 16, color: t.onKey),
-      ),
-    );
-  }
-}
-
-/// The description: a tile with its label and a field that looks like its value.
-/// The keyboard it raises takes the keypad's place; Done puts the keypad back.
-class _DescriptionTile extends StatelessWidget {
-  const _DescriptionTile({
-    super.key,
-    required this.controller,
-    required this.focus,
-    required this.label,
-    required this.height,
-    this.error,
-  });
-
-  final TextEditingController controller;
-  final FocusNode focus;
-  final String label;
-  final double height;
-  final String? error;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = StrumentoTokens.of(context);
-    final border = error != null
-        ? Border.all(color: t.lamp, width: 1.5)
-        : focus.hasFocus
-        ? Border.all(color: t.ink, width: 2)
-        : null;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: focus.requestFocus,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: t.tile,
-          borderRadius: BorderRadius.circular(22),
-          border: border,
-        ),
-        child: SizedBox(
-          height: height,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 11),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(label, style: StrumentoText.label.copyWith(color: t.soft)),
-                TextField(
-                  controller: controller,
-                  focusNode: focus,
-                  textInputAction: TextInputAction.done,
-                  textCapitalization: TextCapitalization.sentences,
-                  maxLines: 1,
-                  cursorColor: t.amber,
-                  style: StrumentoText.value.copyWith(color: t.ink),
-                  decoration: InputDecoration(
-                    isCollapsed: true,
-                    border: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    filled: false,
-                    // A refused save says what is missing where the value goes.
-                    hintText: error,
-                    hintStyle: StrumentoText.detail.copyWith(color: t.lampText),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The mark of a linked income: a dark disc with a chain.
-class _LinkDisc extends StatelessWidget {
-  const _LinkDisc();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = StrumentoTokens.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(color: t.keyFace, shape: BoxShape.circle),
-      child: SizedBox(
-        width: 30,
-        height: 30,
-        child: Icon(Icons.link, size: 16, color: t.onKey),
       ),
     );
   }

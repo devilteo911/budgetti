@@ -108,7 +108,8 @@ class TransactionList extends ConsumerWidget {
                     if (selecting) {
                       onToggleSelection(txn.id);
                     } else {
-                      Navigator.of(context).push(
+                      // Over the bottom bar: the page has a foot of its own.
+                      Navigator.of(context, rootNavigator: true).push(
                         MaterialPageRoute(
                           builder: (_) => TransactionDetailScreen(
                             transactions: transactions,

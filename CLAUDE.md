@@ -24,7 +24,7 @@ After modifying `lib/core/database/database.dart`, always regenerate with `build
 - **Routing**: GoRouter with `StatefulShellRoute` for bottom navigation — configured in `lib/core/router/app_router.dart`
 - **Database**: Drift ORM over SQLite for local persistence — schema in `lib/core/database/database.dart`, generated code in `database.g.dart`
 - **Backend**: PocketBase for auth and cloud sync (`PocketBaseSyncService`; auth via `AuthService` + `AsyncAuthStore`)
-- **Theme**: "Strumento" (redesign, spec #57), light/dark/system — `lib/core/theme/app_theme.dart` builds the `ThemeData` from the tokens in `lib/core/theme/strumento.dart` (`StrumentoTokens`, `StrumentoText`, Geist bundled in `assets/fonts`); the Nero AMOLED switch only turns the dark body pure black. Palettes, Monet and the glass skin are gone (a phone that had one stored reads brightness and AMOLED and ignores the rest). The `GoogleFonts` calls and `ledger_style.dart` are the old look, retired screen by screen (#64–#83). The components of the *Componenti* board live in `lib/core/widgets/instrument/` (`Lamp`, `RoundKey`, `BarButton`, `InstrumentDisplay`, `InstrumentTile`, `TickRuler`, `InstrumentSegments`, `InstrumentHeader`, `Keypad`, `NotchKnob` and `JogWheel` (the dials, with `TickGlyph` and `KnobGlyph`, the little pictures of them on the date and split tiles); `Pressable` sinks them while held; `SheetHandle` and `ConfirmSheet` are the sheets' grip and question). The bar at the bottom of the main screens is `BottomBar` (`scaffold_with_nav_bar.dart`): a flush strip, not the capsule the board shows as a specimen, because Home and Impostazioni draw it flush; a lamp on *Movimenti* says drafts wait. `DockMetrics` keeps its name: it is how far screens clear the bar. The status bar's icons follow the theme (`AppTheme.overlayBuilder`, the `MaterialApp.builder`): without it the full-screen date picker left them white on the light body
+- **Theme**: "Strumento" (redesign, spec #57), light/dark/system — `lib/core/theme/app_theme.dart` builds the `ThemeData` from the tokens in `lib/core/theme/strumento.dart` (`StrumentoTokens`, `StrumentoText`, Geist bundled in `assets/fonts`); the Nero AMOLED switch only turns the dark body pure black. Palettes, Monet and the glass skin are gone (a phone that had one stored reads brightness and AMOLED and ignores the rest). The `GoogleFonts` calls and `ledger_style.dart` are the old look, retired screen by screen (#64–#83). The components of the *Componenti* board live in `lib/core/widgets/instrument/` (`Lamp`, `RoundKey`, `BarButton`, `InstrumentDisplay`, `InstrumentTile`, `TickRuler`, `InstrumentSegments`, `InstrumentHeader`, `Keypad`, `NotchKnob` and `JogWheel` (the dials, with `TickGlyph` and `KnobGlyph`, the little pictures of them on the date and split tiles); `Pressable` sinks them while held; `SheetHandle` and `ConfirmSheet` are the sheets' grip and question: it takes `figures` between the two, and the deed's `confirmTone`; `BarButtonTone.dark` is the main of two quiet choices, `InstrumentDisplay.title` the bold line under a figure; a `BarButton` label too long for the button shrinks instead of being cut with an ellipsis). The bar at the bottom of the main screens is `BottomBar` (`scaffold_with_nav_bar.dart`): a flush strip, not the capsule the board shows as a specimen, because Home and Impostazioni draw it flush; a lamp on *Movimenti* says drafts wait. `DockMetrics` keeps its name: it is how far screens clear the bar. The status bar's icons follow the theme (`AppTheme.overlayBuilder`, the `MaterialApp.builder`): without it the full-screen date picker left them white on the light body
 
 ### Data flow
 
@@ -98,8 +98,8 @@ income. Two columns on `Transactions` (schema 21), no table:
 
 **Invariants live where every write converges**: `FinanceService.addTransaction` /
 `updateTransaction` write both columns through one helper (`clampShare` on an
-expense, `0` / null on the wrong type), so the editors, the quick edit
-(`transaction_page.dart` re-types a row through `copyWith`) and the review-inbox
+expense, `0` / null on the wrong type), so the editors, the page of a
+transaction (every tile there re-types the row through `copyWith`) and the review-inbox
 approval cannot break them. The backup import normalises the keys before the
 generated `fromJson` (absent, the web's `0` / `null`, or the app's own export all
 read), and the push clamps once more for a row written before the writes did. The
@@ -179,7 +179,7 @@ in `features/transactions/widgets/receivable_badge.dart`, `receivableBadge` and
 thresholds (`stillOwed`: settled under 0.005, still owed from 0.005, over-paid
 from −0.005); rows and the editor call them.
 
-- **Editor** (`add_transaction_modal.dart`, **retired from use**: Aggiungi, below, replaced it in #68 and took its split and link in #69; #70 takes the rata and tags, #83 deletes the file). An expense has a SHARED row
+- **Editor** (`add_transaction_modal.dart`, **retired from use**: Aggiungi, below, replaced it in #68 and took its split and link in #69; #70 took the rata and the tags to the page, #83 deletes the file). An expense has a SHARED row
   (`LedgerFieldRow`, "Shared — others owe") opening a sheet: type what the others
   owe, or pick "Split in" 2–12 (`splitShare` fills the field; the dropdown goes
   back to empty). More than the amount is refused (`txShareTooMuch`, in the sheet
@@ -206,9 +206,9 @@ from −0.005); rows and the editor call them.
   emoji, even with U+FE0E) when the full text does not fit; the full text is
   always the accessibility label. The stats `TransactionLedgerRow` keeps the full
   text. Badges read `receivablesProvider`, never the windowed list.
-- **Quick edit** (title and amount only) refuses to lower a shared expense below
-  what the others owe (`txShareTooMuch`), as the web does, instead of letting
-  `updateTransaction` clamp the share down silently.
+- **Modifica** (`edit_transaction_screen.dart`, opened by touching the page's display: amount, note and kind)
+  refuses to lower a shared expense below what the others owe (`txShareTooMuch`, on its display), as the web
+  does, instead of letting `updateTransaction` clamp the share down silently.
 - **The Home's Da ricevere key** shows `toReceiveProvider.total` ("niente" at 0) and
   is off (40% opacity, no tap) until its own ticket builds the screen that lists the
   expenses with money outstanding; it never lights its lamp (a receivable is expected,
@@ -317,8 +317,7 @@ display (the day, the amount at 72 with the amber caret, the currency, a hairlin
   still fills the tiles, and a draft's dead category is defaulted instead of saved.
 - **A refusal sits where the value goes**: the amount on the display, the description, the account and the destination in
   their tile (`InstrumentTile.error`, in the lamp colour); it goes away at the next touch of that field.
-- **After a save** the page of the new transaction opens on its own (`pushReplacement`; the existing
-  `TransactionDetailScreen` until #70). A draft's `onSave` (the inbox) pops with the snackbar instead.
+- **After a save** the page of the new transaction opens on its own (`pushReplacement`, over the bottom bar like the add screen). A draft's `onSave` (the inbox) pops with the snackbar instead.
 - **The date and the split are dials** (`instrument/dials.dart`, panels in `widgets/add_panels.dart`).
   *Data* opens a jog wheel with no end of travel: a finger turning round it moves the day a notch per 6° (clockwise is back
   in time, the days run past the orange index), a week at a time once it is quicker than 360°/s (`wheelDays`); it stops at
@@ -337,13 +336,62 @@ display (the day, the amount at 72 with the amber caret, the currency, a hairlin
   a screen reader (up / down), the one non-gesture way to set them. The middle of a face is dead to a finger (the angle
   swings there), a finger sliding round the knob's unused quarter stays on the end it came from, and the display says "moved
   to…" only once the wheel has moved the day.
-- **Left for the tickets after it, on purpose.** The rata, tags and the write-off are not in this flow (#70 sets them from
-  the page). The old `add_transaction_modal.dart` and its test file stay, with no caller, until #70 takes its rata and tag
-  parts; #83 deletes what is left.
+- **Left for the tickets after it, on purpose.** The rata, tags and the write-off are not in this flow: they are set from
+  the page (below). The old `add_transaction_modal.dart` and its test file stay, with no caller; #83 deletes them.
 - `confirmDiscard` (every `DiscardGuard`) now asks in a `ConfirmSheet`: "Scartare le modifiche?", *Continua a modificare* /
   *Scarta*. `InstrumentTile` gained `height` (a level row: label at the top, value at the foot) and `leading` (the category's
   icon on a disc where the label would be, while its panel is closed) and `adornment` (a small picture at the label's end:
   the date's ticks, the split's knob, the link disc).
+
+### Dettaglio (the page of a transaction)
+
+`transaction_detail_screen.dart` is a pager of `TransactionPage` (`widgets/transaction_page.dart`, the `Dettaglio.png`
+board): a swipe or the keys at the foot turn to the previous / next row of the list it was opened from, "2 di 41" between
+them (`PagerRow`). It opens over the bottom bar (the root navigator), like Aggiungi. The pager holds its own copy of the
+rows: a page that writes hands the saved row back (`onTransactionUpdated`), so the tiles follow without waiting for a
+stream. **Every tile changes the value and saves at once** (`updateTransaction`; a refusal or a failed write is said in a
+snackbar: a transfer into its own account, an error); the category, account and destination panels are the ones of Aggiungi
+and close on a choice, the date and the split are dials that save on *Fatto* (and write nothing if left as they were).
+The page keeps the pager from turning while a dial is open (`pagingLocked`).
+**The pager's copy is stale by nature**, so a save reads the columns that other pages write
+(the share, the reimbursement link, the plan) live from `shareTransactionsProvider` and
+`installmentTransactionsProvider` (`_tx`): a link made on the expense's page is not undone by the income's
+own category change, and the other way round. *Dividi* writes only what the knob was turned to (a share typed by hand
+reads "Altri …" and survives *Fatto*), and *Rinuncia* waits for the reimbursements to be loaded.
+
+- **The rules are pure**, `lib/core/detail_rules.dart` (`test/detail_rules_test.dart`): `shareParts` (the three parts of
+  the bar: own / received / missing, and the surplus kept apart), `reimbursementCandidates` (the free incomes of the
+  12-month ledger, newest first, the one with the exact outstanding cents preselected), `rataTicks`, `inferSplit` (the
+  knob's best guess of how a stored share was split, null for a share typed by hand) and `giveUpPreview`.
+- **A shared expense** is the superset page: the display carries the bar (*Tua parte* filled, *Ricevuti* mid grey,
+  *Mancano* **an outline, never orange**) and its legend, the figures from `receivable(expense, shareTransactionsProvider)`
+  on the raw, unwindowed list. Under the tiles, *Rimborsi* lists the incomes linked to it, each with an unlink key (it
+  writes through `linkReimbursement` at once and says so with *Annulla*, which links again); *Collega* opens the sheet of
+  free incomes (`showLinkReimbursementSheet`), and *Rinuncia al resto* — offered only while something is still owed —
+  shows what it changes (*La tua parte* → *Diventa*) and writes `writeOffShare` as an ordinary update. A reimbursement
+  surplus is one neutral line (`receivableBadge`), never a segment and never income. The board's compact variant omits the
+  Conto / Data / Tag the page shows for every expense, so the foot of a shared page (Rata, the pager) is a scroll away at 384 dp.
+  The bar's segments take the bar's height (`CrossAxisAlignment.stretch`): a child-less box in a `Row` is laid out at no height at all.
+- **An income that pays an expense back** keeps its figure signed but says "Un rimborso non conta come entrata."; its
+  *Rimborsa* tile names the expense, what has come back of it and a bar, and opens it. A link to an expense that is gone
+  still reads so, and is still not income. An income that pays nothing back has the tile *Rimborsa — No*, which opens the
+  shared expenses to link one. The link disc of a linked income opens the same choice, whose first row (*Non è un rimborso*)
+  takes the link off; a dangling link's tile does it too (its expense cannot be opened).
+- **A giroconto** has *Da* / *A* tiles with their balance and a swap key between them; its date tile is full width.
+- **The rata**: a row *Rata — Non è una rata* opens the plans; linked, it becomes the plan card (*N di M pagate, K
+  collegate a un movimento*, one tick a rate: tall and dark when tied to a movement, an outline when the calendar says it
+  is paid with no movement, short and pale to come; the counts are live from `installmentTransactionsProvider`) with
+  *Apri il piano* (`/installments`) and *Scollega*. Tags are plain chips (no colour) that toggle at once.
+- **No lamp.** The display's dot is never lit here (`InstrumentDisplay.lamp` stays false).
+- **Data the model does not have.** The display's first line is the account's name: a transaction does not remember
+  whether it came from a notification or an e-mail, so the board's "dalla notifica" is not drawn. *Dividi* reads the
+  split back with `inferSplit` ("In 5, offri 1"); a share typed by hand reads "Altri 129,00 €".
+- **Modifica** takes the display, the note tile and the keypad of Aggiungi (`widgets/add_parts.dart` holds what the two
+  share: `AddDisplay`, `DescriptionTile`, the discs). A giroconto cannot change kind (it needs the two accounts the page
+  has tiles for) and no other row becomes one, so the switch offers *Spesa* and *Entrata*; turning one into the other
+  flips the sign and takes the first category of the new kind (the page's Categoria tile is a touch away); a shared expense
+  and a reimbursement keep theirs (the switch is not drawn: it would drop the split or the link without a word), and a rata
+  does not follow a row into an income. The scan key's slot stays empty (`Keypad.showScan`). It saves itself and hands the written row back.
 
 ### Partita IVA
 

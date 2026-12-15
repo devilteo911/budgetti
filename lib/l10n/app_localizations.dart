@@ -3524,12 +3524,6 @@ abstract class AppLocalizations {
   /// **'Money going out'**
   String get txExternalOutflow;
 
-  /// No description provided for @txFastCategorization.
-  ///
-  /// In en, this message translates to:
-  /// **'Fast Categorization'**
-  String get txFastCategorization;
-
   /// No description provided for @txFilterByWallet.
   ///
   /// In en, this message translates to:
@@ -4507,6 +4501,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Doesn\'t count as income: the expense it closes is no longer there.'**
   String get addReimbursesMissing;
+
+  /// No description provided for @detShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared expense'**
+  String get detShared;
+
+  /// No description provided for @detNotIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'A reimbursement does not count as income.'**
+  String get detNotIncome;
+
+  /// No description provided for @detYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your share'**
+  String get detYours;
+
+  /// No description provided for @detReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get detReceived;
+
+  /// No description provided for @detMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing'**
+  String get detMissing;
+
+  /// No description provided for @detBecomes.
+  ///
+  /// In en, this message translates to:
+  /// **'Becomes'**
+  String get detBecomes;
+
+  /// No description provided for @detBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'balance {amount}'**
+  String detBalance(String amount);
+
+  /// No description provided for @detOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Others {amount}'**
+  String detOthers(String amount);
+
+  /// No description provided for @detNotInstallment.
+  ///
+  /// In en, this message translates to:
+  /// **'Not an installment'**
+  String get detNotInstallment;
+
+  /// No description provided for @detPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} plan'**
+  String detPlanTitle(String name);
+
+  /// No description provided for @detPlanFigures.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} × {amount}'**
+  String detPlanFigures(int count, String amount);
+
+  /// No description provided for @detPlanProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} of {count} paid, {linked} linked to a transaction.'**
+  String detPlanProgress(int paid, int count, int linked);
+
+  /// No description provided for @detOpenPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the plan'**
+  String get detOpenPlan;
+
+  /// No description provided for @detReimbursements.
+  ///
+  /// In en, this message translates to:
+  /// **'Reimbursements'**
+  String get detReimbursements;
+
+  /// No description provided for @detLinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link a reimbursement'**
+  String get detLinkTitle;
+
+  /// No description provided for @detLinkBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} still to come back. These are the incomes not yet linked.'**
+  String detLinkBody(String amount);
+
+  /// No description provided for @detLinkNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No free income to link.'**
+  String get detLinkNone;
+
+  /// No description provided for @detLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Reimbursement linked'**
+  String get detLinked;
+
+  /// No description provided for @detUnlinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Reimbursement unlinked'**
+  String get detUnlinked;
+
+  /// No description provided for @detUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get detUndo;
+
+  /// No description provided for @detRepaidOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, received {received} of {owed}'**
+  String detRepaidOf(String date, String received, String owed);
+
+  /// No description provided for @detTransferNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A transfer between your accounts: it counts as neither an expense nor an income.'**
+  String get detTransferNote;
+
+  /// No description provided for @detSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap the accounts'**
+  String get detSwap;
+
+  /// No description provided for @detEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get detEdit;
+
+  /// No description provided for @detAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get detAmount;
+
+  /// No description provided for @detNoPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'No installment plans yet. Add one from Home, Installments.'**
+  String get detNoPlans;
+
+  /// No description provided for @detPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {m}'**
+  String detPosition(int n, int m);
+
+  /// No description provided for @detSplitOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'In {count}, I offer {offered}'**
+  String detSplitOffer(int count, int offered);
+
+  /// No description provided for @detYourShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Your share'**
+  String get detYourShare;
+
+  /// No description provided for @detLinkBodyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'These are the incomes not yet linked.'**
+  String get detLinkBodyDone;
 }
 
 class _AppLocalizationsDelegate

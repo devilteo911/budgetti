@@ -17,6 +17,7 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     bool scanOn = true,
+    bool showScan = true,
     bool saveOn = true,
     String decimal = ',',
   }) async {
@@ -36,6 +37,7 @@ void main() {
             child: Keypad(
               decimal: decimal,
               onKey: keys.add,
+              showScan: showScan,
               onScan: scanOn ? () => scans++ : null,
               onSave: saveOn ? () => saves++ : null,
               saveLabel: 'Salva',
@@ -70,6 +72,20 @@ void main() {
       expect(keys, ['.']);
     },
   );
+
+  testWidgets('a screen that cannot scan has no scan key, the rest stays', (
+    tester,
+  ) async {
+    await pump(tester);
+    final six = tester.getRect(find.byKey(Keypad.keyOf('6')));
+    await pump(tester, showScan: false);
+
+    expect(find.byKey(Keypad.keyOf('scan')), findsNothing);
+    // The grid does not shift: the slot is empty, 6 and Salva stay where they were.
+    expect(tester.getRect(find.byKey(Keypad.keyOf('6'))), six);
+    await tester.tap(find.byKey(Keypad.keyOf('save')));
+    expect(saves, 1);
+  });
 
   testWidgets('scan and save are their own keys', (tester) async {
     await pump(tester);

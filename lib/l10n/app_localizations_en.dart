@@ -2047,9 +2047,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txExternalOutflow => 'Money going out';
 
   @override
-  String get txFastCategorization => 'Fast Categorization';
-
-  @override
   String get txFilterByWallet => 'Filter by Account';
 
   @override
@@ -2692,4 +2689,114 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get addReimbursesMissing =>
       'Doesn\'t count as income: the expense it closes is no longer there.';
+
+  @override
+  String get detShared => 'Shared expense';
+
+  @override
+  String get detNotIncome => 'A reimbursement does not count as income.';
+
+  @override
+  String get detYours => 'Your share';
+
+  @override
+  String get detReceived => 'Received';
+
+  @override
+  String get detMissing => 'Missing';
+
+  @override
+  String get detBecomes => 'Becomes';
+
+  @override
+  String detBalance(String amount) {
+    return 'balance $amount';
+  }
+
+  @override
+  String detOthers(String amount) {
+    return 'Others $amount';
+  }
+
+  @override
+  String get detNotInstallment => 'Not an installment';
+
+  @override
+  String detPlanTitle(String name) {
+    return '$name plan';
+  }
+
+  @override
+  String detPlanFigures(int count, String amount) {
+    return '$count × $amount';
+  }
+
+  @override
+  String detPlanProgress(int paid, int count, int linked) {
+    return '$paid of $count paid, $linked linked to a transaction.';
+  }
+
+  @override
+  String get detOpenPlan => 'Open the plan';
+
+  @override
+  String get detReimbursements => 'Reimbursements';
+
+  @override
+  String get detLinkTitle => 'Link a reimbursement';
+
+  @override
+  String detLinkBody(String amount) {
+    return '$amount still to come back. These are the incomes not yet linked.';
+  }
+
+  @override
+  String get detLinkNone => 'No free income to link.';
+
+  @override
+  String get detLinked => 'Reimbursement linked';
+
+  @override
+  String get detUnlinked => 'Reimbursement unlinked';
+
+  @override
+  String get detUndo => 'Undo';
+
+  @override
+  String detRepaidOf(String date, String received, String owed) {
+    return '$date, received $received of $owed';
+  }
+
+  @override
+  String get detTransferNote =>
+      'A transfer between your accounts: it counts as neither an expense nor an income.';
+
+  @override
+  String get detSwap => 'Swap the accounts';
+
+  @override
+  String get detEdit => 'Edit';
+
+  @override
+  String get detAmount => 'Amount';
+
+  @override
+  String get detNoPlans =>
+      'No installment plans yet. Add one from Home, Installments.';
+
+  @override
+  String detPosition(int n, int m) {
+    return '$n of $m';
+  }
+
+  @override
+  String detSplitOffer(int count, int offered) {
+    return 'In $count, I offer $offered';
+  }
+
+  @override
+  String get detYourShare => 'Your share';
+
+  @override
+  String get detLinkBodyDone => 'These are the incomes not yet linked.';
 }

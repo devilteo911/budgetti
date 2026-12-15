@@ -2071,9 +2071,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txExternalOutflow => 'Uscita verso esterno';
 
   @override
-  String get txFastCategorization => 'Categorizzazione rapida';
-
-  @override
   String get txFilterByWallet => 'Filtra per conto';
 
   @override
@@ -2723,4 +2720,113 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get addReimbursesMissing =>
       'Non conta come entrata: la spesa che chiude non c\'è più.';
+
+  @override
+  String get detShared => 'Spesa condivisa';
+
+  @override
+  String get detNotIncome => 'Un rimborso non conta come entrata.';
+
+  @override
+  String get detYours => 'Tua parte';
+
+  @override
+  String get detReceived => 'Ricevuti';
+
+  @override
+  String get detMissing => 'Mancano';
+
+  @override
+  String get detBecomes => 'Diventa';
+
+  @override
+  String detBalance(String amount) {
+    return 'saldo $amount';
+  }
+
+  @override
+  String detOthers(String amount) {
+    return 'Altri $amount';
+  }
+
+  @override
+  String get detNotInstallment => 'Non è una rata';
+
+  @override
+  String detPlanTitle(String name) {
+    return 'Piano $name';
+  }
+
+  @override
+  String detPlanFigures(int count, String amount) {
+    return '$count da $amount';
+  }
+
+  @override
+  String detPlanProgress(int paid, int count, int linked) {
+    return '$paid di $count pagate, $linked collegate a un movimento.';
+  }
+
+  @override
+  String get detOpenPlan => 'Apri il piano';
+
+  @override
+  String get detReimbursements => 'Rimborsi';
+
+  @override
+  String get detLinkTitle => 'Collega un rimborso';
+
+  @override
+  String detLinkBody(String amount) {
+    return 'Mancano $amount. Sono le entrate non ancora collegate.';
+  }
+
+  @override
+  String get detLinkNone => 'Nessuna entrata libera da collegare.';
+
+  @override
+  String get detLinked => 'Rimborso collegato';
+
+  @override
+  String get detUnlinked => 'Rimborso scollegato';
+
+  @override
+  String get detUndo => 'Annulla';
+
+  @override
+  String detRepaidOf(String date, String received, String owed) {
+    return '$date, ricevuti $received di $owed';
+  }
+
+  @override
+  String get detTransferNote =>
+      'Un giroconto tra i tuoi conti: non conta né tra le spese né tra le entrate.';
+
+  @override
+  String get detSwap => 'Inverti i conti';
+
+  @override
+  String get detEdit => 'Modifica';
+
+  @override
+  String get detAmount => 'Importo';
+
+  @override
+  String get detNoPlans => 'Nessun piano a rate. Aggiungine uno da Home, Rate.';
+
+  @override
+  String detPosition(int n, int m) {
+    return '$n di $m';
+  }
+
+  @override
+  String detSplitOffer(int count, int offered) {
+    return 'In $count, offri $offered';
+  }
+
+  @override
+  String get detYourShare => 'La tua parte';
+
+  @override
+  String get detLinkBodyDone => 'Sono le entrate non ancora collegate.';
 }

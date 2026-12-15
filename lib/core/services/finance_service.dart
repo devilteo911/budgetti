@@ -676,7 +676,7 @@ class FinanceService {
   /// clamped to [0, |amount|] (the server rejects a negative one); a
   /// reimbursement id only on an income. [addTransaction] and
   /// [updateTransaction] both take it, so a type changed behind the editor's
-  /// back (`copyWith(type:)` in the quick edit) clears what no longer applies.
+  /// back (`copyWith(type:)` on the page of a transaction) clears what no longer applies.
   ({double share, String? reimburses}) _splitColumns(
     model_txn.Transaction t,
   ) =>

@@ -11,6 +11,7 @@ class InstrumentDisplay extends StatelessWidget {
     required this.label,
     this.figure,
     this.unit,
+    this.title,
     this.caption,
     this.footer,
     this.lamp = false,
@@ -30,7 +31,10 @@ class InstrumentDisplay extends StatelessWidget {
   /// Beside the figure, at the right edge ("€").
   final String? unit;
 
-  /// Under the figure ("liberi a dicembre").
+  /// Under the figure, bold: what the figure is ("Vega Carburanti").
+  final String? title;
+
+  /// Under the figure and the title ("liberi a dicembre").
   final String? caption;
 
   /// Under the caption: a ruler.
@@ -70,35 +74,44 @@ class InstrumentDisplay extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Flexible(
-                    child: Text(
-                      figure ?? _noData,
-                      maxLines: 1,
-                      overflow: TextOverflow.fade,
-                      style: figureText.copyWith(
-                        height: 1,
-                        color: figure == null
-                            ? t.soft.withValues(alpha: 0.35)
-                            : t.ink,
+                  // The figure takes the room the unit leaves and shrinks to it: a
+                  // big one (72) must not be cut in half by a spacer's flex.
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            figure ?? _noData,
+                            maxLines: 1,
+                            style: figureText.copyWith(
+                              height: 1,
+                              color: figure == null
+                                  ? t.soft.withValues(alpha: 0.35)
+                                  : t.ink,
+                            ),
+                          ),
+                          if (editing)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 3),
+                              child: ColoredBox(
+                                key: caretKey,
+                                color: t.amber,
+                                child: SizedBox(
+                                  width: 2,
+                                  height:
+                                      (figureText.fontSize ??
+                                          StrumentoText.figureSheet.fontSize!) *
+                                      0.7,
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ),
-                  if (editing)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 3),
-                      child: ColoredBox(
-                        key: caretKey,
-                        color: t.amber,
-                        child: SizedBox(
-                          width: 2,
-                          height:
-                              (figureText.fontSize ??
-                                  StrumentoText.figureSheet.fontSize!) *
-                              0.7,
-                        ),
-                      ),
-                    ),
-                  const Spacer(),
                   if (unit != null)
                     Text(
                       unit!,
@@ -109,8 +122,20 @@ class InstrumentDisplay extends StatelessWidget {
                     ),
                 ],
               ),
+              if (title != null) ...[
+                const SizedBox(height: 10),
+                Text(
+                  title!,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: StrumentoText.name.copyWith(
+                    color: t.ink,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
               if (caption != null) ...[
-                const SizedBox(height: 7),
+                SizedBox(height: title != null ? 4 : 7),
                 Text(caption!, style: soft),
               ],
               if (footer != null) ...[const SizedBox(height: 14), footer!],
