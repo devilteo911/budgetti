@@ -157,9 +157,10 @@ quantities with no Dart twin are noted under each case ("web only, not ported").
 **Own or raw.** Own (through `ownView`, applied **once**, on a raw list — the copy
 keeps `othersShare`, so a second pass would read a −25 row that still carries 75 as
 0): the Home's budget ruler, the old dashboard totals, budgets, stats,
-charts, the category screen's totals / trend / budget, the budget alert, and the
+charts, the category screen's totals / trend / budget **and its rows** (the board
+shows the owner's part, "tua parte"), the budget alert, and the
 Partita IVA income. Raw: balances (the 100 € left, the 75 € came back), every row
-list (the ledger, the category's rows), search by
+list (the ledger), search by
 amount, the colour slots, the Sheets export and the import preview. Details:
 
 - `dashboardStats` takes the raw list and splits it itself: the totals loop over
@@ -221,8 +222,7 @@ from −0.005); rows and the editor call them.
   `ShareTagLine`, which falls back to the web's short form ("€50.00 due", "+€5.00",
   "← pays back", "← missing" — a plain arrow: Android draws the web's "↩" as a colour
   emoji, even with U+FE0E) when the full text does not fit; the full text is
-  always the accessibility label. The stats `TransactionLedgerRow` keeps the full
-  text. Badges read `receivablesProvider`, never the windowed list.
+  always the accessibility label. Badges read `receivablesProvider`, never the windowed list.
 - **Modifica** (`edit_transaction_screen.dart`, opened by touching the page's display: amount, note and kind)
   refuses to lower a shared expense below what the others owe (`txShareTooMuch`, on its display), as the web
   does, instead of letting `updateTransaction` clamp the share down silently.
@@ -449,6 +449,53 @@ of capture and approval is the service's and unchanged; the screen only decides 
   midnight and app start reset it): a draft keeps no moment of its decision (`ponytail:`).
 - **Left out of the board on purpose.** The pencil ("modifica e approva") and the compare sheet are gone: the tiles are the
   editor and the table is the compare. A foreign draft books from the keypad, not the edit sheet.
+
+### Statistiche
+
+`stats_screen.dart` is the Statistiche board (`Statistiche.png`, 8 states): the pinned head (title, the account
+under it, which says "Dicembre, spese" once the controls have scrolled away; the round filter key, no lamp), the
+*Mese / Anno* and *Spese / Entrate / Tutto* segments, a `MonthRuler` (months, or years in *Anno* through its
+`nameOf` / `fullOf`) and a white sheet that reads the period. **Every number is a pure rule in
+`lib/core/stats_rules.dart`** (`today` injected, `test/stats_rules_test.dart`, expectations worked out by hand
+from the board's figures): `dailyAmounts` / `runningTotal` / `readingDay` / `daysLeft`, `projectedTotal` (the
+pace to the month's end), `perDay`, `previousAt` / `changeVs` (the month before at the same date), `budgetLine`
+(cents-safe, "on the limit" is under), `projectedOverBudget` (**the Previsto lamp**: expenses only, with a budget,
+projection above it; income, net and a month with no budget never light it), `breakdown` (rows sorted by amount,
+bars on one scale of the amounts and the budgets, the part beyond the budget apart), `untaggedSpend`, `trendOf`
+(12 months of a category), `yearFlows` / `lossMonths` (a loss dot only under a month that is **closed**) and
+`statsWindow` / `categoryWindow` (the rows to read). The widgets draw; they decide nothing.
+
+- **Own share, once.** The screens watch `statsRowsProvider` (**raw** rows of a window and, if chosen, an
+  account: `statsAccountProvider`, the subtitle's choice, its own, not Movimenti's) and apply `ownView` once;
+  `statsForPeriod` / the rules read that list. The old `statsDataProvider`, `chartsDataProvider` and
+  `periodTransactionsProvider` are no longer read by a screen (their tests stay).
+- **Reading.** A bare figure on the sheet (`StatsReading`: label, the 46 figure with its small currency, a
+  caption; dashes for no data, never a zero), not an `InstrumentDisplay`. Flow follows the scope: *Spese* is
+  expenses (the budget line "Restano 1.216 € di budget per 17 giorni." and the Previsto tile, lit by the rule
+  above), *Entrate* income (a reimbursement is never income), *Tutto* the net ("Entrate X, uscite Y."). A month that
+  is over has no Previsto and says under / over the budget. The month budget is the sum of the category limits,
+  as the Home's.
+- **The finger on the chart** is raw pointer events (`Listener` plus no-op drag recognisers that win the arena
+  over the page's scroll): the figure, the label ("Speso al 9 dicembre", *all'* for 8 and 11 through
+  `elidesArticle`), the caption (what the month before was at that date) and the two tiles follow the day, the
+  Previsto tile and the dotted pace stay (they are today's); lifting the finger gives the page back to today. A
+  bar chart (*Al giorno*) takes the same path.
+- **Where it went** (*Categorie / Tag*): icon disc, name, percent, amount and a bar on one scale; a tick at the
+  budget, the part beyond it in the lamp's orange (month view only: a budget is a month's). Tags take the tag
+  icon and no budget; the note says what has none. **No category or tag colour is drawn anywhere** (the charts
+  use the ink, the soft grey and the lamp). A category opens its own page through the *root* navigator, so the
+  bottom bar stays behind it, as the board has it.
+- **Anno**: the net of the year, the mirrored bars (income grey above, expenses ink below, one scale), the
+  loss dot, and the month-by-month table newest first with a bold *Media* row. **The category page**
+  (`category_details_screen.dart`, name-based): the share of the period, the budget line, three tiles, twelve
+  months of bars with their mean and the transactions of the period **at the owner's share** ("tua parte" in the
+  sub-line, `−500,00` for a 900 dinner of which 400 is owed; the list takes the *raw* rows and reads each at its
+  own share, so an expense paid back in full stays there at nothing and counts as a transaction), where the
+  ledger lists elsewhere are raw. A budget is the whole ledger's: with one account chosen the screen reads none.
+- **The filter key** opens a *Periodo* sheet (`StatsPeriodSheet`: year chips, and month chips in a month view,
+  never a month or a year to come): the ruler only steps, the sheet jumps. `ponytail:` the loading state is
+  dashes and one skeleton bar; a failed read is one line in `lampText`. The ceilings are marked where they are:
+  Previsto is a straight pace (a rent on the 1st lights it early) and *Media* counts the open month whole (it starts at the first month with money in it).
 
 ### Partita IVA
 

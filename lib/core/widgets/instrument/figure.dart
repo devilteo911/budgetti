@@ -11,10 +11,14 @@ String plainMoney(NumberFormat c, double v) => NumberFormat.currency(
 ).format(v).trim();
 
 /// `2.584`: whole euros, no currency, for a sentence that says it once.
-String bareMoney(NumberFormat c, double v) => NumberFormat.decimalPatternDigits(
-  locale: c.locale,
-  decimalDigits: 0,
-).format(v);
+String bareMoney(NumberFormat c, double v) {
+  final s = NumberFormat.decimalPatternDigits(
+    locale: c.locale,
+    decimalDigits: 0,
+  ).format(v);
+  // a minus sign, not the hyphen; a negative that rounds to nothing is a zero
+  return s == '-0' ? '0' : s.replaceFirst('-', '−');
+}
 
 /// `3.800 €`: whole euros with the currency, where the locale puts it.
 String wholeMoney(NumberFormat c, double v) => NumberFormat.currency(

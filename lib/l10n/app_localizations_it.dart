@@ -36,9 +36,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get commonNone => 'Nessuno';
 
   @override
-  String get commonAll => 'Tutti';
-
-  @override
   String get commonIncome => 'Entrata';
 
   @override
@@ -58,9 +55,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get commonTags => 'Tag';
-
-  @override
-  String get commonNoData => 'Nessun dato';
 
   @override
   String get commonSystem => 'Sistema';
@@ -1163,17 +1157,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get chartNoDataYear => 'Nessun dato disponibile per quest\'anno';
 
   @override
-  String chartWeekOf(String date) {
-    return 'Settimana del $date';
-  }
-
-  @override
-  String get chartExpenses => 'Spese';
-
-  @override
-  String get chartIncome => 'Entrate';
-
-  @override
   String chartWeekShort(int week) {
     return 'S$week';
   }
@@ -1914,16 +1897,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get statsDistribution => 'Distribuzione';
-
-  @override
   String get statsTrends => 'Andamento';
-
-  @override
-  String get statsBreakdown => 'Dettaglio';
-
-  @override
-  String get statsLedgerMonthly => 'Registro · Mensile';
 
   @override
   String get statsCategories => 'Categorie';
@@ -1932,31 +1906,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get statsNoTagsHint => 'Nessuna spesa con tag in questo periodo.';
 
   @override
-  String get statsNoActivity => 'Nessuna attività';
-
-  @override
-  String statsNothingRecorded(String label) {
-    return 'Niente registrato per $label.';
-  }
-
-  @override
-  String get statsTryAnotherPeriod =>
-      'Prova un altro periodo dai filtri sopra.';
-
-  @override
-  String get statsTrend12Months => 'Tendenza a 12 mesi';
-
-  @override
   String get statsTransactions => 'Movimenti';
 
   @override
   String statsNoTransactionsIn(String label) {
     return 'Nessun movimento in $label.';
-  }
-
-  @override
-  String statsNothingRecordedCategory(String label) {
-    return 'Niente registrato per questa categoria in $label.';
   }
 
   @override
@@ -1972,63 +1926,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get statsYear => 'Anno';
 
   @override
-  String get statsTotalSpent => 'Totale speso';
-
-  @override
-  String get statsTotalEarned => 'Totale guadagnato';
-
-  @override
-  String get statsNetActivity => 'Attività netta';
-
-  @override
-  String get statsDailyAvg => 'Media giornaliera';
-
-  @override
-  String get statsNetFlow => 'Flusso netto';
-
-  @override
   String get statsPredicted => 'Previsto';
-
-  @override
-  String get statsSavings => 'Risparmio';
-
-  @override
-  String get statsMonthlyBudget => 'Budget mensile';
-
-  @override
-  String statsOver(String amount) {
-    return '+$amount oltre';
-  }
-
-  @override
-  String statsLeft(String amount) {
-    return '$amount rimasti';
-  }
-
-  @override
-  String statsMore(int count) {
-    return '+$count altri';
-  }
-
-  @override
-  String get statsMonthlyAvg => 'Media mensile';
-
-  @override
-  String get statsLargest => 'Massimo';
-
-  @override
-  String get statsNoTrendData => 'Nessun dato';
-
-  @override
-  String get statsEarned => 'Guadagnato';
-
-  @override
-  String get statsSpent => 'Speso';
-
-  @override
-  String statsPctOf(String pct) {
-    return '$pct% sul totale';
-  }
 
   @override
   String get txAllTime => 'Sempre';
@@ -3117,4 +3015,190 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get rcvEmptyBody =>
       'Quando dividi una spesa, quello che ti devono compare qui.';
+
+  @override
+  String get statsScopeAll => 'Tutto';
+
+  @override
+  String statsReadingMonth(String flow, String month) {
+    String _temp0 = intl.Intl.selectLogic(flow, {
+      'expenses': 'Speso a $month',
+      'income': 'Entrato a $month',
+      'other': 'Netto di $month',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsReadingDay(String flow, String date, String elide) {
+    String _temp0 = intl.Intl.selectLogic(elide, {
+      'yes': 'all\'$date',
+      'other': 'al $date',
+    });
+    String _temp1 = intl.Intl.selectLogic(elide, {
+      'yes': 'all\'$date',
+      'other': 'al $date',
+    });
+    String _temp2 = intl.Intl.selectLogic(elide, {
+      'yes': 'all\'$date',
+      'other': 'al $date',
+    });
+    String _temp3 = intl.Intl.selectLogic(flow, {
+      'expenses': 'Speso $_temp0',
+      'income': 'Entrato $_temp1',
+      'other': 'Netto $_temp2',
+    });
+    return '$_temp3';
+  }
+
+  @override
+  String statsReadingYear(String flow, String year) {
+    String _temp0 = intl.Intl.selectLogic(flow, {
+      'expenses': 'Speso nel $year',
+      'income': 'Entrato nel $year',
+      'other': 'Netto del $year',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsBudgetLeft(String free, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Restano $free di budget per $days giorni.',
+      one: 'Restano $free di budget per 1 giorno.',
+      zero: 'Restano $free di budget, oggi è l\'ultimo giorno.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsBudgetOver(String amount, String limit) {
+    return '$amount oltre il budget di $limit';
+  }
+
+  @override
+  String statsBudgetUnder(String amount, String limit) {
+    return '$amount sotto il budget di $limit';
+  }
+
+  @override
+  String statsSameDate(String month, String amount) {
+    return 'A $month, alla stessa data, eri a $amount.';
+  }
+
+  @override
+  String get statsCumulative => 'Cumulato';
+
+  @override
+  String get statsPerDay => 'Al giorno';
+
+  @override
+  String statsChartBudget(String amount) {
+    return 'Budget $amount';
+  }
+
+  @override
+  String statsChartForecast(String amount) {
+    return '$amount a fine mese';
+  }
+
+  @override
+  String get statsTodayMark => 'oggi';
+
+  @override
+  String statsTileVs(String month) {
+    return 'Su $month';
+  }
+
+  @override
+  String get statsWhereTo => 'Dove sono andati';
+
+  @override
+  String get statsLegendBudget => 'budget';
+
+  @override
+  String get statsLegendOver => 'oltre il budget';
+
+  @override
+  String statsTagsNote(String amount) {
+    return 'Le percentuali sono sul totale speso. Una spesa può avere più tag, o nessuno: $amount non ne hanno.';
+  }
+
+  @override
+  String get statsLegendIn => 'Entrate, sopra';
+
+  @override
+  String get statsLegendOut => 'Uscite, sotto';
+
+  @override
+  String get statsLegendLoss => 'Mese in perdita';
+
+  @override
+  String statsInOut(String income, String expense) {
+    return 'Entrate $income, uscite $expense.';
+  }
+
+  @override
+  String statsSavedPct(int pct) {
+    return 'Messo da parte il $pct%.';
+  }
+
+  @override
+  String get statsMonthByMonth => 'Mese per mese';
+
+  @override
+  String get statsColExpenses => 'Uscite';
+
+  @override
+  String get statsColNet => 'Netto';
+
+  @override
+  String get statsAverage => 'Media';
+
+  @override
+  String statsEmptyTitle(String month) {
+    return 'Niente a $month';
+  }
+
+  @override
+  String statsEmptyTitleYear(String year) {
+    return 'Niente nel $year';
+  }
+
+  @override
+  String get statsEmptyBody =>
+      'Non ci sono movimenti in questo mese. Scorri la scala qui sopra per cambiare periodo.';
+
+  @override
+  String get statsEmptyBodyYear =>
+      'Non ci sono movimenti quest\'anno. Scorri la scala qui sopra per cambiare periodo.';
+
+  @override
+  String statsCatMonth(String month, int pct) {
+    return 'A $month, $pct% del totale';
+  }
+
+  @override
+  String statsCatYear(String year, int pct) {
+    return 'Nel $year, $pct% del totale';
+  }
+
+  @override
+  String get statsTileAvgMonth => 'Media al mese';
+
+  @override
+  String get statsTileHighest => 'La più alta';
+
+  @override
+  String get statsLastTwelve => 'Ultimi dodici mesi';
+
+  @override
+  String statsAvgChart(String amount) {
+    return 'media $amount';
+  }
+
+  @override
+  String get statsYourShare => 'tua parte';
 }

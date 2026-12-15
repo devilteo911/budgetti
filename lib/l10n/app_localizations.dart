@@ -152,12 +152,6 @@ abstract class AppLocalizations {
   /// **'None'**
   String get commonNone;
 
-  /// No description provided for @commonAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get commonAll;
-
   /// No description provided for @commonIncome.
   ///
   /// In en, this message translates to:
@@ -199,12 +193,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tags'**
   String get commonTags;
-
-  /// No description provided for @commonNoData.
-  ///
-  /// In en, this message translates to:
-  /// **'No data'**
-  String get commonNoData;
 
   /// No description provided for @commonSystem.
   ///
@@ -1922,24 +1910,6 @@ abstract class AppLocalizations {
   /// **'No data available for this year'**
   String get chartNoDataYear;
 
-  /// No description provided for @chartWeekOf.
-  ///
-  /// In en, this message translates to:
-  /// **'Week of {date}'**
-  String chartWeekOf(String date);
-
-  /// No description provided for @chartExpenses.
-  ///
-  /// In en, this message translates to:
-  /// **'Expenses'**
-  String get chartExpenses;
-
-  /// No description provided for @chartIncome.
-  ///
-  /// In en, this message translates to:
-  /// **'Income'**
-  String get chartIncome;
-
   /// No description provided for @chartWeekShort.
   ///
   /// In en, this message translates to:
@@ -3218,29 +3188,11 @@ abstract class AppLocalizations {
   /// **'Error: {err}'**
   String statsError(String err);
 
-  /// No description provided for @statsDistribution.
-  ///
-  /// In en, this message translates to:
-  /// **'Distribution'**
-  String get statsDistribution;
-
   /// No description provided for @statsTrends.
   ///
   /// In en, this message translates to:
   /// **'Trends'**
   String get statsTrends;
-
-  /// No description provided for @statsBreakdown.
-  ///
-  /// In en, this message translates to:
-  /// **'Breakdown'**
-  String get statsBreakdown;
-
-  /// No description provided for @statsLedgerMonthly.
-  ///
-  /// In en, this message translates to:
-  /// **'Ledger · Monthly'**
-  String get statsLedgerMonthly;
 
   /// No description provided for @statsCategories.
   ///
@@ -3254,30 +3206,6 @@ abstract class AppLocalizations {
   /// **'No tagged expenses in this period.'**
   String get statsNoTagsHint;
 
-  /// No description provided for @statsNoActivity.
-  ///
-  /// In en, this message translates to:
-  /// **'No activity'**
-  String get statsNoActivity;
-
-  /// No description provided for @statsNothingRecorded.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing recorded for {label}.'**
-  String statsNothingRecorded(String label);
-
-  /// No description provided for @statsTryAnotherPeriod.
-  ///
-  /// In en, this message translates to:
-  /// **'Try another period from the filters above.'**
-  String get statsTryAnotherPeriod;
-
-  /// No description provided for @statsTrend12Months.
-  ///
-  /// In en, this message translates to:
-  /// **'12-month trend'**
-  String get statsTrend12Months;
-
   /// No description provided for @statsTransactions.
   ///
   /// In en, this message translates to:
@@ -3289,12 +3217,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No transactions in {label}.'**
   String statsNoTransactionsIn(String label);
-
-  /// No description provided for @statsNothingRecordedCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing recorded for this category in {label}.'**
-  String statsNothingRecordedCategory(String label);
 
   /// No description provided for @statsScopeExpenses.
   ///
@@ -3320,107 +3242,11 @@ abstract class AppLocalizations {
   /// **'Year'**
   String get statsYear;
 
-  /// No description provided for @statsTotalSpent.
-  ///
-  /// In en, this message translates to:
-  /// **'Total spent'**
-  String get statsTotalSpent;
-
-  /// No description provided for @statsTotalEarned.
-  ///
-  /// In en, this message translates to:
-  /// **'Total earned'**
-  String get statsTotalEarned;
-
-  /// No description provided for @statsNetActivity.
-  ///
-  /// In en, this message translates to:
-  /// **'Net activity'**
-  String get statsNetActivity;
-
-  /// No description provided for @statsDailyAvg.
-  ///
-  /// In en, this message translates to:
-  /// **'Daily avg'**
-  String get statsDailyAvg;
-
-  /// No description provided for @statsNetFlow.
-  ///
-  /// In en, this message translates to:
-  /// **'Net flow'**
-  String get statsNetFlow;
-
   /// No description provided for @statsPredicted.
   ///
   /// In en, this message translates to:
   /// **'Predicted'**
   String get statsPredicted;
-
-  /// No description provided for @statsSavings.
-  ///
-  /// In en, this message translates to:
-  /// **'Savings'**
-  String get statsSavings;
-
-  /// No description provided for @statsMonthlyBudget.
-  ///
-  /// In en, this message translates to:
-  /// **'Monthly budget'**
-  String get statsMonthlyBudget;
-
-  /// No description provided for @statsOver.
-  ///
-  /// In en, this message translates to:
-  /// **'+{amount} over'**
-  String statsOver(String amount);
-
-  /// No description provided for @statsLeft.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} left'**
-  String statsLeft(String amount);
-
-  /// No description provided for @statsMore.
-  ///
-  /// In en, this message translates to:
-  /// **'+{count} more'**
-  String statsMore(int count);
-
-  /// No description provided for @statsMonthlyAvg.
-  ///
-  /// In en, this message translates to:
-  /// **'Monthly avg'**
-  String get statsMonthlyAvg;
-
-  /// No description provided for @statsLargest.
-  ///
-  /// In en, this message translates to:
-  /// **'Largest'**
-  String get statsLargest;
-
-  /// No description provided for @statsNoTrendData.
-  ///
-  /// In en, this message translates to:
-  /// **'No trend data'**
-  String get statsNoTrendData;
-
-  /// No description provided for @statsEarned.
-  ///
-  /// In en, this message translates to:
-  /// **'Earned'**
-  String get statsEarned;
-
-  /// No description provided for @statsSpent.
-  ///
-  /// In en, this message translates to:
-  /// **'Spent'**
-  String get statsSpent;
-
-  /// No description provided for @statsPctOf.
-  ///
-  /// In en, this message translates to:
-  /// **'{pct}% of total'**
-  String statsPctOf(String pct);
 
   /// No description provided for @txAllTime.
   ///
@@ -5089,6 +4915,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'When you split an expense, what you are owed appears here.'**
   String get rcvEmptyBody;
+
+  /// No description provided for @statsScopeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get statsScopeAll;
+
+  /// No description provided for @statsReadingMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{flow, select, expenses{Spent in {month}} income{Earned in {month}} other{Net for {month}}}'**
+  String statsReadingMonth(String flow, String month);
+
+  /// No description provided for @statsReadingDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{flow, select, expenses{Spent by {date}} income{Earned by {date}} other{Net by {date}}}'**
+  String statsReadingDay(String flow, String date, String elide);
+
+  /// No description provided for @statsReadingYear.
+  ///
+  /// In en, this message translates to:
+  /// **'{flow, select, expenses{Spent in {year}} income{Earned in {year}} other{Net for {year}}}'**
+  String statsReadingYear(String flow, String year);
+
+  /// No description provided for @statsBudgetLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{{free} of budget left, today is the last day.} =1{{free} of budget left for 1 day.} other{{free} of budget left for {days} days.}}'**
+  String statsBudgetLeft(String free, int days);
+
+  /// No description provided for @statsBudgetOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over the {limit} budget'**
+  String statsBudgetOver(String amount, String limit);
+
+  /// No description provided for @statsBudgetUnder.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} under the {limit} budget'**
+  String statsBudgetUnder(String amount, String limit);
+
+  /// No description provided for @statsSameDate.
+  ///
+  /// In en, this message translates to:
+  /// **'In {month}, on the same date, you were at {amount}.'**
+  String statsSameDate(String month, String amount);
+
+  /// No description provided for @statsCumulative.
+  ///
+  /// In en, this message translates to:
+  /// **'Cumulative'**
+  String get statsCumulative;
+
+  /// No description provided for @statsPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Per day'**
+  String get statsPerDay;
+
+  /// No description provided for @statsChartBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget {amount}'**
+  String statsChartBudget(String amount);
+
+  /// No description provided for @statsChartForecast.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} by month end'**
+  String statsChartForecast(String amount);
+
+  /// No description provided for @statsTodayMark.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get statsTodayMark;
+
+  /// No description provided for @statsTileVs.
+  ///
+  /// In en, this message translates to:
+  /// **'vs {month}'**
+  String statsTileVs(String month);
+
+  /// No description provided for @statsWhereTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it went'**
+  String get statsWhereTo;
+
+  /// No description provided for @statsLegendBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'budget'**
+  String get statsLegendBudget;
+
+  /// No description provided for @statsLegendOver.
+  ///
+  /// In en, this message translates to:
+  /// **'over budget'**
+  String get statsLegendOver;
+
+  /// No description provided for @statsTagsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Percentages are of the total spent. An expense can have several tags, or none: {amount} of it has none.'**
+  String statsTagsNote(String amount);
+
+  /// No description provided for @statsLegendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Income, above'**
+  String get statsLegendIn;
+
+  /// No description provided for @statsLegendOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses, below'**
+  String get statsLegendOut;
+
+  /// No description provided for @statsLegendLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Month at a loss'**
+  String get statsLegendLoss;
+
+  /// No description provided for @statsInOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Income {income}, expenses {expense}.'**
+  String statsInOut(String income, String expense);
+
+  /// No description provided for @statsSavedPct.
+  ///
+  /// In en, this message translates to:
+  /// **'Put aside {pct}%.'**
+  String statsSavedPct(int pct);
+
+  /// No description provided for @statsMonthByMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month by month'**
+  String get statsMonthByMonth;
+
+  /// No description provided for @statsColExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get statsColExpenses;
+
+  /// No description provided for @statsColNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Net'**
+  String get statsColNet;
+
+  /// No description provided for @statsAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get statsAverage;
+
+  /// No description provided for @statsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in {month}'**
+  String statsEmptyTitle(String month);
+
+  /// No description provided for @statsEmptyTitleYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in {year}'**
+  String statsEmptyTitleYear(String year);
+
+  /// No description provided for @statsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no transactions this month. Scroll the scale above to change the period.'**
+  String get statsEmptyBody;
+
+  /// No description provided for @statsEmptyBodyYear.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no transactions this year. Scroll the scale above to change the period.'**
+  String get statsEmptyBodyYear;
+
+  /// No description provided for @statsCatMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'In {month}, {pct}% of the total'**
+  String statsCatMonth(String month, int pct);
+
+  /// No description provided for @statsCatYear.
+  ///
+  /// In en, this message translates to:
+  /// **'In {year}, {pct}% of the total'**
+  String statsCatYear(String year, int pct);
+
+  /// No description provided for @statsTileAvgMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly average'**
+  String get statsTileAvgMonth;
+
+  /// No description provided for @statsTileHighest.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest'**
+  String get statsTileHighest;
+
+  /// No description provided for @statsLastTwelve.
+  ///
+  /// In en, this message translates to:
+  /// **'Last twelve months'**
+  String get statsLastTwelve;
+
+  /// No description provided for @statsAvgChart.
+  ///
+  /// In en, this message translates to:
+  /// **'average {amount}'**
+  String statsAvgChart(String amount);
+
+  /// No description provided for @statsYourShare.
+  ///
+  /// In en, this message translates to:
+  /// **'your share'**
+  String get statsYourShare;
 }
 
 class _AppLocalizationsDelegate

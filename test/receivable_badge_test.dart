@@ -1,5 +1,4 @@
 import 'package:budgetti/core/providers/providers.dart';
-import 'package:budgetti/features/stats/widgets/transaction_ledger_row.dart';
 import 'package:budgetti/features/transactions/widgets/receivable_badge.dart';
 import 'package:budgetti/features/transactions/widgets/transaction_ledger_item.dart';
 import 'package:budgetti/l10n/app_localizations.dart';
@@ -241,18 +240,6 @@ void main() {
       await pumpRow(tester, income(), {'dinner': r(75, 25, 50)}, width: 320);
       expect(find.byType(ShareTagLine), findsNothing);
       await noOverflowAt64(tester);
-    });
-
-    testWidgets('a category\'s detail list says it under the description',
-        (tester) async {
-      final row = TransactionLedgerRow(
-        txn: dinner,
-        currencyFormatter: eur,
-        tagMap: const {},
-      );
-      await pumpIn(tester, row, {'dinner': r(75, 25, 50)}, width: 320);
-      expect(find.text(full), findsOneWidget);
-      expect(tester.takeException(), isNull);
     });
   });
 }

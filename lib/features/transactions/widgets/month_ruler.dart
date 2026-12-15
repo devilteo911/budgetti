@@ -14,6 +14,8 @@ class MonthRuler extends StatelessWidget {
     required this.selected,
     required this.onSelect,
     required this.onStep,
+    this.nameOf,
+    this.fullOf,
   });
 
   /// The tick of a month's name, so tests can read the chosen one.
@@ -32,6 +34,12 @@ class MonthRuler extends StatelessWidget {
 
   /// +1 or −1: the swipe's direction in months (the caller keeps it in range).
   final ValueChanged<int> onStep;
+
+  /// What a tick is called, and what a screen reader says of it: a month's
+  /// name by default. Statistiche's year ruler is the same scale with years
+  /// (a [months] entry per year).
+  final String Function(DateTime month, String locale)? nameOf;
+  final String Function(DateTime month, String locale)? fullOf;
 
   /// "ago" → "Ago", "Aug" → "Aug".
   static String label(DateTime month, String locale) =>
@@ -87,8 +95,10 @@ class MonthRuler extends StatelessWidget {
                     left: x(_first + _every * i) - _nameWidth / 2,
                     top: 0,
                     child: _Name(
-                      text: label(months[i], locale),
-                      full: DateFormat.yMMMM(locale).format(months[i]),
+                      text: (nameOf ?? label)(months[i], locale),
+                      full: fullOf == null
+                          ? DateFormat.yMMMM(locale).format(months[i])
+                          : fullOf!(months[i], locale),
                       chosen: chosen[i],
                       onTap: () => onSelect(months[i]),
                     ),

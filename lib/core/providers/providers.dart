@@ -1096,31 +1096,8 @@ class SelectedStatsPeriodNotifier extends Notifier<StatsPeriod> {
   StatsPeriod build() =>
       StatsPeriod(year: DateTime.now().year, month: DateTime.now().month);
 
-  void setYear(int year) {
-    final now = DateTime.now();
-    var month = state.month;
-    if (year == now.year && month != null && month > now.month) {
-      month = now.month;
-    }
-    state = StatsPeriod(year: year, month: month);
-  }
-
-  void setMonth(int? month) {
-    final now = DateTime.now();
-    var clamped = month;
-    if (clamped != null && state.year == now.year && clamped > now.month) {
-      clamped = now.month;
-    }
-    state = StatsPeriod(year: state.year, month: clamped);
-  }
-
-  void toggleMode() {
-    if (state.month == null) {
-      state = StatsPeriod(year: state.year, month: DateTime.now().month);
-    } else {
-      state = StatsPeriod(year: state.year, month: null);
-    }
-  }
+  /// Statistiche's ruler and segments work in its own `now`, so it hands over the period whole.
+  void set(StatsPeriod period) => state = period;
 }
 
 final selectedStatsPeriodProvider =
@@ -1140,6 +1117,36 @@ class StatsScopeNotifier extends Notifier<StatsScope> {
 final statsScopeProvider = NotifierProvider<StatsScopeNotifier, StatsScope>(
   StatsScopeNotifier.new,
 );
+
+/// The account Statistiche reads, null = all of them. Its own, not Movimenti's:
+/// choosing one there must not change what the figures here are.
+class StatsAccountNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void set(String? id) => state = id;
+}
+
+final statsAccountProvider = NotifierProvider<StatsAccountNotifier, String?>(
+  StatsAccountNotifier.new,
+);
+
+/// The raw rows Statistiche reads between [start] and [end] (`statsWindow` /
+/// `categoryWindow` in `stats_rules.dart`), of one account or of all. The
+/// screens apply `ownView` once on them.
+final statsRowsProvider =
+    StreamProvider.family<
+      List<Transaction>,
+      ({DateTime start, DateTime end, String? accountId})
+    >((ref, w) {
+      return ref
+          .watch(financeServiceProvider)
+          .watchTransactions(
+            accountId: w.accountId,
+            startDate: w.start,
+            endDate: w.end,
+          );
+    });
 
 final selectedWalletIdProvider = NotifierProvider<SelectedWalletId, String?>(
   SelectedWalletId.new,

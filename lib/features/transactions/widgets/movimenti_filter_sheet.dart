@@ -112,12 +112,12 @@ class MovimentiFilterSheet extends ConsumerWidget {
                 _Label(l10n.txDateRange, first: true),
                 _Chips([
                   for (final e in presets.entries)
-                    _FilterChip(
+                    FilterPill(
                       label: e.value,
                       selected: preset == e.key,
                       onTap: () => setPreset(e.key),
                     ),
-                  _FilterChip(
+                  FilterPill(
                     label: preset == null && range != null
                         ? rangeLabel(locale, range.start, range.end)
                         : l10n.movPresetPick,
@@ -129,7 +129,7 @@ class MovimentiFilterSheet extends ConsumerWidget {
                   _Label(l10n.txCategories),
                   _Chips([
                     for (final c in categories)
-                      _FilterChip(
+                      FilterPill(
                         label: c.name,
                         selected: filters.categories.contains(c.name),
                         onTap: () => notifier.toggleCategory(c.name),
@@ -140,7 +140,7 @@ class MovimentiFilterSheet extends ConsumerWidget {
                   _Label(l10n.commonTags),
                   _Chips([
                     for (final tag in tags)
-                      _FilterChip(
+                      FilterPill(
                         label: tag.name,
                         selected: filters.tags.contains(tag.name),
                         onTap: () => notifier.toggleTag(tag.name),
@@ -198,8 +198,9 @@ class _Chips extends StatelessWidget {
 
 /// A pill that is on or off. On is the ink face with the body's colour as text,
 /// which holds in both themes. It never carries a category's or a tag's colour.
-class _FilterChip extends StatelessWidget {
-  const _FilterChip({
+class FilterPill extends StatelessWidget {
+  const FilterPill({
+    super.key,
     required this.label,
     required this.selected,
     required this.onTap,

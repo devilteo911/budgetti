@@ -375,8 +375,8 @@ class PivaTile extends StatelessWidget {
   }
 }
 
-/// The year before and the chosen year, side by side month by month. Built like
-/// `CategoryTrendChart` (no left axis, no grid, the value on touch); the bars
+/// The year before and the chosen year, side by side month by month. No left
+/// axis, no grid, the value on touch; the bars
 /// are sized from the width so twelve groups fit a 320 dp phone. When the year
 /// before is declared it has no months: one rod per group, and a note in place of
 /// its legend key.

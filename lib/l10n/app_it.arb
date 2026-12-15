@@ -9,7 +9,6 @@
   "commonRetry": "Riprova",
   "commonError": "Errore",
   "commonNone": "Nessuno",
-  "commonAll": "Tutti",
   "commonIncome": "Entrata",
   "commonExpense": "Spesa",
   "commonTransfer": "Giroconto",
@@ -17,7 +16,6 @@
   "commonCategory": "Categoria",
   "commonWallet": "Conto",
   "commonTags": "Tag",
-  "commonNoData": "Nessun dato",
   "commonSystem": "Sistema",
   "authConnectionError": "Errore di connessione",
   "authProfileMissing": "Profilo mancante (errore)",
@@ -381,9 +379,6 @@
   "importTotal": "Totale: {amount}",
   "importConfirm": "Conferma importazione",
   "chartNoDataYear": "Nessun dato disponibile per quest'anno",
-  "chartWeekOf": "Settimana del {date}",
-  "chartExpenses": "Spese",
-  "chartIncome": "Entrate",
   "chartWeekShort": "S{week}",
   "uiSelectCategory": "Seleziona categoria",
   "uiNoCategories": "Nessuna categoria trovata",
@@ -597,40 +592,16 @@
   "setImportBackupSubtitle": "Ripristina da file locale",
   "statsTitle": "Statistiche",
   "statsError": "Errore: {err}",
-  "statsDistribution": "Distribuzione",
   "statsTrends": "Andamento",
-  "statsBreakdown": "Dettaglio",
-  "statsLedgerMonthly": "Registro · Mensile",
   "statsCategories": "Categorie",
   "statsNoTagsHint": "Nessuna spesa con tag in questo periodo.",
-  "statsNoActivity": "Nessuna attività",
-  "statsNothingRecorded": "Niente registrato per {label}.",
-  "statsTryAnotherPeriod": "Prova un altro periodo dai filtri sopra.",
-  "statsTrend12Months": "Tendenza a 12 mesi",
   "statsTransactions": "Movimenti",
   "statsNoTransactionsIn": "Nessun movimento in {label}.",
-  "statsNothingRecordedCategory": "Niente registrato per questa categoria in {label}.",
   "statsScopeExpenses": "Spese",
   "statsScopeIncome": "Entrate",
   "statsMonth": "Mese",
   "statsYear": "Anno",
-  "statsTotalSpent": "Totale speso",
-  "statsTotalEarned": "Totale guadagnato",
-  "statsNetActivity": "Attività netta",
-  "statsDailyAvg": "Media giornaliera",
-  "statsNetFlow": "Flusso netto",
   "statsPredicted": "Previsto",
-  "statsSavings": "Risparmio",
-  "statsMonthlyBudget": "Budget mensile",
-  "statsOver": "+{amount} oltre",
-  "statsLeft": "{amount} rimasti",
-  "statsMore": "+{count} altri",
-  "statsMonthlyAvg": "Media mensile",
-  "statsLargest": "Massimo",
-  "statsNoTrendData": "Nessun dato",
-  "statsEarned": "Guadagnato",
-  "statsSpent": "Speso",
-  "statsPctOf": "{pct}% sul totale",
   "txAllTime": "Sempre",
   "txAllWallets": "Tutti i conti",
   "txAlreadyInAccount": "Già nel conto",
@@ -1029,13 +1000,6 @@
       }
     }
   },
-  "@chartWeekOf": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "@chartWeekShort": {
     "placeholders": {
       "week": {
@@ -1200,51 +1164,9 @@
       }
     }
   },
-  "@statsNothingRecorded": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
   "@statsNoTransactionsIn": {
     "placeholders": {
       "label": {
-        "type": "String"
-      }
-    }
-  },
-  "@statsNothingRecordedCategory": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
-  "@statsOver": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "@statsLeft": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "@statsMore": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@statsPctOf": {
-    "placeholders": {
-      "pct": {
         "type": "String"
       }
     }
@@ -2001,5 +1923,202 @@
     }
   },
   "rcvEmptyTitle": "Niente da ricevere",
-  "rcvEmptyBody": "Quando dividi una spesa, quello che ti devono compare qui."
+  "rcvEmptyBody": "Quando dividi una spesa, quello che ti devono compare qui.",
+  "statsScopeAll": "Tutto",
+  "statsReadingMonth": "{flow, select, expenses{Speso a {month}} income{Entrato a {month}} other{Netto di {month}}}",
+  "@statsReadingMonth": {
+    "placeholders": {
+      "flow": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statsReadingDay": "{flow, select, expenses{Speso {elide, select, yes{all'{date}} other{al {date}}}} income{Entrato {elide, select, yes{all'{date}} other{al {date}}}} other{Netto {elide, select, yes{all'{date}} other{al {date}}}}}",
+  "@statsReadingDay": {
+    "placeholders": {
+      "flow": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "elide": {
+        "type": "String"
+      }
+    }
+  },
+  "statsReadingYear": "{flow, select, expenses{Speso nel {year}} income{Entrato nel {year}} other{Netto del {year}}}",
+  "@statsReadingYear": {
+    "placeholders": {
+      "flow": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "statsBudgetLeft": "{days, plural, =0{Restano {free} di budget, oggi è l'ultimo giorno.} =1{Restano {free} di budget per 1 giorno.} other{Restano {free} di budget per {days} giorni.}}",
+  "@statsBudgetLeft": {
+    "placeholders": {
+      "free": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "statsBudgetOver": "{amount} oltre il budget di {limit}",
+  "@statsBudgetOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "statsBudgetUnder": "{amount} sotto il budget di {limit}",
+  "@statsBudgetUnder": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "statsSameDate": "A {month}, alla stessa data, eri a {amount}.",
+  "@statsSameDate": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsCumulative": "Cumulato",
+  "statsPerDay": "Al giorno",
+  "statsChartBudget": "Budget {amount}",
+  "@statsChartBudget": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsChartForecast": "{amount} a fine mese",
+  "@statsChartForecast": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsTodayMark": "oggi",
+  "statsTileVs": "Su {month}",
+  "@statsTileVs": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statsWhereTo": "Dove sono andati",
+  "statsLegendBudget": "budget",
+  "statsLegendOver": "oltre il budget",
+  "statsTagsNote": "Le percentuali sono sul totale speso. Una spesa può avere più tag, o nessuno: {amount} non ne hanno.",
+  "@statsTagsNote": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsLegendIn": "Entrate, sopra",
+  "statsLegendOut": "Uscite, sotto",
+  "statsLegendLoss": "Mese in perdita",
+  "statsInOut": "Entrate {income}, uscite {expense}.",
+  "@statsInOut": {
+    "placeholders": {
+      "income": {
+        "type": "String"
+      },
+      "expense": {
+        "type": "String"
+      }
+    }
+  },
+  "statsSavedPct": "Messo da parte il {pct}%.",
+  "@statsSavedPct": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "statsMonthByMonth": "Mese per mese",
+  "statsColExpenses": "Uscite",
+  "statsColNet": "Netto",
+  "statsAverage": "Media",
+  "statsEmptyTitle": "Niente a {month}",
+  "@statsEmptyTitle": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statsEmptyTitleYear": "Niente nel {year}",
+  "@statsEmptyTitleYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "statsEmptyBody": "Non ci sono movimenti in questo mese. Scorri la scala qui sopra per cambiare periodo.",
+  "statsEmptyBodyYear": "Non ci sono movimenti quest'anno. Scorri la scala qui sopra per cambiare periodo.",
+  "statsCatMonth": "A {month}, {pct}% del totale",
+  "@statsCatMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "statsCatYear": "Nel {year}, {pct}% del totale",
+  "@statsCatYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "statsTileAvgMonth": "Media al mese",
+  "statsTileHighest": "La più alta",
+  "statsLastTwelve": "Ultimi dodici mesi",
+  "statsAvgChart": "media {amount}",
+  "@statsAvgChart": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsYourShare": "tua parte"
 }

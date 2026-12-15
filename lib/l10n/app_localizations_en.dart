@@ -36,9 +36,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonNone => 'None';
 
   @override
-  String get commonAll => 'All';
-
-  @override
   String get commonIncome => 'Income';
 
   @override
@@ -58,9 +55,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonTags => 'Tags';
-
-  @override
-  String get commonNoData => 'No data';
 
   @override
   String get commonSystem => 'System';
@@ -1147,17 +1141,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chartNoDataYear => 'No data available for this year';
 
   @override
-  String chartWeekOf(String date) {
-    return 'Week of $date';
-  }
-
-  @override
-  String get chartExpenses => 'Expenses';
-
-  @override
-  String get chartIncome => 'Income';
-
-  @override
   String chartWeekShort(int week) {
     return 'W$week';
   }
@@ -1887,16 +1870,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get statsDistribution => 'Distribution';
-
-  @override
   String get statsTrends => 'Trends';
-
-  @override
-  String get statsBreakdown => 'Breakdown';
-
-  @override
-  String get statsLedgerMonthly => 'Ledger · Monthly';
 
   @override
   String get statsCategories => 'Categories';
@@ -1905,31 +1879,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsNoTagsHint => 'No tagged expenses in this period.';
 
   @override
-  String get statsNoActivity => 'No activity';
-
-  @override
-  String statsNothingRecorded(String label) {
-    return 'Nothing recorded for $label.';
-  }
-
-  @override
-  String get statsTryAnotherPeriod =>
-      'Try another period from the filters above.';
-
-  @override
-  String get statsTrend12Months => '12-month trend';
-
-  @override
   String get statsTransactions => 'Transactions';
 
   @override
   String statsNoTransactionsIn(String label) {
     return 'No transactions in $label.';
-  }
-
-  @override
-  String statsNothingRecordedCategory(String label) {
-    return 'Nothing recorded for this category in $label.';
   }
 
   @override
@@ -1945,63 +1899,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsYear => 'Year';
 
   @override
-  String get statsTotalSpent => 'Total spent';
-
-  @override
-  String get statsTotalEarned => 'Total earned';
-
-  @override
-  String get statsNetActivity => 'Net activity';
-
-  @override
-  String get statsDailyAvg => 'Daily avg';
-
-  @override
-  String get statsNetFlow => 'Net flow';
-
-  @override
   String get statsPredicted => 'Predicted';
-
-  @override
-  String get statsSavings => 'Savings';
-
-  @override
-  String get statsMonthlyBudget => 'Monthly budget';
-
-  @override
-  String statsOver(String amount) {
-    return '+$amount over';
-  }
-
-  @override
-  String statsLeft(String amount) {
-    return '$amount left';
-  }
-
-  @override
-  String statsMore(int count) {
-    return '+$count more';
-  }
-
-  @override
-  String get statsMonthlyAvg => 'Monthly avg';
-
-  @override
-  String get statsLargest => 'Largest';
-
-  @override
-  String get statsNoTrendData => 'No trend data';
-
-  @override
-  String get statsEarned => 'Earned';
-
-  @override
-  String get statsSpent => 'Spent';
-
-  @override
-  String statsPctOf(String pct) {
-    return '$pct% of total';
-  }
 
   @override
   String get txAllTime => 'All time';
@@ -3084,4 +2982,178 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get rcvEmptyBody =>
       'When you split an expense, what you are owed appears here.';
+
+  @override
+  String get statsScopeAll => 'All';
+
+  @override
+  String statsReadingMonth(String flow, String month) {
+    String _temp0 = intl.Intl.selectLogic(flow, {
+      'expenses': 'Spent in $month',
+      'income': 'Earned in $month',
+      'other': 'Net for $month',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsReadingDay(String flow, String date, String elide) {
+    String _temp0 = intl.Intl.selectLogic(flow, {
+      'expenses': 'Spent by $date',
+      'income': 'Earned by $date',
+      'other': 'Net by $date',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsReadingYear(String flow, String year) {
+    String _temp0 = intl.Intl.selectLogic(flow, {
+      'expenses': 'Spent in $year',
+      'income': 'Earned in $year',
+      'other': 'Net for $year',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsBudgetLeft(String free, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$free of budget left for $days days.',
+      one: '$free of budget left for 1 day.',
+      zero: '$free of budget left, today is the last day.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsBudgetOver(String amount, String limit) {
+    return '$amount over the $limit budget';
+  }
+
+  @override
+  String statsBudgetUnder(String amount, String limit) {
+    return '$amount under the $limit budget';
+  }
+
+  @override
+  String statsSameDate(String month, String amount) {
+    return 'In $month, on the same date, you were at $amount.';
+  }
+
+  @override
+  String get statsCumulative => 'Cumulative';
+
+  @override
+  String get statsPerDay => 'Per day';
+
+  @override
+  String statsChartBudget(String amount) {
+    return 'Budget $amount';
+  }
+
+  @override
+  String statsChartForecast(String amount) {
+    return '$amount by month end';
+  }
+
+  @override
+  String get statsTodayMark => 'today';
+
+  @override
+  String statsTileVs(String month) {
+    return 'vs $month';
+  }
+
+  @override
+  String get statsWhereTo => 'Where it went';
+
+  @override
+  String get statsLegendBudget => 'budget';
+
+  @override
+  String get statsLegendOver => 'over budget';
+
+  @override
+  String statsTagsNote(String amount) {
+    return 'Percentages are of the total spent. An expense can have several tags, or none: $amount of it has none.';
+  }
+
+  @override
+  String get statsLegendIn => 'Income, above';
+
+  @override
+  String get statsLegendOut => 'Expenses, below';
+
+  @override
+  String get statsLegendLoss => 'Month at a loss';
+
+  @override
+  String statsInOut(String income, String expense) {
+    return 'Income $income, expenses $expense.';
+  }
+
+  @override
+  String statsSavedPct(int pct) {
+    return 'Put aside $pct%.';
+  }
+
+  @override
+  String get statsMonthByMonth => 'Month by month';
+
+  @override
+  String get statsColExpenses => 'Expenses';
+
+  @override
+  String get statsColNet => 'Net';
+
+  @override
+  String get statsAverage => 'Average';
+
+  @override
+  String statsEmptyTitle(String month) {
+    return 'Nothing in $month';
+  }
+
+  @override
+  String statsEmptyTitleYear(String year) {
+    return 'Nothing in $year';
+  }
+
+  @override
+  String get statsEmptyBody =>
+      'There are no transactions this month. Scroll the scale above to change the period.';
+
+  @override
+  String get statsEmptyBodyYear =>
+      'There are no transactions this year. Scroll the scale above to change the period.';
+
+  @override
+  String statsCatMonth(String month, int pct) {
+    return 'In $month, $pct% of the total';
+  }
+
+  @override
+  String statsCatYear(String year, int pct) {
+    return 'In $year, $pct% of the total';
+  }
+
+  @override
+  String get statsTileAvgMonth => 'Monthly average';
+
+  @override
+  String get statsTileHighest => 'Highest';
+
+  @override
+  String get statsLastTwelve => 'Last twelve months';
+
+  @override
+  String statsAvgChart(String amount) {
+    return 'average $amount';
+  }
+
+  @override
+  String get statsYourShare => 'your share';
 }

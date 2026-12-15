@@ -9,7 +9,6 @@
   "commonRetry": "Retry",
   "commonError": "Error",
   "commonNone": "None",
-  "commonAll": "All",
   "commonIncome": "Income",
   "commonExpense": "Expense",
   "commonTransfer": "Transfer",
@@ -17,7 +16,6 @@
   "commonCategory": "Category",
   "commonWallet": "Account",
   "commonTags": "Tags",
-  "commonNoData": "No data",
   "commonSystem": "System",
   "authConnectionError": "Connection Error",
   "authProfileMissing": "Profile missing (Error)",
@@ -381,9 +379,6 @@
   "importTotal": "Total: {amount}",
   "importConfirm": "Confirm Import",
   "chartNoDataYear": "No data available for this year",
-  "chartWeekOf": "Week of {date}",
-  "chartExpenses": "Expenses",
-  "chartIncome": "Income",
   "chartWeekShort": "W{week}",
   "uiSelectCategory": "Select Category",
   "uiNoCategories": "No categories found",
@@ -597,40 +592,16 @@
   "setImportBackupSubtitle": "Restore from local file",
   "statsTitle": "Stats",
   "statsError": "Error: {err}",
-  "statsDistribution": "Distribution",
   "statsTrends": "Trends",
-  "statsBreakdown": "Breakdown",
-  "statsLedgerMonthly": "Ledger · Monthly",
   "statsCategories": "Categories",
   "statsNoTagsHint": "No tagged expenses in this period.",
-  "statsNoActivity": "No activity",
-  "statsNothingRecorded": "Nothing recorded for {label}.",
-  "statsTryAnotherPeriod": "Try another period from the filters above.",
-  "statsTrend12Months": "12-month trend",
   "statsTransactions": "Transactions",
   "statsNoTransactionsIn": "No transactions in {label}.",
-  "statsNothingRecordedCategory": "Nothing recorded for this category in {label}.",
   "statsScopeExpenses": "Expenses",
   "statsScopeIncome": "Income",
   "statsMonth": "Month",
   "statsYear": "Year",
-  "statsTotalSpent": "Total spent",
-  "statsTotalEarned": "Total earned",
-  "statsNetActivity": "Net activity",
-  "statsDailyAvg": "Daily avg",
-  "statsNetFlow": "Net flow",
   "statsPredicted": "Predicted",
-  "statsSavings": "Savings",
-  "statsMonthlyBudget": "Monthly budget",
-  "statsOver": "+{amount} over",
-  "statsLeft": "{amount} left",
-  "statsMore": "+{count} more",
-  "statsMonthlyAvg": "Monthly avg",
-  "statsLargest": "Largest",
-  "statsNoTrendData": "No trend data",
-  "statsEarned": "Earned",
-  "statsSpent": "Spent",
-  "statsPctOf": "{pct}% of total",
   "txAllTime": "All time",
   "txAllWallets": "All Accounts",
   "txAlreadyInAccount": "Already in the account",
@@ -1223,13 +1194,6 @@
       }
     }
   },
-  "@chartWeekOf": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "@chartWeekShort": {
     "placeholders": {
       "week": {
@@ -1394,51 +1358,9 @@
       }
     }
   },
-  "@statsNothingRecorded": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
   "@statsNoTransactionsIn": {
     "placeholders": {
       "label": {
-        "type": "String"
-      }
-    }
-  },
-  "@statsNothingRecordedCategory": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
-  "@statsOver": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "@statsLeft": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "@statsMore": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@statsPctOf": {
-    "placeholders": {
-      "pct": {
         "type": "String"
       }
     }
@@ -2216,5 +2138,202 @@
     }
   },
   "rcvEmptyTitle": "Nothing to receive",
-  "rcvEmptyBody": "When you split an expense, what you are owed appears here."
+  "rcvEmptyBody": "When you split an expense, what you are owed appears here.",
+  "statsScopeAll": "All",
+  "statsReadingMonth": "{flow, select, expenses{Spent in {month}} income{Earned in {month}} other{Net for {month}}}",
+  "@statsReadingMonth": {
+    "placeholders": {
+      "flow": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statsReadingDay": "{flow, select, expenses{Spent by {date}} income{Earned by {date}} other{Net by {date}}}",
+  "@statsReadingDay": {
+    "placeholders": {
+      "flow": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "elide": {
+        "type": "String"
+      }
+    }
+  },
+  "statsReadingYear": "{flow, select, expenses{Spent in {year}} income{Earned in {year}} other{Net for {year}}}",
+  "@statsReadingYear": {
+    "placeholders": {
+      "flow": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "statsBudgetLeft": "{days, plural, =0{{free} of budget left, today is the last day.} =1{{free} of budget left for 1 day.} other{{free} of budget left for {days} days.}}",
+  "@statsBudgetLeft": {
+    "placeholders": {
+      "free": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "statsBudgetOver": "{amount} over the {limit} budget",
+  "@statsBudgetOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "statsBudgetUnder": "{amount} under the {limit} budget",
+  "@statsBudgetUnder": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "statsSameDate": "In {month}, on the same date, you were at {amount}.",
+  "@statsSameDate": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsCumulative": "Cumulative",
+  "statsPerDay": "Per day",
+  "statsChartBudget": "Budget {amount}",
+  "@statsChartBudget": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsChartForecast": "{amount} by month end",
+  "@statsChartForecast": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsTodayMark": "today",
+  "statsTileVs": "vs {month}",
+  "@statsTileVs": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statsWhereTo": "Where it went",
+  "statsLegendBudget": "budget",
+  "statsLegendOver": "over budget",
+  "statsTagsNote": "Percentages are of the total spent. An expense can have several tags, or none: {amount} of it has none.",
+  "@statsTagsNote": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsLegendIn": "Income, above",
+  "statsLegendOut": "Expenses, below",
+  "statsLegendLoss": "Month at a loss",
+  "statsInOut": "Income {income}, expenses {expense}.",
+  "@statsInOut": {
+    "placeholders": {
+      "income": {
+        "type": "String"
+      },
+      "expense": {
+        "type": "String"
+      }
+    }
+  },
+  "statsSavedPct": "Put aside {pct}%.",
+  "@statsSavedPct": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "statsMonthByMonth": "Month by month",
+  "statsColExpenses": "Expenses",
+  "statsColNet": "Net",
+  "statsAverage": "Average",
+  "statsEmptyTitle": "Nothing in {month}",
+  "@statsEmptyTitle": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statsEmptyTitleYear": "Nothing in {year}",
+  "@statsEmptyTitleYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "statsEmptyBody": "There are no transactions this month. Scroll the scale above to change the period.",
+  "statsEmptyBodyYear": "There are no transactions this year. Scroll the scale above to change the period.",
+  "statsCatMonth": "In {month}, {pct}% of the total",
+  "@statsCatMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "statsCatYear": "In {year}, {pct}% of the total",
+  "@statsCatYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "statsTileAvgMonth": "Monthly average",
+  "statsTileHighest": "Highest",
+  "statsLastTwelve": "Last twelve months",
+  "statsAvgChart": "average {amount}",
+  "@statsAvgChart": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsYourShare": "your share"
 }
