@@ -667,9 +667,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pivaProfileNew => 'Set up your partita IVA';
-
-  @override
   String get pivaProfileEdit => 'Edit profile';
 
   @override
@@ -695,8 +692,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pivaProfileStartYearLabel => 'Opened in';
 
   @override
-  String get pivaProfileStartupRate =>
-      'Aliquota startup — reduced rate for the first five years';
+  String get pivaProfileStartupRate => '5% rate';
 
   @override
   String get pivaProfileFundLabel => 'Fund';
@@ -709,11 +705,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pivaProfileIntegrativoNote =>
-      'Your incassi are treated as including the contributo integrativo: it is carved out of revenue and shown as an amount to remit.';
+      'Incassi are taken to include the contributo integrativo, which is carved out and shown as an amount to remit.';
 
   @override
   String get pivaProfileIncomeCategoriesLabel =>
-      'Income categories that count as incassi';
+      'Categories that count as incassi';
 
   @override
   String get pivaProfileNoIncomeCategories =>
@@ -815,10 +811,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'No deadlines yet. They appear once your ledger has income in the categories of your profile.';
 
   @override
-  String get pivaDlNew => 'NEW DEADLINE';
+  String get pivaDlNew => 'New deadline';
 
   @override
-  String get pivaDlEdit => 'EDIT DEADLINE';
+  String get pivaDlEdit => 'Edit deadline';
 
   @override
   String get pivaDlKind => 'Kind';
@@ -830,16 +826,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pivaDlLabelHint => 'Rata rottamazione, bollo…';
 
   @override
-  String get pivaDlAmount => 'Amount';
-
-  @override
   String get pivaDlDueOn => 'Due on';
 
   @override
   String get pivaDlPickDate => 'Pick a date';
 
   @override
-  String get pivaDlNote => 'Note (optional)';
+  String get pivaDlNote => 'Note';
 
   @override
   String get pivaDlPaid => 'Paid';
@@ -3203,4 +3196,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsYourShare => 'your share';
+
+  @override
+  String get pivaDlOriginOfficial => 'Official deadline';
+
+  @override
+  String get pivaDlOriginEstimate => 'Estimate';
+
+  @override
+  String get pivaDlPaidNo => 'No';
+
+  @override
+  String get pivaDlUnpaid => 'Not paid';
+
+  @override
+  String get pivaDlChangeDay => 'Change the day';
+
+  @override
+  String get pivaProfileTitle => 'Profile';
+
+  @override
+  String get pivaProfileMinisterial => 'ministerial';
+
+  @override
+  String pivaProfileStartupUntil(String year) {
+    return 'Until $year';
+  }
+
+  @override
+  String get pivaProfileStartupReduced => 'Reduced for the first five years';
+
+  @override
+  String get pivaProfileCategories => 'Categories that count';
+
+  @override
+  String get pivaProfileNoneChosen => 'None chosen';
+
+  @override
+  String get pivaDeclEntryTitle => 'Last year';
+
+  @override
+  String pivaDeclEntryLabel(String year) {
+    return 'Collected in $year';
+  }
+
+  @override
+  String pivaDeclEntryGross(String integrativo) {
+    String _temp0 = intl.Intl.selectLogic(integrativo, {
+      'yes': ', contributo integrativo included',
+      'other': '',
+    });
+    return 'Gross, as banked$_temp0.';
+  }
+
+  @override
+  String pivaDeclEntryStart(String date, String year, String amount) {
+    return 'The ledger starts on $date and for $year it says $amount.';
+  }
+
+  @override
+  String pivaDeclEntryStartOnly(String date) {
+    return 'The ledger starts on $date.';
+  }
+
+  @override
+  String get pivaDeclEntryEmpty => 'The ledger has no transactions yet.';
+
+  @override
+  String get pivaDeclFromLedger => 'From the ledger';
 }

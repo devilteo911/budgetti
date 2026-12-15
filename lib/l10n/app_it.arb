@@ -301,20 +301,19 @@
   "pivaReconBank": "Incassi in banca",
   "pivaEstimateFoot": "Stima dalle entrate del registro. Le cifre della commercialista la sostituiscono.",
   "pivaChartSemantics": "Compensi per mese nel {year}, {total} in totale, a confronto con il {prior}",
-  "pivaProfileNew": "Imposta la partita IVA",
   "pivaProfileEdit": "Modifica profilo",
   "pivaProfileAtecoLabel": "Codice ATECO",
   "pivaProfileAtecoNote": "Il codice è letto come ATECO 2007. Il coefficiente resta modificabile.",
   "pivaProfileMinisterialGroup": "Gruppo ministeriale: {pct}%",
   "pivaProfileUseIt": "Usalo",
   "pivaProfileNoGroup": "Nessun gruppo ministeriale per questo codice: inserisci il coefficiente a mano.",
-  "pivaProfileStartYearLabel": "Anno di apertura",
-  "pivaProfileStartupRate": "Aliquota startup — ridotta per i primi cinque anni",
+  "pivaProfileStartYearLabel": "Aperta nel",
+  "pivaProfileStartupRate": "Aliquota al 5%",
   "pivaProfileFundLabel": "Cassa previdenziale",
   "pivaProfileFundNameLabel": "Nome della cassa",
   "pivaProfileOptional": "Facoltativo",
-  "pivaProfileIntegrativoNote": "Gli incassi sono considerati comprensivi del contributo integrativo: viene scorporato dai ricavi e mostrato come importo da riversare.",
-  "pivaProfileIncomeCategoriesLabel": "Categorie di entrata che contano come incassi",
+  "pivaProfileIntegrativoNote": "Gli incassi si intendono comprensivi del contributo integrativo, che viene scorporato e mostrato come importo da riversare.",
+  "pivaProfileIncomeCategoriesLabel": "Categorie che contano come incassi",
   "pivaProfileNoIncomeCategories": "Nessuna categoria di entrata: aggiungine una in Impostazioni.",
   "pivaProfileSave": "Salva profilo",
   "pivaProfileSaveError": "Errore nel salvataggio del profilo: {error}",
@@ -341,15 +340,14 @@
   "pivaDlTypePassThrough": "Integrativo · partita di giro, non deducibile",
   "pivaDlMarkPaid": "Segna pagata",
   "pivaDlEmpty": "Nessuna scadenza per ora. Compaiono quando il ledger ha entrate nelle categorie del profilo.",
-  "pivaDlNew": "NUOVA SCADENZA",
-  "pivaDlEdit": "MODIFICA SCADENZA",
+  "pivaDlNew": "Nuova scadenza",
+  "pivaDlEdit": "Modifica scadenza",
   "pivaDlKind": "Tipo",
   "pivaDlLabel": "Descrizione",
   "pivaDlLabelHint": "Rata rottamazione, bollo…",
-  "pivaDlAmount": "Importo",
   "pivaDlDueOn": "Scade il",
   "pivaDlPickDate": "Scegli una data",
-  "pivaDlNote": "Nota (facoltativa)",
+  "pivaDlNote": "Nota",
   "pivaDlPaid": "Pagata",
   "pivaDlPaidOnLabel": "Pagata il",
   "pivaDlErrAmount": "Inserisci un importo, zero o più.",
@@ -2113,5 +2111,64 @@
       }
     }
   },
-  "statsYourShare": "tua parte"
+  "statsYourShare": "tua parte",
+  "pivaDlOriginOfficial": "Scadenza ufficiale",
+  "pivaDlOriginEstimate": "Stima",
+  "pivaDlPaidNo": "No",
+  "pivaDlUnpaid": "Non pagata",
+  "pivaDlChangeDay": "Cambia il giorno",
+  "pivaProfileTitle": "Profilo",
+  "pivaProfileMinisterial": "ministeriale",
+  "pivaProfileStartupUntil": "Fino al {year}",
+  "@pivaProfileStartupUntil": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaProfileStartupReduced": "Ridotta per i primi cinque anni",
+  "pivaProfileCategories": "Categorie che contano",
+  "pivaProfileNoneChosen": "Nessuna",
+  "pivaDeclEntryTitle": "L'anno prima",
+  "pivaDeclEntryLabel": "Incassato nel {year}",
+  "@pivaDeclEntryLabel": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaDeclEntryGross": "Lordo, come arrivato in banca{integrativo, select, yes{, contributo integrativo compreso} other{}}.",
+  "@pivaDeclEntryGross": {
+    "placeholders": {
+      "integrativo": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaDeclEntryStart": "Il registro comincia il {date} e per quell'anno segna {amount}.",
+  "@pivaDeclEntryStart": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaDeclEntryStartOnly": "Il registro comincia il {date}.",
+  "@pivaDeclEntryStartOnly": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaDeclEntryEmpty": "Il registro non ha ancora movimenti.",
+  "pivaDeclFromLedger": "Dal registro"
 }

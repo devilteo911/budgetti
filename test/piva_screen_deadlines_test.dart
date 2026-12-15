@@ -2,12 +2,14 @@ import 'dart:async' show StreamController;
 import 'dart:ffi' show DynamicLibrary;
 
 import 'package:budgetti/core/database/database.dart' show AppDatabase;
+import 'package:budgetti/core/add_rules.dart' show tileDate;
 import 'package:budgetti/core/piva_rules.dart' show ReceiptKind;
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/services/finance_service.dart';
 import 'package:budgetti/core/theme/app_theme.dart';
 import 'package:budgetti/core/widgets/instrument/segments.dart';
-import 'package:budgetti/features/piva/piva_deadline_sheet.dart';
+import 'package:budgetti/core/widgets/instrument/keypad.dart';
+import 'package:budgetti/features/piva/piva_deadline_screen.dart';
 import 'package:budgetti/features/piva/piva_deadlines_screen.dart';
 import 'package:budgetti/features/piva/piva_deadlines_tab.dart';
 import 'package:budgetti/features/piva/piva_format.dart';
@@ -22,7 +24,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:sqlite3/open.dart' as sqlite3open;
 
 import 'fixtures/load_geist.dart';
@@ -230,7 +232,7 @@ void main() {
         ),
       );
 
-      // The real providers over the in-memory database; the sheet pops through
+      // The real providers over the in-memory database; the screen pops through
       // GoRouter, so the screens are routed pages.
       final router = GoRouter(
         routes: [
@@ -249,7 +251,7 @@ void main() {
           ],
           child: MaterialApp.router(
             routerConfig: router,
-            // The app's own theme: its inputs float their label over the field.
+            // The app's own theme.
             theme: AppTheme.buildTheme(brightness: Brightness.light),
             locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -268,24 +270,25 @@ void main() {
 
       await tester.tap(find.byKey(PivaDeadlinesScreenKeys.add));
       await tester.pumpAndSettle();
-      expect(find.byType(PivaDeadlineSheet), findsOneWidget);
+      expect(find.byType(PivaDeadlineScreen), findsOneWidget);
 
       // Kind, label, amount, day.
-      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.tap(find.byKey(PivaDeadlineKeys.kind));
       await tester.pumpAndSettle();
-      // The open menu is the last place the name is drawn.
-      await tester.tap(find.text(pivaContributions).last);
+      // The choice sheet is the only other place the name is drawn.
+      await tester.tap(find.text(pivaContributions));
       await tester.pumpAndSettle();
       await tester.enterText(
-        find.widgetWithText(TextField, en.pivaDlLabel),
+        find.descendant(
+          of: find.byKey(PivaDeadlineKeys.label),
+          matching: find.byType(TextField),
+        ),
         'Bollo',
       );
-      await tester.enterText(
-        find.widgetWithText(TextField, en.pivaDlAmount),
-        '0',
-      );
       await tester.pump();
-      await tester.tap(find.text(en.pivaDlPickDate));
+      await tester.tap(find.byKey(Keypad.keyOf('0')));
+      await tester.pump();
+      await tester.tap(find.byKey(PivaDeadlineKeys.due));
       await tester.pumpAndSettle();
       // The picker opens on today's month: the 15th is in every one.
       await tester.tap(
@@ -299,13 +302,29 @@ void main() {
       await tester.pumpAndSettle();
       final now = DateTime.now();
       final day = DateTime(now.year, now.month, 15);
-      expect(find.text(DateFormat.yMMMd().format(day)), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(PivaDeadlineKeys.due),
+          // "Today" when the 15th is today: the tile reads the day like Aggiungi's
+          matching: find.text(
+            tileDate(
+              day,
+              now,
+              today: en.movToday,
+              yesterday: en.movYesterday,
+              locale: 'en',
+            ),
+          ),
+        ),
+        findsOneWidget,
+      );
 
-      await tester.tap(find.widgetWithText(ElevatedButton, en.commonSave));
+      await tester.ensureVisible(find.byKey(Keypad.keyOf('save')));
+      await tester.tap(find.byKey(Keypad.keyOf('save')));
       await waitFor(tester, find.text('Bollo'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(PivaDeadlineSheet), findsNothing);
+      expect(find.byType(PivaDeadlineScreen), findsNothing);
       expect(find.text(en.pivaDlEmpty), findsNothing);
       final saved = (await tester.runAsync(
         () => db.select(db.pivaPayments).get(),

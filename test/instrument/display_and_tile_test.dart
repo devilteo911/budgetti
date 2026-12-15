@@ -293,5 +293,125 @@ void main() {
         );
       },
     );
+
+    testWidgets('a caption stands under the value, in the soft colour', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          InstrumentTile(
+            label: 'Coefficiente',
+            value: '67%',
+            caption: 'ministeriale',
+            height: 90,
+            onPressed: () {},
+          ),
+        ),
+      );
+
+      expect(find.text('67%'), findsOneWidget);
+      final caption = tester.widget<Text>(find.text('ministeriale'));
+      expect(caption.style?.color, StrumentoTokens.light.soft);
+      expect(
+        tester.getTopLeft(find.text('ministeriale')).dy,
+        greaterThan(tester.getBottomLeft(find.text('67%')).dy - 1),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a placeholder value is soft, a real one is ink', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          InstrumentTile(
+            label: 'Nome della cassa',
+            value: 'Facoltativo',
+            placeholder: true,
+            onPressed: () {},
+          ),
+        ),
+      );
+      expect(
+        tester.widget<Text>(find.text('Facoltativo')).style?.color,
+        StrumentoTokens.light.soft,
+      );
+
+      await tester.pumpWidget(
+        host(
+          InstrumentTile(
+            label: 'Nome della cassa',
+            value: 'Cassa Test',
+            onPressed: () {},
+          ),
+        ),
+      );
+      expect(
+        tester.widget<Text>(find.text('Cassa Test')).style?.color,
+        StrumentoTokens.light.ink,
+      );
+    });
+
+    testWidgets('flagged: the lamp outline, the value untouched', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          InstrumentTile(
+            label: 'Codice ATECO',
+            value: '62',
+            flagged: true,
+            onPressed: () {},
+          ),
+        ),
+      );
+
+      expect(find.text('62'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.text('62')).style?.color,
+        StrumentoTokens.light.ink,
+      );
+      expect(
+        (face(tester).border as Border).top.color,
+        StrumentoTokens.light.lamp,
+      );
+    });
+  });
+
+  group('InstrumentDisplay caption alert', () {
+    testWidgets('says what to correct in the lamp colour', (tester) async {
+      await tester.pumpWidget(
+        host(
+          const InstrumentDisplay(
+            label: 'Importo',
+            figure: '12',
+            caption: 'Scrivi un importo',
+            captionAlert: true,
+          ),
+        ),
+      );
+
+      expect(
+        tester.widget<Text>(find.text('Scrivi un importo')).style?.color,
+        StrumentoTokens.light.lampText,
+      );
+    });
+
+    testWidgets('an ordinary caption stays soft', (tester) async {
+      await tester.pumpWidget(
+        host(
+          const InstrumentDisplay(
+            label: 'Importo',
+            figure: '12',
+            caption: 'liberi a dicembre',
+          ),
+        ),
+      );
+
+      expect(
+        tester.widget<Text>(find.text('liberi a dicembre')).style?.color,
+        StrumentoTokens.light.soft,
+      );
+    });
   });
 }

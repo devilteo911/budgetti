@@ -169,6 +169,7 @@ class DescriptionTile extends StatelessWidget {
     required this.label,
     required this.height,
     this.error,
+    this.hint,
     this.fieldKey,
     this.keyboardType,
     this.autofocus = false,
@@ -186,6 +187,10 @@ class DescriptionTile extends StatelessWidget {
   /// What to correct. An empty field says it where the value goes; one with
   /// something typed says it where the label is (the typed value stays).
   final String? error;
+
+  /// What an empty field suggests ("Rata rottamazione, bollo…"), in the soft
+  /// colour; a refusal takes its place.
+  final String? hint;
   final Key? fieldKey;
   final TextInputType? keyboardType;
   final bool autofocus;
@@ -228,8 +233,10 @@ class DescriptionTile extends StatelessWidget {
         enabledBorder: InputBorder.none,
         filled: false,
         // A refused save says what is missing where the value goes.
-        hintText: typed ? null : error,
-        hintStyle: StrumentoText.detail.copyWith(color: t.lampText),
+        hintText: typed ? null : error ?? hint,
+        hintStyle: StrumentoText.detail.copyWith(
+          color: error != null ? t.lampText : t.soft,
+        ),
       ),
     );
     return GestureDetector(

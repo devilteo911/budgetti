@@ -2,16 +2,15 @@ import 'package:budgetti/core/error_text.dart';
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/piva_rules.dart';
 import 'package:budgetti/core/providers/providers.dart';
-import 'package:budgetti/core/widgets/app_sheet.dart';
 import 'package:budgetti/core/widgets/instrument/toast.dart';
-import 'package:budgetti/features/piva/piva_deadline_sheet.dart';
+import 'package:budgetti/features/piva/piva_deadline_screen.dart';
 import 'package:budgetti/models/piva.dart';
 import 'package:budgetti/models/transaction.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The calendar of the Partita IVA screens and what they do with a row of it: the
-/// engine's [deadlines] over what the providers hold, the sheet that edits one
+/// engine's [deadlines] over what the providers hold, the screen that edits one
 /// and the one-tap write that marks one paid. The Scadenze tab and "Tutte le
 /// scadenze" share it, so a deadline is opened and paid the same way from both.
 class PivaCalendar {
@@ -32,8 +31,8 @@ class PivaCalendar {
   /// The engine's calendar, every row (paid ones too).
   final List<PivaDeadline> rows;
 
-  /// The sheet of a row ([deadline] null: a new one). Whether the row can go back
-  /// to its estimate is asked once, here, as the sheet opens.
+  /// The screen of a row ([deadline] null: a new one). Whether the row can go back
+  /// to its estimate is asked once, here, as the screen opens.
   void open(
     BuildContext context, {
     PivaDeadline? deadline,
@@ -42,20 +41,20 @@ class PivaCalendar {
     final canRevert =
         deadline != null &&
         canRevertToEstimate(profile, txns, payments, deadline, now);
-    showAppSheet(
-      context,
-      isScrollControlled: true,
-      builder: (_) => PivaDeadlineSheet(
-        deadline: deadline,
-        markPaid: markPaid,
-        canRevert: canRevert,
-        now: now,
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PivaDeadlineScreen(
+          deadline: deadline,
+          markPaid: markPaid,
+          canRevert: canRevert,
+          now: now,
+        ),
       ),
     );
   }
 
   /// "Segna pagata": an official row is written at once (paid today, and a toast
-  /// that says so and undoes it); an estimate opens the sheet on its amount with
+  /// that says so and undoes it); an estimate opens the screen on its amount with
   /// "Pagata" on, because saving freezes the estimate as the official amount.
   Future<void> markPaid(
     BuildContext context,

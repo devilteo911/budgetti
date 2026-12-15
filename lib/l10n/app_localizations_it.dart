@@ -686,9 +686,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get pivaProfileNew => 'Imposta la partita IVA';
-
-  @override
   String get pivaProfileEdit => 'Modifica profilo';
 
   @override
@@ -711,11 +708,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Nessun gruppo ministeriale per questo codice: inserisci il coefficiente a mano.';
 
   @override
-  String get pivaProfileStartYearLabel => 'Anno di apertura';
+  String get pivaProfileStartYearLabel => 'Aperta nel';
 
   @override
-  String get pivaProfileStartupRate =>
-      'Aliquota startup — ridotta per i primi cinque anni';
+  String get pivaProfileStartupRate => 'Aliquota al 5%';
 
   @override
   String get pivaProfileFundLabel => 'Cassa previdenziale';
@@ -728,11 +724,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get pivaProfileIntegrativoNote =>
-      'Gli incassi sono considerati comprensivi del contributo integrativo: viene scorporato dai ricavi e mostrato come importo da riversare.';
+      'Gli incassi si intendono comprensivi del contributo integrativo, che viene scorporato e mostrato come importo da riversare.';
 
   @override
   String get pivaProfileIncomeCategoriesLabel =>
-      'Categorie di entrata che contano come incassi';
+      'Categorie che contano come incassi';
 
   @override
   String get pivaProfileNoIncomeCategories =>
@@ -835,10 +831,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Nessuna scadenza per ora. Compaiono quando il ledger ha entrate nelle categorie del profilo.';
 
   @override
-  String get pivaDlNew => 'NUOVA SCADENZA';
+  String get pivaDlNew => 'Nuova scadenza';
 
   @override
-  String get pivaDlEdit => 'MODIFICA SCADENZA';
+  String get pivaDlEdit => 'Modifica scadenza';
 
   @override
   String get pivaDlKind => 'Tipo';
@@ -850,16 +846,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pivaDlLabelHint => 'Rata rottamazione, bollo…';
 
   @override
-  String get pivaDlAmount => 'Importo';
-
-  @override
   String get pivaDlDueOn => 'Scade il';
 
   @override
   String get pivaDlPickDate => 'Scegli una data';
 
   @override
-  String get pivaDlNote => 'Nota (facoltativa)';
+  String get pivaDlNote => 'Nota';
 
   @override
   String get pivaDlPaid => 'Pagata';
@@ -3264,4 +3257,72 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get statsYourShare => 'tua parte';
+
+  @override
+  String get pivaDlOriginOfficial => 'Scadenza ufficiale';
+
+  @override
+  String get pivaDlOriginEstimate => 'Stima';
+
+  @override
+  String get pivaDlPaidNo => 'No';
+
+  @override
+  String get pivaDlUnpaid => 'Non pagata';
+
+  @override
+  String get pivaDlChangeDay => 'Cambia il giorno';
+
+  @override
+  String get pivaProfileTitle => 'Profilo';
+
+  @override
+  String get pivaProfileMinisterial => 'ministeriale';
+
+  @override
+  String pivaProfileStartupUntil(String year) {
+    return 'Fino al $year';
+  }
+
+  @override
+  String get pivaProfileStartupReduced => 'Ridotta per i primi cinque anni';
+
+  @override
+  String get pivaProfileCategories => 'Categorie che contano';
+
+  @override
+  String get pivaProfileNoneChosen => 'Nessuna';
+
+  @override
+  String get pivaDeclEntryTitle => 'L\'anno prima';
+
+  @override
+  String pivaDeclEntryLabel(String year) {
+    return 'Incassato nel $year';
+  }
+
+  @override
+  String pivaDeclEntryGross(String integrativo) {
+    String _temp0 = intl.Intl.selectLogic(integrativo, {
+      'yes': ', contributo integrativo compreso',
+      'other': '',
+    });
+    return 'Lordo, come arrivato in banca$_temp0.';
+  }
+
+  @override
+  String pivaDeclEntryStart(String date, String year, String amount) {
+    return 'Il registro comincia il $date e per quell\'anno segna $amount.';
+  }
+
+  @override
+  String pivaDeclEntryStartOnly(String date) {
+    return 'Il registro comincia il $date.';
+  }
+
+  @override
+  String get pivaDeclEntryEmpty => 'Il registro non ha ancora movimenti.';
+
+  @override
+  String get pivaDeclFromLedger => 'Dal registro';
 }

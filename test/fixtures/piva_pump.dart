@@ -289,7 +289,7 @@ Future<void> pumpPiva(
               ledger ??
               Stream.value(ledgerStart ?? DateTime(year - 2, 6, 1, 12)),
         ),
-        // What the profile sheet reads when the screen opens it.
+        // What the profile screen reads when it opens.
         categoriesProvider.overrideWith(
           (ref) => Stream.value(const <Category>[]),
         ),

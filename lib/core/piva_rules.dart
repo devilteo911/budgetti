@@ -227,8 +227,8 @@ DeadlineSign deadlineSign(PivaDeadline d, DateTime today) {
 }
 
 /// Whether a row has the check key that marks it paid: every unpaid one but an
-/// estimate not yet due (nothing to mark: it opens its sheet like any row, whose
-/// "Pagata" switch can still say it was paid ahead).
+/// estimate not yet due (nothing to mark: it opens its screen like any row, whose
+/// "Pagata" tile can still say it was paid ahead).
 bool showsMarkPaid(PivaDeadline d, DateTime today) {
   final state = deadlineState(d, today);
   return state != DeadlineState.paid &&
@@ -439,4 +439,22 @@ NetStack? netStack(PivaYear e) {
         ? math.max(0, (e.net / e.revenue * 100).round())
         : null,
   );
+}
+
+/// A title of three words or more broken in two lines at the space nearest its
+/// middle, as the board sets "Il registro non / copre tutto il 2025": a plain
+/// wrap would fill the first line and leave "2025" alone. The words are the
+/// ARB's (the web's), the break is a matter of layout, so it is made here.
+String balancedBreak(String title) {
+  final spaces = [
+    for (var i = 0; i < title.length; i++)
+      if (title[i] == ' ') i,
+  ];
+  if (spaces.length < 2) return title;
+  final middle = title.length / 2;
+  var best = spaces.first;
+  for (final i in spaces) {
+    if ((i - middle).abs() < (best - middle).abs()) best = i;
+  }
+  return '${title.substring(0, best)}\n${title.substring(best + 1)}';
 }

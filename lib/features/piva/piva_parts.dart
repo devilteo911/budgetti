@@ -244,7 +244,7 @@ class PivaFigureTile extends StatelessWidget {
       alignment: Alignment.centerLeft,
       child: Text(text, maxLines: 1, style: style),
     );
-    final soft = StrumentoText.label.copyWith(color: t.soft);
+    final soft = StrumentoText.label.copyWith(color: t.soft, height: 1.3);
     return Semantics(
       label: '$label, $value, $sub',
       excludeSemantics: true,
@@ -267,6 +267,7 @@ class PivaFigureTile extends StatelessWidget {
                   color: lit ? t.lampText : t.ink,
                   fontSize: 20,
                   fontWeight: FontWeight.w500,
+                  height: 1.3,
                 ),
               ),
               const SizedBox(height: 2),
@@ -279,13 +280,30 @@ class PivaFigureTile extends StatelessWidget {
   }
 }
 
+/// The figure of every Partita IVA display: the kit's 62 a hair larger (63) and
+/// tracked at -5 %, not Rate's 72 (measured on the boards: "1.240,00" is 217 to
+/// 222 px wide on *Prima le scadenze* / *Una scadenza*, "41.000" 178 on *L'anno
+/// prima*, which 63 reproduces within 2 px).
+final pivaDisplayFigure = StrumentoText.figure.copyWith(
+  fontSize: 63,
+  letterSpacing: -3.15,
+);
+
 /// What a deadline row says, as the board sets it: 14 and 12.5 where the kit's
 /// row is 16 and 14 (measured on "Poi, nel 2027" and "Tutte le scadenze": the
 /// kit's reads 12 % large).
-TextStyle pivaRowTitle(StrumentoTokens t, {Color? color}) => StrumentoText.value
-    .copyWith(color: color ?? t.ink, fontSize: 14, fontWeight: FontWeight.w600);
+///
+/// `height: 1.3` is Geist's own line: without it a `Text` inherits Material 3's
+/// 1.43 from the default style and every row stands 3 dp taller than the board.
+TextStyle pivaRowTitle(StrumentoTokens t, {Color? color}) =>
+    StrumentoText.value.copyWith(
+      color: color ?? t.ink,
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+      height: 1.3,
+    );
 TextStyle pivaRowSub(StrumentoTokens t) =>
-    StrumentoText.detail.copyWith(color: t.soft, fontSize: 12.5);
+    StrumentoText.detail.copyWith(color: t.soft, fontSize: 12.5, height: 1.3);
 
 /// The mark in front of a deadline (see [DeadlineSign]): the lamp, a filled dot,
 /// a hollow one, a dashed one, a check. Decoration: the row's words say the same.

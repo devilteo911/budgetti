@@ -26,7 +26,7 @@ class PivaDeadlinesScreenKeys {
 /// *Da versare* (due and overdue), *Passate, non registrate* and *Pagate*. A row
 /// says by its sign where the figure comes from (the lamp, a filled dot, a hollow
 /// one, a dashed one, a check), what it is, its day and kind, the amount, and
-/// carries the key that marks it paid; touching it opens its sheet, and the +
+/// carries the key that marks it paid; touching it opens its screen, and the +
 /// of the head adds a deadline. [now] pins today for a test.
 class PivaDeadlinesScreen extends ConsumerWidget {
   const PivaDeadlinesScreen({super.key, this.now});
@@ -194,7 +194,7 @@ class _Section extends StatelessWidget {
 
 /// One deadline: its sign, its name, "16 dicembre, ufficiale" (or "Pagata il 30
 /// novembre"), the amount, and the key that marks it paid. The whole row opens
-/// the sheet.
+/// the screen.
 class _Row extends ConsumerWidget {
   const _Row({super.key, required this.row, required this.calendar});
 
@@ -252,7 +252,7 @@ class _Row extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Row(
               children: [
-                // the words are one node (opens the sheet); the check key
+                // the words are one node (opens the screen); the check key
                 // beside them is its own, so a screen reader keeps both
                 Expanded(
                   child: MergeSemantics(

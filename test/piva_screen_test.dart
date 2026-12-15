@@ -8,7 +8,8 @@ import 'package:budgetti/core/widgets/instrument/segments.dart';
 import 'package:budgetti/features/piva/piva_format.dart';
 import 'package:budgetti/features/piva/piva_income_tab.dart';
 import 'package:budgetti/features/piva/piva_parts.dart';
-import 'package:budgetti/features/piva/piva_profile_sheet.dart';
+import 'package:budgetti/features/piva/piva_declared_screen.dart';
+import 'package:budgetti/features/piva/piva_profile_screen.dart';
 import 'package:budgetti/features/piva/piva_screen.dart';
 import 'package:budgetti/features/piva/piva_view.dart';
 import 'package:budgetti/features/stats/widgets/stats_charts.dart';
@@ -100,7 +101,7 @@ void main() {
     });
 
     testWidgets(
-      'the pencil opens the sheet on the profile shown, without that focus',
+      'the pencil opens the profile screen on the profile shown, with the screen\'s clock',
       (tester) async {
         final p = pivaProfile(startYear: 2024);
         await pumpPiva(tester, profile: p, view: (_) => boardView());
@@ -108,11 +109,11 @@ void main() {
         await tester.tap(find.byKey(PivaKeys.edit));
         await tester.pumpAndSettle();
 
-        final sheet = tester.widget<PivaProfileSheet>(
-          find.byType(PivaProfileSheet),
+        final open = tester.widget<PivaProfileScreen>(
+          find.byType(PivaProfileScreen),
         );
-        expect(sheet.existing, same(p));
-        expect(sheet.focusDeclared, isFalse);
+        expect(open.existing, same(p));
+        expect(open.now, pivaToday);
       },
     );
 
@@ -148,14 +149,14 @@ void main() {
       },
     );
 
-    testWidgets('the button opens the profile sheet, empty', (tester) async {
+    testWidgets('the button opens the profile screen, empty', (tester) async {
       await pumpPiva(tester, noProfile: true);
 
       await tester.tap(find.byKey(PivaKeys.setUp));
       await tester.pumpAndSettle();
 
       expect(
-        tester.widget<PivaProfileSheet>(find.byType(PivaProfileSheet)).existing,
+        tester.widget<PivaProfileScreen>(find.byType(PivaProfileScreen)).existing,
         isNull,
       );
     });
@@ -926,7 +927,7 @@ void main() {
 
         expect(find.text('Manca un dato'), findsOneWidget);
         expect(
-          find.text('Il registro non copre tutto il 2025'),
+          find.text('Il registro non\ncopre tutto il 2025'),
           findsOneWidget,
         );
         expect(
@@ -1007,7 +1008,10 @@ void main() {
       await pumpMissing(tester, locale: const Locale('en'));
 
       expect(find.text(en.pivaDeclBannerLabel), findsOneWidget);
-      expect(find.text(en.pivaDeclBannerTitle('2025')), findsOneWidget);
+      expect(
+        find.text("The ledger doesn't\ncover all of 2025"),
+        findsOneWidget,
+      );
       expect(find.text(en.pivaDeclWrite('2025')), findsOneWidget);
       expect(find.text(en.pivaDeclUseLedger('€35,100')), findsOneWidget);
       expect(find.text('Estimated net 2026, provisional'), findsOneWidget);
@@ -1087,18 +1091,20 @@ void main() {
     });
 
     testWidgets(
-      '"Scrivi l\'incasso" opens the profile sheet on the profile shown, on that field',
+      '"Scrivi l\'incasso" opens the "L\'anno prima" entry for the missing year, over the profile shown',
       (tester) async {
         await pumpMissing(tester);
 
         await tester.tap(write());
         await tester.pumpAndSettle();
 
-        final sheet = tester.widget<PivaProfileSheet>(
-          find.byType(PivaProfileSheet),
+        final entry = tester.widget<PivaDeclaredScreen>(
+          find.byType(PivaDeclaredScreen),
         );
-        expect(sheet.existing, same(p));
-        expect(sheet.focusDeclared, isTrue);
+        expect(entry.year, 2025);
+        expect(entry.writeTo, same(p));
+        expect(entry.initial, isEmpty, reason: 'the year was never answered');
+        expect(find.byType(PivaProfileScreen), findsNothing);
       },
     );
 
@@ -1202,10 +1208,10 @@ void main() {
         await pumpMissing(tester);
 
         expect(
-          tester.getSemantics(find.text('Il registro non copre tutto il 2025')),
+          tester.getSemantics(find.text('Il registro non\ncopre tutto il 2025')),
           containsSemantics(
             isHeader: true,
-            label: 'Il registro non copre tutto il 2025',
+            label: 'Il registro non\ncopre tutto il 2025',
           ),
         );
         for (final b in [write(), useLedger()]) {

@@ -39,10 +39,31 @@ const pivaTaxLine = 'imposta';
 String pivaContributionsPaidIn(int year) => 'Contributi versati nel $year';
 const pivaContributions = 'Contributi';
 
+/// The name of the `imposta` kind on a deadline, as [pivaContributions] is the
+/// `contributi` one.
+const pivaTaxKind = 'Imposta';
+
+// The fields of the profile, as the board names its tiles: the same words in both
+// languages.
+const pivaCoefficient = 'Coefficiente';
+const pivaSubjective = 'Soggettivo';
+const pivaIntegrative = 'Integrativo';
+const pivaMinSubjective = 'Minimo soggettivo';
+const pivaMinIntegrative = 'Minimo integrativo';
+const pivaInpsReduction = 'Riduzione contributiva 35%';
+
 /// `fundType` → the name of the fund. A `fundType` that is not here has no name.
 const pivaFundLabels = {
   'gestione_separata': 'Gestione Separata INPS',
   'artigiani': 'Artigiani INPS',
   'commercianti': 'Commercianti INPS',
+  'cassa': 'Cassa professionale',
+};
+
+/// `fundType` → its short name, the one on the profile's four-way choice.
+const pivaFundShort = {
+  'gestione_separata': 'Gestione Separata',
+  'artigiani': 'Artigiani',
+  'commercianti': 'Commercianti',
   'cassa': 'Cassa professionale',
 };

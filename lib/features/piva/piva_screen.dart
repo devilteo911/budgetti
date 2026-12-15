@@ -2,7 +2,6 @@ import 'package:budgetti/core/error_text.dart';
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/theme/strumento.dart';
-import 'package:budgetti/core/widgets/app_sheet.dart';
 import 'package:budgetti/core/widgets/instrument/bar_button.dart';
 import 'package:budgetti/core/widgets/instrument/display.dart';
 import 'package:budgetti/core/widgets/instrument/header.dart';
@@ -15,7 +14,7 @@ import 'package:budgetti/features/piva/piva_estimate_tab.dart';
 import 'package:budgetti/features/piva/piva_format.dart';
 import 'package:budgetti/features/piva/piva_income_tab.dart';
 import 'package:budgetti/features/piva/piva_parts.dart';
-import 'package:budgetti/features/piva/piva_profile_sheet.dart';
+import 'package:budgetti/features/piva/piva_profile_screen.dart';
 import 'package:budgetti/features/piva/piva_view.dart';
 import 'package:budgetti/models/piva.dart';
 import 'package:flutter/material.dart';
@@ -33,11 +32,11 @@ class PivaKeys {
 }
 
 /// Partita IVA (the *Partita IVA* board): a head with the pencil that edits the
-/// profile ([PivaProfileSheet]), the three tabs *Scadenze* / *Compensi* / *Stima*
+/// profile ([PivaProfileScreen]), the three tabs *Scadenze* / *Compensi* / *Stima*
 /// and the tab's own page. The figures are the web's, to the cent: they come out
 /// of the same engine (`models/piva.dart`), derived once per change of the data
 /// in [pivaViewProvider]. Without a profile the screen is one question and the
-/// button that opens the sheet.
+/// button that opens the profile screen.
 class PivaScreen extends ConsumerStatefulWidget {
   const PivaScreen({super.key, this.now});
 
@@ -51,15 +50,11 @@ class PivaScreen extends ConsumerStatefulWidget {
 class _PivaScreenState extends ConsumerState<PivaScreen> {
   PivaTab _tab = PivaTab.deadlines;
 
-  void _openProfileSheet({
-    PivaProfileData? existing,
-    bool focusDeclared = false,
-  }) {
-    showAppSheet(
-      context,
-      isScrollControlled: true,
-      builder: (_) =>
-          PivaProfileSheet(existing: existing, focusDeclared: focusDeclared),
+  void _openProfile({PivaProfileData? existing}) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PivaProfileScreen(existing: existing, now: widget.now),
+      ),
     );
   }
 
@@ -92,7 +87,7 @@ class _PivaScreenState extends ConsumerState<PivaScreen> {
         return const Center(child: CircularProgressIndicator());
       }
       if (view == null || profile == null) {
-        return _NoProfile(now: now, onSetUp: () => _openProfileSheet());
+        return _NoProfile(now: now, onSetUp: _openProfile);
       }
       return Column(
         children: [
@@ -120,8 +115,6 @@ class _PivaScreenState extends ConsumerState<PivaScreen> {
                 profile: profile,
                 view: view,
                 now: now,
-                onWrite: () =>
-                    _openProfileSheet(existing: profile, focusDeclared: true),
               ),
             },
           ),
@@ -146,7 +139,7 @@ class _PivaScreenState extends ConsumerState<PivaScreen> {
                         label: l10n.pivaProfileEdit,
                         size: 36,
                         tone: RoundKeyTone.light,
-                        onPressed: () => _openProfileSheet(existing: profile),
+                        onPressed: () => _openProfile(existing: profile),
                       )
                     : null,
               ),
@@ -186,13 +179,11 @@ class _Estimate extends ConsumerWidget {
     required this.profile,
     required this.view,
     required this.now,
-    required this.onWrite,
   });
 
   final PivaProfileData profile;
   final PivaYearView view;
   final DateTime now;
-  final VoidCallback onWrite;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -205,14 +196,13 @@ class _Estimate extends ConsumerWidget {
           ? askDeclaredIncome(profile, start.value, now)
           : null,
       ledgerStart: start.value,
-      onWrite: onWrite,
     );
   }
 }
 
 /// No profile yet: the display of *Prossima scadenza* dimmed (dashes, the lamp
-/// out, a ruler with no mark) over the one question the sheet asks, and the
-/// button that opens the profile sheet at its foot.
+/// out, a ruler with no mark) over the one question the profile asks, and the
+/// button that opens the profile screen at its foot.
 class _NoProfile extends StatelessWidget {
   const _NoProfile({required this.now, required this.onSetUp});
 
@@ -232,7 +222,7 @@ class _NoProfile extends StatelessWidget {
           child: InstrumentDisplay(
             label: l10n.pivaDlNext,
             unit: '€',
-            figureStyle: StrumentoText.figureHero,
+            figureStyle: pivaDisplayFigure,
             footer: PivaDayRuler(
               // no mark at all: not even today
               ruler: (

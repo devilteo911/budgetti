@@ -1154,12 +1154,6 @@ abstract class AppLocalizations {
   /// **'Compensi by month in {year}, {total} in total, against {prior}'**
   String pivaChartSemantics(String year, String total, String prior);
 
-  /// No description provided for @pivaProfileNew.
-  ///
-  /// In en, this message translates to:
-  /// **'Set up your partita IVA'**
-  String get pivaProfileNew;
-
   /// No description provided for @pivaProfileEdit.
   ///
   /// In en, this message translates to:
@@ -1205,7 +1199,7 @@ abstract class AppLocalizations {
   /// No description provided for @pivaProfileStartupRate.
   ///
   /// In en, this message translates to:
-  /// **'Aliquota startup — reduced rate for the first five years'**
+  /// **'5% rate'**
   String get pivaProfileStartupRate;
 
   /// No description provided for @pivaProfileFundLabel.
@@ -1229,13 +1223,13 @@ abstract class AppLocalizations {
   /// No description provided for @pivaProfileIntegrativoNote.
   ///
   /// In en, this message translates to:
-  /// **'Your incassi are treated as including the contributo integrativo: it is carved out of revenue and shown as an amount to remit.'**
+  /// **'Incassi are taken to include the contributo integrativo, which is carved out and shown as an amount to remit.'**
   String get pivaProfileIntegrativoNote;
 
   /// No description provided for @pivaProfileIncomeCategoriesLabel.
   ///
   /// In en, this message translates to:
-  /// **'Income categories that count as incassi'**
+  /// **'Categories that count as incassi'**
   String get pivaProfileIncomeCategoriesLabel;
 
   /// No description provided for @pivaProfileNoIncomeCategories.
@@ -1397,13 +1391,13 @@ abstract class AppLocalizations {
   /// No description provided for @pivaDlNew.
   ///
   /// In en, this message translates to:
-  /// **'NEW DEADLINE'**
+  /// **'New deadline'**
   String get pivaDlNew;
 
   /// No description provided for @pivaDlEdit.
   ///
   /// In en, this message translates to:
-  /// **'EDIT DEADLINE'**
+  /// **'Edit deadline'**
   String get pivaDlEdit;
 
   /// No description provided for @pivaDlKind.
@@ -1424,12 +1418,6 @@ abstract class AppLocalizations {
   /// **'Rata rottamazione, bollo…'**
   String get pivaDlLabelHint;
 
-  /// No description provided for @pivaDlAmount.
-  ///
-  /// In en, this message translates to:
-  /// **'Amount'**
-  String get pivaDlAmount;
-
   /// No description provided for @pivaDlDueOn.
   ///
   /// In en, this message translates to:
@@ -1445,7 +1433,7 @@ abstract class AppLocalizations {
   /// No description provided for @pivaDlNote.
   ///
   /// In en, this message translates to:
-  /// **'Note (optional)'**
+  /// **'Note'**
   String get pivaDlNote;
 
   /// No description provided for @pivaDlPaid.
@@ -5149,6 +5137,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'your share'**
   String get statsYourShare;
+
+  /// No description provided for @pivaDlOriginOfficial.
+  ///
+  /// In en, this message translates to:
+  /// **'Official deadline'**
+  String get pivaDlOriginOfficial;
+
+  /// No description provided for @pivaDlOriginEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate'**
+  String get pivaDlOriginEstimate;
+
+  /// No description provided for @pivaDlPaidNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get pivaDlPaidNo;
+
+  /// No description provided for @pivaDlUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paid'**
+  String get pivaDlUnpaid;
+
+  /// No description provided for @pivaDlChangeDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the day'**
+  String get pivaDlChangeDay;
+
+  /// No description provided for @pivaProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get pivaProfileTitle;
+
+  /// No description provided for @pivaProfileMinisterial.
+  ///
+  /// In en, this message translates to:
+  /// **'ministerial'**
+  String get pivaProfileMinisterial;
+
+  /// No description provided for @pivaProfileStartupUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {year}'**
+  String pivaProfileStartupUntil(String year);
+
+  /// No description provided for @pivaProfileStartupReduced.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduced for the first five years'**
+  String get pivaProfileStartupReduced;
+
+  /// No description provided for @pivaProfileCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories that count'**
+  String get pivaProfileCategories;
+
+  /// No description provided for @pivaProfileNoneChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'None chosen'**
+  String get pivaProfileNoneChosen;
+
+  /// No description provided for @pivaDeclEntryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Last year'**
+  String get pivaDeclEntryTitle;
+
+  /// No description provided for @pivaDeclEntryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected in {year}'**
+  String pivaDeclEntryLabel(String year);
+
+  /// No description provided for @pivaDeclEntryGross.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross, as banked{integrativo, select, yes{, contributo integrativo included} other{}}.'**
+  String pivaDeclEntryGross(String integrativo);
+
+  /// No description provided for @pivaDeclEntryStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The ledger starts on {date} and for {year} it says {amount}.'**
+  String pivaDeclEntryStart(String date, String year, String amount);
+
+  /// No description provided for @pivaDeclEntryStartOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'The ledger starts on {date}.'**
+  String pivaDeclEntryStartOnly(String date);
+
+  /// No description provided for @pivaDeclEntryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The ledger has no transactions yet.'**
+  String get pivaDeclEntryEmpty;
+
+  /// No description provided for @pivaDeclFromLedger.
+  ///
+  /// In en, this message translates to:
+  /// **'From the ledger'**
+  String get pivaDeclFromLedger;
 }
 
 class _AppLocalizationsDelegate

@@ -8,7 +8,15 @@ import 'package:flutter/material.dart';
 /// value would be. A [height] fixes the tile (the label at the top, the value at
 /// the foot) so a row of them is level; [leading] stands where the label would,
 /// which stays what a screen reader says; an [adornment] stands at the top right
-/// (the marks of a dial, a link): decoration, never read aloud.
+/// (the marks of a dial, a link): decoration, never read aloud. A [caption] is a
+/// second line under the value ("ministeriale"); a [placeholder] value is what an
+/// empty tile says ("Facoltativo"), in the soft colour; [flagged] outlines the
+/// tile in the lamp colour while a message stands elsewhere (a value too long for
+/// a tile says what to correct under the row, not in it). A [valueStyle] sets the
+/// value larger than the module's 16 (the profile's ATECO code and rates), and an
+/// [inset] narrower than 16 gives a row of three tiles the room for their labels.
+/// An [inert] tile says a fact that is not the owner's to change (the kind of a
+/// calendar deadline): not a button, and not faded like one that is unavailable.
 class InstrumentTile extends StatelessWidget {
   const InstrumentTile({
     super.key,
@@ -20,7 +28,13 @@ class InstrumentTile extends StatelessWidget {
     this.height,
     this.leading,
     this.adornment,
+    this.caption,
+    this.placeholder = false,
+    this.flagged = false,
     this.onSheet = false,
+    this.valueStyle,
+    this.inset = 16,
+    this.inert = false,
   });
 
   /// What the tile is called in tests.
@@ -34,6 +48,12 @@ class InstrumentTile extends StatelessWidget {
   final double? height;
   final Widget? leading;
   final Widget? adornment;
+  final String? caption;
+  final bool placeholder;
+  final bool flagged;
+  final TextStyle? valueStyle;
+  final double inset;
+  final bool inert;
 
   /// Laid on the white sheet, not on the body: one step in from the sheet.
   final bool onSheet;
@@ -41,7 +61,7 @@ class InstrumentTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = StrumentoTokens.of(context);
-    final border = error != null
+    final border = error != null || flagged
         ? Border.all(color: t.lamp, width: 1.5)
         : chosen
         ? Border.all(color: t.ink, width: 2)
@@ -50,11 +70,11 @@ class InstrumentTile extends StatelessWidget {
     return Semantics(
       button: onPressed != null,
       enabled: onPressed != null,
-      label: '$label, ${error ?? value}',
+      label: '$label, ${error ?? value}${caption == null ? '' : ', $caption'}',
       onTap: onPressed,
       excludeSemantics: true,
       child: Opacity(
-        opacity: onPressed == null ? 0.45 : 1,
+        opacity: onPressed == null && !inert ? 0.45 : 1,
         child: Pressable(
           onPressed: onPressed,
           pressedScale: 0.98,
@@ -69,9 +89,9 @@ class InstrumentTile extends StatelessWidget {
               height: height,
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
-                  16,
+                  inset,
                   12,
-                  16,
+                  inset,
                   height == null ? 14 : 11,
                 ),
                 child: Column(
@@ -105,13 +125,28 @@ class InstrumentTile extends StatelessWidget {
                       ],
                     ),
                     if (height == null) const SizedBox(height: 8),
-                    Text(
-                      error ?? value,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: error != null
-                          ? StrumentoText.detail.copyWith(color: t.lampText)
-                          : StrumentoText.value.copyWith(color: t.ink),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          error ?? value,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: error != null
+                              ? StrumentoText.detail.copyWith(color: t.lampText)
+                              : (valueStyle ?? StrumentoText.value).copyWith(
+                                  color: placeholder ? t.soft : t.ink,
+                                ),
+                        ),
+                        if (caption != null)
+                          Text(
+                            caption!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: StrumentoText.label.copyWith(color: t.soft),
+                          ),
+                      ],
                     ),
                   ],
                 ),

@@ -15,6 +15,7 @@ class InstrumentDisplay extends StatelessWidget {
     this.caption,
     this.footer,
     this.lamp = false,
+    this.captionAlert = false,
     this.editing = false,
     this.figureStyle,
     this.figureGap = 14,
@@ -42,6 +43,9 @@ class InstrumentDisplay extends StatelessWidget {
   /// Under the caption: a ruler.
   final Widget? footer;
   final bool lamp;
+
+  /// The [caption] says what to correct, in the lamp colour.
+  final bool captionAlert;
   final bool editing;
 
   /// The figure's size; the sheet's figure (46) unless the screen asks for more.
@@ -144,7 +148,10 @@ class InstrumentDisplay extends StatelessWidget {
               ],
               if (caption != null) ...[
                 SizedBox(height: title != null ? 4 : 7),
-                Text(caption!, style: soft),
+                Text(
+                  caption!,
+                  style: captionAlert ? soft.copyWith(color: t.lampText) : soft,
+                ),
               ],
               if (footer != null) ...[const SizedBox(height: 14), footer!],
             ],

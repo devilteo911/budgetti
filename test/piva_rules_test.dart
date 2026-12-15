@@ -821,4 +821,22 @@ void main() {
       );
     });
   });
+
+  group('a title broken where the board breaks it', () {
+    test('the space nearest the middle becomes the line break', () {
+      expect(
+        balancedBreak('Il registro non copre tutto il 2025'),
+        'Il registro non\ncopre tutto il 2025',
+      );
+      expect(
+        balancedBreak("The ledger doesn't cover all of 2025"),
+        "The ledger doesn't\ncover all of 2025",
+      );
+    });
+
+    test('two words or fewer are left whole', () {
+      expect(balancedBreak('Partita IVA'), 'Partita IVA');
+      expect(balancedBreak('Scadenze'), 'Scadenze');
+    });
+  });
 }

@@ -24,7 +24,7 @@ After modifying `lib/core/database/database.dart`, always regenerate with `build
 - **Routing**: GoRouter with `StatefulShellRoute` for bottom navigation — configured in `lib/core/router/app_router.dart`
 - **Database**: Drift ORM over SQLite for local persistence — schema in `lib/core/database/database.dart`, generated code in `database.g.dart`
 - **Backend**: PocketBase for auth and cloud sync (`PocketBaseSyncService`; auth via `AuthService` + `AsyncAuthStore`)
-- **Theme**: "Strumento" (redesign, spec #57), light/dark/system — `lib/core/theme/app_theme.dart` builds the `ThemeData` from the tokens in `lib/core/theme/strumento.dart` (`StrumentoTokens`, `StrumentoText`, Geist bundled in `assets/fonts`); the Nero AMOLED switch only turns the dark body pure black. Palettes, Monet and the glass skin are gone (a phone that had one stored reads brightness and AMOLED and ignores the rest). The `GoogleFonts` calls and `ledger_style.dart` are the old look, retired screen by screen (#64–#83). The components of the *Componenti* board live in `lib/core/widgets/instrument/` (`Lamp`, `RoundKey`, `BarButton`, `InstrumentDisplay`, `InstrumentTile`, `TickRuler`, `InstrumentSegments`, `InstrumentHeader`, `Keypad`, `NotchKnob` and `JogWheel` (the dials, with `TickGlyph` and `KnobGlyph`, the little pictures of them on the date and split tiles); `Pressable` sinks them while held; `SheetHandle` and `ConfirmSheet` are the sheets' grip and question: it takes `figures` between the two, and the deed's `confirmTone`; `BarButtonTone.dark` is the main of two quiet choices, `InstrumentDisplay.title` the bold line under a figure; a `BarButton` label too long for the button shrinks instead of being cut with an ellipsis). The bar at the bottom of the main screens is `BottomBar` (`scaffold_with_nav_bar.dart`): a flush strip, not the capsule the board shows as a specimen, because Home and Impostazioni draw it flush; a lamp on *Movimenti* says drafts wait. `DockMetrics` keeps its name: it is how far screens clear the bar. The status bar's icons follow the theme (`AppTheme.overlayBuilder`, the `MaterialApp.builder`): without it the full-screen date picker left them white on the light body
+- **Theme**: "Strumento" (redesign, spec #57), light/dark/system — `lib/core/theme/app_theme.dart` builds the `ThemeData` from the tokens in `lib/core/theme/strumento.dart` (`StrumentoTokens`, `StrumentoText`, Geist bundled in `assets/fonts`); the Nero AMOLED switch only turns the dark body pure black. Palettes, Monet and the glass skin are gone (a phone that had one stored reads brightness and AMOLED and ignores the rest). The `GoogleFonts` calls and `ledger_style.dart` are the old look, retired screen by screen (#64–#83). The components of the *Componenti* board live in `lib/core/widgets/instrument/` (`Lamp`, `RoundKey`, `BarButton`, `InstrumentDisplay`, `InstrumentTile`, `TickRuler`, `InstrumentSegments`, `InstrumentHeader`, `Keypad`, `NotchKnob` and `JogWheel` (the dials, with `TickGlyph` and `KnobGlyph`, the little pictures of them on the date and split tiles); `InstrumentSwitch` (the 52×30 groove, 48 to touch; with no `onChanged` it is a picture of a state, the tile that holds it is what is touched); `Pressable` sinks them while held; `SheetHandle` and `ConfirmSheet` are the sheets' grip and question: it takes `figures` between the two, and the deed's `confirmTone`; `BarButtonTone.dark` is the main of two quiet choices, `InstrumentDisplay.title` the bold line under a figure; a `BarButton` label too long for the button shrinks instead of being cut with an ellipsis). The bar at the bottom of the main screens is `BottomBar` (`scaffold_with_nav_bar.dart`): a flush strip, not the capsule the board shows as a specimen, because Home and Impostazioni draw it flush; a lamp on *Movimenti* says drafts wait. `DockMetrics` keeps its name: it is how far screens clear the bar. The status bar's icons follow the theme (`AppTheme.overlayBuilder`, the `MaterialApp.builder`): without it the full-screen date picker left them white on the light body
 
 ### Data flow
 
@@ -363,7 +363,7 @@ display (the day, the amount at 72 with the amber caret, the currency, a hairlin
 - **Left for the tickets after it, on purpose.** The rata, tags and the write-off are not in this flow: they are set from
   the page (below). The old `add_transaction_modal.dart` and its test file stay, with no caller; #83 deletes them.
 - `confirmDiscard` (every `DiscardGuard`) now asks in a `ConfirmSheet`: "Scartare le modifiche?", *Continua a modificare* /
-  *Scarta*. `InstrumentTile` gained `height` (a level row: label at the top, value at the foot) and `leading` (the category's
+  *Scarta*. `InstrumentTile` gained `height` (a level row: label at the top, value at the foot; `caption` a second line under the value, `placeholder` the soft empty value, `flagged` the lamp outline while a message stands elsewhere, `valueStyle` / `inset` for a larger value or a narrower tile, `inert` a fact that is not to be changed, not faded like an unavailable tile; `InstrumentDisplay.captionAlert` says the caption in the lamp colour, `DescriptionTile.hint` the field's own placeholder) and `leading` (the category's
   icon on a disc where the label would be, while its panel is closed) and `adornment` (a small picture at the label's end:
   the date's ticks, the split's knob, the link disc).
 
@@ -533,7 +533,9 @@ owner, one profile), built in small steps (#16–#21), in four pieces:
   in the app, and **estimates are never stored**: tax, contributions and
   deadlines are derived at every read; only what the accountant says is saved.
 - **Screens** — `/piva` (Scadenze | Compensi | Stima), `/piva/deadlines` (*Tutte le
-  scadenze*), the Home's Partita IVA key, `PivaProfileSheet` and `PivaDeadlineSheet`.
+  scadenze*), the Home's Partita IVA key, and three full-screen routes pushed with `Navigator.push`
+  (`DiscardGuard`; the cross, except *Il profilo*, which has the back key): `PivaDeadlineScreen` (*Una scadenza*),
+  `PivaProfileScreen` (*Il profilo*) and `PivaDeclaredScreen` (*L'anno prima*).
 - **Reminders** — a local notification before each unpaid deadline, planned by
   the pure `lib/core/services/piva_reminders.dart` (below, "reminders").
 
@@ -586,7 +588,7 @@ that dropped the two fields, would sit behind the cursor for good. A server
 without `1751000014` returns neither key, and a record without them reads as not
 shared (`othersShare` 0, `reimbursesId` null).
 `savePivaProfile` writes the map as given and `PivaProfileInput.declaredIncome`
-is required, so a save can never forget it; the profile sheet builds it with
+is required, so a save can never forget it; the profile screen builds it with
 `declaredFromForm` and the banner's "derive it" answer writes it as `{...map,
 '<year>': null}` (below, "Last year's income is asked").
 
@@ -663,7 +665,7 @@ shell like `/installments`) is the *Partita IVA* board (`PartitaIVA.png`,
 deadline rows of *In arrivo* (`/piva?section=deadlines`) — and from the
 permanent "Partita IVA" entry in Settings, which is also how the no-profile state is
 reachable. `PivaScreen` is a head (`InstrumentHeader`, the pencil opening
-`PivaProfileSheet(existing)`, only with a profile) over `InstrumentSegments`
+`PivaProfileScreen(existing)`, only with a profile) over `InstrumentSegments`
 **Scadenze | Compensi | Stima** (Scadenze first; `openDeadlines` is kept for the
 reminder payload and is a no-op, Scadenze being the default tab) and a white sheet
 (`PivaPage`, `piva_parts.dart` holds the pieces the tabs share). Compensi and Stima
@@ -683,13 +685,13 @@ overdue; an estimate or a 0 € one never lights it).
   (`PivaDayRuler`), an amber *Segna pagata*, three tiles (imposta / contributi / the
   rest of the year) and *Poi, nel <anno>* by day, ending in *Tutte le scadenze ›*.
   `PivaCalendar` (`piva_calendar.dart`) is the calendar the tab and the list read and
-  the one place that opens the sheet or marks paid: an **official** row is written at
+  the one place that opens the screen or marks paid: an **official** row is written at
   once (`paidDate` now) with a toast whose *Annulla* writes `paidDate: null`; an
-  **estimate** opens `PivaDeadlineSheet` with `markPaid` (saving freezes it).
+  **estimate** opens `PivaDeadlineScreen` with `markPaid` (saving freezes it).
 - **Tutte le scadenze** (`piva_deadlines_screen.dart`, top-level route
   `pivaAllDeadlinesPath` = `/piva/deadlines`): *Da versare* / *Passate, non registrate*
   / *Pagate*, a row each (sign mark, name, "16 dicembre, ufficiale", amount, a check
-  key where `showsMarkPaid`); a row opens the sheet, `+` opens it empty.
+  key where `showsMarkPaid`); a row opens the screen, `+` opens it empty.
 - **Compensi** (`piva_income_tab.dart`): *Compensi 2026* (+ "· dichiarato"), the
   sentence against the year before at the same date, the paired bars, three tiles, the
   limit bar against 85.000 / 100.000; a `cassa` with an integrativo adds the bank →
@@ -730,24 +732,30 @@ constants in `piva_format.dart`, identical in both languages, not ARB keys.
 `pivaNumber` there is the only place a non-monetary number of this feature
 becomes text (`67`, not `67.0`; `26,07` in Italian).
 
-**The profile is created and edited on the phone** from `PivaProfileSheet`
-(`piva_profile_sheet.dart`): the "Imposta il profilo" button of the empty state
-and the edit action in the profile summary open it, with `existing` null to
-create. It validates nothing itself: `parseProfileForm` in `lib/models/piva.dart`
-is the mirror of the web's function of the same name and returns a
-`ProfileFormError` code that the sheet turns into its (translated) message — the
-rules and their order are the web's, change one, change both. A `cassa`'s own
+**The profile is created and edited on the phone** from `PivaProfileScreen`
+(`piva_profile_screen.dart`, *Il profilo* of `KitPartitaIVA.png`, with its *cassa* and
+*artigiani / commercianti* variants): the "Imposta il profilo" button of the empty state
+and the pencil open it, with `existing` null to create. The tiles open a text-field
+sheet (`piva_entry_sheet.dart`: ATECO and the names need the real keyboard), the fund
+is four pills, the switches are `InstrumentSwitch`, the income categories a sheet of
+switches (names only, no colour) and Salva is the page's amber button. It validates
+nothing itself: `parseProfileForm` in `lib/models/piva.dart` is the mirror of the web's
+function of the same name and returns a `ProfileFormError` code that the screen
+turns into its (translated) message under the tile it is about (the first broken rule,
+scrolled into view, the next edit clears it) — the rules and their order are the web's,
+change one, change both. What the form shows and decides beyond that is pure, in
+`lib/core/piva_form_rules.dart` (`test/piva_form_rules_test.dart`): the coefficient an ATECO
+code suggests, "ministeriale", the 5% line, the deadline form's refusals. A `cassa`'s own
 fields are saved blank/0 for any other fund, and the INPS reduction only counts
-for artigiani and commercianti. Last year's amount is a field of the sheet, with
-its own rule in `declaredFromForm` (below, "Last year's income is asked").
+for artigiani and commercianti. Last year's amount is a tile of the screen that opens
+`PivaDeclaredScreen`, with its own rule in `declaredFromForm` (below, "Last year's
+income is asked").
 `FinanceService.savePivaProfile` keeps **one live
 row**: it updates the newest and logically deletes (stamped, so the deletion
 syncs) any other live row — two devices that each created a profile offline end
 with one. Numbers go back into the fields with `pivaNumber`, never fixed decimals:
-`parseAmount` reads a three-digit tail as thousands. The form's message and Save
-button sit outside the scroll view, so an error cannot push the button off the
-screen. Like every sheet guarded by `DiscardGuard`, closing with edits asks first
-on the back key; a downward drag on a dirty sheet just doesn't close it.
+`parseAmount` reads a three-digit tail as thousands. Like every screen guarded by
+`DiscardGuard`, closing with edits asks first; a failed save is a toast and the screen stays.
 
 **Last year's income is asked** (mirror: the web's `DeclaredBanner` in `Piva.tsx`,
 the previous-year field of `PivaProfileForm.tsx`, `PivaIncome.tsx` and
@@ -755,17 +763,17 @@ the previous-year field of `PivaProfileForm.tsx`, `PivaIncome.tsx` and
 year — the ledger does not reach back to 1 January of last year and the profile
 holds no answer for it, not even `null` — Stima shows the missing-year card on the
 current year (none while the ledger start is still loading). "Scrivi l'incasso"
-opens `PivaProfileSheet` with `focusDeclared` (the field takes the focus, and the
-sheet scrolls to keep its hint above the keyboard); "Usa il registro, <whole>"
+opens `PivaDeclaredScreen` (*L'anno prima*: the keypad of Aggiungi, "Dal registro" in the
+extra slot) in write mode (`writeTo`: it saves by itself); "Usa il registro, <whole>"
 saves `null` for that year through `savePivaProfile` (both buttons wait while it
 writes; a failure is a toast and they come back). Either way **the whole map
 goes out**: a PocketBase write replaces the json object, so an answer carrying only
-its own year would erase every other. The sheet's field (always offered, as on the
-web) follows `declaredFromForm`: a number saves the number, an emptied declared
+its own year would erase every other. The profile's tile (always offered, as on the
+web) opens the same screen in form mode (it only answers; the profile saves it) and follows `declaredFromForm`: a number saves the number, an emptied declared
 number becomes `null` ("from the ledger"), an unanswered year stays unanswered, and
 a field left as it opened carries the map through exactly as it is. The map is
 merged into the profile **as it is at save time** (`getPivaProfile`), not as the
-sheet opened on it: an answer a sync brought meanwhile must not be written back
+screen opened on it: an answer a sync brought meanwhile must not be written back
 over, since the newer `lastUpdated` would make the phone win. A year with a number
 is *declared* (`declaredFor`, no gating on the year, as on the web): its figure reads
 "Compensi 2025 · dichiarato" and `compensiForYear`'s figure, the average and
@@ -777,29 +785,41 @@ the delta of a previous year with nothing in it and outside the ledger. The word
 is the web's (ARB keys `pivaDecl…`, `pivaDeclared`), the fiscal words stay Italian.
 
 **Deadlines are managed on the phone** (Scadenze and *Tutte le scadenze* above, and
-`piva_deadline_sheet.dart`; the mirror is
+`piva_deadline_screen.dart`; the mirror is
 `web/src/components/PivaForecast.tsx`). The rows are the engine's `deadlines(...)`
 and nothing fiscal is computed in the widgets. The four states: `due`, `paid`,
 `overdue` (past, unpaid, **official**: the only red in the section) and
 `unrecorded` (past, unpaid, still an *estimate* — most likely paid and never
 entered, so neutral, never red, and not counted in "Da versare"). A tap on a row
-opens the sheet; "Segna pagata" on an estimate opens the sheet with the estimate
+opens the screen; "Segna pagata" on an estimate opens it with the estimate
 prefilled (saving freezes it as the official amount, so it asks first), on an
 official row it writes at once and the toast's *Annulla* takes the payment back
-leaving the row official (a paid row has no key: the sheet's Paid switch does it too). `FinanceService.savePivaPayment` / `deletePivaPayment`
+leaving the row official (a paid row has no key: the screen's *Pagata* tile does it too). `FinanceService.savePivaPayment` / `deletePivaPayment`
 write the whole row (a delete is a stamped soft delete) with both days at **local
 noon**, as the web's `dayIso`, so the other client reads the same day; `dueDate`
 can be null (a row created through the API or the admin UI) and then reads "Senza
-data", never "next" and never past. An amount of 0 is a real answer. "Torna alla
-stima" is offered only if `canRevertToEstimate` — a recomputation of the engine
+data", never "next" and never past. An amount of 0 is a real answer. The screen is the keypad of Aggiungi under four tiles (*Tipo*, *Scade il*, *Pagata*,
+*Nota*) and, for a row with no `key`, the name's field; *Tipo* of a calendar row is read-only
+(its `key` fixes the kind: the tile is `inert`, at full strength, because the kind decides which contributions the tax deducts). "Torna alla
+stima" (the keypad's extra key, a `ConfirmSheet` first) is offered only if `canRevertToEstimate` — a recomputation of the engine
 without that row — still finds an estimate with the same `key` (an official
 contributions amount also moves the estimated tax rows); otherwise it is "Elimina".
 Destructive actions ask first. `nextPivaDeadline` (`piva_rules.dart`) is the one definition of the
-"next deadline" (first unpaid row from today on that has a day), the Scadenze display; the Home's key reads its own `pivaKeyState` (`lib/core/home_rules.dart`). The sheet reads its form once, at open: a sync that changes the row
+"next deadline" (first unpaid row from today on that has a day), the Scadenze display; the Home's key reads its own `pivaKeyState` (`lib/core/home_rules.dart`). The screen reads its form once, at open: a sync that changes the row
 underneath does not touch what is being typed, and the phone's save then wins whole
 (newer `lastUpdated`); a *rejected* LWW write (the web was newer) is applied by the
 sync and shows nothing on this screen, as for every other collection. A label that
 wraps keeps each `·` glued to the word before it (`pivaNoBreak`, display only).
+
+**What the Piva screens measure** (against `PartitaIVA.png` at 1 dp = 1 px). The display's lamp is the section's:
+`deadlineLit` of the next deadline, and `nextPivaDeadline` skips a 0 € one ("acconto non dovuto" asks for nothing). A
+month in another year reads short (`MMM y`, "Entro feb 2027"). The big figure of the Piva displays is `pivaDisplayFigure`
+(63, −3.15: the board's 62 does not survive Geist's own metrics), shared by Scadenze, *Una scadenza* and *L'anno prima*.
+A title that wraps is broken at the space nearest the middle (`balancedBreak`, 3 words or more) rather than leaving one
+word on the second line. **Line height:** Material 3's `DefaultTextStyle` leaks `height` 1.43 into any `Text` whose style
+sets none, so a row is ~10 % taller than the board's (Geist's own is 1.3): the Piva rows and tiles set `height: 1.3`
+explicitly (a widget test cannot see it: the test font is Ahem). *L'anno prima* shows the ledger's figure **gross**
+(`ledgerGross`: for a cassa the compensi plus the integrativo, as the field asks), while *Usa il registro* saves `null`.
 
 ### Partita IVA reminders
 

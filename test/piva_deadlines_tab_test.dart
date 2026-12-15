@@ -4,7 +4,8 @@ import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/display.dart';
 import 'package:budgetti/core/widgets/instrument/lamp.dart';
 import 'package:budgetti/core/widgets/instrument/segments.dart';
-import 'package:budgetti/features/piva/piva_deadline_sheet.dart';
+import 'package:budgetti/core/widgets/instrument/switch.dart';
+import 'package:budgetti/features/piva/piva_deadline_screen.dart';
 import 'package:budgetti/features/piva/piva_deadlines_screen.dart';
 import 'package:budgetti/features/piva/piva_deadlines_tab.dart';
 import 'package:budgetti/features/piva/piva_format.dart';
@@ -218,7 +219,7 @@ void main() {
         expect(s.amount, 1240);
         expect(s.paidDate, pivaToday);
         expect(s.note, 'Dal commercialista');
-        expect(find.byType(PivaDeadlineSheet), findsNothing);
+        expect(find.byType(PivaDeadlineScreen), findsNothing);
         expect(find.text(it.pivaDlMarkedPaid), findsOneWidget);
 
         await tester.tap(find.text(it.detUndo));
@@ -231,7 +232,7 @@ void main() {
     );
 
     testWidgets(
-      'an estimate opens the sheet on its amount with "Pagata" on, and writes nothing',
+      'an estimate opens the screen on its amount with "Pagata" on, and writes nothing',
       (tester) async {
         final finance = PivaFinance();
         await pumpPiva(tester, finance: finance);
@@ -240,19 +241,26 @@ void main() {
         await tester.tap(find.byKey(PivaDeadlinesKeys.markPaid));
         await tester.pumpAndSettle();
 
-        final sheet = tester.widget<PivaDeadlineSheet>(
-          find.byType(PivaDeadlineSheet),
+        final open = tester.widget<PivaDeadlineScreen>(
+          find.byType(PivaDeadlineScreen),
         );
-        expect(sheet.markPaid, isTrue);
-        expect(sheet.deadline!.key, next.key);
+        expect(open.markPaid, isTrue);
+        expect(open.deadline!.key, next.key);
         expect(
-          sheet.canRevert,
+          open.canRevert,
           isFalse,
           reason: 'an estimate has no saved row to take back',
         );
-        expect(sheet.now, pivaToday);
+        expect(open.now, pivaToday);
         expect(
-          tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+          tester
+              .widget<InstrumentSwitch>(
+                find.descendant(
+                  of: find.byKey(PivaDeadlineKeys.paid),
+                  matching: find.byType(InstrumentSwitch),
+                ),
+              )
+              .value,
           isTrue,
         );
         expect(finance.payments, isEmpty);

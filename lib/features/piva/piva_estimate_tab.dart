@@ -1,10 +1,13 @@
 import 'package:budgetti/core/error_text.dart';
 import 'package:budgetti/core/l10n.dart';
+import 'package:budgetti/core/piva_form_rules.dart'
+    show ledgerGross, profileInputOf;
 import 'package:budgetti/core/piva_rules.dart';
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/figure.dart';
 import 'package:budgetti/core/widgets/instrument/toast.dart';
+import 'package:budgetti/features/piva/piva_declared_screen.dart';
 import 'package:budgetti/features/piva/piva_format.dart';
 import 'package:budgetti/features/piva/piva_parts.dart';
 import 'package:budgetti/features/piva/piva_view.dart';
@@ -21,9 +24,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// When the ledger does not cover last year and the profile holds no answer for
 /// it ([askYear], `askDeclaredIncome`), the saldo and the acconti rest on a
 /// figure nobody gave: a card asks for it where the year ruler would be, and the
-/// estimate is drawn grey and called provisional. "Scrivi l'incasso" opens the
-/// profile sheet on that field; "Usa il registro" saves `null` for the year
-/// ("derive it from the ledger"). (`DeclaredBanner` in `web/src/components/Piva.tsx`)
+/// estimate is drawn grey and called provisional. "Scrivi l'incasso" opens
+/// [PivaDeclaredScreen] (its *Salva* writes the year, its *Dal registro* writes
+/// `null`); "Usa il registro" saves `null` for the year at once ("derive it from
+/// the ledger"). (`DeclaredBanner` in `web/src/components/Piva.tsx`)
 class PivaEstimateTab extends ConsumerStatefulWidget {
   const PivaEstimateTab({
     super.key,
@@ -32,7 +36,6 @@ class PivaEstimateTab extends ConsumerStatefulWidget {
     required this.now,
     required this.askYear,
     required this.ledgerStart,
-    required this.onWrite,
   });
 
   final PivaProfileData profile;
@@ -44,9 +47,6 @@ class PivaEstimateTab extends ConsumerStatefulWidget {
 
   /// The ledger's first transaction; null = it has none yet.
   final DateTime? ledgerStart;
-
-  /// Opens the profile sheet on the declared-income field.
-  final VoidCallback onWrite;
 
   @override
   ConsumerState<PivaEstimateTab> createState() => _PivaEstimateTabState();
@@ -66,7 +66,9 @@ class _PivaEstimateTabState extends ConsumerState<PivaEstimateTab> {
     try {
       await ref
           .read(financeServiceProvider)
-          .savePivaProfile(_inputOf(p, {...p.declaredIncome, '$year': null}));
+          .savePivaProfile(
+            profileInputOf(p, {...p.declaredIncome, '$year': null}),
+          );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -112,7 +114,7 @@ class _PivaEstimateTabState extends ConsumerState<PivaEstimateTab> {
         padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
         child: PivaMissingCard(
           label: l10n.pivaDeclBannerLabel,
-          title: l10n.pivaDeclBannerTitle('$ask'),
+          title: balancedBreak(l10n.pivaDeclBannerTitle('$ask')),
           body: start == null
               ? l10n.pivaDeclBannerEmpty('$ask', '$year')
               : l10n.pivaDeclBannerStart(
@@ -121,7 +123,18 @@ class _PivaEstimateTabState extends ConsumerState<PivaEstimateTab> {
                   '$year',
                 ),
           primary: l10n.pivaDeclWrite('$ask'),
-          onPrimary: widget.onWrite,
+          onPrimary: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => PivaDeclaredScreen(
+                year: ask,
+                initial: '',
+                ledgerStart: start,
+                ledgerFigure: ledgerGross(profile, txns, ask),
+                cassa: profile.fundType == 'cassa',
+                writeTo: profile,
+              ),
+            ),
+          ),
           secondary: l10n.pivaDeclUseLedger(
             wholeMoney(currency, compensiForYear(profile, txns, ask)),
           ),
@@ -198,24 +211,3 @@ class _PivaEstimateTabState extends ConsumerState<PivaEstimateTab> {
     );
   }
 }
-
-/// [p] as the input the write takes, with [declaredIncome] in place of its own:
-/// every other field exactly as it is.
-PivaProfileInput _inputOf(
-  PivaProfileData p,
-  Map<String, double?> declaredIncome,
-) => PivaProfileInput(
-  atecoCode: p.atecoCode,
-  coefficient: p.coefficient,
-  startYear: p.startYear,
-  startupRate: p.startupRate,
-  fundType: p.fundType,
-  fundName: p.fundName,
-  subjectiveRate: p.subjectiveRate,
-  integrativeRate: p.integrativeRate,
-  minSubjective: p.minSubjective,
-  minIntegrative: p.minIntegrative,
-  inpsReduction: p.inpsReduction,
-  incomeCategories: p.incomeCategories,
-  declaredIncome: declaredIncome,
-);

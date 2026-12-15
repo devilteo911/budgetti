@@ -301,7 +301,6 @@
   "pivaReconBank": "Incassi at the bank",
   "pivaEstimateFoot": "An estimate from the income in the ledger. Your accountant's figures replace it.",
   "pivaChartSemantics": "Compensi by month in {year}, {total} in total, against {prior}",
-  "pivaProfileNew": "Set up your partita IVA",
   "pivaProfileEdit": "Edit profile",
   "pivaProfileAtecoLabel": "ATECO code",
   "pivaProfileAtecoNote": "The code is read as ATECO 2007. The coefficient stays editable.",
@@ -309,12 +308,12 @@
   "pivaProfileUseIt": "Use it",
   "pivaProfileNoGroup": "No ministerial group for this code — enter the coefficient by hand.",
   "pivaProfileStartYearLabel": "Opened in",
-  "pivaProfileStartupRate": "Aliquota startup — reduced rate for the first five years",
+  "pivaProfileStartupRate": "5% rate",
   "pivaProfileFundLabel": "Fund",
   "pivaProfileFundNameLabel": "Fund name",
   "pivaProfileOptional": "Optional",
-  "pivaProfileIntegrativoNote": "Your incassi are treated as including the contributo integrativo: it is carved out of revenue and shown as an amount to remit.",
-  "pivaProfileIncomeCategoriesLabel": "Income categories that count as incassi",
+  "pivaProfileIntegrativoNote": "Incassi are taken to include the contributo integrativo, which is carved out and shown as an amount to remit.",
+  "pivaProfileIncomeCategoriesLabel": "Categories that count as incassi",
   "pivaProfileNoIncomeCategories": "No income categories yet — add one in Settings.",
   "pivaProfileSave": "Save profile",
   "pivaProfileSaveError": "Error saving profile: {error}",
@@ -341,15 +340,14 @@
   "pivaDlTypePassThrough": "Integrativo · pass-through, not deductible",
   "pivaDlMarkPaid": "Mark paid",
   "pivaDlEmpty": "No deadlines yet. They appear once your ledger has income in the categories of your profile.",
-  "pivaDlNew": "NEW DEADLINE",
-  "pivaDlEdit": "EDIT DEADLINE",
+  "pivaDlNew": "New deadline",
+  "pivaDlEdit": "Edit deadline",
   "pivaDlKind": "Kind",
   "pivaDlLabel": "Label",
   "pivaDlLabelHint": "Rata rottamazione, bollo…",
-  "pivaDlAmount": "Amount",
   "pivaDlDueOn": "Due on",
   "pivaDlPickDate": "Pick a date",
-  "pivaDlNote": "Note (optional)",
+  "pivaDlNote": "Note",
   "pivaDlPaid": "Paid",
   "pivaDlPaidOnLabel": "Paid on",
   "pivaDlErrAmount": "Enter an amount, zero or more.",
@@ -2456,5 +2454,64 @@
       }
     }
   },
-  "statsYourShare": "your share"
+  "statsYourShare": "your share",
+  "pivaDlOriginOfficial": "Official deadline",
+  "pivaDlOriginEstimate": "Estimate",
+  "pivaDlPaidNo": "No",
+  "pivaDlUnpaid": "Not paid",
+  "pivaDlChangeDay": "Change the day",
+  "pivaProfileTitle": "Profile",
+  "pivaProfileMinisterial": "ministerial",
+  "pivaProfileStartupUntil": "Until {year}",
+  "@pivaProfileStartupUntil": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaProfileStartupReduced": "Reduced for the first five years",
+  "pivaProfileCategories": "Categories that count",
+  "pivaProfileNoneChosen": "None chosen",
+  "pivaDeclEntryTitle": "Last year",
+  "pivaDeclEntryLabel": "Collected in {year}",
+  "@pivaDeclEntryLabel": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaDeclEntryGross": "Gross, as banked{integrativo, select, yes{, contributo integrativo included} other{}}.",
+  "@pivaDeclEntryGross": {
+    "placeholders": {
+      "integrativo": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaDeclEntryStart": "The ledger starts on {date} and for {year} it says {amount}.",
+  "@pivaDeclEntryStart": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaDeclEntryStartOnly": "The ledger starts on {date}.",
+  "@pivaDeclEntryStartOnly": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaDeclEntryEmpty": "The ledger has no transactions yet.",
+  "pivaDeclFromLedger": "From the ledger"
 }

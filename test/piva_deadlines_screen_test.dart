@@ -1,6 +1,7 @@
 import 'package:budgetti/core/piva_rules.dart';
 import 'package:budgetti/core/theme/strumento.dart';
-import 'package:budgetti/features/piva/piva_deadline_sheet.dart';
+import 'package:budgetti/core/widgets/instrument/switch.dart';
+import 'package:budgetti/features/piva/piva_deadline_screen.dart';
 import 'package:budgetti/features/piva/piva_deadlines_screen.dart';
 import 'package:budgetti/features/piva/piva_format.dart';
 import 'package:budgetti/features/piva/piva_parts.dart';
@@ -76,7 +77,7 @@ void main() {
   double top(WidgetTester tester, Finder f) => tester.getTopLeft(f).dy;
   PivaSignMark mark(WidgetTester tester, String key) =>
       tester.widget<PivaSignMark>(inRow(key, find.byType(PivaSignMark)));
-  Finder opened() => find.byType(PivaDeadlineSheet);
+  Finder opened() => find.byType(PivaDeadlineScreen);
 
   Future<void> open(
     WidgetTester tester,
@@ -424,7 +425,7 @@ void main() {
     );
 
     testWidgets(
-      'on a past estimate opens the sheet on its amount with "Pagata" on, and writes nothing',
+      'on a past estimate opens the screen on its amount with "Pagata" on, and writes nothing',
       (tester) async {
         final finance = PivaFinance();
         await open(tester, [late], finance: finance);
@@ -440,12 +441,19 @@ void main() {
         await tester.tap(check(past.key));
         await tester.pumpAndSettle();
 
-        final sheet = tester.widget<PivaDeadlineSheet>(opened());
-        expect(sheet.markPaid, isTrue);
-        expect(sheet.deadline!.key, past.key);
-        expect(sheet.canRevert, isFalse);
+        final shown = tester.widget<PivaDeadlineScreen>(opened());
+        expect(shown.markPaid, isTrue);
+        expect(shown.deadline!.key, past.key);
+        expect(shown.canRevert, isFalse);
         expect(
-          tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+          tester
+              .widget<InstrumentSwitch>(
+                find.descendant(
+                  of: find.byKey(PivaDeadlineKeys.paid),
+                  matching: find.byType(InstrumentSwitch),
+                ),
+              )
+              .value,
           isTrue,
         );
         expect(finance.payments, isEmpty);
@@ -495,22 +503,22 @@ void main() {
       ('int', 'Contributo integrativo 2025', false),
     ]) {
       testWidgets(
-        '"$id" opens the sheet; it ${canRevert ? 'can' : 'cannot'} go back to an estimate',
+        '"$id" opens the screen; it ${canRevert ? 'can' : 'cannot'} go back to an estimate',
         (tester) async {
           await open(tester, [late, integrativo]);
 
           await tester.tap(inRow(id, find.text(label)));
           await tester.pumpAndSettle();
 
-          final sheet = tester.widget<PivaDeadlineSheet>(opened());
-          expect(sheet.deadline!.paymentId, id);
-          expect(sheet.markPaid, isFalse);
-          expect(sheet.canRevert, canRevert);
+          final shown = tester.widget<PivaDeadlineScreen>(opened());
+          expect(shown.deadline!.paymentId, id);
+          expect(shown.markPaid, isFalse);
+          expect(shown.canRevert, canRevert);
         },
       );
     }
 
-    testWidgets('a row with no day opens the sheet with its fields', (
+    testWidgets('a row with no day opens the screen with its fields', (
       tester,
     ) async {
       await open(tester, [noDate]);
@@ -526,20 +534,26 @@ void main() {
       );
       expect(
         tester
-            .widget<TextField>(find.widgetWithText(TextField, it.pivaDlLabel))
+            .widget<TextField>(
+              find.descendant(
+                of: find.byKey(PivaDeadlineKeys.label),
+                matching: find.byType(TextField),
+              ),
+            )
             .controller!
             .text,
         'Cartella senza data',
       );
     });
 
-    testWidgets('the + opens the sheet on a new deadline', (tester) async {
+    testWidgets('the + opens the screen on a new deadline', (tester) async {
       await open(tester, const []);
 
       await tester.tap(find.byKey(PivaDeadlinesScreenKeys.add));
       await tester.pumpAndSettle();
 
-      expect(tester.widget<PivaDeadlineSheet>(opened()).deadline, isNull);
+      expect(tester.widget<PivaDeadlineScreen>(opened()).deadline, isNull);
+      // the header and the display's label
       expect(find.text(it.pivaDlNew), findsOneWidget);
     });
   });

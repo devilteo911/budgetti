@@ -56,11 +56,9 @@ class PivaDeadlinesTab extends ConsumerWidget {
       label: l10n.pivaDlNext,
       figure: next == null ? null : plainMoney(currency, next.amount),
       unit: currency.currencySymbol,
-      // the board's figure is the kit's 62, tracked as the 72 is (-5 %), not the
-      // hero of Rate: measured against Scadenze, 216 px for "1.240,00"
-      figureStyle: StrumentoText.figure.copyWith(letterSpacing: -3.1),
-      figureGap: 19,
-      titleGap: 7,
+      figureStyle: pivaDisplayFigure,
+      figureGap: 14,
+      titleGap: 12,
       title: next == null ? null : pivaNoBreak(next.label),
       caption: next == null || due == null
           ? l10n.pivaDlNothingUpcoming
@@ -144,14 +142,12 @@ class PivaDeadlinesTab extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final g in groups) ...[
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text(
-                l10n.pivaThenIn('${g.year}'),
-                style: StrumentoText.text.copyWith(
-                  color: t.ink,
-                  fontWeight: FontWeight.w700,
-                ),
+            Text(
+              l10n.pivaThenIn('${g.year}'),
+              style: StrumentoText.text.copyWith(
+                color: t.ink,
+                fontWeight: FontWeight.w700,
+                height: 1.3,
               ),
             ),
             for (final d in g.days)
