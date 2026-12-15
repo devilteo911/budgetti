@@ -593,7 +593,7 @@ are pure, `lib/core/import_rules.dart` (`previewReading`: count and cents-safe t
 A statement with no readable row skips the preview (the notice says what the file held, as before). The statement's count and total include rows the import
 will skip as already present (the preview cannot know), so its caption says "le nuove finiscono in Da rivedere"; the tile is the *place* ("Revolut"), not a
 wallet (approval picks that). While the write runs the screen cannot be left (`PopScope`, the cross is dead): its answer would be lost. The rows are the
-board's compact ones (53 line, 36 disc, 24 margin; Movimenti's are 61 / 40 / 26) and `InstrumentDisplay.tightFigure` trims the line box under a 63 figure so the
+board's compact ones (52 line, 36 disc, 24 margin; Movimenti's are 61 / 40 / 26) and `InstrumentDisplay.tightFigure` trims the line box under a 63 figure so the
 caption sits where the board has it (the Cloud and Backup displays use it too); `InstrumentTile.trailing` is the chevron. **The notice after is the kit's toast**
 (`instrumentToast`, no *Annulla*; a dark pill in both themes, the key's face with a hairline, amber action, as the boards' light and dark phones): plain for a Quicken import ("Movimenti importati: 2"), with the one key *Rivedi* for a statement ("5 da rivedere, 12 già presenti"),
 which carries the router, not a context. Import behaviour and the three dedup layers are untouched (`importStatement` still parses and dedups the whole file).

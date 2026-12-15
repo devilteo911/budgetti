@@ -197,50 +197,55 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
                 ),
               ),
               Expanded(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: t.sheet,
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(30),
-                    ),
+                // clipped: the first row's own square face would cover the
+                // sheet's rounded corners
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(30),
                   ),
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: ListView.builder(
-                          padding: const EdgeInsets.only(top: 8),
-                          itemCount: _rows.length,
-                          itemBuilder: (context, i) => _PreviewRow(
-                            key: ImportKeys.row(_rows[i].id),
-                            row: _rows[i],
-                            now: now,
-                            locale: locale,
-                            removable: _removable,
-                            onRemoved: () => setState(
-                              () =>
-                                  _rows.removeWhere((r) => r.id == _rows[i].id),
-                            ),
+                  child: ColoredBox(
+                    color: t.sheet,
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: ListView.builder(
+                            itemCount: _rows.length,
+                            itemBuilder: (context, i) {
+                              final row = _rows[i];
+                              return _PreviewRow(
+                                key: ImportKeys.row(row.id),
+                                row: row,
+                                now: now,
+                                locale: locale,
+                                removable: _removable,
+                                // by id: the index is the one of this build
+                                onRemoved: () => setState(
+                                  () =>
+                                      _rows.removeWhere((r) => r.id == row.id),
+                                ),
+                              );
+                            },
                           ),
                         ),
-                      ),
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          14,
-                          8,
-                          14,
-                          MediaQuery.viewPaddingOf(context).bottom + 16,
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            14,
+                            8,
+                            14,
+                            MediaQuery.viewPaddingOf(context).bottom + 16,
+                          ),
+                          child: BarButton(
+                            key: ImportKeys.confirm,
+                            label: l10n.importConfirm,
+                            wide: true,
+                            busy: _busy,
+                            onPressed: _busy || _rows.isEmpty
+                                ? null
+                                : () => _confirm(account),
+                          ),
                         ),
-                        child: BarButton(
-                          key: ImportKeys.confirm,
-                          label: l10n.importConfirm,
-                          wide: true,
-                          busy: _busy,
-                          onPressed: _busy || _rows.isEmpty
-                              ? null
-                              : () => _confirm(account),
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -257,8 +262,8 @@ String _signedMoney(NumberFormat currency, double v) =>
     v < 0 ? '−${currency.format(-v)}' : currency.format(v);
 
 // The preview's rows are the board's compact ones, not the Movimenti list's
-// 61 high: a 53 line, a 36 disc and 24 on either side.
-const double _rowHeight = 53;
+// 61 high: a 52 line, a 36 disc and 24 on either side.
+const double _rowHeight = 52;
 const double _rowInset = 24;
 
 /// A row of the preview: the icon of its category on the ink's tint, its name,
