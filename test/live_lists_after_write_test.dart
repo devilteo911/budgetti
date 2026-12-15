@@ -117,20 +117,28 @@ void main() {
 
   testWidgets('the ledger follows an add, an edit and a delete',
       (tester) async {
+    // the ledger opens on the current month, whatever month that is
+    const names = [
+      'January', 'February', 'March', 'April', 'May', 'June', 'July',
+      'August', 'September', 'October', 'November', 'December', //
+    ];
+    final month = names[DateTime.now().month - 1];
     await pump(tester, const TransactionsScreen());
-    expect(texts(tester), contains('TRANSACTIONS | 0'));
+    expect(texts(tester), contains('No transactions in $month.'));
 
     await add(tester);
-    expect(texts(tester), contains('Pizzeria | Dining | -€42.00'));
-    expect(texts(tester), contains('EXPENSE | €42.00 | TRANSACTIONS | 1'));
+    expect(texts(tester), contains('Pizzeria | Dining | \u221242.00'));
+    expect(texts(tester),
+        contains('Net for $month. Income 0, expenses 42.'));
 
     await edit(tester);
-    expect(texts(tester), contains('Trattoria | Dining | -€50.00'));
-    expect(texts(tester), contains('EXPENSE | €50.00 | TRANSACTIONS | 1'));
+    expect(texts(tester), contains('Trattoria | Dining | \u221250.00'));
+    expect(texts(tester),
+        contains('Net for $month. Income 0, expenses 50.'));
 
     await delete(tester);
     expect(texts(tester), isNot(contains('Trattoria')));
-    expect(texts(tester), contains('EXPENSE | €0.00 | TRANSACTIONS | 0'));
+    expect(texts(tester), contains('No transactions in $month.'));
     await unmount(tester);
   });
 
@@ -141,11 +149,11 @@ void main() {
     expect(texts(tester), contains('Spent 0 of €200,'));
 
     await add(tester);
-    expect(texts(tester), contains('| € | -42 | .00 |'));
+    expect(texts(tester), contains('\u2212 | € | 42 | .00'));
     expect(texts(tester), contains('Spent 42 of €200,'));
 
     await edit(tester);
-    expect(texts(tester), contains('| € | -50 | .00 |'));
+    expect(texts(tester), contains('\u2212 | € | 50 | .00'));
     expect(texts(tester), contains('Spent 50 of €200,'));
 
     await delete(tester);

@@ -4,6 +4,7 @@ import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/router/app_router.dart'
     show pivaDeadlinesLocation, reviewInboxPath;
 import 'package:budgetti/core/theme/strumento.dart';
+import 'package:budgetti/core/widgets/instrument/figure.dart';
 import 'package:budgetti/core/widgets/instrument/lamp.dart';
 import 'package:budgetti/core/widgets/instrument/round_key.dart';
 import 'package:budgetti/core/widgets/instrument/tick_ruler.dart';
@@ -121,7 +122,7 @@ class HomeBody extends ConsumerWidget {
                     child: IgnorePointer(
                       child: Transform.translate(
                         offset: const Offset(0, -12),
-                        child: _Figure(currency: currency, value: balance),
+                        child: MoneyFigure(currency: currency, value: balance),
                       ),
                     ),
                   ),
@@ -225,24 +226,10 @@ List<_KeySpec> _keys(
   ];
 }
 
-/// `12.480,32`: the figure with its cents and no currency, which the Home draws
-/// apart (the balance) or leaves out (the rows of In arrivo, as the board does).
-String _plain(NumberFormat c, double v) => NumberFormat.currency(
-  locale: c.locale,
-  symbol: '',
-  decimalDigits: 2,
-).format(v).trim();
-
 /// `3.800 €`: whole euros with the currency, where the locale puts it.
 String _whole(NumberFormat c, double v) => NumberFormat.currency(
   locale: c.locale,
   symbol: c.currencySymbol,
-  decimalDigits: 0,
-).format(v);
-
-/// `2.584`: whole euros, no currency ("Spesi 2.584 di 3.800 €" says it once).
-String _bare(NumberFormat c, double v) => NumberFormat.decimalPatternDigits(
-  locale: c.locale,
   decimalDigits: 0,
 ).format(v);
 
@@ -278,46 +265,6 @@ class _AccountsRow extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// The balance: the whole part large, the cents and the currency small beside it
-/// (the currency where the locale puts it: after in Italian, before in English).
-class _Figure extends StatelessWidget {
-  const _Figure({required this.currency, required this.value});
-
-  final NumberFormat currency;
-  final double value;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = StrumentoTokens.of(context);
-    final plain = _plain(currency, value);
-    final cut = plain.lastIndexOf(currency.symbols.DECIMAL_SEP);
-    final big = StrumentoText.figure.copyWith(color: t.ink, height: 1);
-    final small = big.copyWith(fontSize: 28);
-    final symbol = currency.currencySymbol;
-    final before = currency.positivePrefix.trim().isNotEmpty;
-    return Semantics(
-      label: currency.format(value),
-      excludeSemantics: true,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.centerLeft,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            if (before) Text(symbol, style: small),
-            Text(plain.substring(0, cut), style: big),
-            Text(
-              before ? plain.substring(cut) : '${plain.substring(cut)} $symbol',
-              style: small,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -464,12 +411,12 @@ class _Budget extends StatelessWidget {
         Text(
           pace.aheadEuros > 0
               ? l10n.homeBudgetAhead(
-                  _bare(currency, pace.spent),
+                  bareMoney(currency, pace.spent),
                   _whole(currency, pace.limit),
                   _whole(currency, pace.aheadEuros.toDouble()),
                 )
               : l10n.homeBudgetUnder(
-                  _bare(currency, pace.spent),
+                  bareMoney(currency, pace.spent),
                   _whole(currency, pace.limit),
                 ),
           style: soft,
@@ -755,7 +702,7 @@ class _ComingRow extends StatelessWidget {
                     ),
                     const SizedBox(width: 12),
                     Text(
-                      '−${_plain(currency, item.amount)}',
+                      '−${plainMoney(currency, item.amount)}',
                       style: StrumentoText.value.copyWith(
                         fontWeight: FontWeight.w600,
                         color: t.ink,

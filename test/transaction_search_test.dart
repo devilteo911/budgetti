@@ -93,12 +93,12 @@ void main() {
   });
 
   test('the hero totals follow the same search as the list', () async {
-    expect(await service.watchTotals(search: 'conad').first, (0.0, 34.53, 1));
+    expect(await service.watchTotals(search: 'conad').first, (0.0, 34.53, 1, 1));
     expect(
       await service.watchTotals(search: '1.234,56').first,
-      (1234.56, 0.0, 1),
+      (1234.56, 0.0, 1, 0),
     );
-    expect(await service.watchTotals(search: 'nothing').first, (0.0, 0.0, 0));
+    expect(await service.watchTotals(search: 'nothing').first, (0.0, 0.0, 0, 0));
   });
 
   test('typing narrows the open list in place; closing restores it', () async {
@@ -123,7 +123,6 @@ void main() {
     await settled((ids) => ids.length == 4);
 
     final search = container.read(transactionSearchProvider.notifier);
-    search.open();
     search.set('conad');
     expect(await settled((ids) => ids.length == 1), ['conad']);
 

@@ -3392,12 +3392,6 @@ abstract class AppLocalizations {
   /// **'{pct}% of total'**
   String statsPctOf(String pct);
 
-  /// No description provided for @txActivity.
-  ///
-  /// In en, this message translates to:
-  /// **'Activity'**
-  String get txActivity;
-
   /// No description provided for @txAllTime.
   ///
   /// In en, this message translates to:
@@ -3818,12 +3812,6 @@ abstract class AppLocalizations {
   /// **'Last 7 Days'**
   String get txLast7Days;
 
-  /// No description provided for @txLedger.
-  ///
-  /// In en, this message translates to:
-  /// **'Ledger'**
-  String get txLedger;
-
   /// No description provided for @txMovements.
   ///
   /// In en, this message translates to:
@@ -3853,12 +3841,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New transfer'**
   String get txNewTransfer;
-
-  /// No description provided for @txNoActivity.
-  ///
-  /// In en, this message translates to:
-  /// **'No activity'**
-  String get txNoActivity;
 
   /// No description provided for @txNoContent.
   ///
@@ -4052,12 +4034,6 @@ abstract class AppLocalizations {
   /// **'Search'**
   String get txSearch;
 
-  /// No description provided for @txSearchHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Search name or amount'**
-  String get txSearchHint;
-
   /// No description provided for @txSearchClear.
   ///
   /// In en, this message translates to:
@@ -4087,12 +4063,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Deselect all'**
   String get txDeselectAll;
-
-  /// No description provided for @txSearchClose.
-  ///
-  /// In en, this message translates to:
-  /// **'Close search'**
-  String get txSearchClose;
 
   /// No description provided for @txSelected.
   ///
@@ -4339,6 +4309,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Installments'**
   String get homeKeyRates;
+
+  /// No description provided for @movNetOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Net for {month}. Income {income}, expenses {expense}.'**
+  String movNetOf(String month, String income, String expense);
+
+  /// No description provided for @movNetPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Net for the period. Income {income}, expenses {expense}.'**
+  String movNetPeriod(String income, String expense);
+
+  /// No description provided for @movNoneIn.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions in {month}.'**
+  String movNoneIn(String month);
+
+  /// No description provided for @movFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0 {No transactions found.} =1 {1 transaction found.} other {{count} transactions found.}}'**
+  String movFound(int count);
+
+  /// No description provided for @movFoundAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 transaction found} other {{count} transactions found}}, {average} per expense on average.'**
+  String movFoundAverage(int count, String average);
+
+  /// No description provided for @movEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this period'**
+  String get movEmptyTitle;
+
+  /// No description provided for @movEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a transaction, or widen the period from the filters.'**
+  String get movEmptyBody;
+
+  /// No description provided for @movEmptyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a transaction'**
+  String get movEmptyAction;
+
+  /// No description provided for @movToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get movToday;
+
+  /// No description provided for @movYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get movYesterday;
+
+  /// No description provided for @movOwnShare.
+  ///
+  /// In en, this message translates to:
+  /// **'your share {amount}'**
+  String movOwnShare(String amount);
 }
 
 class _AppLocalizationsDelegate

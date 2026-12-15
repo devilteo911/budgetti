@@ -1973,9 +1973,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get txActivity => 'Activity';
-
-  @override
   String get txAllTime => 'All Time';
 
   @override
@@ -2220,9 +2217,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txLast7Days => 'Last 7 Days';
 
   @override
-  String get txLedger => 'Ledger';
-
-  @override
   String get txMovements => 'Transactions';
 
   @override
@@ -2236,9 +2230,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get txNewTransfer => 'New transfer';
-
-  @override
-  String get txNoActivity => 'No activity';
 
   @override
   String get txNoContent => '(no content)';
@@ -2350,9 +2341,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txSearch => 'Search';
 
   @override
-  String get txSearchHint => 'Search name or amount';
-
-  @override
   String get txSearchClear => 'Clear';
 
   @override
@@ -2366,9 +2354,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get txDeselectAll => 'Deselect all';
-
-  @override
-  String get txSearchClose => 'Close search';
 
   @override
   String txSelected(int count) {
@@ -2548,4 +2533,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeKeyRates => 'Installments';
+
+  @override
+  String movNetOf(String month, String income, String expense) {
+    return 'Net for $month. Income $income, expenses $expense.';
+  }
+
+  @override
+  String movNetPeriod(String income, String expense) {
+    return 'Net for the period. Income $income, expenses $expense.';
+  }
+
+  @override
+  String movNoneIn(String month) {
+    return 'No transactions in $month.';
+  }
+
+  @override
+  String movFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transactions found.',
+      one: '1 transaction found.',
+      zero: 'No transactions found.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String movFoundAverage(int count, String average) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transactions found',
+      one: '1 transaction found',
+    );
+    return '$_temp0, $average per expense on average.';
+  }
+
+  @override
+  String get movEmptyTitle => 'Nothing in this period';
+
+  @override
+  String get movEmptyBody =>
+      'Add a transaction, or widen the period from the filters.';
+
+  @override
+  String get movEmptyAction => 'Add a transaction';
+
+  @override
+  String get movToday => 'Today';
+
+  @override
+  String get movYesterday => 'Yesterday';
+
+  @override
+  String movOwnShare(String amount) {
+    return 'your share $amount';
+  }
 }

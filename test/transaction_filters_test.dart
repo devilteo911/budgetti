@@ -3,7 +3,7 @@ import 'package:flutter/material.dart' show DateTimeRange;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// The filter's default period ends today, and the app process outlives
+/// The filter's default period (the current month) ends today, and the app process outlives
 /// midnight: a default frozen at start-up would hide everything booked on the
 /// next day from the ledger until the app is killed.
 void main() {
@@ -24,7 +24,7 @@ void main() {
 
     final r = container.read(transactionFiltersProvider).dateRange!;
     expect(day(r.end), day(tomorrow));
-    expect(r.start, DateTime(tomorrow.year, 1, 1));
+    expect(r.start, DateTime(tomorrow.year, tomorrow.month, 1));
   });
 
   test('a range the owner picked is left alone', () {

@@ -170,7 +170,8 @@ ShareTag? shareTag(
   );
 }
 
-/// One caption line: [lead] (the category), then [tag] after a "·" (kept in the
+/// One caption line: [lead] (the category; none, and the line is the tag alone),
+/// then [tag] after a "·" (kept in the
 /// tag's text, so it is the first thing an ellipsis takes). The full text is the
 /// default; when it would not fit the width on offer the short form takes its
 /// place (the web's `sb-short`), and only then does anything ellipsize — each
@@ -208,17 +209,18 @@ class ShareTagLine extends StatelessWidget {
     }
 
     return Semantics(
-      label: '$lead · ${tag.full}',
+      label: lead.isEmpty ? tag.full : '$lead · ${tag.full}',
       excludeSemantics: true,
       child: LayoutBuilder(
         builder: (context, box) {
           final leadWidth = measure(lead);
-          final full = ' · ${tag.full}';
+          final dot = lead.isEmpty ? '' : ' · ';
+          final full = '$dot${tag.full}';
           // 1 px of slack: the shares below are rounded, and a text that fits by
           // a hair must not lose its last letter to an ellipsis.
           final text = leadWidth + measure(full) <= box.maxWidth - 1
               ? full
-              : ' · ${tag.short}';
+              : '$dot${tag.short}';
           // Milli-pixels, so the rounding of a share stays far below that px.
           int flex(double width) {
             final milli = (width * 1000).ceil();

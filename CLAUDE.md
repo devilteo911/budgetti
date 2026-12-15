@@ -148,9 +148,11 @@ amount, the colour slots, the Sheets export and the import preview. Details:
 - `dashboardStats` takes the raw list and splits it itself: the totals loop over
   `ownView(transactions)`, `recentTransactions` stays `transactions.take(n)` (no screen
   shows it since the Home dropped its recent list; #83 retires it).
-- The ledger hero's `watchTotals` is the rule in SQL (it cannot call Dart): income
+- Movimenti's `watchTotals` is the rule in SQL (it cannot call Dart): income
   skips `COALESCE(reimburses_id, '') != ''`, expense is
-  `MAX(0, ROUND(-amount - others_share, 2))`; the count stays a count of rows.
+  `MAX(0, ROUND(-amount - others_share, 2))`; `count` stays a count of rows (all of
+  them, transfers too: it is what the list shows), `expenseCount` the expenses
+  without transfers, which is what the search's "on average X per expense" divides by.
 - `pivaIncome` leaves out any row with a `reimbursesId`: a reimbursement is never
   compensi, even when its expense is gone (`_pivaIncomeQuery` stays unfiltered:
   the engine is the one filter, as on the web).
@@ -196,7 +198,7 @@ from −0.005); rows and the editor call them.
   "received €5.00 more", "pays back", "pays back · expense missing" ("missing" is
   "the id is not among the shared expenses", so a share lowered to 0 reads missing
   too — the web looks the id up in the whole ledger). `TransactionLedgerItem`
-  (exactly `kLedgerRowHeight`) draws it through
+  (exactly `kLedgerRowHeight`, hairline included) draws it through
   `ShareTagLine`, which falls back to the web's short form ("€50.00 due", "+€5.00",
   "← pays back", "← missing" — a plain arrow: Android draws the web's "↩" as a colour
   emoji, even with U+FE0E) when the full text does not fit; the full text is
@@ -227,6 +229,45 @@ bar dark up to the even pace and orange beyond it. The layout was matched to `Ho
 to the pixel on a 390 dp phone (ink rows measured on both: the balance, the ruler, the
 keys, the panel and its rows agree within 2 px); the keys sit on a 10 px margin, the
 text on 26. A lit key reads its state in ink, a calm one in grey.
+
+### Movimenti
+
+The list screen (`transactions_screen.dart`) is the Movimenti board: a grey head
+(title, account, filter key, search field, a month ruler, the net as a figure and one
+line under it) and the list as a white sheet laid under it. The sheet is the
+Scaffold's own surface and the head is the grey body laid over it, so no two boxes of
+the sheet meet at a fractional pixel (a seam showed on the phone otherwise).
+
+- **The period is a month.** It opens on the current month; the ruler
+  (`month_ruler.dart`: 25 ticks, five names, the chosen one heavier) steps it by tap or
+  swipe. The rules are pure, in `models/period.dart`: `monthRange` (the end of a month
+  is never after today), `monthOf` (the month a range is, or null), `stepMonth`,
+  `rulerMonths`, `defaultFilterRange` (the current month so far: it was year-to-date).
+  A category/tag filter or a range that is not a month turns the ruler into **chips**
+  (dark pills, × to take one off; the period chip's × goes to *all time*, and *all
+  time*'s to this month).
+- **Own share in the figure, raw in the rows.** The net and the line under it come from
+  `filteredTotalsProvider` (`watchTotals`, own share); the rows and the day headers
+  (`lib/core/movimenti_rules.dart`: `dayGroups`, `monthGroups`, `dayKind`) stay raw. A day
+  header is the plain sum of the rows under it, as the board has it ("Ieri −189,00" over
+  a −60 and a −129 dinner of which 86 is the owner's): a header that did not equal its
+  rows would read as an error, and the own share is the period figure's rule. A day cut
+  by pagination shows the sum of the rows loaded so far (`ponytail:`).
+- **Search** narrows the list and rewrites the line: "N movimenti trovati, in media X €
+  a spesa". A search or a non-month period groups the rows by *month* (the date goes in
+  the sub-line), otherwise by day (Oggi / Ieri / Venerdì 11).
+- **States.** Empty: "Niente in questo periodo" + the add button (search and ruler stay:
+  they are the way out), the figure is dashes; loading: the list-shaped skeleton and a
+  bar where the figure goes.
+- **Left out on purpose.** *In arrivo* (the board's collapsed row of upcoming charges):
+  the app has no scheduled transactions, so no source; the rate sub-line ("Rata 7 di
+  24", #73); the counter-party's name in the share line ("Luca deve restituire 43 €":
+  no such data, the row keeps the existing share tag). The review banner moved to the
+  bottom bar's lamp and the Home key.
+- `figure.dart` (`lib/core/widgets/instrument/`) is the big-figure component the Home
+  shares: sign first, then the currency (English) before the whole part, the cents small.
+  The selection bar (`SelectionAppBar`) and the filter sheet are still the old ones, to be
+  redrawn by #67.
 
 ### Partita IVA
 

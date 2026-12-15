@@ -549,7 +549,6 @@
   "statsEarned": "Earned",
   "statsSpent": "Spent",
   "statsPctOf": "{pct}% of total",
-  "txActivity": "Activity",
   "txAllTime": "All Time",
   "txAllWallets": "All Accounts",
   "txAlreadyInAccount": "Already in the account",
@@ -620,13 +619,11 @@
   "txIsSameExpense": "Is this the same expense?",
   "txLast30Days": "Last 30 Days",
   "txLast7Days": "Last 7 Days",
-  "txLedger": "Ledger",
   "txMovements": "Transactions",
   "txMovementUndecided": "Transaction — to decide",
   "txNewExpense": "New expense",
   "txNewIncome": "New income",
   "txNewTransfer": "New transfer",
-  "txNoActivity": "No activity",
   "txNoContent": "(no content)",
   "txNoDifferent": "No, it's different",
   "txNoResults": "No results",
@@ -659,13 +656,11 @@
   "txSelectToWallet": "Select To Account",
   "txSelectWallet": "Select account",
   "txSearch": "Search",
-  "txSearchHint": "Search name or amount",
   "txSearchClear": "Clear",
   "txClearSelection": "Clear selection",
   "txEditSelected": "Edit",
   "txSelectAll": "Select all",
   "txDeselectAll": "Deselect all",
-  "txSearchClose": "Close search",
   "txSelected": "{count, plural, =1 {1 selected} other {{count} selected}}",
   "txSepaUndecided": "SEPA transfer — to decide",
   "txSourceWallet": "Source account",
@@ -1698,5 +1693,70 @@
       }
     }
   },
-  "homeKeyRates": "Installments"
+  "homeKeyRates": "Installments",
+  "movNetOf": "Net for {month}. Income {income}, expenses {expense}.",
+  "@movNetOf": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "income": {
+        "type": "String"
+      },
+      "expense": {
+        "type": "String"
+      }
+    }
+  },
+  "movNetPeriod": "Net for the period. Income {income}, expenses {expense}.",
+  "@movNetPeriod": {
+    "placeholders": {
+      "income": {
+        "type": "String"
+      },
+      "expense": {
+        "type": "String"
+      }
+    }
+  },
+  "movNoneIn": "No transactions in {month}.",
+  "@movNoneIn": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "movFound": "{count, plural, =0 {No transactions found.} =1 {1 transaction found.} other {{count} transactions found.}}",
+  "@movFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "movFoundAverage": "{count, plural, =1 {1 transaction found} other {{count} transactions found}}, {average} per expense on average.",
+  "@movFoundAverage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "average": {
+        "type": "String"
+      }
+    }
+  },
+  "movEmptyTitle": "Nothing in this period",
+  "movEmptyBody": "Add a transaction, or widen the period from the filters.",
+  "movEmptyAction": "Add a transaction",
+  "movToday": "Today",
+  "movYesterday": "Yesterday",
+  "movOwnShare": "your share {amount}",
+  "@movOwnShare": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }

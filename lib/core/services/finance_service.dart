@@ -566,9 +566,11 @@ class FinanceService {
   /// Income and expense are the owner's share, the `ownView` rule of
   /// `finance_math.dart` written in SQL (it cannot call Dart): a reimbursement
   /// (non-empty `reimburses_id`) is no income, and a shared expense counts what
-  /// the others do not owe, never below 0. The count stays a count of rows —
-  /// the shared expense and its reimbursement are both rows the list shows.
-  Stream<(double, double, int)> watchTotals({
+  /// the others do not owe, never below 0. The count is every row the list
+  /// shows (a transfer too, the shared expense and its reimbursement both);
+  /// the expense count is the expenses among them, what an average spend divides by.
+  /// Returns (income, expense, count, expense count).
+  Stream<(double, double, int, int)> watchTotals({
     String? accountId,
     DateTime? startDate,
     DateTime? endDate,
@@ -605,9 +607,10 @@ class FinanceService {
           'SELECT '
           'COALESCE(SUM(CASE WHEN type != \'transfer\' AND amount > 0 AND COALESCE(reimburses_id, \'\') = \'\' THEN amount ELSE 0 END), 0) AS income, '
           'COALESCE(SUM(CASE WHEN type != \'transfer\' AND amount < 0 THEN MAX(0, ROUND(-amount - others_share, 2)) ELSE 0 END), 0) AS expense, '
-          // COALESCE all three: SUM over no rows is NULL, and an unwrapped
+          // COALESCE the sums: SUM over no rows is NULL, and an unwrapped
           // count threw on an empty filter, leaving the UI on stale totals.
-          'COALESCE(SUM(CASE WHEN type != \'transfer\' THEN 1 ELSE 0 END), 0) AS count '
+          'COUNT(*) AS count, '
+          'COALESCE(SUM(CASE WHEN type != \'transfer\' AND amount < 0 THEN 1 ELSE 0 END), 0) AS expense_count '
           'FROM transactions WHERE ${where.join(' AND ')}',
           variables: vars,
           readsFrom: {_db.transactions},
@@ -619,6 +622,7 @@ class FinanceService {
         r.read<double>('income'),
         r.read<double>('expense'),
         r.read<int>('count'),
+        r.read<int>('expense_count'),
       );
     });
   }

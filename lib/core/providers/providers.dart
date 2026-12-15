@@ -695,7 +695,6 @@ class TransactionSearchNotifier extends Notifier<String?> {
   @override
   String? build() => null;
 
-  void open() => state ??= '';
   void set(String query) => state = query;
   void close() => state = null;
 }
@@ -710,73 +709,36 @@ final paginatedTransactionsProvider =
       PaginatedTransactionsNotifier.new,
     );
 
-class GroupedTransactions {
-  final List<dynamic> flatList;
-  final Map<int, DateTime> dateIndices;
-  final List<DateTime> sortedDates;
-
-  GroupedTransactions({
-    required this.flatList,
-    required this.dateIndices,
-    required this.sortedDates,
-  });
-}
-
-final groupedTransactionsProvider = Provider<GroupedTransactions>((ref) {
-  final transactions = ref.watch(paginatedTransactionsProvider).transactions;
-
-  if (transactions.isEmpty) {
-    return GroupedTransactions(flatList: [], dateIndices: {}, sortedDates: []);
-  }
-
-  // 1. Group by month
-  final grouped = <DateTime, List<Transaction>>{};
-  for (var t in transactions) {
-    // Ensure stable keys using UTC for year/month
-    final monthKey = DateTime.utc(t.date.year, t.date.month);
-    grouped.putIfAbsent(monthKey, () => []).add(t);
-  }
-
-  // 2. Sort months
-  final sortedDates = grouped.keys.toList()..sort((a, b) => b.compareTo(a));
-
-  // 3. Create flat list with headers
-  final flatList = <dynamic>[];
-  final dateIndices = <int, DateTime>{};
-
-  for (var date in sortedDates) {
-    dateIndices[flatList.length] = date;
-    flatList.add(date); // We'll use the date itself as a header indicator
-    for (var t in grouped[date]!) {
-      dateIndices[flatList.length] = date;
-      flatList.add(t);
-    }
-  }
-
-  return GroupedTransactions(
-    flatList: flatList,
-    dateIndices: dateIndices,
-    sortedDates: sortedDates,
-  );
-});
-
 class FilteredTotals {
   final double income;
   final double expense;
   final int count;
 
+  /// The expenses among the [count] rows: what [averageSpend] divides by.
+  final int expenseCount;
+
   const FilteredTotals({
     required this.income,
     required this.expense,
     required this.count,
+    required this.expenseCount,
   });
 
-  double get net => income - expense;
+  /// To the cent, and never -0.0 (it would read "-0,00").
+  double get net {
+    final cents = ((income - expense) * 100).round() / 100;
+    return cents == 0 ? 0.0 : cents;
+  }
 
-  static const empty = FilteredTotals(income: 0, expense: 0, count: 0);
+  /// What one expense of these rows cost on average (the owner's share); 0 when
+  /// there is none.
+  double get averageSpend => expenseCount == 0 ? 0 : expense / expenseCount;
+
+  static const empty =
+      FilteredTotals(income: 0, expense: 0, count: 0, expenseCount: 0);
 }
 
-/// SQL aggregate over the same filter as the ledger page query — the hero
+/// SQL aggregate over the same filter as the ledger page query — the display's
 /// totals used to re-filter the full 12-month watch in memory on every
 /// emission. (income, expense, count) with the model's classifier: non-transfer
 /// by sign, transfers excluded.
@@ -796,7 +758,14 @@ final filteredTotalsProvider = StreamProvider<FilteredTotals>((ref) {
         tags: filters.tags,
         search: search,
       )
-      .map((t) => FilteredTotals(income: t.$1, expense: t.$2, count: t.$3));
+      .map(
+        (t) => FilteredTotals(
+          income: t.$1,
+          expense: t.$2,
+          count: t.$3,
+          expenseCount: t.$4,
+        ),
+      );
 });
 
 final categoryMapProvider = Provider<Map<String, Category>>((ref) {
