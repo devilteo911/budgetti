@@ -251,7 +251,7 @@ it), `upcoming` (the unpaid deadlines with a day and an amount, plus the next ra
 active plan, earliest first, at most three), `pivaKeyState`, `budgetPace` and
 `deadlineWhen`. The widget draws; it decides nothing. The ruler is `TickRuler(weekly:
 true)`: 1 px ticks, a longer one each seventh, "today" a 2 px line at `day / days`, the
-bar dark up to the even pace and orange beyond it. The layout was matched to `Home.png`
+bar dark up to the even pace and orange beyond it. The whole budget block is a link to `/budgets` (with no budget set, the line *Imposta i budget* is). The title row keeps the right-hand words at their own width and lets the month give way, so "118 € oltre il budget" beside the lamp never cuts "dicembre". The layout was matched to `Home.png`
 to the pixel on a 390 dp phone (ink rows measured on both: the balance, the ruler, the
 keys, the panel and its rows agree within 2 px); the keys sit on a 10 px margin, the
 text on 26. A lit key reads its state in ink, a calm one in grey.
@@ -496,6 +496,29 @@ bars on one scale of the amounts and the budgets, the part beyond the budget apa
   never a month or a year to come): the ruler only steps, the sheet jumps. `ponytail:` the loading state is
   dashes and one skeleton bar; a failed read is one line in `lampText`. The ceilings are marked where they are:
   Previsto is a straight pace (a rent on the 1st lights it early) and *Media* counts the open month whole (it starts at the first month with money in it).
+
+### Budget
+
+`budget_screen.dart` (route `/budgets`, from the Home's budget key) is the Budget board (`KitRate.png`, light and *Quando si
+sfora*): the display is the month's usage as **a percentage that is never clamped** ("104 %", "130 %"), the free or the
+excess in words ("1.216 € liberi" / "152 € oltre il budget"), "spent di limit", the Home's day ruler and one sentence of
+pace ("868 € oltre il ritmo.", "Hai finito il budget con 17 giorni ancora davanti."); the white sheet holds the *Pagamenti a
+rate* link row (`/installments`, kept in every state) then a row per category **with a limit**: the name, "312 di 250", the
+percent (bold, in the lamp's text colour once over) and a bar (ink, the lamp's orange once over). **The numbers are pure**,
+`lib/core/budget_rules.dart` (`today` injected, `test/budget_rules_test.dart`): `budgetPercent` (whole percent, **in cents like the lamp**: 100 only on the limit to the cent, a cent over reads 101, a cent under 99),
+`budgetReading` (display: percent, free or over, the note, `daysLeft`), `budgetLines` (rows, sorted), `budgetTotals`
+(shared with the Home), `untrackedCategories`, `limitEntryText`, `limitIssue`. It sits on `budgetPace` and **`lampLit` of
+`home_rules.dart`**, so the display's lamp and the Home key's agree (`3.952` of `3.800` lights both; exactly 100 % does
+not, cents-safe); a test pins it. `PaceRuler` (`instrument/pace_ruler.dart`) is the Home's ruler and pace bar, extracted
+and shared. Spent is the owner's share (`budgetStatsProvider` reads `ownView`). **No category colour**: a row's disc is
+the ink at 7 %, bars are ink / lamp / pale. The header's swap key toggles two orders, most used first and by name (the old
+four-way menu, with limit high-to-low, is gone). **The *Limite* sheet** (`set_budget_modal.dart`, from a row) is the
+instrument `Keypad` over `pressAmountKey`: *Aggiorna* saves (`upsertBudget`), *Rimuovi* (the scan slot) only when a limit
+exists (`deleteBudget`, and the toast's *Annulla* sets the limit back), an empty or zero entry is refused on the caption in the lamp colour, a failed write says so there
+and stays; a success closes with an `instrumentToast`. A category with no limit is a row of the *Senza limite* section under the tracked ones (its name and what is spent on
+it this month, one touch to the same sheet, empty), also when no category has a limit yet. Left out of the board on
+purpose: its "Quando si sfora" omits the Rate link row, kept here. **Ceiling:** a limit whose category is gone still counts
+in `budgetTotals` (the Home always did) but has no row (`ponytail:` in the rule).
 
 ### Partita IVA
 

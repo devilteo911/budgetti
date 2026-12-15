@@ -1,3 +1,4 @@
+import 'package:budgetti/core/budget_rules.dart' show budgetTotals;
 import 'package:budgetti/core/home_rules.dart';
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/providers/providers.dart';
@@ -7,7 +8,8 @@ import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/figure.dart';
 import 'package:budgetti/core/widgets/instrument/lamp.dart';
 import 'package:budgetti/core/widgets/instrument/round_key.dart';
-import 'package:budgetti/core/widgets/instrument/tick_ruler.dart';
+import 'package:budgetti/core/widgets/instrument/pace_ruler.dart';
+import 'package:budgetti/core/widgets/instrument/pressable.dart';
 import 'package:budgetti/features/home/scaffold_with_nav_bar.dart';
 import 'package:budgetti/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -46,11 +48,7 @@ class HomeBody extends ConsumerWidget {
     final drafts = ref.watch(reviewInboxCountProvider);
     final owed = ref.watch(toReceiveProvider).value?.total ?? 0;
 
-    final limit = budgets.fold<double>(0, (s, b) => s + b.limit);
-    final spent = budgets.fold<double>(
-      0,
-      (s, b) => s + (spending[b.category] ?? 0),
-    );
+    final (:limit, :spent) = budgetTotals(budgets, spending);
     final pace = budgetPace(spent, limit, today);
     final facts = LampFacts(
       drafts: drafts,
@@ -313,149 +311,78 @@ class _Budget extends StatelessWidget {
     final t = StrumentoTokens.of(context);
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toString();
-    final days = pace.days;
     final soft = StrumentoText.detail.copyWith(color: t.soft);
-    final label = StrumentoText.label.copyWith(color: t.soft);
-    return Column(
-      key: const Key('home-budget'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // spaceBetween, not an Expanded: the right text sits flush against the
-        // margin whatever the left one measures, and both give way (ellipsis)
-        // when the month and the wording do not fit side by side
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    // the whole block is the way to the Budget screen (the board draws no key)
+    return Semantics(
+      button: true,
+      child: Pressable(
+        onPressed: () => context.push('/budgets'),
+        pressedScale: 0.99,
+        builder: (context, pressed) => Column(
+          key: const Key('home-budget'),
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Flexible(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: Text(
-                      l10n.homeBudgetOf(
-                        DateFormat('MMMM', locale).format(today),
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: StrumentoText.value.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: t.ink,
-                      ),
-                    ),
-                  ),
-                  if (lamp) ...[const SizedBox(width: 8), const Lamp(on: true)],
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Flexible(
-              child: Text(
-                pace.over
-                    ? l10n.homeBudgetOver(wholeMoney(currency, -pace.free))
-                    : l10n.homeBudgetFree(wholeMoney(currency, pace.free)),
-                textAlign: TextAlign.end,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: soft,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        ExcludeSemantics(
-          child: TickRuler(
-            count: days,
-            filled: today.day,
-            weekly: true,
-            markerAt: today.day / days,
-          ),
-        ),
-        const SizedBox(height: 1),
-        _Bar(pace),
-        const SizedBox(height: 5),
-        // "oggi" sits under its tick; on the first and the last day it takes the
-        // place of the number that would be under it
-        Stack(
-          children: [
+            // spaceBetween, not an Expanded: the right text sits flush against the
+            // margin whatever the left one measures. It keeps its own width and
+            // the month gives way (ellipsis) when they do not fit side by side:
+            // "118 € oltre il budget" beside the lamp must not cut "dicembre".
+            // ponytail: a right text wider than the row would overflow; none is.
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(today.day == 1 ? '' : '1', style: label),
-                Text(today.day == days ? '' : '$days', style: label),
+                Flexible(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          l10n.homeBudgetOf(
+                            DateFormat('MMMM', locale).format(today),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: StrumentoText.value.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: t.ink,
+                          ),
+                        ),
+                      ),
+                      if (lamp) ...[
+                        const SizedBox(width: 8),
+                        const Lamp(on: true),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  pace.over
+                      ? l10n.homeBudgetOver(wholeMoney(currency, -pace.free))
+                      : l10n.homeBudgetFree(wholeMoney(currency, pace.free)),
+                  textAlign: TextAlign.end,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: soft,
+                ),
               ],
             ),
-            Align(
-              alignment: Alignment(
-                days > 1 ? 2 * (today.day - 1) / (days - 1) - 1 : 0,
-                0,
-              ),
-              child: Text(
-                l10n.homeToday,
-                style: label.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: t.ink,
-                ),
-              ),
+            const SizedBox(height: 8),
+            PaceRuler(pace: pace, today: today, todayLabel: l10n.homeToday),
+            const SizedBox(height: 9),
+            Text(
+              pace.aheadEuros > 0
+                  ? l10n.homeBudgetAhead(
+                      bareMoney(currency, pace.spent),
+                      wholeMoney(currency, pace.limit),
+                      wholeMoney(currency, pace.aheadEuros.toDouble()),
+                    )
+                  : l10n.homeBudgetUnder(
+                      bareMoney(currency, pace.spent),
+                      wholeMoney(currency, pace.limit),
+                    ),
+              style: soft,
             ),
           ],
-        ),
-        const SizedBox(height: 9),
-        Text(
-          pace.aheadEuros > 0
-              ? l10n.homeBudgetAhead(
-                  bareMoney(currency, pace.spent),
-                  wholeMoney(currency, pace.limit),
-                  wholeMoney(currency, pace.aheadEuros.toDouble()),
-                )
-              : l10n.homeBudgetUnder(
-                  bareMoney(currency, pace.spent),
-                  wholeMoney(currency, pace.limit),
-                ),
-          style: soft,
-        ),
-      ],
-    );
-  }
-}
-
-/// What has been spent: dark up to the pace, orange beyond it, on a pale track.
-class _Bar extends StatelessWidget {
-  const _Bar(this.pace);
-
-  final BudgetPace pace;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = StrumentoTokens.of(context);
-    return ExcludeSemantics(
-      child: LayoutBuilder(
-        builder: (context, box) => ClipRRect(
-          borderRadius: BorderRadius.circular(2),
-          child: SizedBox(
-            height: 3,
-            width: box.maxWidth,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: ColoredBox(color: t.soft.withValues(alpha: 0.25)),
-                ),
-                Positioned(
-                  left: 0,
-                  width: box.maxWidth * pace.spentFraction,
-                  top: 0,
-                  bottom: 0,
-                  child: ColoredBox(color: t.lamp),
-                ),
-                Positioned(
-                  left: 0,
-                  width: box.maxWidth * pace.inPaceFraction,
-                  top: 0,
-                  bottom: 0,
-                  child: ColoredBox(color: t.ink),
-                ),
-              ],
-            ),
-          ),
         ),
       ),
     );

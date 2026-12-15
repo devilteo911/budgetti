@@ -94,35 +94,80 @@
   "dashToReceive": "To receive",
   "dashOwedReceived": "{owed} owed · {received} received",
   "dashOpenToReceive": "Open {title}, {amount} to receive",
-  "budgetScreenTitle": "Budgets",
-  "budgetSortUtilization": "Utilization",
-  "budgetSortAlphabetical": "Alphabetical",
-  "budgetSortLimitHighLow": "Limit: High to Low",
-  "budgetSortLimitLowHigh": "Limit: Low to High",
-  "budgetTracked": "TRACKED",
-  "budgetSectionUnset": "UNSET",
-  "budgetNoCategories": "NO CATEGORIES",
+  "budgetScreenTitle": "Budget",
+  "budgetTracked": "Tracked",
+  "budgetUntracked": "No limit",
+  "budgetNoCategories": "No expense categories",
   "budgetEmptyHint": "Add expense categories first to start tracking budgets.",
-  "budgetErrorLabel": "ERROR",
   "budgetUpdated": "Budget updated",
   "budgetSaveError": "Error saving budget: {error}",
-  "budgetMonthlyLimit": "MONTHLY LIMIT",
-  "budgetAmountHint": "0.00",
+  "budgetMonthlyLimit": "Monthly limit",
   "budgetEnterLimit": "Enter limit",
-  "budgetInvalid": "Invalid",
   "budgetMustBePositive": "Must be positive",
   "budgetClear": "Clear",
   "budgetUpdate": "Update",
   "budgetCleared": "Budget cleared",
-  "budgetUtilizationOf": "UTILIZATION  ·  {month}",
-  "budgetNoBudgetsSet": "NO BUDGETS SET  ·  {month}",
-  "budgetTapToSet": "Tap a category below to set a limit.",
-  "budgetSpent": "SPENT",
-  "budgetBudgeted": "BUDGETED",
-  "budgetRemaining": "REMAINING",
-  "budgetOver": "OVER",
-  "budgetNoLimit": "NO LIMIT · TAP TO SET",
-  "budgetSet": "SET",
+  "budgetUsage": "Used, {month}",
+  "@budgetUsage": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetSpentOf": "{spent} of {limit}",
+  "@budgetSpentOf": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetPaceAhead": "{amount} ahead of pace.",
+  "@budgetPaceAhead": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetPaceUnder": "Under pace.",
+  "budgetOverDaysLeft": "{days, plural, =1{You have used up the budget with 1 day still ahead.} other{You have used up the budget with {days} days still ahead.}}",
+  "@budgetOverDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetOverLastDay": "You have used up the budget, and today is the last day of the month.",
+  "budgetInstallments": "Installment payments",
+  "budgetSortByName": "Sort by name",
+  "budgetSortByUse": "Sort by use",
+  "budgetNoLimits": "No limits yet",
+  "budgetNoLimitsHint": "Give a category a monthly limit and its spending is tracked here.",
+  "budgetSpentThisMonth": "You have already spent {amount} in {month}.",
+  "@budgetSpentThisMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetNothingSpent": "You have not spent anything in {month} yet.",
+  "@budgetNothingSpent": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "instScreenTitle": "Installments",
   "instActive": "Active",
   "instSettled": "Settled",
@@ -840,20 +885,6 @@
   "@budgetSaveError": {
     "placeholders": {
       "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@budgetUtilizationOf": {
-    "placeholders": {
-      "month": {
-        "type": "String"
-      }
-    }
-  },
-  "@budgetNoBudgetsSet": {
-    "placeholders": {
-      "month": {
         "type": "String"
       }
     }

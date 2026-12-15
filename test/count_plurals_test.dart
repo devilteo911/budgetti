@@ -42,6 +42,25 @@ void main() {
     expect(en.setDaysCount(30), '30 days');
   });
 
+  test('days left when the budget is used up', () {
+    expect(
+      it.budgetOverDaysLeft(1),
+      'Hai finito il budget con 1 giorno ancora davanti.',
+    );
+    expect(
+      it.budgetOverDaysLeft(17),
+      'Hai finito il budget con 17 giorni ancora davanti.',
+    );
+    expect(
+      en.budgetOverDaysLeft(1),
+      'You have used up the budget with 1 day still ahead.',
+    );
+    expect(
+      en.budgetOverDaysLeft(17),
+      'You have used up the budget with 17 days still ahead.',
+    );
+  });
+
   test('sync setup: how many transactions', () {
     expect(it.authServerHasData(1),
         'Il server ha già dati per questo account (1 movimento).');

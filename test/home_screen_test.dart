@@ -10,6 +10,7 @@ import 'package:budgetti/models/installment.dart';
 import 'package:budgetti/models/piva.dart';
 import 'package:budgetti/models/transaction.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -347,6 +348,16 @@ void main() {
       );
     });
 
+    testWidgets('over the budget, with the lamp beside it, the month is not '
+        'cut short for the words on the right', (tester) async {
+      await pump(tester, busy.copyWith(spent: 4180));
+
+      final title = tester.renderObject<RenderParagraph>(
+        find.text('Budget di dicembre'),
+      );
+      expect(title.didExceedMaxLines, isFalse);
+    });
+
     testWidgets(
       'an estimated deadline near does not light the key, an overdue official one does',
       (tester) async {
@@ -384,6 +395,18 @@ void main() {
   });
 
   group('every key and row opens its screen', () {
+    testWidgets('the budget block, once a budget is set, opens the budget', (
+      tester,
+    ) async {
+      final opened = await pump(tester, busy);
+
+      expect(find.byKey(const Key('home-budget')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('home-budget')));
+      await tester.pumpAndSettle();
+
+      expect(opened, ['/budgets']);
+    });
+
     testWidgets('the keys', (tester) async {
       final opened = await pump(tester, busy);
 

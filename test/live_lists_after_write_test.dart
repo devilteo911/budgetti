@@ -167,19 +167,20 @@ void main() {
   testWidgets('the budgets follow an add, an edit and a delete',
       (tester) async {
     await pump(tester, const BudgetScreen());
-    expect(texts(tester), contains('Dining | €0.00  /  €200.00'));
+    expect(texts(tester), contains('Dining | 0 of 200 | 0%'));
+    expect(texts(tester), contains('€200 left'));
 
     await add(tester);
-    expect(texts(tester), contains('Dining | €42.00  /  €200.00 | €42.00 | 21%'));
-    expect(texts(tester), contains('REMAINING | €158.00'));
+    expect(texts(tester), contains('Dining | 42 of 200 | 21%'));
+    expect(texts(tester), contains('€158 left'));
 
     await edit(tester);
-    expect(texts(tester), contains('Dining | €50.00  /  €200.00 | €50.00 | 25%'));
-    expect(texts(tester), contains('REMAINING | €150.00'));
+    expect(texts(tester), contains('Dining | 50 of 200 | 25%'));
+    expect(texts(tester), contains('€150 left'));
 
     await delete(tester);
-    expect(texts(tester), contains('Dining | €0.00  /  €200.00'));
-    expect(texts(tester), contains('REMAINING | €200.00'));
+    expect(texts(tester), contains('Dining | 0 of 200 | 0%'));
+    expect(texts(tester), contains('€200 left'));
     await unmount(tester);
   });
 }

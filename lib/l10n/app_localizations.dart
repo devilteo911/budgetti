@@ -665,49 +665,25 @@ abstract class AppLocalizations {
   /// No description provided for @budgetScreenTitle.
   ///
   /// In en, this message translates to:
-  /// **'Budgets'**
+  /// **'Budget'**
   String get budgetScreenTitle;
-
-  /// No description provided for @budgetSortUtilization.
-  ///
-  /// In en, this message translates to:
-  /// **'Utilization'**
-  String get budgetSortUtilization;
-
-  /// No description provided for @budgetSortAlphabetical.
-  ///
-  /// In en, this message translates to:
-  /// **'Alphabetical'**
-  String get budgetSortAlphabetical;
-
-  /// No description provided for @budgetSortLimitHighLow.
-  ///
-  /// In en, this message translates to:
-  /// **'Limit: High to Low'**
-  String get budgetSortLimitHighLow;
-
-  /// No description provided for @budgetSortLimitLowHigh.
-  ///
-  /// In en, this message translates to:
-  /// **'Limit: Low to High'**
-  String get budgetSortLimitLowHigh;
 
   /// No description provided for @budgetTracked.
   ///
   /// In en, this message translates to:
-  /// **'TRACKED'**
+  /// **'Tracked'**
   String get budgetTracked;
 
-  /// No description provided for @budgetSectionUnset.
+  /// No description provided for @budgetUntracked.
   ///
   /// In en, this message translates to:
-  /// **'UNSET'**
-  String get budgetSectionUnset;
+  /// **'No limit'**
+  String get budgetUntracked;
 
   /// No description provided for @budgetNoCategories.
   ///
   /// In en, this message translates to:
-  /// **'NO CATEGORIES'**
+  /// **'No expense categories'**
   String get budgetNoCategories;
 
   /// No description provided for @budgetEmptyHint.
@@ -715,12 +691,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add expense categories first to start tracking budgets.'**
   String get budgetEmptyHint;
-
-  /// No description provided for @budgetErrorLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'ERROR'**
-  String get budgetErrorLabel;
 
   /// No description provided for @budgetUpdated.
   ///
@@ -737,26 +707,14 @@ abstract class AppLocalizations {
   /// No description provided for @budgetMonthlyLimit.
   ///
   /// In en, this message translates to:
-  /// **'MONTHLY LIMIT'**
+  /// **'Monthly limit'**
   String get budgetMonthlyLimit;
-
-  /// No description provided for @budgetAmountHint.
-  ///
-  /// In en, this message translates to:
-  /// **'0.00'**
-  String get budgetAmountHint;
 
   /// No description provided for @budgetEnterLimit.
   ///
   /// In en, this message translates to:
   /// **'Enter limit'**
   String get budgetEnterLimit;
-
-  /// No description provided for @budgetInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Invalid'**
-  String get budgetInvalid;
 
   /// No description provided for @budgetMustBePositive.
   ///
@@ -782,59 +740,83 @@ abstract class AppLocalizations {
   /// **'Budget cleared'**
   String get budgetCleared;
 
-  /// No description provided for @budgetUtilizationOf.
+  /// No description provided for @budgetUsage.
   ///
   /// In en, this message translates to:
-  /// **'UTILIZATION  ·  {month}'**
-  String budgetUtilizationOf(String month);
+  /// **'Used, {month}'**
+  String budgetUsage(String month);
 
-  /// No description provided for @budgetNoBudgetsSet.
+  /// No description provided for @budgetSpentOf.
   ///
   /// In en, this message translates to:
-  /// **'NO BUDGETS SET  ·  {month}'**
-  String budgetNoBudgetsSet(String month);
+  /// **'{spent} of {limit}'**
+  String budgetSpentOf(String spent, String limit);
 
-  /// No description provided for @budgetTapToSet.
+  /// No description provided for @budgetPaceAhead.
   ///
   /// In en, this message translates to:
-  /// **'Tap a category below to set a limit.'**
-  String get budgetTapToSet;
+  /// **'{amount} ahead of pace.'**
+  String budgetPaceAhead(String amount);
 
-  /// No description provided for @budgetSpent.
+  /// No description provided for @budgetPaceUnder.
   ///
   /// In en, this message translates to:
-  /// **'SPENT'**
-  String get budgetSpent;
+  /// **'Under pace.'**
+  String get budgetPaceUnder;
 
-  /// No description provided for @budgetBudgeted.
+  /// No description provided for @budgetOverDaysLeft.
   ///
   /// In en, this message translates to:
-  /// **'BUDGETED'**
-  String get budgetBudgeted;
+  /// **'{days, plural, =1{You have used up the budget with 1 day still ahead.} other{You have used up the budget with {days} days still ahead.}}'**
+  String budgetOverDaysLeft(int days);
 
-  /// No description provided for @budgetRemaining.
+  /// No description provided for @budgetOverLastDay.
   ///
   /// In en, this message translates to:
-  /// **'REMAINING'**
-  String get budgetRemaining;
+  /// **'You have used up the budget, and today is the last day of the month.'**
+  String get budgetOverLastDay;
 
-  /// No description provided for @budgetOver.
+  /// No description provided for @budgetInstallments.
   ///
   /// In en, this message translates to:
-  /// **'OVER'**
-  String get budgetOver;
+  /// **'Installment payments'**
+  String get budgetInstallments;
 
-  /// No description provided for @budgetNoLimit.
+  /// No description provided for @budgetSortByName.
   ///
   /// In en, this message translates to:
-  /// **'NO LIMIT · TAP TO SET'**
-  String get budgetNoLimit;
+  /// **'Sort by name'**
+  String get budgetSortByName;
 
-  /// No description provided for @budgetSet.
+  /// No description provided for @budgetSortByUse.
   ///
   /// In en, this message translates to:
-  /// **'SET'**
-  String get budgetSet;
+  /// **'Sort by use'**
+  String get budgetSortByUse;
+
+  /// No description provided for @budgetNoLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'No limits yet'**
+  String get budgetNoLimits;
+
+  /// No description provided for @budgetNoLimitsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Give a category a monthly limit and its spending is tracked here.'**
+  String get budgetNoLimitsHint;
+
+  /// No description provided for @budgetSpentThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already spent {amount} in {month}.'**
+  String budgetSpentThisMonth(String amount, String month);
+
+  /// No description provided for @budgetNothingSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not spent anything in {month} yet.'**
+  String budgetNothingSpent(String month);
 
   /// No description provided for @instScreenTitle.
   ///

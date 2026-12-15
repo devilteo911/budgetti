@@ -356,32 +356,17 @@ class AppLocalizationsIt extends AppLocalizations {
   String get budgetScreenTitle => 'Budget';
 
   @override
-  String get budgetSortUtilization => 'Utilizzo';
+  String get budgetTracked => 'Tracciati';
 
   @override
-  String get budgetSortAlphabetical => 'Alfabetico';
+  String get budgetUntracked => 'Senza limite';
 
   @override
-  String get budgetSortLimitHighLow => 'Limite: dal più alto';
-
-  @override
-  String get budgetSortLimitLowHigh => 'Limite: dal più basso';
-
-  @override
-  String get budgetTracked => 'TRACCIATI';
-
-  @override
-  String get budgetSectionUnset => 'SENZA LIMITE';
-
-  @override
-  String get budgetNoCategories => 'NESSUNA CATEGORIA';
+  String get budgetNoCategories => 'Nessuna categoria di spesa';
 
   @override
   String get budgetEmptyHint =>
       'Aggiungi prima le categorie di spesa per iniziare a tracciare i budget.';
-
-  @override
-  String get budgetErrorLabel => 'ERRORE';
 
   @override
   String get budgetUpdated => 'Budget aggiornato';
@@ -392,16 +377,10 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get budgetMonthlyLimit => 'LIMITE MENSILE';
-
-  @override
-  String get budgetAmountHint => '0,00';
+  String get budgetMonthlyLimit => 'Limite mensile';
 
   @override
   String get budgetEnterLimit => 'Inserisci un limite';
-
-  @override
-  String get budgetInvalid => 'Non valido';
 
   @override
   String get budgetMustBePositive => 'Deve essere positivo';
@@ -416,36 +395,63 @@ class AppLocalizationsIt extends AppLocalizations {
   String get budgetCleared => 'Budget rimosso';
 
   @override
-  String budgetUtilizationOf(String month) {
-    return 'UTILIZZO  ·  $month';
+  String budgetUsage(String month) {
+    return 'Utilizzo, $month';
   }
 
   @override
-  String budgetNoBudgetsSet(String month) {
-    return 'NESSUN BUDGET  ·  $month';
+  String budgetSpentOf(String spent, String limit) {
+    return '$spent di $limit';
   }
 
   @override
-  String get budgetTapToSet =>
-      'Tocca una categoria qui sotto per impostare un limite.';
+  String budgetPaceAhead(String amount) {
+    return '$amount oltre il ritmo.';
+  }
 
   @override
-  String get budgetSpent => 'SPESO';
+  String get budgetPaceUnder => 'Sotto il ritmo.';
 
   @override
-  String get budgetBudgeted => 'BUDGET';
+  String budgetOverDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Hai finito il budget con $days giorni ancora davanti.',
+      one: 'Hai finito il budget con 1 giorno ancora davanti.',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get budgetRemaining => 'RIMANENTE';
+  String get budgetOverLastDay =>
+      'Hai finito il budget, e oggi è l\'ultimo giorno del mese.';
 
   @override
-  String get budgetOver => 'OLTRE';
+  String get budgetInstallments => 'Pagamenti a rate';
 
   @override
-  String get budgetNoLimit => 'NESSUN LIMITE · TOCCA PER IMPOSTARE';
+  String get budgetSortByName => 'Ordina per nome';
 
   @override
-  String get budgetSet => 'IMPOSTA';
+  String get budgetSortByUse => 'Ordina per utilizzo';
+
+  @override
+  String get budgetNoLimits => 'Nessun limite impostato';
+
+  @override
+  String get budgetNoLimitsHint =>
+      'Dai un limite mensile a una categoria e qui ne segui la spesa.';
+
+  @override
+  String budgetSpentThisMonth(String amount, String month) {
+    return 'A $month ne hai già spesi $amount.';
+  }
+
+  @override
+  String budgetNothingSpent(String month) {
+    return 'A $month non hai ancora speso niente.';
+  }
 
   @override
   String get instScreenTitle => 'Rate';

@@ -17,6 +17,8 @@ class InstrumentDisplay extends StatelessWidget {
     this.lamp = false,
     this.editing = false,
     this.figureStyle,
+    this.figureGap = 14,
+    this.titleGap = 10,
   });
 
   /// What the panel is called in tests.
@@ -45,6 +47,12 @@ class InstrumentDisplay extends StatelessWidget {
   /// The figure's size; the sheet's figure (46) unless the screen asks for more.
   final TextStyle? figureStyle;
 
+  /// The space from the label to the figure, and from the figure to the [title]:
+  /// measured on the board of each screen (a 62 figure sits lower in its panel
+  /// than a 72 one).
+  final double figureGap;
+  final double titleGap;
+
   @override
   Widget build(BuildContext context) {
     final t = StrumentoTokens.of(context);
@@ -70,7 +78,7 @@ class InstrumentDisplay extends StatelessWidget {
                   Lamp(on: lamp),
                 ],
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: figureGap),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -123,7 +131,7 @@ class InstrumentDisplay extends StatelessWidget {
                 ],
               ),
               if (title != null) ...[
-                const SizedBox(height: 10),
+                SizedBox(height: titleGap),
                 Text(
                   title!,
                   maxLines: 2,
