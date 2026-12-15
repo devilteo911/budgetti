@@ -6,6 +6,7 @@ import 'package:budgetti/core/piva_rules.dart';
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/figure.dart';
+import 'package:budgetti/core/widgets/instrument/notice.dart';
 import 'package:budgetti/core/widgets/instrument/toast.dart';
 import 'package:budgetti/features/piva/piva_declared_screen.dart';
 import 'package:budgetti/features/piva/piva_format.dart';
@@ -112,7 +113,8 @@ class _PivaEstimateTabState extends ConsumerState<PivaEstimateTab> {
       final txns = ref.watch(pivaTransactionsProvider).value ?? const [];
       return Padding(
         padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-        child: PivaMissingCard(
+        child: InstrumentNotice(
+          lamp: true,
           label: l10n.pivaDeclBannerLabel,
           title: balancedBreak(l10n.pivaDeclBannerTitle('$ask')),
           body: start == null

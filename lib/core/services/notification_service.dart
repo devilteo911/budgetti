@@ -1,9 +1,11 @@
 import 'package:budgetti/core/l10n.dart';
+import 'package:budgetti/core/services/notification_listener_service.dart';
 import 'package:budgetti/core/services/piva_reminders.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show PlatformException;
 
 /// Every capture notification joins this group, so a busy morning collapses into
 /// one stack in the shade instead of a column of separate cards.
@@ -160,6 +162,21 @@ class NotificationService {
       return (granted ?? false);
     }
     return true;
+  }
+
+  /// Opens the app's notification page in the system settings: once the prompt
+  /// has been refused for good, that page is the only place the permission can
+  /// be given back. Android only; nothing to open elsewhere.
+  Future<void> openSystemSettings() async {
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      await NotificationListenerService.channel.invokeMethod<void>(
+        'openAppNotificationSettings',
+      );
+    } on PlatformException catch (e) {
+      // ponytail: nothing to show for a phone with no such page; the key just stays
+      debugPrint('Could not open the notification settings: $e');
+    }
   }
 
   Future<bool> isPermissionGranted() async {

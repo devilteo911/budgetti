@@ -24,7 +24,7 @@ After modifying `lib/core/database/database.dart`, always regenerate with `build
 - **Routing**: GoRouter with `StatefulShellRoute` for bottom navigation — configured in `lib/core/router/app_router.dart`
 - **Database**: Drift ORM over SQLite for local persistence — schema in `lib/core/database/database.dart`, generated code in `database.g.dart`
 - **Backend**: PocketBase for auth and cloud sync (`PocketBaseSyncService`; auth via `AuthService` + `AsyncAuthStore`)
-- **Theme**: "Strumento" (redesign, spec #57), light/dark/system — `lib/core/theme/app_theme.dart` builds the `ThemeData` from the tokens in `lib/core/theme/strumento.dart` (`StrumentoTokens`, `StrumentoText`, Geist bundled in `assets/fonts`); the Nero AMOLED switch only turns the dark body pure black. Palettes, Monet and the glass skin are gone (a phone that had one stored reads brightness and AMOLED and ignores the rest). The `GoogleFonts` calls and `ledger_style.dart` are the old look, retired screen by screen (#64–#83). The components of the *Componenti* board live in `lib/core/widgets/instrument/` (`Lamp`, `RoundKey`, `BarButton`, `InstrumentDisplay`, `InstrumentTile`, `TickRuler`, `InstrumentSegments`, `InstrumentHeader`, `Keypad`, `NotchKnob` and `JogWheel` (the dials, with `TickGlyph` and `KnobGlyph`, the little pictures of them on the date and split tiles); `InstrumentSwitch` (the 52×30 groove, 48 to touch; with no `onChanged` it is a picture of a state, the tile that holds it is what is touched); `Pressable` sinks them while held; `SheetHandle` and `ConfirmSheet` are the sheets' grip and question: it takes `figures` between the two, and the deed's `confirmTone`; `BarButtonTone.dark` is the main of two quiet choices, `InstrumentDisplay.title` the bold line under a figure; a `BarButton` label too long for the button shrinks instead of being cut with an ellipsis). The bar at the bottom of the main screens is `BottomBar` (`scaffold_with_nav_bar.dart`): a flush strip, not the capsule the board shows as a specimen, because Home and Impostazioni draw it flush; a lamp on *Movimenti* says drafts wait. `DockMetrics` keeps its name: it is how far screens clear the bar. The status bar's icons follow the theme (`AppTheme.overlayBuilder`, the `MaterialApp.builder`): without it the full-screen date picker left them white on the light body
+- **Theme**: "Strumento" (redesign, spec #57), light/dark/system — `lib/core/theme/app_theme.dart` builds the `ThemeData` from the tokens in `lib/core/theme/strumento.dart` (`StrumentoTokens`, `StrumentoText`, Geist bundled in `assets/fonts`); the Nero AMOLED switch only turns the dark body pure black. Palettes, Monet and the glass skin are gone (a phone that had one stored reads brightness and AMOLED and ignores the rest). The `GoogleFonts` calls and `ledger_style.dart` are the old look, retired screen by screen (#64–#83). The components of the *Componenti* board live in `lib/core/widgets/instrument/` (`Lamp`, `RoundKey`, `BarButton`, `InstrumentDisplay`, `InstrumentTile`, `TickRuler`, `InstrumentSegments`, `InstrumentHeader`, `Keypad`, `NotchKnob` and `JogWheel` (the dials, with `TickGlyph` and `KnobGlyph`, the little pictures of them on the date and split tiles); `InstrumentSwitch` (the 52×30 groove, 48 to touch; with no `onChanged` it is a picture of a state, the tile that holds it is what is touched); `Pressable` sinks them while held; `SheetHandle` and `ConfirmSheet` are the sheets' grip and question: it takes `figures` between the two, and the deed's `confirmTone`; `BarButtonTone.dark` is the main of two quiet choices, `InstrumentDisplay.title` the bold line under a figure; a `BarButton` label too long for the button shrinks instead of being cut with an ellipsis; `InstrumentNotice` is the card that says what is wrong, on the grey body: label and lamp, the thing in bold, why, an amber key and a quiet one; `InstrumentRow` the settings lists' row (14 / 12 type, `vertical` 8, 11 for the board's taller switch rows), a title and a line with a picture before and a thing after, `toggled` making it a switch row that the whole row turns (faded while it has no tap); `InstrumentHeader(back: false)` the root screen's head, with the title where it would be; a level `InstrumentTile`'s `height` is the board's at its text size and grows with a larger font). The bar at the bottom of the main screens is `BottomBar` (`scaffold_with_nav_bar.dart`): a flush strip, not the capsule the board shows as a specimen, because Home and Impostazioni draw it flush; a lamp on *Movimenti* says drafts wait. `DockMetrics` keeps its name: it is how far screens clear the bar. The status bar's icons follow the theme (`AppTheme.overlayBuilder`, the `MaterialApp.builder`): without it the full-screen date picker left them white on the light body
 
 ### Data flow
 
@@ -520,6 +520,27 @@ it this month, one touch to the same sheet, empty), also when no category has a 
 purpose: its "Quando si sfora" omits the Rate link row, kept here. **Ceiling:** a limit whose category is gone still counts
 in `budgetTotals` (the Home always did) but has no row (`ponytail:` in the rule).
 
+### Impostazioni
+
+`settings_screen.dart` (the shell's last tab), `profile_screen.dart` and `preferences_screen.dart` are the
+*KitImpostazioni* board (Impostazioni, Profilo, Preferenze; Aspetto is its own section above). **Impostazioni** is a root
+(no back key, the bottom bar stays): the white profile card (`AvatarDisc`: the stored picture, else the letter of the name,
+`avatarInitial` in `lib/core/settings_rules.dart`), the four tiles (Categorie, Tag, Conti: **live counts** from
+`categoriesProvider` / `tagsProvider` / `accountsProvider`, a dash until the stream has answered, never a zero; Partita IVA:
+*Forfettario* with a profile, *Da impostare* without), the QIF import and the white sheet of subpages (`InstrumentRow`:
+Aspetto, Preferenze, Integrazioni e backup, Codice sorgente to GitHub, Esci). **Profilo and Preferenze are top-level routes**
+(`/settings/profile`, `/settings/preferences`, like `/settings/appearance`), drawn without the bar as the boards have it.
+**Profilo** (scrolls on a short window, *Esci* at the foot otherwise): the display-like card with an unlit lamp, the disc with the amber camera mark (it opens the image picker; the
+picture is a local file kept as `profile_avatar_path`) and a dark *Esci* at the foot. **Preferenze**: an
+`InstrumentNotice` (*Notifiche*) whose state is `notificationsReading` (`settings_rules.dart`, pure, like `permissionBlocked`, the rule of the sticky flag): **blocked** (the owner
+wants them, the phone refuses: the lamp is lit and the amber key *Correggi permessi* opens the app's page in the **system
+settings**, `NotificationService.openSystemSettings` over the `budgetti/notifications` channel's
+`openAppNotificationSettings`, not the listener-access page of the bank capture), **on** and **off** (no lamp, no key: the
+owner's own switch is not a fault). The screen checks the permission again on resume (`WidgetsBindingObserver`), so coming
+back from the system settings with it given puts the lamp out; a refused prompt keeps it lit until the phone lets them
+through, and switching the general switch off clears it (they are no longer wanted). The card says "On" / "Off" in its calm states (the board draws only the blocked one; this wording is ours). Then the currency tile (`showChoiceSheet`) and the switch rows. The rest of Settings (Categorie, Tag, Conti,
+Integrazioni) keeps the old look until #78/#79.
+
 ### Partita IVA
 
 The phone side of the web Ledger's Partita IVA section (regime forfettario, one
@@ -698,7 +719,7 @@ overdue; an estimate or a 0 € one never lights it).
   compensi receipt.
 - **Stima** (`piva_estimate_tab.dart`): the net with its cents, the stacked bar (net /
   contributions / tax) and *L'imposta, passo per passo*. **The missing-year card**
-  (`PivaMissingCard`) takes the ruler's place on the current year when
+  (`InstrumentNotice` with its lamp lit) takes the ruler's place on the current year when
   `askDeclaredIncome` asks (see below); the net is then "provvisorio" and grey. It
   lives on Stima only: the other tabs need no nudge.
 - **No profile**: the display with dashes and a pale lamp, "Sei in regime forfettario?"
@@ -859,7 +880,7 @@ while the amount is an estimate and plain once it is the accountant's. A tap ope
 - **Switch** — pref `piva_reminders_enabled` (default on), a row in Settings →
   Preferences. It only counts under the general notifications switch and with a
   profile; the row says why when it is off ("no profile", "turn notifications on
-  first", "blocked by the system" with the permission fix row).
+  first", "blocked by the system", with the notifications card's key above it).
 - **Tap** — the payload starts with `piva:`; `openFromNotification` routes it to
   `/piva?section=deadlines` (Scadenze, the first tab, is what opens),
   every other payload (bank drafts) still opens the review inbox, and the daily

@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/pressable.dart';
 import 'package:flutter/material.dart';
@@ -6,7 +8,8 @@ import 'package:flutter/material.dart';
 /// the one that is open (outlined in ink); no [onPressed] is a tile that is not
 /// available (faded); [error] says in the lamp colour what to correct, where the
 /// value would be. A [height] fixes the tile (the label at the top, the value at
-/// the foot) so a row of them is level; [leading] stands where the label would,
+/// the foot) so a row of them is level, at the board's text size (a larger font
+/// grows it, or the value would be cut off); [leading] stands where the label would,
 /// which stays what a screen reader says; an [adornment] stands at the top right
 /// (the marks of a dial, a link): decoration, never read aloud. A [caption] is a
 /// second line under the value ("ministeriale"); a [placeholder] value is what an
@@ -86,7 +89,13 @@ class InstrumentTile extends StatelessWidget {
               border: border,
             ),
             child: SizedBox(
-              height: height,
+              // the board's height at its text size; a larger font grows it, or the
+              // value would be cut off
+              // ponytail: scale(1) is the linear factor; a non-linear font scaler
+              // grows the 16-21 px text less than that, so the tile errs tall
+              height: height == null
+                  ? null
+                  : height! * max(1, MediaQuery.textScalerOf(context).scale(1)),
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
                   inset,

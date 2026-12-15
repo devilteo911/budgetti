@@ -1306,14 +1306,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setPreferences => 'Preferenze';
 
   @override
-  String get setPreferencesSubtitle => 'Valuta, scanner, notifiche';
+  String get setPreferencesSubtitle => 'Valuta, notifiche';
 
   @override
   String get setIntegrationsBackup => 'Integrazioni e backup';
 
   @override
-  String get setIntegrationsBackupSubtitle =>
-      'Drive, Sheets, backup automatico';
+  String get setIntegrationsBackupSubtitle => 'Server, banca, backup';
 
   @override
   String get setData => 'Dati';
@@ -1328,10 +1327,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setSignOut => 'Esci';
 
   @override
-  String get setImportQuicken => 'Importa Quicken (QIF)';
+  String get setImportQuicken => 'Importa da Quicken';
 
   @override
-  String get setImportQuickenSubtitle => 'Carica movimenti da un file .qif';
+  String get setImportQuickenSubtitle => 'Un file .qif';
 
   @override
   String get setSelectQifFile => 'Seleziona un file .qif';
@@ -1583,6 +1582,37 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get setFixPermissionsSubtitle => 'Tocca per attivare le notifiche';
+
+  @override
+  String get setProfileAccount => 'Account';
+
+  @override
+  String get setChangePicture => 'Cambia foto';
+
+  @override
+  String get setNotifBlockedTitle => 'Il telefono le blocca';
+
+  @override
+  String get setNotifBlockedBody =>
+      'Nessun avviso arriva finché non dai il permesso.';
+
+  @override
+  String get setNotifOnTitle => 'Attive';
+
+  @override
+  String get setNotifOnBody => 'Gli avvisi arrivano sul telefono.';
+
+  @override
+  String get setNotifOffTitle => 'Disattivate';
+
+  @override
+  String get setNotifOffBody => 'Nessun avviso arriva finché non le accendi.';
+
+  @override
+  String get setSourceCodeSubtitle => 'Si apre su GitHub';
+
+  @override
+  String get setPivaNotSet => 'Da impostare';
 
   @override
   String get setPushNotifications => 'Notifiche push';

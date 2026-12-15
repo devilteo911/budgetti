@@ -294,6 +294,34 @@ void main() {
       },
     );
 
+    testWidgets('a level tile is its own height, and grows with the text size', (
+      tester,
+    ) async {
+      Widget tile(double scale) => MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+        child: host(
+          InstrumentTile(
+            label: 'Valuta',
+            value: 'Euro (EUR)',
+            height: 66,
+            onPressed: () {},
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(tile(1));
+      expect(tester.getSize(find.byKey(InstrumentTile.faceKey)).height, 66);
+
+      // a fixed height would cut the value off at a large font
+      await tester.pumpWidget(tile(2));
+      expect(tester.getSize(find.byKey(InstrumentTile.faceKey)).height, 132);
+      expect(tester.takeException(), isNull);
+
+      // smaller text does not shrink what the board measures
+      await tester.pumpWidget(tile(0.8));
+      expect(tester.getSize(find.byKey(InstrumentTile.faceKey)).height, 66);
+    });
+
     testWidgets('a caption stands under the value, in the soft colour', (
       tester,
     ) async {

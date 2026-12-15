@@ -87,10 +87,19 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/to-receive',
         builder: (context, state) => const ToReceiveScreen(),
       ),
-      // Opened from Impostazioni but drawn without the bar, as the board has it.
+      // Opened from Impostazioni but drawn without the bar, as the boards have it
+      // (Aspetto, Profilo, Preferenze).
       GoRoute(
         path: '/settings/appearance',
         builder: (context, state) => const AppearanceScreen(),
+      ),
+      GoRoute(
+        path: '/settings/profile',
+        builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: '/settings/preferences',
+        builder: (context, state) => const PreferencesScreen(),
       ),
       GoRoute(
         path: '/piva',
@@ -159,10 +168,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (context, state) => const SettingsScreen(),
                 routes: [
                   GoRoute(
-                    path: 'profile',
-                    builder: (context, state) => const ProfileScreen(),
-                  ),
-                  GoRoute(
                     path: 'categories',
                     builder: (context, state) => const CategoriesScreen(),
                   ),
@@ -173,10 +178,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'wallets',
                     builder: (context, state) => const WalletsScreen(),
-                  ),
-                  GoRoute(
-                    path: 'preferences',
-                    builder: (context, state) => const PreferencesScreen(),
                   ),
                   GoRoute(
                     path: 'integrations',

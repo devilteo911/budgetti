@@ -437,7 +437,7 @@ abstract class AppLocalizations {
   /// No description provided for @authSignOut.
   ///
   /// In en, this message translates to:
-  /// **'Sign Out'**
+  /// **'Sign out'**
   String get authSignOut;
 
   /// No description provided for @authNavDashboard.
@@ -2075,7 +2075,7 @@ abstract class AppLocalizations {
   /// No description provided for @setPreferencesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Currency, scanner, notifications'**
+  /// **'Currency, notifications'**
   String get setPreferencesSubtitle;
 
   /// No description provided for @setIntegrationsBackup.
@@ -2087,7 +2087,7 @@ abstract class AppLocalizations {
   /// No description provided for @setIntegrationsBackupSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Drive, Sheets, auto backup'**
+  /// **'Server, bank, backup'**
   String get setIntegrationsBackupSubtitle;
 
   /// No description provided for @setData.
@@ -2117,13 +2117,13 @@ abstract class AppLocalizations {
   /// No description provided for @setImportQuicken.
   ///
   /// In en, this message translates to:
-  /// **'Import Quicken (QIF)'**
+  /// **'Import from Quicken'**
   String get setImportQuicken;
 
   /// No description provided for @setImportQuickenSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Load transactions from a .qif file'**
+  /// **'A .qif file'**
   String get setImportQuickenSubtitle;
 
   /// No description provided for @setSelectQifFile.
@@ -2555,7 +2555,7 @@ abstract class AppLocalizations {
   /// No description provided for @setSelectCurrency.
   ///
   /// In en, this message translates to:
-  /// **'Select Currency'**
+  /// **'Select currency'**
   String get setSelectCurrency;
 
   /// No description provided for @setCurrencyEur.
@@ -2591,7 +2591,7 @@ abstract class AppLocalizations {
   /// No description provided for @setFixPermissions.
   ///
   /// In en, this message translates to:
-  /// **'Fix Permissions'**
+  /// **'Fix permissions'**
   String get setFixPermissions;
 
   /// No description provided for @setFixPermissionsSubtitle.
@@ -2600,10 +2600,70 @@ abstract class AppLocalizations {
   /// **'Tap to enable notifications'**
   String get setFixPermissionsSubtitle;
 
+  /// No description provided for @setProfileAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in'**
+  String get setProfileAccount;
+
+  /// No description provided for @setChangePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Change picture'**
+  String get setChangePicture;
+
+  /// No description provided for @setNotifBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone is blocking them'**
+  String get setNotifBlockedTitle;
+
+  /// No description provided for @setNotifBlockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No alert arrives until you give permission.'**
+  String get setNotifBlockedBody;
+
+  /// No description provided for @setNotifOnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get setNotifOnTitle;
+
+  /// No description provided for @setNotifOnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts reach this phone.'**
+  String get setNotifOnBody;
+
+  /// No description provided for @setNotifOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get setNotifOffTitle;
+
+  /// No description provided for @setNotifOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No alert arrives until you turn them on.'**
+  String get setNotifOffBody;
+
+  /// No description provided for @setSourceCodeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens on GitHub'**
+  String get setSourceCodeSubtitle;
+
+  /// No description provided for @setPivaNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set up'**
+  String get setPivaNotSet;
+
   /// No description provided for @setPushNotifications.
   ///
   /// In en, this message translates to:
-  /// **'Push Notifications'**
+  /// **'Push notifications'**
   String get setPushNotifications;
 
   /// No description provided for @setPushNotificationsSubtitle.
@@ -2615,7 +2675,7 @@ abstract class AppLocalizations {
   /// No description provided for @setBudgetAlerts.
   ///
   /// In en, this message translates to:
-  /// **'Budget Alerts'**
+  /// **'Budget alerts'**
   String get setBudgetAlerts;
 
   /// No description provided for @setBudgetAlertsSubtitle.
@@ -2627,7 +2687,7 @@ abstract class AppLocalizations {
   /// No description provided for @setDailyReminder.
   ///
   /// In en, this message translates to:
-  /// **'Daily Reminder'**
+  /// **'Daily reminder'**
   String get setDailyReminder;
 
   /// No description provided for @setDailyReminderSubtitle.
@@ -2639,7 +2699,7 @@ abstract class AppLocalizations {
   /// No description provided for @setReminderTime.
   ///
   /// In en, this message translates to:
-  /// **'Reminder Time'**
+  /// **'Reminder time'**
   String get setReminderTime;
 
   /// No description provided for @setIntegrations.

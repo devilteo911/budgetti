@@ -5,7 +5,9 @@ import 'package:budgetti/core/services/notification_service.dart';
 import 'package:budgetti/core/services/persistence_service.dart';
 import 'package:budgetti/core/services/piva_reminders.dart' show PivaReminder;
 import 'package:budgetti/features/settings/preferences_screen.dart';
-import 'package:budgetti/features/settings/widgets/settings_tile.dart';
+import 'package:budgetti/core/theme/strumento.dart';
+import 'package:budgetti/core/widgets/instrument/row.dart';
+import 'package:budgetti/core/widgets/instrument/switch.dart';
 import 'package:budgetti/l10n/app_localizations.dart';
 import 'package:budgetti/l10n/app_localizations_en.dart';
 import 'package:budgetti/l10n/app_localizations_it.dart';
@@ -189,9 +191,12 @@ void main() {
     return (service: service, prefs: sp);
   }
 
-  Finder tile(String title) => find.ancestor(of: find.text(title), matching: find.byType(SettingsTile));
-  Finder switchOf(String title) => find.descendant(of: tile(title), matching: find.byType(Switch));
-  Switch switchWidget(WidgetTester tester, String title) => tester.widget<Switch>(switchOf(title));
+  Finder tile(String title) => find.ancestor(of: find.text(title), matching: find.byType(InstrumentRow));
+  Finder switchOf(String title) => find.descendant(of: tile(title), matching: find.byType(InstrumentSwitch));
+  InstrumentSwitch switchWidget(WidgetTester tester, String title) => tester.widget<InstrumentSwitch>(switchOf(title));
+
+  /// The row is what turns the switch: with no tap it is disabled.
+  bool enabledOf(WidgetTester tester, String title) => tester.widget<InstrumentRow>(tile(title)).onTap != null;
 
   testWidgets('no profile: off, disabled, and says so; a tap does nothing', (tester) async {
     final t = await pump(tester, profile: null);
@@ -199,7 +204,7 @@ void main() {
 
     expect(find.text(en.pivaRemNoProfile), findsOneWidget);
     expect(switchWidget(tester, en.pivaRemSwitch).value, isFalse);
-    expect(switchWidget(tester, en.pivaRemSwitch).onChanged, isNull);
+    expect(enabledOf(tester, en.pivaRemSwitch), isFalse);
 
     await tester.tap(switchOf(en.pivaRemSwitch), warnIfMissed: false);
     await settle(tester);
@@ -242,7 +247,7 @@ void main() {
 
     expect(find.text(en.pivaRemMasterOff), findsOneWidget);
     expect(switchWidget(tester, en.pivaRemSwitch).value, isFalse);
-    expect(switchWidget(tester, en.pivaRemSwitch).onChanged, isNull);
+    expect(enabledOf(tester, en.pivaRemSwitch), isFalse);
 
     await tester.tap(switchOf(en.pivaRemSwitch), warnIfMissed: false);
     await settle(tester);
@@ -261,7 +266,7 @@ void main() {
     expect(t.prefs.getBool('notifications_enabled'), isTrue);
     expect(t.service.plans.last, isNotEmpty);
     expect(find.text(en.pivaRemSwitchSubtitle), findsOneWidget);
-    expect(switchWidget(tester, en.pivaRemSwitch).onChanged, isNotNull);
+    expect(enabledOf(tester, en.pivaRemSwitch), isTrue);
   });
 
   testWidgets('notifications blocked by the system: off but tappable; denied changes nothing, granted turns it on',
@@ -269,9 +274,9 @@ void main() {
     final t = await pump(tester, payments: [_bollo()], granted: false, grants: false);
 
     expect(find.text(en.pivaRemBlocked), findsOneWidget);
-    expect(find.text(en.setFixPermissions), findsOneWidget, reason: 'the existing row stays');
+    expect(find.text(en.setFixPermissions), findsOneWidget, reason: 'the notice offers the way to the settings');
     expect(switchWidget(tester, en.pivaRemSwitch).value, isFalse);
-    expect(switchWidget(tester, en.pivaRemSwitch).onChanged, isNotNull);
+    expect(enabledOf(tester, en.pivaRemSwitch), isTrue);
 
     // The prompt is refused: nothing written, still blocked.
     await tester.tap(switchOf(en.pivaRemSwitch));
@@ -338,16 +343,15 @@ void main() {
       await pump(tester, profile: c.profile, prefs: c.prefs, granted: c.granted);
 
       expect(find.text(c.subtitle), findsOneWidget);
-      final s = switchWidget(tester, en.pivaRemSwitch);
-      expect(s.value, c.on);
-      expect(s.onChanged != null, c.enabled);
+      expect(switchWidget(tester, en.pivaRemSwitch).value, c.on);
+      expect(enabledOf(tester, en.pivaRemSwitch), c.enabled);
 
-      final error = Theme.of(tester.element(find.byType(PreferencesScreen))).colorScheme.error;
+      // never in the lamp's colour: a switch that cannot be turned on is not an error
+      final tokens = StrumentoTokens.of(tester.element(find.byType(PreferencesScreen)));
       for (final t in tester.widgetList<Text>(find.descendant(of: tile(en.pivaRemSwitch), matching: find.byType(Text)))) {
-        expect(t.style?.color, isNot(error), reason: t.data);
+        expect(t.style?.color, isNot(tokens.lamp), reason: t.data);
+        expect(t.style?.color, isNot(tokens.lampText), reason: t.data);
       }
-      final icon = find.descendant(of: tile(en.pivaRemSwitch), matching: find.byIcon(Icons.account_balance_outlined));
-      expect(tester.widget<Icon>(icon).color, isNot(error));
     });
   }
 
@@ -367,9 +371,6 @@ void main() {
         final row = tester.getRect(tile(l10n.pivaRemSwitch));
         expect(tester.getRect(subtitle).right, lessThanOrEqualTo(row.right));
         expect(row.height, greaterThanOrEqualTo(48));
-        final size = tester.getSize(switchOf(l10n.pivaRemSwitch));
-        expect(size.height, greaterThanOrEqualTo(48));
-        expect(size.width, greaterThanOrEqualTo(48));
       });
     }
   }

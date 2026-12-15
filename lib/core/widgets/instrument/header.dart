@@ -11,9 +11,14 @@ class InstrumentHeader extends StatelessWidget {
     this.onBack,
     this.trailing,
     this.close = false,
+    this.back = true,
   });
 
   final String title;
+
+  /// False on a root screen (Impostazioni): nothing to go back to, the title
+  /// stays where it is on the screens that have the key.
+  final bool back;
 
   /// A cross, not a chevron: a screen that is not one step back but a task to
   /// leave (a form).
@@ -32,15 +37,18 @@ class InstrumentHeader extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Row(
           children: [
-            RoundKey(
-              icon: close ? Icons.close : Icons.chevron_left,
-              label: close
-                  ? MaterialLocalizations.of(context).closeButtonLabel
-                  : MaterialLocalizations.of(context).backButtonTooltip,
-              size: 36,
-              tone: RoundKeyTone.light,
-              onPressed: onBack ?? () => Navigator.of(context).maybePop(),
-            ),
+            if (back)
+              RoundKey(
+                icon: close ? Icons.close : Icons.chevron_left,
+                label: close
+                    ? MaterialLocalizations.of(context).closeButtonLabel
+                    : MaterialLocalizations.of(context).backButtonTooltip,
+                size: 36,
+                tone: RoundKeyTone.light,
+                onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+              )
+            else
+              const SizedBox(width: 48),
             Expanded(
               child: Text(
                 title,

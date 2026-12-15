@@ -213,7 +213,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get authSignOut => 'Sign Out';
+  String get authSignOut => 'Sign out';
 
   @override
   String get authNavDashboard => 'Dashboard';
@@ -1271,13 +1271,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setPreferences => 'Preferences';
 
   @override
-  String get setPreferencesSubtitle => 'Currency, scanner, notifications';
+  String get setPreferencesSubtitle => 'Currency, notifications';
 
   @override
   String get setIntegrationsBackup => 'Integrations & Backup';
 
   @override
-  String get setIntegrationsBackupSubtitle => 'Drive, Sheets, auto backup';
+  String get setIntegrationsBackupSubtitle => 'Server, bank, backup';
 
   @override
   String get setData => 'Data';
@@ -1292,10 +1292,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setSignOut => 'Sign out';
 
   @override
-  String get setImportQuicken => 'Import Quicken (QIF)';
+  String get setImportQuicken => 'Import from Quicken';
 
   @override
-  String get setImportQuickenSubtitle => 'Load transactions from a .qif file';
+  String get setImportQuickenSubtitle => 'A .qif file';
 
   @override
   String get setSelectQifFile => 'Please select a .qif file';
@@ -1525,7 +1525,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setCurrency => 'Currency';
 
   @override
-  String get setSelectCurrency => 'Select Currency';
+  String get setSelectCurrency => 'Select currency';
 
   @override
   String get setCurrencyEur => 'Euro';
@@ -1543,31 +1543,62 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setNotifications => 'Notifications';
 
   @override
-  String get setFixPermissions => 'Fix Permissions';
+  String get setFixPermissions => 'Fix permissions';
 
   @override
   String get setFixPermissionsSubtitle => 'Tap to enable notifications';
 
   @override
-  String get setPushNotifications => 'Push Notifications';
+  String get setProfileAccount => 'Sign-in';
+
+  @override
+  String get setChangePicture => 'Change picture';
+
+  @override
+  String get setNotifBlockedTitle => 'The phone is blocking them';
+
+  @override
+  String get setNotifBlockedBody =>
+      'No alert arrives until you give permission.';
+
+  @override
+  String get setNotifOnTitle => 'On';
+
+  @override
+  String get setNotifOnBody => 'Alerts reach this phone.';
+
+  @override
+  String get setNotifOffTitle => 'Off';
+
+  @override
+  String get setNotifOffBody => 'No alert arrives until you turn them on.';
+
+  @override
+  String get setSourceCodeSubtitle => 'Opens on GitHub';
+
+  @override
+  String get setPivaNotSet => 'Not set up';
+
+  @override
+  String get setPushNotifications => 'Push notifications';
 
   @override
   String get setPushNotificationsSubtitle => 'Main system alerts';
 
   @override
-  String get setBudgetAlerts => 'Budget Alerts';
+  String get setBudgetAlerts => 'Budget alerts';
 
   @override
   String get setBudgetAlertsSubtitle => 'Limit thresholds';
 
   @override
-  String get setDailyReminder => 'Daily Reminder';
+  String get setDailyReminder => 'Daily reminder';
 
   @override
   String get setDailyReminderSubtitle => 'Manual logging';
 
   @override
-  String get setReminderTime => 'Reminder Time';
+  String get setReminderTime => 'Reminder time';
 
   @override
   String get setIntegrations => 'Integrations';

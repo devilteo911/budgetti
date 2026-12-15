@@ -43,7 +43,9 @@ class RawNotification {
 class NotificationListenerService {
   const NotificationListenerService();
 
-  static const _channel = MethodChannel('budgetti/notifications');
+  /// The foreground channel to MainActivity (the permission check and the
+  /// settings deep links, also `NotificationService.openSystemSettings`).
+  static const channel = MethodChannel('budgetti/notifications');
   static const _bufferFile = 'revolut_notifications.json';
   static const _payPalBufferFile = 'paypal_notifications.json';
 
@@ -154,7 +156,7 @@ class NotificationListenerService {
   }
 
   Future<bool> isAccessEnabled() async =>
-      await _channel.invokeMethod<bool>('isAccessEnabled') ?? false;
+      await channel.invokeMethod<bool>('isAccessEnabled') ?? false;
 
-  Future<void> openSettings() async => _channel.invokeMethod('openSettings');
+  Future<void> openSettings() async => channel.invokeMethod('openSettings');
 }

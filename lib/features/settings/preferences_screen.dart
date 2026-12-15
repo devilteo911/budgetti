@@ -1,28 +1,35 @@
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/services/notification_logic.dart';
-import 'package:budgetti/features/settings/widgets/settings_scaffold.dart';
-import 'package:budgetti/features/settings/widgets/settings_section.dart';
-import 'package:budgetti/features/settings/widgets/settings_tile.dart';
+import 'package:budgetti/core/settings_rules.dart';
+import 'package:budgetti/core/theme/strumento.dart';
+import 'package:budgetti/core/widgets/instrument/choice_sheet.dart';
+import 'package:budgetti/core/widgets/instrument/header.dart';
+import 'package:budgetti/core/widgets/instrument/notice.dart';
+import 'package:budgetti/core/widgets/instrument/row.dart';
+import 'package:budgetti/core/widgets/instrument/switch.dart';
+import 'package:budgetti/core/widgets/instrument/tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:budgetti/core/widgets/app_sheet.dart';
 
 const _currencies = [
-  {'code': 'EUR', 'symbol': '€'},
-  {'code': 'USD', 'symbol': r'$'},
-  {'code': 'GBP', 'symbol': '£'},
-  {'code': 'JPY', 'symbol': '¥'},
+  (code: 'EUR', symbol: '€'),
+  (code: 'USD', symbol: r'$'),
+  (code: 'GBP', symbol: '£'),
+  (code: 'JPY', symbol: '¥'),
 ];
 
 String _currencyName(BuildContext context, String code) => switch (code) {
-      'EUR' => context.l10n.setCurrencyEur,
-      'USD' => context.l10n.setCurrencyUsd,
-      'GBP' => context.l10n.setCurrencyGbp,
-      'JPY' => context.l10n.setCurrencyJpy,
-      _ => code,
-    };
+  'EUR' => context.l10n.setCurrencyEur,
+  'USD' => context.l10n.setCurrencyUsd,
+  'GBP' => context.l10n.setCurrencyGbp,
+  'JPY' => context.l10n.setCurrencyJpy,
+  _ => code,
+};
 
+/// *Preferenze* (`KitImpostazioni.png`): the notifications' card (its lamp lit
+/// only while the phone blocks what the owner asked for, with the key to the
+/// system settings), the currency, and the switches.
 class PreferencesScreen extends ConsumerStatefulWidget {
   const PreferencesScreen({super.key});
 
@@ -30,23 +37,46 @@ class PreferencesScreen extends ConsumerStatefulWidget {
   ConsumerState<PreferencesScreen> createState() => _PreferencesScreenState();
 }
 
-class _PreferencesScreenState extends ConsumerState<PreferencesScreen> {
+class _PreferencesScreenState extends ConsumerState<PreferencesScreen>
+    with WidgetsBindingObserver {
+  // ponytail: false until the first check answers (a frame), so a phone that
+  // blocks draws the calm card for that frame; a null state would need a spinner.
   bool _permissionMissing = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _checkPermissionStatus();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Back from the system settings, where the permission may have been given.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _checkPermissionStatus();
   }
 
   Future<void> _checkPermissionStatus() async {
     final granted = await ref
         .read(notificationServiceProvider)
         .isPermissionGranted();
-    final enabledInSettings =
-        ref.read(persistenceServiceProvider).getNotificationsEnabled();
-    if (enabledInSettings && !granted && mounted) {
-      setState(() => _permissionMissing = true);
+    final enabledInSettings = ref
+        .read(persistenceServiceProvider)
+        .getNotificationsEnabled();
+    if (!mounted) return;
+    final blocked = permissionBlocked(
+      granted: granted,
+      enabled: enabledInSettings,
+      flagged: _permissionMissing,
+    );
+    if (blocked != _permissionMissing) {
+      setState(() => _permissionMissing = blocked);
     }
   }
 
@@ -55,53 +85,23 @@ class _PreferencesScreenState extends ConsumerState<PreferencesScreen> {
     ref.invalidate(userProfileProvider);
   }
 
-  void _showCurrencyPicker(String current) {
-    final scheme = Theme.of(context).colorScheme;
-    showAppSheet(
+  Future<void> _chooseCurrency(String current) async {
+    final choice = await showChoiceSheet(
       context,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(
-                ctx.l10n.setSelectCurrency,
-                style: Theme.of(ctx).textTheme.titleLarge,
-              ),
-            ),
-            for (final c in _currencies)
-              ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: c['code'] == current
-                      ? scheme.primaryContainer
-                      : scheme.surfaceContainerHighest,
-                  child: Text(
-                    c['symbol']!,
-                    style: TextStyle(
-                      color: c['code'] == current
-                          ? scheme.onPrimaryContainer
-                          : scheme.onSurface,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                title: Text(_currencyName(ctx, c['code']!)),
-                subtitle: Text(c['code']!),
-                trailing: c['code'] == current
-                    ? Icon(Icons.check_circle, color: scheme.primary)
-                    : null,
-                onTap: () async {
-                  Navigator.pop(ctx);
-                  await _updateCurrency(c['code']!);
-                },
-              ),
-            const SizedBox(height: 8),
-          ],
-        ),
-      ),
+      title: context.l10n.setSelectCurrency,
+      selectedId: current,
+      options: [
+        for (final c in _currencies)
+          ChoiceOption(
+            id: c.code,
+            title: _currencyName(context, c.code),
+            subtitle: c.code,
+            amount: c.symbol,
+          ),
+      ],
     );
+    final id = choice?.id;
+    if (id != null && id != current) await _updateCurrency(id);
   }
 
   Future<void> _pickReminderTime() async {
@@ -126,148 +126,220 @@ class _PreferencesScreenState extends ConsumerState<PreferencesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final t = StrumentoTokens.of(context);
+    final l10n = context.l10n;
     final persistence = ref.watch(persistenceServiceProvider);
     final currency =
         ref.watch(userProfileProvider).value?['currency'] as String? ?? 'EUR';
     final hasProfile = ref.watch(pivaProfileProvider).value != null;
+    final masterOn = persistence.getNotificationsEnabled();
+    final reading = notificationsReading(
+      enabled: masterOn,
+      blocked: _permissionMissing,
+    );
 
-    return SettingsScaffold(
-      title: context.l10n.setPreferences,
-      children: [
-        SettingsSection(
-          title: context.l10n.setGeneral,
-          children: [
-            SettingsTile(
-              icon: Icons.monetization_on_outlined,
-              title: context.l10n.setCurrency,
-              subtitle: currency,
-              trailing: Icon(Icons.keyboard_arrow_down,
-                  color: scheme.onSurface.withValues(alpha: 0.4)),
-              onTap: () => _showCurrencyPicker(currency),
+    final notice = switch (reading) {
+      NotificationsReading.blocked => InstrumentNotice(
+        label: l10n.setNotifications,
+        lamp: true,
+        title: l10n.setNotifBlockedTitle,
+        body: l10n.setNotifBlockedBody,
+        primary: l10n.setFixPermissions,
+        onPrimary: () =>
+            ref.read(notificationServiceProvider).openSystemSettings(),
+      ),
+      NotificationsReading.on => InstrumentNotice(
+        label: l10n.setNotifications,
+        title: l10n.setNotifOnTitle,
+        body: l10n.setNotifOnBody,
+      ),
+      NotificationsReading.off => InstrumentNotice(
+        label: l10n.setNotifications,
+        title: l10n.setNotifOffTitle,
+        body: l10n.setNotifOffBody,
+      ),
+    };
+
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: InstrumentHeader(title: l10n.setPreferences),
             ),
-          ],
-        ),
-        SettingsSection(
-          title: context.l10n.setNotifications,
-          children: [
-            if (_permissionMissing)
-              SettingsTile(
-                icon: Icons.warning_amber_rounded,
-                iconColor: Colors.orange,
-                title: context.l10n.setFixPermissions,
-                subtitle: context.l10n.setFixPermissionsSubtitle,
-                onTap: () async {
-                  final granted = await ref
-                      .read(notificationServiceProvider)
-                      .requestPermissions();
-                  if (granted && mounted) {
-                    setState(() => _permissionMissing = false);
-                  }
-                },
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: Column(
+                  children: [
+                    notice,
+                    const SizedBox(height: 12),
+                    // the chevron is the board's, at the tile's middle: over it, not
+                    // in its label row, whose height it would stretch
+                    Stack(
+                      alignment: Alignment.centerRight,
+                      children: [
+                        InstrumentTile(
+                          label: l10n.setCurrency,
+                          value:
+                              '${_currencyName(context, currency)} ($currency)',
+                          height: 66,
+                          valueStyle: StrumentoText.value.copyWith(
+                            fontWeight: FontWeight.w600,
+                            height: 1.3,
+                          ),
+                          inset: 14,
+                          onPressed: () => _chooseCurrency(currency),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(right: 16),
+                          child: ExcludeSemantics(
+                            child: IgnorePointer(
+                              child: Icon(
+                                Icons.chevron_right,
+                                size: 22,
+                                color: t.soft,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                ),
               ),
-            _toggleTile(
-              icon: Icons.notifications_active_outlined,
-              title: context.l10n.setPushNotifications,
-              subtitle: context.l10n.setPushNotificationsSubtitle,
-              value: persistence.getNotificationsEnabled(),
-              onChanged: (v) async {
-                if (v) {
-                  final granted = await ref
-                      .read(notificationServiceProvider)
-                      .requestPermissions();
-                  if (!granted) {
-                    if (mounted) setState(() => _permissionMissing = true);
-                    return;
-                  }
-                  if (mounted) setState(() => _permissionMissing = false);
-                }
-                await persistence.setNotificationsEnabled(v);
-                await ref
-                    .read(notificationLogicProvider)
-                    .updateDailyReminder();
-                // The Partita IVA reminders count only under this switch.
-                ref.invalidate(pivaRemindersSyncProvider);
-                if (mounted) setState(() {});
-              },
             ),
-            _toggleTile(
-              icon: Icons.notification_important_outlined,
-              title: context.l10n.setBudgetAlerts,
-              subtitle: context.l10n.setBudgetAlertsSubtitle,
-              value: persistence.getBudgetAlertsEnabled(),
-              onChanged: (v) async {
-                await persistence.setBudgetAlertsEnabled(v);
-                if (mounted) setState(() {});
-              },
-            ),
-            _toggleTile(
-              icon: Icons.event_note_outlined,
-              title: context.l10n.setDailyReminder,
-              subtitle: context.l10n.setDailyReminderSubtitle,
-              value: persistence.getDailyReminderEnabled(),
-              onChanged: (v) async {
-                await persistence.setDailyReminderEnabled(v);
-                await ref
-                    .read(notificationLogicProvider)
-                    .updateDailyReminder();
-                if (mounted) setState(() {});
-              },
-            ),
-            if (persistence.getDailyReminderEnabled())
-              SettingsTile(
-                icon: Icons.access_time_filled,
-                title: context.l10n.setReminderTime,
-                subtitle: persistence.getDailyReminderTime(),
-                trailing: Text(
-                  persistence.getDailyReminderTime(),
-                  style: TextStyle(
-                    color: scheme.primary,
-                    fontWeight: FontWeight.bold,
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: t.sheet,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(30),
                   ),
                 ),
-                onTap: _pickReminderTime,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    24,
+                    6,
+                    24,
+                    MediaQuery.viewPaddingOf(context).bottom + 24,
+                  ),
+                  child: Column(
+                    children: [
+                      _switchRow(
+                        title: l10n.setPushNotifications,
+                        subtitle: l10n.setPushNotificationsSubtitle,
+                        value: masterOn,
+                        onChanged: _setNotifications,
+                      ),
+                      _switchRow(
+                        title: l10n.setBudgetAlerts,
+                        subtitle: l10n.setBudgetAlertsSubtitle,
+                        value: persistence.getBudgetAlertsEnabled(),
+                        onChanged: (v) async {
+                          await persistence.setBudgetAlertsEnabled(v);
+                          if (mounted) setState(() {});
+                        },
+                      ),
+                      _switchRow(
+                        title: l10n.setDailyReminder,
+                        subtitle: l10n.setDailyReminderSubtitle,
+                        value: persistence.getDailyReminderEnabled(),
+                        onChanged: (v) async {
+                          await persistence.setDailyReminderEnabled(v);
+                          await ref
+                              .read(notificationLogicProvider)
+                              .updateDailyReminder();
+                          if (mounted) setState(() {});
+                        },
+                      ),
+                      if (persistence.getDailyReminderEnabled())
+                        InstrumentRow(
+                          title: l10n.setReminderTime,
+                          trailing: Text(
+                            persistence.getDailyReminderTime(),
+                            style: StrumentoText.value.copyWith(
+                              color: t.ink,
+                              fontWeight: FontWeight.w600,
+                              height: 1.3,
+                            ),
+                          ),
+                          onTap: _pickReminderTime,
+                        ),
+                      _pivaRemindersRow(
+                        hasProfile: hasProfile,
+                        masterOn: masterOn,
+                        prefOn: persistence.getPivaRemindersEnabled(),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            _pivaRemindersTile(
-              hasProfile: hasProfile,
-              masterOn: persistence.getNotificationsEnabled(),
-              prefOn: persistence.getPivaRemindersEnabled(),
             ),
           ],
         ),
-      ],
+      ),
     );
+  }
+
+  Future<void> _setNotifications(bool v) async {
+    final persistence = ref.read(persistenceServiceProvider);
+    if (v) {
+      final granted = await ref
+          .read(notificationServiceProvider)
+          .requestPermissions();
+      if (!granted) {
+        if (mounted) setState(() => _permissionMissing = true);
+        return;
+      }
+      if (mounted) setState(() => _permissionMissing = false);
+    }
+    // Not wanted any more, so nothing is blocked: the card goes calm.
+    if (!v && mounted) setState(() => _permissionMissing = false);
+    await persistence.setNotificationsEnabled(v);
+    await ref.read(notificationLogicProvider).updateDailyReminder();
+    // The Partita IVA reminders count only under this switch.
+    ref.invalidate(pivaRemindersSyncProvider);
+    if (mounted) setState(() {});
   }
 
   /// The Partita IVA reminders row. The first of these that holds decides it: no
   /// profile, the general switch off (neither can be turned on from here), the
   /// system blocking notifications (shown off, and turning it on asks again),
   /// else the preference itself.
-  Widget _pivaRemindersTile({
+  Widget _pivaRemindersRow({
     required bool hasProfile,
     required bool masterOn,
     required bool prefOn,
   }) {
     final l10n = context.l10n;
-    final (value, subtitle, tappable) = switch ((hasProfile, masterOn, _permissionMissing)) {
+    final (value, subtitle, tappable) = switch ((
+      hasProfile,
+      masterOn,
+      _permissionMissing,
+    )) {
       (false, _, _) => (false, l10n.pivaRemNoProfile, false),
       (_, false, _) => (false, l10n.pivaRemMasterOff, false),
       (_, _, true) => (false, l10n.pivaRemBlocked, true),
       _ => (prefOn, l10n.pivaRemSwitchSubtitle, true),
     };
-    return _toggleTile(
-      icon: Icons.account_balance_outlined,
+    return _switchRow(
       title: l10n.pivaRemSwitch,
       subtitle: subtitle,
       value: value,
       onChanged: tappable ? _setPivaReminders : null,
+      hairline: false,
     );
   }
 
   Future<void> _setPivaReminders(bool v) async {
     if (v) {
-      final granted =
-          await ref.read(notificationServiceProvider).requestPermissions();
+      final granted = await ref
+          .read(notificationServiceProvider)
+          .requestPermissions();
       if (!granted) {
         if (mounted) setState(() => _permissionMissing = true);
         return;
@@ -279,23 +351,21 @@ class _PreferencesScreenState extends ConsumerState<PreferencesScreen> {
     if (mounted) setState(() {});
   }
 
-  /// A null [onChanged] greys the switch out (the row is not tappable then).
-  Widget _toggleTile({
-    required IconData icon,
+  /// A row with a switch: the whole row turns it, a null [onChanged] leaves it
+  /// disabled (the groove is then only the picture of its state).
+  Widget _switchRow({
     required String title,
     required String subtitle,
     required bool value,
     required ValueChanged<bool>? onChanged,
-  }) {
-    // One node for a screen reader: title, subtitle and the switch state together
-    // (the switch alone read "on" with no name).
-    return MergeSemantics(
-      child: SettingsTile(
-        icon: icon,
-        title: title,
-        subtitle: subtitle,
-        trailing: Switch(value: value, onChanged: onChanged),
-      ),
-    );
-  }
+    bool hairline = true,
+  }) => InstrumentRow(
+    title: title,
+    subtitle: subtitle,
+    toggled: value,
+    trailing: InstrumentSwitch(value: value, onChanged: null),
+    onTap: onChanged == null ? null : () => onChanged(!value),
+    hairline: hairline,
+    vertical: 11,
+  );
 }

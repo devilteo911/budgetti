@@ -1,6 +1,7 @@
 import 'package:budgetti/core/theme/app_theme.dart';
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/header.dart';
+import 'package:budgetti/core/widgets/instrument/round_key.dart';
 import 'package:budgetti/core/widgets/instrument/segments.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -208,6 +209,27 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Aspetto'), findsNothing);
       expect(find.text('apri'), findsOneWidget);
+    });
+
+    testWidgets('a root screen has no back key, and its title stays put', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(const InstrumentHeader(title: 'Impostazioni', back: false)),
+      );
+      final withKey = tester.getCenter(find.text('Impostazioni'));
+
+      expect(find.byType(RoundKey), findsNothing);
+      expect(find.text('Impostazioni'), findsOneWidget);
+
+      await tester.pumpWidget(
+        host(const InstrumentHeader(title: 'Impostazioni')),
+      );
+      expect(
+        tester.getCenter(find.text('Impostazioni')),
+        withKey,
+        reason: 'the title does not jump between a root and its subpages',
+      );
     });
 
     testWidgets('a trailing key sits at the other end', (tester) async {

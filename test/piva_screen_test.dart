@@ -10,6 +10,7 @@ import 'package:budgetti/features/piva/piva_income_tab.dart';
 import 'package:budgetti/features/piva/piva_parts.dart';
 import 'package:budgetti/features/piva/piva_declared_screen.dart';
 import 'package:budgetti/features/piva/piva_profile_screen.dart';
+import 'package:budgetti/core/widgets/instrument/notice.dart';
 import 'package:budgetti/features/piva/piva_screen.dart';
 import 'package:budgetti/features/piva/piva_view.dart';
 import 'package:budgetti/features/stats/widgets/stats_charts.dart';
@@ -948,7 +949,7 @@ void main() {
         // the lamp of the card is lit
         final lamp = tester.widget<Lamp>(
           find.descendant(
-            of: find.byType(PivaMissingCard),
+            of: find.byType(InstrumentNotice),
             matching: find.byType(Lamp),
           ),
         );

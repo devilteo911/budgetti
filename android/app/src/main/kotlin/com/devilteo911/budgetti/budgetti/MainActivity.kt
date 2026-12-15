@@ -18,6 +18,15 @@ class MainActivity : FlutterActivity() {
                         startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                         result.success(null)
                     }
+                    // Budgetti's own page in the system settings, where the permission
+                    // to notify is given back once it was refused for good.
+                    "openAppNotificationSettings" -> {
+                        startActivity(
+                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                        )
+                        result.success(null)
+                    }
                     else -> result.notImplemented()
                 }
             }

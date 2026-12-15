@@ -33,6 +33,9 @@ String pivaNoBreak(String s) => s
 // more place to get it wrong. Same words as the web (`PivaForecast.tsx`,
 // `PivaProfileForm.tsx`).
 const pivaCompensi = 'Compensi';
+
+/// The regime, as the settings root says it of a profile that is set up.
+const pivaForfettario = 'Forfettario';
 const pivaGrossIncome = 'reddito lordo';
 const pivaTaxable = 'Imponibile';
 const pivaFlatTax = 'Imposta sostitutiva';
