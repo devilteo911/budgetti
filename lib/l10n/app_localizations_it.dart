@@ -454,20 +454,26 @@ class AppLocalizationsIt extends AppLocalizations {
   String get budgetSet => 'IMPOSTA';
 
   @override
-  String get instScreenTitle => 'Pagamenti a rate';
+  String get instScreenTitle => 'Rate';
 
   @override
-  String get instActive => 'ATTIVI';
+  String get instActive => 'Attivi';
 
   @override
-  String get instSettled => 'ESTINTI';
+  String get instSettled => 'Estinti';
 
   @override
-  String get instStillOwed => 'ANCORA DA PAGARE';
+  String get instStillOwed => 'Ancora da pagare';
 
   @override
   String instMonthlyActive(String amount, int count) {
-    return '$amount / mese · $count attivi';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count piani attivi',
+      one: '1 piano attivo',
+    );
+    return '$amount al mese, $_temp0.';
   }
 
   @override
@@ -475,40 +481,19 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String instDeletePlanBody(String name) {
-    return '\"$name\" verrà rimosso.';
+    return '«$name» verrà rimosso. I movimenti collegati restano nel registro.';
   }
 
   @override
   String instPerMo(String amount) {
-    return '$amount/mese';
-  }
-
-  @override
-  String instPaidOf(int paid, int total) {
-    return '$paid/$total pagate';
-  }
-
-  @override
-  String instLinkedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '· $count collegati',
-      one: '· 1 collegato',
-    );
-    return '$_temp0';
+    return '$amount al mese';
   }
 
   @override
   String get instSettledLabel => 'Estinto';
 
   @override
-  String instRemainingNext(String amount, String date) {
-    return '$amount rimanenti · prossima $date';
-  }
-
-  @override
-  String get instNoPlans => 'NESSUN PIANO';
+  String get instNoPlans => 'Nessun piano';
 
   @override
   String get instEmptyHint =>
@@ -523,16 +508,13 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get instNewPlan => 'NUOVO PIANO';
+  String get instNewPlan => 'Nuovo piano';
 
   @override
-  String get instEditPlan => 'MODIFICA PIANO';
+  String get instEditPlan => 'Modifica piano';
 
   @override
   String get instWhatFor => 'Per cosa è';
-
-  @override
-  String get instWhatForHint => 'Divano, laptop, vacanza…';
 
   @override
   String get instRequired => 'Obbligatorio';
@@ -550,15 +532,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String get instAtLeast1 => 'Almeno 1';
 
   @override
+  String instAtMost(int max) {
+    return 'Al massimo $max';
+  }
+
+  @override
+  String get instFewer => 'Una rata in meno';
+
+  @override
+  String get instMore => 'Una rata in più';
+
+  @override
   String get instRatesLabel => 'Rate';
 
   @override
   String get instPerRateHint => 'La rata mensile appare qui';
-
-  @override
-  String instPerMonth(String amount) {
-    return '$amount / mese';
-  }
 
   @override
   String get instFirstRateOn => 'Prima rata il';
@@ -573,25 +561,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get instUpdatePlan => 'Aggiorna piano';
 
   @override
-  String instLinkedPaymentsOf(int linked, int due) {
-    return 'PAGAMENTI COLLEGATI · $linked/$due';
-  }
-
-  @override
   String get instAllAccounted =>
       'Tutte le rate scadute finora sono registrate.';
-
-  @override
-  String instMissingRates(int missing, int due) {
-    String _temp0 = intl.Intl.pluralLogic(
-      missing,
-      locale: localeName,
-      other:
-          '$missing delle $due rate scadute finora non hanno un movimento collegato.',
-      one: '1 delle $due rate scadute finora non ha un movimento collegato.',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get instUnlink => 'Scollega';
@@ -601,6 +572,69 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get instAttachPayment => 'Collega un pagamento';
+
+  @override
+  String instPaidLinked(int paid, int total, int linked) {
+    String _temp0 = intl.Intl.pluralLogic(
+      linked,
+      locale: localeName,
+      other: '$linked collegate',
+      one: '1 collegata',
+    );
+    return '$paid/$total pagate, $_temp0';
+  }
+
+  @override
+  String instRemaining(String amount) {
+    return 'restano $amount';
+  }
+
+  @override
+  String instNextRate(String amount, String date, String elide) {
+    String _temp0 = intl.Intl.selectLogic(elide, {
+      'yes': 'l\'$date',
+      'other': 'il $date',
+    });
+    return '$amount $_temp0';
+  }
+
+  @override
+  String get instMonthlyRate => 'La rata mensile';
+
+  @override
+  String instPreview(int count, String amount, String month) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rate',
+      one: '1 rata',
+    );
+    return '$_temp0 da $amount, l\'ultima a $month.';
+  }
+
+  @override
+  String instRateSuffix(String amount) {
+    return ', da $amount';
+  }
+
+  @override
+  String get instLinkedPayments => 'Pagamenti collegati';
+
+  @override
+  String instLinkedOf(int linked, int due) {
+    return '$linked di $due';
+  }
+
+  @override
+  String instMissing(int missing) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missing,
+      locale: localeName,
+      other: '$missing rate scadute non hanno un movimento.',
+      one: '1 rata scaduta non ha un movimento.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get pivaTitle => 'Partita IVA';

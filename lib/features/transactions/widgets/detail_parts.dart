@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:budgetti/core/detail_rules.dart';
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/figure.dart';
 import 'package:budgetti/core/widgets/instrument/pressable.dart';
 import 'package:budgetti/core/widgets/instrument/round_key.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -149,41 +152,78 @@ class ShareLegend extends StatelessWidget {
 /// outline for one the calendar says is paid with no movement, short and pale
 /// for one still to come.
 class RataTicksBar extends StatelessWidget {
-  const RataTicksBar({super.key, required this.ticks});
+  const RataTicksBar({super.key, required this.ticks, this.height = 30});
 
   final List<RataTick> ticks;
+
+  /// The tall tick; one still to come is two thirds of it.
+  final double height;
 
   @override
   Widget build(BuildContext context) {
     final t = StrumentoTokens.of(context);
+    // painted, not a Row of boxes: a long plan (a hundred rates) must thin its
+    // ticks to fit the row, and a LayoutBuilder cannot sit under the page's
+    // IntrinsicHeight
     return SizedBox(
-      height: 30,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          for (final tick in ticks)
-            SizedBox(
-              width: 4,
-              height: tick == RataTick.future ? 20 : 30,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: switch (tick) {
-                    RataTick.linked => t.ink,
-                    RataTick.unlinked => null,
-                    RataTick.future => t.soft.withValues(alpha: 0.28),
-                  },
-                  border: tick == RataTick.unlinked
-                      ? Border.all(color: t.ink, width: 1.2)
-                      : null,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-        ],
+      height: height,
+      width: double.infinity,
+      child: CustomPaint(
+        painter: _TicksPainter(
+          ticks,
+          ink: t.ink,
+          pale: t.soft.withValues(alpha: 0.28),
+        ),
       ),
     );
   }
+}
+
+/// The ticks, spread from edge to edge: 4 wide, thinner once they would not fit.
+class _TicksPainter extends CustomPainter {
+  _TicksPainter(this.ticks, {required this.ink, required this.pale});
+
+  final List<RataTick> ticks;
+  final Color ink;
+  final Color pale;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final n = ticks.length;
+    if (n == 0) return;
+    final width = math.min(4.0, size.width / (n * 1.5));
+    final step = n == 1 ? 0.0 : (size.width - width) / (n - 1);
+    final radius = Radius.circular(math.min(2, width / 2));
+    for (var i = 0; i < n; i++) {
+      final tick = ticks[i];
+      final h = tick == RataTick.future ? size.height * 2 / 3 : size.height;
+      final box = Rect.fromLTWH(i * step, size.height - h, width, h);
+      switch (tick) {
+        case RataTick.linked:
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(box, radius),
+            Paint()..color = ink,
+          );
+        case RataTick.future:
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(box, radius),
+            Paint()..color = pale,
+          );
+        case RataTick.unlinked:
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(box.deflate(0.6), radius),
+            Paint()
+              ..color = ink
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.2,
+          );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_TicksPainter old) =>
+      old.ink != ink || old.pale != pale || !listEquals(old.ticks, ticks);
 }
 
 /// A tag: a quiet pill on the sheet, the inverse face while it is on.

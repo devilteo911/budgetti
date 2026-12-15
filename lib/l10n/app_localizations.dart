@@ -857,25 +857,25 @@ abstract class AppLocalizations {
   /// No description provided for @instActive.
   ///
   /// In en, this message translates to:
-  /// **'ACTIVE'**
+  /// **'Active'**
   String get instActive;
 
   /// No description provided for @instSettled.
   ///
   /// In en, this message translates to:
-  /// **'SETTLED'**
+  /// **'Settled'**
   String get instSettled;
 
   /// No description provided for @instStillOwed.
   ///
   /// In en, this message translates to:
-  /// **'STILL OWED'**
+  /// **'Still to pay'**
   String get instStillOwed;
 
   /// No description provided for @instMonthlyActive.
   ///
   /// In en, this message translates to:
-  /// **'{amount} / month · {count} active'**
+  /// **'{amount} a month, {count, plural, =1{1 active plan} other{{count} active plans}}.'**
   String instMonthlyActive(String amount, int count);
 
   /// No description provided for @instDeletePlanTitle.
@@ -887,26 +887,14 @@ abstract class AppLocalizations {
   /// No description provided for @instDeletePlanBody.
   ///
   /// In en, this message translates to:
-  /// **'\"{name}\" will be removed.'**
+  /// **'“{name}” will be removed. Linked transactions stay in the ledger.'**
   String instDeletePlanBody(String name);
 
   /// No description provided for @instPerMo.
   ///
   /// In en, this message translates to:
-  /// **'{amount}/mo'**
+  /// **'{amount} a month'**
   String instPerMo(String amount);
-
-  /// No description provided for @instPaidOf.
-  ///
-  /// In en, this message translates to:
-  /// **'{paid}/{total} paid'**
-  String instPaidOf(int paid, int total);
-
-  /// No description provided for @instLinkedCount.
-  ///
-  /// In en, this message translates to:
-  /// **'· {count} linked'**
-  String instLinkedCount(int count);
 
   /// No description provided for @instSettledLabel.
   ///
@@ -914,22 +902,16 @@ abstract class AppLocalizations {
   /// **'Settled'**
   String get instSettledLabel;
 
-  /// No description provided for @instRemainingNext.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} left · next {date}'**
-  String instRemainingNext(String amount, String date);
-
   /// No description provided for @instNoPlans.
   ///
   /// In en, this message translates to:
-  /// **'NO PLANS'**
+  /// **'No plans yet'**
   String get instNoPlans;
 
   /// No description provided for @instEmptyHint.
   ///
   /// In en, this message translates to:
-  /// **'Add a purchase you are paying in monthly rates and this tracks what you still owe.'**
+  /// **'Add a purchase you are paying in monthly installments and this tracks what you still owe.'**
   String get instEmptyHint;
 
   /// No description provided for @instAddPlan.
@@ -947,13 +929,13 @@ abstract class AppLocalizations {
   /// No description provided for @instNewPlan.
   ///
   /// In en, this message translates to:
-  /// **'NEW PLAN'**
+  /// **'New plan'**
   String get instNewPlan;
 
   /// No description provided for @instEditPlan.
   ///
   /// In en, this message translates to:
-  /// **'EDIT PLAN'**
+  /// **'Edit plan'**
   String get instEditPlan;
 
   /// No description provided for @instWhatFor.
@@ -961,12 +943,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What is it for'**
   String get instWhatFor;
-
-  /// No description provided for @instWhatForHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Sofa, laptop, holiday…'**
-  String get instWhatForHint;
 
   /// No description provided for @instRequired.
   ///
@@ -998,28 +974,40 @@ abstract class AppLocalizations {
   /// **'At least 1'**
   String get instAtLeast1;
 
+  /// No description provided for @instAtMost.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {max}'**
+  String instAtMost(int max);
+
+  /// No description provided for @instFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'One installment fewer'**
+  String get instFewer;
+
+  /// No description provided for @instMore.
+  ///
+  /// In en, this message translates to:
+  /// **'One installment more'**
+  String get instMore;
+
   /// No description provided for @instRatesLabel.
   ///
   /// In en, this message translates to:
-  /// **'Rates'**
+  /// **'Installments'**
   String get instRatesLabel;
 
   /// No description provided for @instPerRateHint.
   ///
   /// In en, this message translates to:
-  /// **'Monthly rate appears here'**
+  /// **'Monthly installment appears here'**
   String get instPerRateHint;
-
-  /// No description provided for @instPerMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} / month'**
-  String instPerMonth(String amount);
 
   /// No description provided for @instFirstRateOn.
   ///
   /// In en, this message translates to:
-  /// **'First rate on'**
+  /// **'First installment on'**
   String get instFirstRateOn;
 
   /// No description provided for @instCategoryOptional.
@@ -1040,23 +1028,11 @@ abstract class AppLocalizations {
   /// **'Update plan'**
   String get instUpdatePlan;
 
-  /// No description provided for @instLinkedPaymentsOf.
-  ///
-  /// In en, this message translates to:
-  /// **'LINKED PAYMENTS · {linked}/{due}'**
-  String instLinkedPaymentsOf(int linked, int due);
-
   /// No description provided for @instAllAccounted.
   ///
   /// In en, this message translates to:
-  /// **'Every rate due so far is accounted for.'**
+  /// **'Every installment due so far is accounted for.'**
   String get instAllAccounted;
-
-  /// No description provided for @instMissingRates.
-  ///
-  /// In en, this message translates to:
-  /// **'{missing, plural, =1 {1 of the {due} rates due so far has no transaction attached.} other {{missing} of the {due} rates due so far have no transaction attached.}}'**
-  String instMissingRates(int missing, int due);
 
   /// No description provided for @instUnlink.
   ///
@@ -1075,6 +1051,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Attach a payment'**
   String get instAttachPayment;
+
+  /// No description provided for @instPaidLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid}/{total} paid, {linked} linked'**
+  String instPaidLinked(int paid, int total, int linked);
+
+  /// No description provided for @instRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String instRemaining(String amount);
+
+  /// No description provided for @instNextRate.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} on {date}'**
+  String instNextRate(String amount, String date, String elide);
+
+  /// No description provided for @instMonthlyRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly installment'**
+  String get instMonthlyRate;
+
+  /// No description provided for @instPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 installment} other{{count} installments}} of {amount}, the last in {month}.'**
+  String instPreview(int count, String amount, String month);
+
+  /// No description provided for @instRateSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **', {amount} each'**
+  String instRateSuffix(String amount);
+
+  /// No description provided for @instLinkedPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked payments'**
+  String get instLinkedPayments;
+
+  /// No description provided for @instLinkedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{linked} of {due}'**
+  String instLinkedOf(int linked, int due);
+
+  /// No description provided for @instMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{missing, plural, =1{1 installment that fell due has no transaction.} other{{missing} installments that fell due have no transaction.}}'**
+  String instMissing(int missing);
 
   /// No description provided for @pivaTitle.
   ///
@@ -3845,7 +3875,7 @@ abstract class AppLocalizations {
   /// No description provided for @txNotARate.
   ///
   /// In en, this message translates to:
-  /// **'Not a rate'**
+  /// **'Not an installment'**
   String get txNotARate;
 
   /// No description provided for @txNote.

@@ -20,6 +20,7 @@ class InstrumentTile extends StatelessWidget {
     this.height,
     this.leading,
     this.adornment,
+    this.onSheet = false,
   });
 
   /// What the tile is called in tests.
@@ -33,6 +34,9 @@ class InstrumentTile extends StatelessWidget {
   final double? height;
   final Widget? leading;
   final Widget? adornment;
+
+  /// Laid on the white sheet, not on the body: one step in from the sheet.
+  final bool onSheet;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +61,7 @@ class InstrumentTile extends StatelessWidget {
           builder: (context, pressed) => DecoratedBox(
             key: faceKey,
             decoration: BoxDecoration(
-              color: t.tile,
+              color: onSheet ? t.sheetTile : t.tile,
               borderRadius: BorderRadius.circular(22),
               border: border,
             ),

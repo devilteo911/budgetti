@@ -627,8 +627,8 @@ class _Pair extends StatelessWidget {
   }
 }
 
-/// The sheet's title and its section caption, as `add_installment_modal.dart`
-/// draws them, in capitals like the other sheets' captions.
+/// The sheet's title and its section caption, in capitals like the other
+/// sheets' captions (retired with the Strumento look, #76).
 class _Label extends StatelessWidget {
   const _Label(this.text);
   final String text;

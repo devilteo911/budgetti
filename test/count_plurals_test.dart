@@ -61,9 +61,13 @@ void main() {
     expect(en.importSuccess(1), 'Successfully imported 1 transaction');
     expect(en.importSuccess(2), 'Successfully imported 2 transactions');
     expect(it.importSuccess(1), 'Movimenti importati: 1');
-    expect(it.instLinkedCount(1), '· 1 collegato');
-    expect(it.instLinkedCount(2), '· 2 collegati');
-    expect(en.instLinkedCount(1), '· 1 linked');
+    expect(it.instPaidLinked(7, 24, 1), '7/24 pagate, 1 collegata');
+    expect(it.instPaidLinked(7, 24, 6), '7/24 pagate, 6 collegate');
+    expect(en.instPaidLinked(7, 24, 1), '7/24 paid, 1 linked');
+    expect(it.instMonthlyActive('185', 1), '185 al mese, 1 piano attivo.');
+    expect(it.instMonthlyActive('185', 2), '185 al mese, 2 piani attivi.');
+    expect(it.instPreview(1, '90', 'marzo'), '1 rata da 90, l\'ultima a marzo.');
+    expect(it.instPreview(12, '90', 'marzo'), '12 rate da 90, l\'ultima a marzo.');
     expect(it.dashLastCount(1), 'Ultima');
     expect(it.dashLastCount(5), 'Ultimi 5');
     expect(en.dashLastCount(1), 'Last 1');

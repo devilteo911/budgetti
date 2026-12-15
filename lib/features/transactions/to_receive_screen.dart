@@ -185,11 +185,7 @@ class _ToReceiveScreenState extends ConsumerState<ToReceiveScreen> {
                 // no figure while the rows load: the dashes, not a false zero
                 figure: data == null ? null : plainMoney(currency, data.total),
                 unit: currency.currencySymbol,
-                figureStyle: StrumentoText.figureSheet.copyWith(
-                  fontSize: 72,
-                  letterSpacing: -3.6,
-                  height: 1,
-                ),
+                figureStyle: StrumentoText.figureHero,
                 caption: expenses.isEmpty ? null : l10n.rcvOn(expenses.length),
               ),
             ),

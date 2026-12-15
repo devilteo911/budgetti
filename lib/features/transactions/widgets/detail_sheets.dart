@@ -3,9 +3,10 @@ import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/app_sheet.dart';
 import 'package:budgetti/core/widgets/instrument/bar_button.dart';
+import 'package:budgetti/core/widgets/instrument/choice_sheet.dart'
+    show ChoiceRow;
 import 'package:budgetti/core/widgets/instrument/confirm_sheet.dart';
 import 'package:budgetti/core/widgets/instrument/figure.dart';
-import 'package:budgetti/core/widgets/instrument/pressable.dart';
 import 'package:budgetti/core/widgets/instrument/sheet_handle.dart';
 import 'package:budgetti/features/transactions/widgets/add_panels.dart'
     show reimburseTitle;
@@ -107,12 +108,13 @@ class _LinkSheetState extends State<_LinkSheet> {
               shrinkWrap: true,
               children: [
                 for (final income in rows)
-                  _LinkRow(
+                  ChoiceRow(
                     key: linkSheetRowKey(income.id),
                     title: reimburseTitle(income),
                     subtitle:
                         '${widget.accountName(income.accountId)}, ${when(income.date)}',
                     amount: '+${plainMoney(widget.currency, income.amount)}',
+                    ring: true,
                     on: income.id == _chosen,
                     onPressed: () => setState(() => _chosen = income.id),
                   ),
@@ -129,110 +131,6 @@ class _LinkSheetState extends State<_LinkSheet> {
                 : () => Navigator.of(context).pop(_chosen),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _LinkRow extends StatelessWidget {
-  const _LinkRow({
-    super.key,
-    required this.title,
-    required this.subtitle,
-    required this.onPressed,
-    this.amount,
-    this.on = false,
-  });
-
-  final String title;
-  final String subtitle;
-
-  /// No amount, no ring: a row that is tapped to choose and close, not selected.
-  final String? amount;
-  final bool on;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = StrumentoTokens.of(context);
-    return Semantics(
-      button: true,
-      selected: on,
-      label: [title, subtitle, if (amount != null) amount].join(', '),
-      onTap: onPressed,
-      excludeSemantics: true,
-      child: Pressable(
-        onPressed: onPressed,
-        pressedScale: 0.99,
-        builder: (context, pressed) => ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 64),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: on ? t.ink : Colors.transparent,
-                width: 2,
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: StrumentoText.value.copyWith(
-                            color: t.ink,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Text(
-                          subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: StrumentoText.label.copyWith(color: t.soft),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (amount != null) ...[
-                    Text(
-                      amount!,
-                      style: StrumentoText.value.copyWith(
-                        color: t.ink,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    SizedBox.square(
-                      dimension: 26,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: on ? t.keyFace : null,
-                          border: on
-                              ? null
-                              : Border.all(
-                                  color: t.soft.withValues(alpha: 0.5),
-                                  width: 1.5,
-                                ),
-                        ),
-                        child: on
-                            ? Icon(Icons.check, size: 16, color: t.onKey)
-                            : null,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -275,7 +173,7 @@ Future<String?> showPlanPickerSheet(
               shrinkWrap: true,
               children: [
                 for (final plan in plans)
-                  _LinkRow(
+                  ChoiceRow(
                     key: ValueKey('plan-row-${plan.id}'),
                     title: plan.description,
                     subtitle: l10n.detPlanFigures(

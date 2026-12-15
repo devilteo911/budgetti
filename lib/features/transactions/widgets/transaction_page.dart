@@ -383,11 +383,7 @@ class _TransactionPageState extends ConsumerState<TransactionPage> {
           unit: currency.currencySymbol,
           title: reimburseTitle(tx),
           caption: linked ? l10n.detNotIncome : day(tx.date),
-          figureStyle: StrumentoText.figureSheet.copyWith(
-            fontSize: 72,
-            letterSpacing: -3.6,
-            height: 1,
-          ),
+          figureStyle: StrumentoText.figureHero,
           footer: parts == null
               ? null
               : Column(

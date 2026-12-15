@@ -126,43 +126,125 @@
   "budgetNoLimit": "NO LIMIT · TAP TO SET",
   "budgetSet": "SET",
   "instScreenTitle": "Installments",
-  "instActive": "ACTIVE",
-  "instSettled": "SETTLED",
-  "instStillOwed": "STILL OWED",
-  "instMonthlyActive": "{amount} / month · {count} active",
+  "instActive": "Active",
+  "instSettled": "Settled",
+  "instStillOwed": "Still to pay",
+  "instMonthlyActive": "{amount} a month, {count, plural, =1{1 active plan} other{{count} active plans}}.",
   "instDeletePlanTitle": "Delete plan?",
-  "instDeletePlanBody": "\"{name}\" will be removed.",
-  "instPerMo": "{amount}/mo",
-  "instPaidOf": "{paid}/{total} paid",
-  "instLinkedCount": "· {count} linked",
+  "instDeletePlanBody": "“{name}” will be removed. Linked transactions stay in the ledger.",
+  "instPerMo": "{amount} a month",
   "instSettledLabel": "Settled",
-  "instRemainingNext": "{amount} left · next {date}",
-  "instNoPlans": "NO PLANS",
-  "instEmptyHint": "Add a purchase you are paying in monthly rates and this tracks what you still owe.",
+  "instNoPlans": "No plans yet",
+  "instEmptyHint": "Add a purchase you are paying in monthly installments and this tracks what you still owe.",
   "instAddPlan": "Add a plan",
   "instSaveError": "Error saving plan: {error}",
-  "instNewPlan": "NEW PLAN",
-  "instEditPlan": "EDIT PLAN",
+  "instNewPlan": "New plan",
+  "instEditPlan": "Edit plan",
   "instWhatFor": "What is it for",
-  "instWhatForHint": "Sofa, laptop, holiday…",
   "instRequired": "Required",
   "instTotal": "Total",
   "instInvalid": "Invalid",
   "instMustBePositive": "Must be positive",
   "instAtLeast1": "At least 1",
-  "instRatesLabel": "Rates",
-  "instPerRateHint": "Monthly rate appears here",
-  "instPerMonth": "{amount} / month",
-  "instFirstRateOn": "First rate on",
+  "instAtMost": "At most {max}",
+  "@instAtMost": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "instFewer": "One installment fewer",
+  "instMore": "One installment more",
+  "instRatesLabel": "Installments",
+  "instPerRateHint": "Monthly installment appears here",
+  "instFirstRateOn": "First installment on",
   "instCategoryOptional": "Category (optional)",
   "instWalletOptional": "Account (optional)",
   "instUpdatePlan": "Update plan",
-  "instLinkedPaymentsOf": "LINKED PAYMENTS · {linked}/{due}",
-  "instAllAccounted": "Every rate due so far is accounted for.",
-  "instMissingRates": "{missing, plural, =1 {1 of the {due} rates due so far has no transaction attached.} other {{missing} of the {due} rates due so far have no transaction attached.}}",
+  "instAllAccounted": "Every installment due so far is accounted for.",
   "instUnlink": "Unlink",
   "instNoCandidates": "No unlinked expenses to attach.",
   "instAttachPayment": "Attach a payment",
+  "instPaidLinked": "{paid}/{total} paid, {linked} linked",
+  "@instPaidLinked": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "linked": {
+        "type": "int"
+      }
+    }
+  },
+  "instRemaining": "{amount} left",
+  "@instRemaining": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "instNextRate": "{amount} on {date}",
+  "@instNextRate": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "elide": {
+        "type": "String"
+      }
+    }
+  },
+  "instMonthlyRate": "Monthly installment",
+  "instPreview": "{count, plural, =1{1 installment} other{{count} installments}} of {amount}, the last in {month}.",
+  "@instPreview": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "instRateSuffix": ", {amount} each",
+  "@instRateSuffix": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "instLinkedPayments": "Linked payments",
+  "instLinkedOf": "{linked} of {due}",
+  "@instLinkedOf": {
+    "placeholders": {
+      "linked": {
+        "type": "int"
+      },
+      "due": {
+        "type": "int"
+      }
+    }
+  },
+  "instMissing": "{missing, plural, =1{1 installment that fell due has no transaction.} other{{missing} installments that fell due have no transaction.}}",
+  "@instMissing": {
+    "placeholders": {
+      "missing": {
+        "type": "int"
+      }
+    }
+  },
   "pivaTitle": "Partita IVA",
   "pivaSettingsSubtitle": "Regime forfettario: income, tax and contributions",
   "pivaEmptyKicker": "NO PROFILE",
@@ -624,7 +706,7 @@
   "txNoTransactionsPeriod": "No transactions in this period",
   "txNoTransactionsToReview": "No transactions to review",
   "txNoWalletSelected": "No account selected",
-  "txNotARate": "Not a rate",
+  "txNotARate": "Not an installment",
   "txNote": "Note",
   "txNoteHint": "What was this for?",
   "txNotification": "Notification",
@@ -829,64 +911,10 @@
       }
     }
   },
-  "@instPaidOf": {
-    "placeholders": {
-      "paid": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "@instLinkedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@instRemainingNext": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "@instSaveError": {
     "placeholders": {
       "error": {
         "type": "String"
-      }
-    }
-  },
-  "@instPerMonth": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "@instLinkedPaymentsOf": {
-    "placeholders": {
-      "linked": {
-        "type": "int"
-      },
-      "due": {
-        "type": "int"
-      }
-    }
-  },
-  "@instMissingRates": {
-    "placeholders": {
-      "missing": {
-        "type": "int"
-      },
-      "due": {
-        "type": "int"
       }
     }
   },

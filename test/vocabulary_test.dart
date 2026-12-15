@@ -75,8 +75,8 @@ void main() {
       expect(it.txTransactionUpdated, 'Movimento aggiornato');
       expect(it.txSwipeNext, 'Scorri per il movimento successivo');
       expect(it.txNowLooksDuplicate, contains('un movimento già registrato'));
-      expect(it.instMissingRates(1, 3), '1 delle 3 rate scadute finora non ha un movimento collegato.');
-      expect(it.instMissingRates(2, 5), '2 delle 5 rate scadute finora non hanno un movimento collegato.');
+      expect(it.instMissing(1), '1 rata scaduta non ha un movimento.');
+      expect(it.instMissing(2), '2 rate scadute non hanno un movimento.');
       expect(it.movDeleteTitle(1), 'Eliminare 1 movimento?');
       expect(it.movDeleteTitle(3), 'Eliminare 3 movimenti?');
       expect(it.importFound(3), 'Movimenti trovati: 3');

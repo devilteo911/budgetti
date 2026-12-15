@@ -489,11 +489,7 @@ class _AllClear extends ConsumerWidget {
                     )!,
                     figure: '0',
                     title: l10n.revNothing,
-                    figureStyle: StrumentoText.figureSheet.copyWith(
-                      fontSize: 72,
-                      letterSpacing: -3.6,
-                      height: 1,
-                    ),
+                    figureStyle: StrumentoText.figureHero,
                     footer: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [

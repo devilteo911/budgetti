@@ -10,9 +10,14 @@ class InstrumentHeader extends StatelessWidget {
     required this.title,
     this.onBack,
     this.trailing,
+    this.close = false,
   });
 
   final String title;
+
+  /// A cross, not a chevron: a screen that is not one step back but a task to
+  /// leave (a form).
+  final bool close;
 
   /// Closes the screen unless the caller says otherwise.
   final VoidCallback? onBack;
@@ -28,8 +33,10 @@ class InstrumentHeader extends StatelessWidget {
         child: Row(
           children: [
             RoundKey(
-              icon: Icons.chevron_left,
-              label: MaterialLocalizations.of(context).backButtonTooltip,
+              icon: close ? Icons.close : Icons.chevron_left,
+              label: close
+                  ? MaterialLocalizations.of(context).closeButtonLabel
+                  : MaterialLocalizations.of(context).backButtonTooltip,
               size: 36,
               tone: RoundKeyTone.light,
               onPressed: onBack ?? () => Navigator.of(context).maybePop(),

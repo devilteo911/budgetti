@@ -447,17 +447,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get instScreenTitle => 'Installments';
 
   @override
-  String get instActive => 'ACTIVE';
+  String get instActive => 'Active';
 
   @override
-  String get instSettled => 'SETTLED';
+  String get instSettled => 'Settled';
 
   @override
-  String get instStillOwed => 'STILL OWED';
+  String get instStillOwed => 'Still to pay';
 
   @override
   String instMonthlyActive(String amount, int count) {
-    return '$amount / month · $count active';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count active plans',
+      one: '1 active plan',
+    );
+    return '$amount a month, $_temp0.';
   }
 
   @override
@@ -465,38 +471,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String instDeletePlanBody(String name) {
-    return '\"$name\" will be removed.';
+    return '“$name” will be removed. Linked transactions stay in the ledger.';
   }
 
   @override
   String instPerMo(String amount) {
-    return '$amount/mo';
-  }
-
-  @override
-  String instPaidOf(int paid, int total) {
-    return '$paid/$total paid';
-  }
-
-  @override
-  String instLinkedCount(int count) {
-    return '· $count linked';
+    return '$amount a month';
   }
 
   @override
   String get instSettledLabel => 'Settled';
 
   @override
-  String instRemainingNext(String amount, String date) {
-    return '$amount left · next $date';
-  }
-
-  @override
-  String get instNoPlans => 'NO PLANS';
+  String get instNoPlans => 'No plans yet';
 
   @override
   String get instEmptyHint =>
-      'Add a purchase you are paying in monthly rates and this tracks what you still owe.';
+      'Add a purchase you are paying in monthly installments and this tracks what you still owe.';
 
   @override
   String get instAddPlan => 'Add a plan';
@@ -507,16 +498,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get instNewPlan => 'NEW PLAN';
+  String get instNewPlan => 'New plan';
 
   @override
-  String get instEditPlan => 'EDIT PLAN';
+  String get instEditPlan => 'Edit plan';
 
   @override
   String get instWhatFor => 'What is it for';
-
-  @override
-  String get instWhatForHint => 'Sofa, laptop, holiday…';
 
   @override
   String get instRequired => 'Required';
@@ -534,18 +522,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get instAtLeast1 => 'At least 1';
 
   @override
-  String get instRatesLabel => 'Rates';
-
-  @override
-  String get instPerRateHint => 'Monthly rate appears here';
-
-  @override
-  String instPerMonth(String amount) {
-    return '$amount / month';
+  String instAtMost(int max) {
+    return 'At most $max';
   }
 
   @override
-  String get instFirstRateOn => 'First rate on';
+  String get instFewer => 'One installment fewer';
+
+  @override
+  String get instMore => 'One installment more';
+
+  @override
+  String get instRatesLabel => 'Installments';
+
+  @override
+  String get instPerRateHint => 'Monthly installment appears here';
+
+  @override
+  String get instFirstRateOn => 'First installment on';
 
   @override
   String get instCategoryOptional => 'Category (optional)';
@@ -557,24 +551,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get instUpdatePlan => 'Update plan';
 
   @override
-  String instLinkedPaymentsOf(int linked, int due) {
-    return 'LINKED PAYMENTS · $linked/$due';
-  }
-
-  @override
-  String get instAllAccounted => 'Every rate due so far is accounted for.';
-
-  @override
-  String instMissingRates(int missing, int due) {
-    String _temp0 = intl.Intl.pluralLogic(
-      missing,
-      locale: localeName,
-      other:
-          '$missing of the $due rates due so far have no transaction attached.',
-      one: '1 of the $due rates due so far has no transaction attached.',
-    );
-    return '$_temp0';
-  }
+  String get instAllAccounted =>
+      'Every installment due so far is accounted for.';
 
   @override
   String get instUnlink => 'Unlink';
@@ -584,6 +562,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get instAttachPayment => 'Attach a payment';
+
+  @override
+  String instPaidLinked(int paid, int total, int linked) {
+    return '$paid/$total paid, $linked linked';
+  }
+
+  @override
+  String instRemaining(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String instNextRate(String amount, String date, String elide) {
+    return '$amount on $date';
+  }
+
+  @override
+  String get instMonthlyRate => 'Monthly installment';
+
+  @override
+  String instPreview(int count, String amount, String month) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count installments',
+      one: '1 installment',
+    );
+    return '$_temp0 of $amount, the last in $month.';
+  }
+
+  @override
+  String instRateSuffix(String amount) {
+    return ', $amount each';
+  }
+
+  @override
+  String get instLinkedPayments => 'Linked payments';
+
+  @override
+  String instLinkedOf(int linked, int due) {
+    return '$linked of $due';
+  }
+
+  @override
+  String instMissing(int missing) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missing,
+      locale: localeName,
+      other: '$missing installments that fell due have no transaction.',
+      one: '1 installment that fell due has no transaction.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get pivaTitle => 'Partita IVA';
@@ -2225,7 +2256,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txNoWalletSelected => 'No account selected';
 
   @override
-  String get txNotARate => 'Not a rate';
+  String get txNotARate => 'Not an installment';
 
   @override
   String get txNote => 'Note';

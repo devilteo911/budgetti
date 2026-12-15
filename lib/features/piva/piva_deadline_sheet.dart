@@ -471,7 +471,7 @@ class _PivaDeadlineSheetState extends ConsumerState<PivaDeadlineSheet> {
   }
 }
 
-/// The sheet's title, as `add_installment_modal.dart` draws it; the ARB value is
+/// The sheet's title, in the capitals of the old sheets; the ARB value is
 /// already in capitals.
 class _Label extends StatelessWidget {
   const _Label(this.text);

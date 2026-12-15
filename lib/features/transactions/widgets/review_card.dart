@@ -337,11 +337,7 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
             ],
           );
 
-    final big = StrumentoText.figureSheet.copyWith(
-      fontSize: 72,
-      letterSpacing: -3.6,
-      height: 1,
-    );
+    final big = StrumentoText.figureHero;
     final display = switch (need) {
       DraftNeed.unreadable => InstrumentDisplay(
         label: _when(context),

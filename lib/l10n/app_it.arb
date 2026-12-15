@@ -125,44 +125,126 @@
   "budgetOver": "OLTRE",
   "budgetNoLimit": "NESSUN LIMITE · TOCCA PER IMPOSTARE",
   "budgetSet": "IMPOSTA",
-  "instScreenTitle": "Pagamenti a rate",
-  "instActive": "ATTIVI",
-  "instSettled": "ESTINTI",
-  "instStillOwed": "ANCORA DA PAGARE",
-  "instMonthlyActive": "{amount} / mese · {count} attivi",
+  "instScreenTitle": "Rate",
+  "instActive": "Attivi",
+  "instSettled": "Estinti",
+  "instStillOwed": "Ancora da pagare",
+  "instMonthlyActive": "{amount} al mese, {count, plural, =1{1 piano attivo} other{{count} piani attivi}}.",
   "instDeletePlanTitle": "Eliminare il piano?",
-  "instDeletePlanBody": "\"{name}\" verrà rimosso.",
-  "instPerMo": "{amount}/mese",
-  "instPaidOf": "{paid}/{total} pagate",
-  "instLinkedCount": "{count, plural, =1 {· 1 collegato} other {· {count} collegati}}",
+  "instDeletePlanBody": "«{name}» verrà rimosso. I movimenti collegati restano nel registro.",
+  "instPerMo": "{amount} al mese",
   "instSettledLabel": "Estinto",
-  "instRemainingNext": "{amount} rimanenti · prossima {date}",
-  "instNoPlans": "NESSUN PIANO",
+  "instNoPlans": "Nessun piano",
   "instEmptyHint": "Aggiungi un acquisto che stai pagando a rate mensili e qui vedi quanto ti resta da pagare.",
   "instAddPlan": "Aggiungi un piano",
   "instSaveError": "Errore nel salvataggio del piano: {error}",
-  "instNewPlan": "NUOVO PIANO",
-  "instEditPlan": "MODIFICA PIANO",
+  "instNewPlan": "Nuovo piano",
+  "instEditPlan": "Modifica piano",
   "instWhatFor": "Per cosa è",
-  "instWhatForHint": "Divano, laptop, vacanza…",
   "instRequired": "Obbligatorio",
   "instTotal": "Totale",
   "instInvalid": "Non valido",
   "instMustBePositive": "Deve essere positivo",
   "instAtLeast1": "Almeno 1",
+  "instAtMost": "Al massimo {max}",
+  "@instAtMost": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "instFewer": "Una rata in meno",
+  "instMore": "Una rata in più",
   "instRatesLabel": "Rate",
   "instPerRateHint": "La rata mensile appare qui",
-  "instPerMonth": "{amount} / mese",
   "instFirstRateOn": "Prima rata il",
   "instCategoryOptional": "Categoria (opzionale)",
   "instWalletOptional": "Conto (opzionale)",
   "instUpdatePlan": "Aggiorna piano",
-  "instLinkedPaymentsOf": "PAGAMENTI COLLEGATI · {linked}/{due}",
   "instAllAccounted": "Tutte le rate scadute finora sono registrate.",
-  "instMissingRates": "{missing, plural, =1 {1 delle {due} rate scadute finora non ha un movimento collegato.} other {{missing} delle {due} rate scadute finora non hanno un movimento collegato.}}",
   "instUnlink": "Scollega",
   "instNoCandidates": "Nessuna spesa da collegare.",
   "instAttachPayment": "Collega un pagamento",
+  "instPaidLinked": "{paid}/{total} pagate, {linked, plural, =1{1 collegata} other{{linked} collegate}}",
+  "@instPaidLinked": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "linked": {
+        "type": "int"
+      }
+    }
+  },
+  "instRemaining": "restano {amount}",
+  "@instRemaining": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "instNextRate": "{amount} {elide, select, yes{l'{date}} other{il {date}}}",
+  "@instNextRate": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "elide": {
+        "type": "String"
+      }
+    }
+  },
+  "instMonthlyRate": "La rata mensile",
+  "instPreview": "{count, plural, =1{1 rata} other{{count} rate}} da {amount}, l'ultima a {month}.",
+  "@instPreview": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "instRateSuffix": ", da {amount}",
+  "@instRateSuffix": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "instLinkedPayments": "Pagamenti collegati",
+  "instLinkedOf": "{linked} di {due}",
+  "@instLinkedOf": {
+    "placeholders": {
+      "linked": {
+        "type": "int"
+      },
+      "due": {
+        "type": "int"
+      }
+    }
+  },
+  "instMissing": "{missing, plural, =1{1 rata scaduta non ha un movimento.} other{{missing} rate scadute non hanno un movimento.}}",
+  "@instMissing": {
+    "placeholders": {
+      "missing": {
+        "type": "int"
+      }
+    }
+  },
   "pivaTitle": "Partita IVA",
   "pivaSettingsSubtitle": "Regime forfettario: compensi, imposta e contributi",
   "pivaEmptyKicker": "NESSUN PROFILO",
@@ -829,64 +911,10 @@
       }
     }
   },
-  "@instPaidOf": {
-    "placeholders": {
-      "paid": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "@instLinkedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@instRemainingNext": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "@instSaveError": {
     "placeholders": {
       "error": {
         "type": "String"
-      }
-    }
-  },
-  "@instPerMonth": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "@instLinkedPaymentsOf": {
-    "placeholders": {
-      "linked": {
-        "type": "int"
-      },
-      "due": {
-        "type": "int"
-      }
-    }
-  },
-  "@instMissingRates": {
-    "placeholders": {
-      "missing": {
-        "type": "int"
-      },
-      "due": {
-        "type": "int"
       }
     }
   },

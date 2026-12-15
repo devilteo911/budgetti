@@ -78,10 +78,27 @@ installmentStatus` is the mirror; keep the two in step, both are tested
 (`test/installment_test.dart`, `web/src/finance.test.ts`). Screen:
 `/installments`, reached from the Home's *Rate* key and from the rata rows of *In arrivo*.
 
+**Rate** (`installments_screen.dart`, the *KitRate* board): the display is *Ancora da pagare* (the
+sum of `remainingAmount` of the active plans) with "185,80 € al mese, 2 piani attivi."; the white sheet
+lists *Attivi* then *Estinti*, a row each: the name, "95,80 l'11 gen" (the rate and the next due day;
+`elidesArticle` in `lib/core/plan_rules.dart` picks *l'* for 8 and 11), the tick strip of the page's
+plan card (`RataTicksBar` over `rataTicks`: tall dark = tied to a movement, outline = paid with none,
+short pale = to come), "7/24 pagate, 6 collegate" and "restano 1.628,60". A settled plan is faded and
+says "Estinto". No lamp anywhere: a rate with no movement is a thing to link, never a decision. A swipe
+to the left asks in a `ConfirmSheet` before `deleteInstallment`. The + key and a row open `PlanScreen`
+(`plan_screen.dart`), a full-screen route (the cross, not a back key) guarded by `DiscardGuard`:
+*Nuovo piano* has the display of the monthly rate (`planPreview`, pure, in `plan_rules.dart`: the
+figure and "12 rate da 90,00 €, l'ultima a novembre 2027." follow what is typed) over stacked tiles
+(*Per cosa è*, *Totale*, *Rate* with the − + keys, *Prima rata il*, the optional *Categoria* of expense
+and *Conto*); *Modifica piano* is a two-column grid with no display and, below, the linked payments
+(unlink, *Collega* over `showChoiceSheet`, the dashed mark when a rate that fell due has no movement).
+A refusal sits on its tile, a failed save is said in a toast and the screen stays. Choosing from a list
+is `showChoiceSheet` (`instrument/choice_sheet.dart`, rows are `ChoiceRow`, shared with the page's pickers).
+
 A real charge is tied to a plan by `transactions.installmentId` (nullable, no
 FK — sync delivers rows in any order, so a dangling id just reads as unlinked).
-Set it from the transaction editor's INSTALLMENT row or from the plan sheet's
-linked-payments list. The links are evidence, not arithmetic: they never change
+Set it from the transaction editor's INSTALLMENT row or from the plan screen's
+linked-payments list (*Modifica piano*). The links are evidence, not arithmetic: they never change
 what the plan says you owe, they only expose a rate nobody recorded.
 
 ### Shared expenses

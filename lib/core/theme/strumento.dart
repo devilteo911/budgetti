@@ -189,6 +189,13 @@ class StrumentoText {
   /// The figure of the sheet.
   static final figureSheet = _base.copyWith(fontSize: 46, fontWeight: FontWeight.w300);
 
+  /// The big figure of a board's display (the Home, Aggiungi, Rate, Da ricevere…).
+  static final figureHero = figureSheet.copyWith(
+    fontSize: 72,
+    letterSpacing: -3.6,
+    height: 1,
+  );
+
   /// The title of a screen.
   static final title = _base.copyWith(fontSize: 34, fontWeight: FontWeight.w600);
 

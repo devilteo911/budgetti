@@ -40,10 +40,7 @@ class AddDisplay extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = StrumentoTokens.of(context);
     final soft = StrumentoText.label.copyWith(color: t.soft);
-    final style = StrumentoText.figureSheet.copyWith(
-      fontSize: 72,
-      letterSpacing: -3.6,
-      height: 1,
+    final style = StrumentoText.figureHero.copyWith(
       color: figure == null ? t.soft.withValues(alpha: 0.35) : t.ink,
     );
     final c = caption;
@@ -172,13 +169,36 @@ class DescriptionTile extends StatelessWidget {
     required this.label,
     required this.height,
     this.error,
+    this.fieldKey,
+    this.keyboardType,
+    this.autofocus = false,
+    this.onChanged,
+    this.trailing,
+    this.suffix,
+    this.onSheet = false,
   });
 
   final TextEditingController controller;
   final FocusNode focus;
   final String label;
   final double height;
+
+  /// What to correct. An empty field says it where the value goes; one with
+  /// something typed says it where the label is (the typed value stays).
   final String? error;
+  final Key? fieldKey;
+  final TextInputType? keyboardType;
+  final bool autofocus;
+  final ValueChanged<String>? onChanged;
+
+  /// A mark at the right, centred on the tile (a currency, the keys of a count).
+  final Widget? trailing;
+
+  /// Text that follows what is typed, on the same line (", da 95,80 €").
+  final String? suffix;
+
+  /// Laid on the white sheet, not on the body (see `InstrumentTile.onSheet`).
+  final bool onSheet;
 
   @override
   Widget build(BuildContext context) {
@@ -188,45 +208,94 @@ class DescriptionTile extends StatelessWidget {
         : focus.hasFocus
         ? Border.all(color: t.ink, width: 2)
         : null;
+    final typed = controller.text.isNotEmpty;
+    final field = TextField(
+      key: fieldKey,
+      controller: controller,
+      focusNode: focus,
+      autofocus: autofocus,
+      keyboardType: keyboardType,
+      onChanged: onChanged,
+      textInputAction: TextInputAction.done,
+      textCapitalization: TextCapitalization.sentences,
+      maxLines: 1,
+      cursorColor: t.amber,
+      style: StrumentoText.value.copyWith(color: t.ink),
+      decoration: InputDecoration(
+        isCollapsed: true,
+        border: InputBorder.none,
+        focusedBorder: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        filled: false,
+        // A refused save says what is missing where the value goes.
+        hintText: typed ? null : error,
+        hintStyle: StrumentoText.detail.copyWith(color: t.lampText),
+      ),
+    );
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: focus.requestFocus,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: t.tile,
+          color: onSheet ? t.sheetTile : t.tile,
           borderRadius: BorderRadius.circular(22),
           border: border,
         ),
         child: SizedBox(
           height: height,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 11),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(label, style: StrumentoText.label.copyWith(color: t.soft)),
-                TextField(
-                  controller: controller,
-                  focusNode: focus,
-                  textInputAction: TextInputAction.done,
-                  textCapitalization: TextCapitalization.sentences,
-                  maxLines: 1,
-                  cursorColor: t.amber,
-                  style: StrumentoText.value.copyWith(color: t.ink),
-                  decoration: InputDecoration(
-                    isCollapsed: true,
-                    border: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    filled: false,
-                    // A refused save says what is missing where the value goes.
-                    hintText: error,
-                    hintStyle: StrumentoText.detail.copyWith(color: t.lampText),
-                  ),
+          child: Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 11),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      typed && error != null ? error! : label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: StrumentoText.label.copyWith(
+                        color: typed && error != null ? t.lampText : t.soft,
+                      ),
+                    ),
+                    if (suffix == null)
+                      field
+                    else
+                      Row(
+                        children: [
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(minWidth: 14),
+                            child: IntrinsicWidth(child: field),
+                          ),
+                          Flexible(
+                            // the field's width keeps room for its caret: pull
+                            // the text back so "24, da 95,80 €" reads as one
+                            child: Transform.translate(
+                              offset: const Offset(-4, 0),
+                              child: Text(
+                                suffix!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: StrumentoText.value.copyWith(
+                                  color: t.ink,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              if (trailing != null)
+                Positioned(
+                  right: 10,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(child: trailing!),
+                ),
+            ],
           ),
         ),
       ),

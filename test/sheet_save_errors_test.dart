@@ -4,12 +4,10 @@ import 'package:budgetti/core/database/database.dart' show AppDatabase;
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/services/finance_service.dart';
 import 'package:budgetti/features/budget/set_budget_modal.dart';
-import 'package:budgetti/features/installments/add_installment_modal.dart';
 import 'package:budgetti/l10n/app_localizations.dart';
 import 'package:budgetti/models/account.dart';
 import 'package:budgetti/models/budget.dart';
 import 'package:budgetti/models/category.dart';
-import 'package:budgetti/models/installment.dart';
 import 'package:drift/native.dart' show NativeDatabase;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,10 +38,6 @@ class _FailingFinance extends FinanceService {
 
   @override
   Future<void> deleteBudget(String category, {String period = 'monthly'}) async =>
-      throw StateError('disk full');
-
-  @override
-  Future<void> upsertInstallment(Installment plan) async =>
       throw StateError('disk full');
 }
 
@@ -116,23 +110,6 @@ void main() {
       await tester.pump();
 
       expect(find.textContaining(failed), findsNothing);
-    });
-  });
-
-  group('installment sheet', () {
-    testWidgets('a failed save is shown inside the sheet', (tester) async {
-      await pump(tester, const AddInstallmentModal());
-      final fields = find.byType(TextFormField);
-      await tester.enterText(fields.at(0), 'Tyres');
-      await tester.enterText(fields.at(1), '400');
-      await tester.enterText(fields.at(2), '4');
-
-      await tester.tap(find.text('Add a plan'));
-      await tester.pumpAndSettle();
-
-      expect(find.textContaining(failed), findsOneWidget);
-      expect(find.byType(SnackBar), findsNothing);
-      expect(find.byType(AddInstallmentModal), findsOneWidget);
     });
   });
 }
