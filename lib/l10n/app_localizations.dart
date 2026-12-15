@@ -200,41 +200,11 @@ abstract class AppLocalizations {
   /// **'System'**
   String get commonSystem;
 
-  /// No description provided for @authConnectionError.
-  ///
-  /// In en, this message translates to:
-  /// **'Connection Error'**
-  String get authConnectionError;
-
-  /// No description provided for @authProfileMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'Profile missing (Error)'**
-  String get authProfileMissing;
-
-  /// No description provided for @authDetailedError.
-  ///
-  /// In en, this message translates to:
-  /// **'Detailed error: {error}'**
-  String authDetailedError(String error);
-
   /// No description provided for @authLoginFailed.
   ///
   /// In en, this message translates to:
   /// **'Login failed'**
   String get authLoginFailed;
-
-  /// No description provided for @authCannotReachServer.
-  ///
-  /// In en, this message translates to:
-  /// **'Cannot reach server. Check the URL in Settings > Integrations.'**
-  String get authCannotReachServer;
-
-  /// No description provided for @authLoginTagline.
-  ///
-  /// In en, this message translates to:
-  /// **'Manage your finances like a pro'**
-  String get authLoginTagline;
 
   /// No description provided for @authEmail.
   ///
@@ -251,7 +221,7 @@ abstract class AppLocalizations {
   /// No description provided for @authLogIn.
   ///
   /// In en, this message translates to:
-  /// **'Log In'**
+  /// **'Sign in'**
   String get authLogIn;
 
   /// No description provided for @authSetServer.
@@ -260,53 +230,11 @@ abstract class AppLocalizations {
   /// **'Set server'**
   String get authSetServer;
 
-  /// No description provided for @authWhoAreYou.
+  /// No description provided for @authNameMinLength.
   ///
   /// In en, this message translates to:
-  /// **'Who are you?'**
-  String get authWhoAreYou;
-
-  /// No description provided for @authChooseUsername.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a Username'**
-  String get authChooseUsername;
-
-  /// No description provided for @authUsernameHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tell us what to call you in the app.'**
-  String get authUsernameHint;
-
-  /// No description provided for @authUsername.
-  ///
-  /// In en, this message translates to:
-  /// **'Username'**
-  String get authUsername;
-
-  /// No description provided for @authUsernameMinLength.
-  ///
-  /// In en, this message translates to:
-  /// **'Username must be at least {min} characters'**
-  String authUsernameMinLength(int min);
-
-  /// No description provided for @authGetStarted.
-  ///
-  /// In en, this message translates to:
-  /// **'Get Started'**
-  String get authGetStarted;
-
-  /// No description provided for @authSyncSetupTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Set up sync'**
-  String get authSyncSetupTitle;
-
-  /// No description provided for @authSyncSetupSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'How should this device and the server line up?'**
-  String get authSyncSetupSubtitle;
+  /// **'The name must be at least {min} characters'**
+  String authNameMinLength(int min);
 
   /// No description provided for @authCheckingServer.
   ///
@@ -317,20 +245,8 @@ abstract class AppLocalizations {
   /// No description provided for @authServerUnreachable.
   ///
   /// In en, this message translates to:
-  /// **'Could not reach the server.'**
+  /// **'The server isn\'t answering.'**
   String get authServerUnreachable;
-
-  /// No description provided for @authServerHasData.
-  ///
-  /// In en, this message translates to:
-  /// **'The server already has data for this user ({count, plural, =1 {1 transaction} other {{count} transactions}}).'**
-  String authServerHasData(int count);
-
-  /// No description provided for @authServerNoData.
-  ///
-  /// In en, this message translates to:
-  /// **'The server has no data for this user yet.'**
-  String get authServerNoData;
 
   /// No description provided for @authRetrySubtitle.
   ///
@@ -347,43 +263,43 @@ abstract class AppLocalizations {
   /// No description provided for @authUseServerDataSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Download everything to this device ({count, plural, =1 {1 transaction} other {{count} transactions}})'**
+  /// **'Downloads {count, plural, =1 {1 transaction} other {{count} transactions}} to this phone'**
   String authUseServerDataSubtitle(int count);
 
   /// No description provided for @authUploadDeviceData.
   ///
   /// In en, this message translates to:
-  /// **'Upload this device\'s data'**
+  /// **'Upload the phone\'s'**
   String get authUploadDeviceData;
 
   /// No description provided for @authUploadDeviceDataSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Push all local data to the server ({count, plural, =1 {1 transaction} other {{count} transactions}})'**
+  /// **'Sends {count, plural, =1 {1 transaction} other {{count} transactions}} to the server'**
   String authUploadDeviceDataSubtitle(int count);
 
   /// No description provided for @authRestoreBackup.
   ///
   /// In en, this message translates to:
-  /// **'Restore a backup file'**
+  /// **'Restore a backup'**
   String get authRestoreBackup;
 
   /// No description provided for @authRestoreBackupSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Import a Budgetti JSON backup, then upload it'**
+  /// **'From a JSON file, then uploads it to the server'**
   String get authRestoreBackupSubtitle;
 
   /// No description provided for @authContinueWithoutSync.
   ///
   /// In en, this message translates to:
-  /// **'Continue without syncing'**
+  /// **'Later'**
   String get authContinueWithoutSync;
 
   /// No description provided for @authContinueWithoutSyncSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Keep local and server data as they are for now'**
+  /// **'Leaves the phone and the server as they are'**
   String get authContinueWithoutSyncSubtitle;
 
   /// No description provided for @authActionDownload.
@@ -5365,6 +5281,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Import'**
   String get intImport;
+
+  /// No description provided for @authBalanceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get authBalanceOff;
+
+  /// No description provided for @authShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get authShow;
+
+  /// No description provided for @authHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get authHide;
+
+  /// No description provided for @authSameCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'The same credentials as the Ledger on the web'**
+  String get authSameCredentials;
+
+  /// No description provided for @authServerSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'not answering'**
+  String get authServerSilent;
+
+  /// No description provided for @authServerDownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The server isn\'t answering'**
+  String get authServerDownTitle;
+
+  /// No description provided for @authServerSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get authServerSheet;
+
+  /// No description provided for @authServerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone has to be on the same Wi-Fi network as the server. The address is your home PocketBase\'s.'**
+  String get authServerHint;
+
+  /// No description provided for @authBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get authBack;
+
+  /// No description provided for @authTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get authTryAgain;
+
+  /// No description provided for @authFirstAlignment.
+  ///
+  /// In en, this message translates to:
+  /// **'First alignment'**
+  String get authFirstAlignment;
+
+  /// No description provided for @authOnServer.
+  ///
+  /// In en, this message translates to:
+  /// **'On the server'**
+  String get authOnServer;
+
+  /// No description provided for @authOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'On the phone'**
+  String get authOnPhone;
+
+  /// No description provided for @authTransactionsUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {transaction} other {transactions}}'**
+  String authTransactionsUnit(int count);
+
+  /// No description provided for @authCaptionPhoneEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone is empty: it is best to download everything from the server. You can redo it in Settings, Integrations.'**
+  String get authCaptionPhoneEmpty;
+
+  /// No description provided for @authCaptionServerEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The server is empty: it is best to upload the phone\'s data. You can redo it in Settings, Integrations.'**
+  String get authCaptionServerEmpty;
+
+  /// No description provided for @authCaptionBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone and the server both hold data: choose which of the two is right. You can redo it in Settings, Integrations.'**
+  String get authCaptionBoth;
+
+  /// No description provided for @authCaptionNone.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to line up: you can start from scratch.'**
+  String get authCaptionNone;
+
+  /// No description provided for @authNothingToDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to download'**
+  String get authNothingToDownload;
+
+  /// No description provided for @authNothingToUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to upload'**
+  String get authNothingToUpload;
+
+  /// No description provided for @authDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading from the server'**
+  String get authDownloading;
+
+  /// No description provided for @authUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading to the server'**
+  String get authUploading;
+
+  /// No description provided for @authRestoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring the backup'**
+  String get authRestoring;
+
+  /// No description provided for @authOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'of {total}'**
+  String authOfTotal(String total);
+
+  /// No description provided for @authDownloadFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts and categories first, then the transactions.'**
+  String get authDownloadFirst;
+
+  /// No description provided for @authDownloadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts and categories are already here. Some transactions are still to come.'**
+  String get authDownloadMore;
+
+  /// No description provided for @authUploadCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending accounts, categories and transactions. It takes a moment.'**
+  String get authUploadCaption;
+
+  /// No description provided for @authRestoreCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the file and uploading it to the server.'**
+  String get authRestoreCaption;
+
+  /// No description provided for @authNameWhileWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Meanwhile, what should I call you?'**
+  String get authNameWhileWaiting;
+
+  /// No description provided for @authNameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What should I call you?'**
+  String get authNameTitle;
+
+  /// No description provided for @authNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get authNameHint;
+
+  /// No description provided for @authNameNote.
+  ///
+  /// In en, this message translates to:
+  /// **'It is only used to greet you on the home. You can change it any time in the profile.'**
+  String get authNameNote;
+
+  /// No description provided for @authStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get authStart;
+
+  /// No description provided for @authAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All done.'**
+  String get authAllDone;
+
+  /// No description provided for @authDownloadSetupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads the data to this phone'**
+  String get authDownloadSetupSubtitle;
 }
 
 class _AppLocalizationsDelegate

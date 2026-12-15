@@ -21,7 +21,11 @@ ErrorKind classifyError(Object error) {
     return ErrorKind.network;
   }
   if (error is ClientException) {
-    return error.statusCode == 0 ? ErrorKind.network : ErrorKind.server;
+    // 0 = no answer; 502/503/504 = the proxy in front of the server has none
+    const silent = {0, 502, 503, 504};
+    return silent.contains(error.statusCode)
+        ? ErrorKind.network
+        : ErrorKind.server;
   }
   return ErrorKind.unexpected;
 }

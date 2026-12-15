@@ -26,14 +26,7 @@ const kDefaultPbPort = '8090';
 /// Returns true when a new URL was saved.
 Future<bool> showPbServerSheet(BuildContext context, WidgetRef ref) async {
   final persistence = ref.read(persistenceServiceProvider);
-  // Split the stored http://host:port back into its parts for editing.
-  final current = Uri.tryParse(persistence.getServerUrl());
-  final hostText = (current?.host.isNotEmpty ?? false)
-      ? current!.host
-      : kDefaultPbHost;
-  final portText = (current?.hasPort ?? false)
-      ? '${current!.port}'
-      : kDefaultPbPort;
+  final (hostText, portText) = pbHostPort(persistence.getServerUrl());
 
   final typed = await showFieldsSheet(
     context,
@@ -57,11 +50,26 @@ Future<bool> showPbServerSheet(BuildContext context, WidgetRef ref) async {
   );
 
   if (typed == null) return false;
-
-  final host = typed[0].isEmpty ? kDefaultPbHost : typed[0];
-  final port = typed[1].isEmpty ? kDefaultPbPort : typed[1];
-  final url = 'http://$host:$port';
-  await persistence.setServerUrl(url);
-  ref.read(pocketbaseInstanceProvider).baseURL = url;
+  await savePbServer(ref, typed[0], typed[1]);
   return true;
+}
+
+/// The stored `http://host:port` split back into its parts for editing, the
+/// defaults where nothing is stored.
+(String host, String port) pbHostPort(String url) {
+  final current = Uri.tryParse(url);
+  return (
+    (current?.host.isNotEmpty ?? false) ? current!.host : kDefaultPbHost,
+    (current?.hasPort ?? false) ? '${current!.port}' : kDefaultPbPort,
+  );
+}
+
+/// Stores `http://host:port` (an empty part falls back to the default) and
+/// retargets the live client.
+Future<void> savePbServer(WidgetRef ref, String host, String port) async {
+  final url =
+      'http://${host.isEmpty ? kDefaultPbHost : host}:'
+      '${port.isEmpty ? kDefaultPbPort : port}';
+  await ref.read(persistenceServiceProvider).setServerUrl(url);
+  ref.read(pocketbaseInstanceProvider).baseURL = url;
 }

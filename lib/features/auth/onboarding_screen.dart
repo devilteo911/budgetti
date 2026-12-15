@@ -1,9 +1,16 @@
+import 'package:budgetti/core/auth_rules.dart';
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/providers/providers.dart';
+import 'package:budgetti/core/theme/strumento.dart';
+import 'package:budgetti/core/widgets/instrument/bar_button.dart';
+import 'package:budgetti/features/auth/widgets/auth_parts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+/// The name the home greets with, asked once: on its own when the first sync
+/// ended without a download (that screen asks it while it waits). One line, as
+/// wide as the sign-in's fields, and the amber key at the foot.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -12,69 +19,70 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
-  final _usernameController = TextEditingController();
-  bool _isLoading = false;
+  final _name = TextEditingController();
+  bool _busy = false;
+  bool _refused = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
 
   Future<void> _submit() async {
-    final username = _usernameController.text.trim();
-    if (username.length < 3) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.authUsernameMinLength(3))),
-      );
+    if (_busy) return;
+    if (!usernameOk(_name.text)) {
+      setState(() => _refused = true);
       return;
     }
-
-    setState(() => _isLoading = true);
-    await ref.read(persistenceServiceProvider).setUsername(username);
-    ref.invalidate(userProfileProvider);
-
-    if (mounted) {
-      context.go('/dashboard');
+    setState(() => _busy = true);
+    try {
+      await ref.read(persistenceServiceProvider).setUsername(_name.text.trim());
+      ref.invalidate(userProfileProvider);
+      if (mounted) context.go('/dashboard');
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
-    if (mounted) setState(() => _isLoading = false);
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = StrumentoTokens.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.authWhoAreYou)),
-      body: Padding(
-        padding: const EdgeInsets.all(24.0),
+      body: SafeArea(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.person_pin,
-                size: 64, color: Theme.of(context).colorScheme.primary),
-            const SizedBox(height: 24),
-            Text(
-              context.l10n.authChooseUsername,
-              style: Theme.of(context).textTheme.headlineSmall,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              context.l10n.authUsernameHint,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 32),
-            TextField(
-              controller: _usernameController,
-              decoration: InputDecoration(
-                labelText: context.l10n.authUsername,
-                prefixIcon: const Icon(Icons.alternate_email),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(22, 56, 22, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      context.l10n.authNameTitle,
+                      style: StrumentoText.title.copyWith(color: t.ink),
+                    ),
+                    const SizedBox(height: 24),
+                    AuthNameField(
+                      controller: _name,
+                      refused: _refused,
+                      onChanged: (_) {
+                        if (_refused) setState(() => _refused = false);
+                      },
+                      onSubmitted: (_) => _submit(),
+                    ),
+                  ],
+                ),
               ),
-              onSubmitted: (_) => _submit(),
             ),
-            const SizedBox(height: 32),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _isLoading ? null : _submit,
-                child: _isLoading
-                    ? const SizedBox(
-                        height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                    : Text(context.l10n.authGetStarted),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
+              child: BarButton(
+                key: AuthKeys.start,
+                label: context.l10n.authStart,
+                wide: true,
+                busy: _busy,
+                onPressed: _submit,
               ),
             ),
           ],

@@ -60,25 +60,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonSystem => 'System';
 
   @override
-  String get authConnectionError => 'Connection Error';
-
-  @override
-  String get authProfileMissing => 'Profile missing (Error)';
-
-  @override
-  String authDetailedError(String error) {
-    return 'Detailed error: $error';
-  }
-
-  @override
   String get authLoginFailed => 'Login failed';
-
-  @override
-  String get authCannotReachServer =>
-      'Cannot reach server. Check the URL in Settings > Integrations.';
-
-  @override
-  String get authLoginTagline => 'Manage your finances like a pro';
 
   @override
   String get authEmail => 'Email';
@@ -87,57 +69,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authPassword => 'Password';
 
   @override
-  String get authLogIn => 'Log In';
+  String get authLogIn => 'Sign in';
 
   @override
   String get authSetServer => 'Set server';
 
   @override
-  String get authWhoAreYou => 'Who are you?';
-
-  @override
-  String get authChooseUsername => 'Choose a Username';
-
-  @override
-  String get authUsernameHint => 'Tell us what to call you in the app.';
-
-  @override
-  String get authUsername => 'Username';
-
-  @override
-  String authUsernameMinLength(int min) {
-    return 'Username must be at least $min characters';
+  String authNameMinLength(int min) {
+    return 'The name must be at least $min characters';
   }
-
-  @override
-  String get authGetStarted => 'Get Started';
-
-  @override
-  String get authSyncSetupTitle => 'Set up sync';
-
-  @override
-  String get authSyncSetupSubtitle =>
-      'How should this device and the server line up?';
 
   @override
   String get authCheckingServer => 'Checking the server…';
 
   @override
-  String get authServerUnreachable => 'Could not reach the server.';
-
-  @override
-  String authServerHasData(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count transactions',
-      one: '1 transaction',
-    );
-    return 'The server already has data for this user ($_temp0).';
-  }
-
-  @override
-  String get authServerNoData => 'The server has no data for this user yet.';
+  String get authServerUnreachable => 'The server isn\'t answering.';
 
   @override
   String get authRetrySubtitle => 'Check the server connection again';
@@ -147,42 +93,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String authUseServerDataSubtitle(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count transactions',
+      other: '$countString transactions',
       one: '1 transaction',
     );
-    return 'Download everything to this device ($_temp0)';
+    return 'Downloads $_temp0 to this phone';
   }
 
   @override
-  String get authUploadDeviceData => 'Upload this device\'s data';
+  String get authUploadDeviceData => 'Upload the phone\'s';
 
   @override
   String authUploadDeviceDataSubtitle(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count transactions',
+      other: '$countString transactions',
       one: '1 transaction',
     );
-    return 'Push all local data to the server ($_temp0)';
+    return 'Sends $_temp0 to the server';
   }
 
   @override
-  String get authRestoreBackup => 'Restore a backup file';
+  String get authRestoreBackup => 'Restore a backup';
 
   @override
   String get authRestoreBackupSubtitle =>
-      'Import a Budgetti JSON backup, then upload it';
+      'From a JSON file, then uploads it to the server';
 
   @override
-  String get authContinueWithoutSync => 'Continue without syncing';
+  String get authContinueWithoutSync => 'Later';
 
   @override
   String get authContinueWithoutSyncSubtitle =>
-      'Keep local and server data as they are for now';
+      'Leaves the phone and the server as they are';
 
   @override
   String get authActionDownload => 'Download';
@@ -3331,4 +3285,130 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get intImport => 'Import';
+
+  @override
+  String get authBalanceOff => 'Balance';
+
+  @override
+  String get authShow => 'Show';
+
+  @override
+  String get authHide => 'Hide';
+
+  @override
+  String get authSameCredentials =>
+      'The same credentials as the Ledger on the web';
+
+  @override
+  String get authServerSilent => 'not answering';
+
+  @override
+  String get authServerDownTitle => 'The server isn\'t answering';
+
+  @override
+  String get authServerSheet => 'Server';
+
+  @override
+  String get authServerHint =>
+      'The phone has to be on the same Wi-Fi network as the server. The address is your home PocketBase\'s.';
+
+  @override
+  String get authBack => 'Back';
+
+  @override
+  String get authTryAgain => 'Try again';
+
+  @override
+  String get authFirstAlignment => 'First alignment';
+
+  @override
+  String get authOnServer => 'On the server';
+
+  @override
+  String get authOnPhone => 'On the phone';
+
+  @override
+  String authTransactionsUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'transactions',
+      one: 'transaction',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get authCaptionPhoneEmpty =>
+      'The phone is empty: it is best to download everything from the server. You can redo it in Settings, Integrations.';
+
+  @override
+  String get authCaptionServerEmpty =>
+      'The server is empty: it is best to upload the phone\'s data. You can redo it in Settings, Integrations.';
+
+  @override
+  String get authCaptionBoth =>
+      'The phone and the server both hold data: choose which of the two is right. You can redo it in Settings, Integrations.';
+
+  @override
+  String get authCaptionNone =>
+      'There is nothing to line up: you can start from scratch.';
+
+  @override
+  String get authNothingToDownload => 'There is nothing to download';
+
+  @override
+  String get authNothingToUpload => 'There is nothing to upload';
+
+  @override
+  String get authDownloading => 'Downloading from the server';
+
+  @override
+  String get authUploading => 'Uploading to the server';
+
+  @override
+  String get authRestoring => 'Restoring the backup';
+
+  @override
+  String authOfTotal(String total) {
+    return 'of $total';
+  }
+
+  @override
+  String get authDownloadFirst =>
+      'Accounts and categories first, then the transactions.';
+
+  @override
+  String get authDownloadMore =>
+      'Accounts and categories are already here. Some transactions are still to come.';
+
+  @override
+  String get authUploadCaption =>
+      'Sending accounts, categories and transactions. It takes a moment.';
+
+  @override
+  String get authRestoreCaption =>
+      'Reading the file and uploading it to the server.';
+
+  @override
+  String get authNameWhileWaiting => 'Meanwhile, what should I call you?';
+
+  @override
+  String get authNameTitle => 'What should I call you?';
+
+  @override
+  String get authNameHint => 'Your name';
+
+  @override
+  String get authNameNote =>
+      'It is only used to greet you on the home. You can change it any time in the profile.';
+
+  @override
+  String get authStart => 'Start';
+
+  @override
+  String get authAllDone => 'All done.';
+
+  @override
+  String get authDownloadSetupSubtitle => 'Downloads the data to this phone';
 }

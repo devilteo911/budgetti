@@ -60,25 +60,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get commonSystem => 'Sistema';
 
   @override
-  String get authConnectionError => 'Errore di connessione';
-
-  @override
-  String get authProfileMissing => 'Profilo mancante (errore)';
-
-  @override
-  String authDetailedError(String error) {
-    return 'Errore dettagliato: $error';
-  }
-
-  @override
   String get authLoginFailed => 'Accesso non riuscito';
-
-  @override
-  String get authCannotReachServer =>
-      'Impossibile raggiungere il server. Controlla l\'URL in Impostazioni > Integrazioni.';
-
-  @override
-  String get authLoginTagline => 'Gestisci le tue finanze da professionista';
 
   @override
   String get authEmail => 'Email';
@@ -93,52 +75,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get authSetServer => 'Imposta server';
 
   @override
-  String get authWhoAreYou => 'Chi sei?';
-
-  @override
-  String get authChooseUsername => 'Scegli un nome utente';
-
-  @override
-  String get authUsernameHint => 'Dicci come chiamarti nell\'app.';
-
-  @override
-  String get authUsername => 'Nome utente';
-
-  @override
-  String authUsernameMinLength(int min) {
-    return 'Il nome utente deve avere almeno $min caratteri';
+  String authNameMinLength(int min) {
+    return 'Il nome deve avere almeno $min caratteri';
   }
 
   @override
-  String get authGetStarted => 'Inizia';
+  String get authCheckingServer => 'Controllo il server…';
 
   @override
-  String get authSyncSetupTitle => 'Configura la sincronizzazione';
-
-  @override
-  String get authSyncSetupSubtitle =>
-      'Come devono allinearsi questo dispositivo e il server?';
-
-  @override
-  String get authCheckingServer => 'Controllo del server…';
-
-  @override
-  String get authServerUnreachable => 'Impossibile raggiungere il server.';
-
-  @override
-  String authServerHasData(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count movimenti',
-      one: '1 movimento',
-    );
-    return 'Il server ha già dati per questo account ($_temp0).';
-  }
-
-  @override
-  String get authServerNoData =>
-      'Il server non ha ancora dati per questo account.';
+  String get authServerUnreachable => 'Il server non risponde.';
 
   @override
   String get authRetrySubtitle => 'Controlla di nuovo la connessione al server';
@@ -148,42 +93,50 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String authUseServerDataSubtitle(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count movimenti',
+      other: '$countString movimenti',
       one: '1 movimento',
     );
-    return 'Scarica tutto su questo dispositivo ($_temp0)';
+    return 'Scarica $_temp0 su questo telefono';
   }
 
   @override
-  String get authUploadDeviceData => 'Carica i dati di questo dispositivo';
+  String get authUploadDeviceData => 'Carica quelli del telefono';
 
   @override
   String authUploadDeviceDataSubtitle(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count movimenti',
+      other: '$countString movimenti',
       one: '1 movimento',
     );
-    return 'Invia tutti i dati locali al server ($_temp0)';
+    return 'Invia $_temp0 al server';
   }
 
   @override
-  String get authRestoreBackup => 'Ripristina un file di backup';
+  String get authRestoreBackup => 'Ripristina un backup';
 
   @override
   String get authRestoreBackupSubtitle =>
-      'Importa un backup JSON di Budgetti, poi caricalo sul server';
+      'Da un file JSON, poi lo carica sul server';
 
   @override
-  String get authContinueWithoutSync => 'Continua senza sincronizzare';
+  String get authContinueWithoutSync => 'Più tardi';
 
   @override
   String get authContinueWithoutSyncSubtitle =>
-      'Mantieni per ora i dati locali e del server così come sono';
+      'Lascia telefono e server come sono';
 
   @override
   String get authActionDownload => 'Download';
@@ -3391,4 +3344,128 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get intImport => 'Importa';
+
+  @override
+  String get authBalanceOff => 'Saldo';
+
+  @override
+  String get authShow => 'Mostra';
+
+  @override
+  String get authHide => 'Nascondi';
+
+  @override
+  String get authSameCredentials =>
+      'Le stesse credenziali della Ledger sul web';
+
+  @override
+  String get authServerSilent => 'non risponde';
+
+  @override
+  String get authServerDownTitle => 'Il server non risponde';
+
+  @override
+  String get authServerSheet => 'Server';
+
+  @override
+  String get authServerHint =>
+      'Il telefono deve essere sulla stessa rete Wi-Fi del server. L\'indirizzo è quello del PocketBase di casa.';
+
+  @override
+  String get authBack => 'Indietro';
+
+  @override
+  String get authTryAgain => 'Prova di nuovo';
+
+  @override
+  String get authFirstAlignment => 'Primo allineamento';
+
+  @override
+  String get authOnServer => 'Sul server';
+
+  @override
+  String get authOnPhone => 'Sul telefono';
+
+  @override
+  String authTransactionsUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'movimenti',
+      one: 'movimento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get authCaptionPhoneEmpty =>
+      'Il telefono è vuoto: conviene scaricare tutto dal server. Si può rifare in Impostazioni, Integrazioni.';
+
+  @override
+  String get authCaptionServerEmpty =>
+      'Il server è vuoto: conviene caricare i dati del telefono. Si può rifare in Impostazioni, Integrazioni.';
+
+  @override
+  String get authCaptionBoth =>
+      'Telefono e server hanno entrambi dei dati: scegli quale dei due è giusto. Si può rifare in Impostazioni, Integrazioni.';
+
+  @override
+  String get authCaptionNone =>
+      'Non c\'è niente da allineare: puoi iniziare da zero.';
+
+  @override
+  String get authNothingToDownload => 'Non c\'è niente da scaricare';
+
+  @override
+  String get authNothingToUpload => 'Non c\'è niente da caricare';
+
+  @override
+  String get authDownloading => 'Scarico dal server';
+
+  @override
+  String get authUploading => 'Carico sul server';
+
+  @override
+  String get authRestoring => 'Ripristino il backup';
+
+  @override
+  String authOfTotal(String total) {
+    return 'di $total';
+  }
+
+  @override
+  String get authDownloadFirst => 'Prima conti e categorie, poi i movimenti.';
+
+  @override
+  String get authDownloadMore =>
+      'Conti e categorie sono già arrivati. Mancano ancora dei movimenti.';
+
+  @override
+  String get authUploadCaption =>
+      'Invio conti, categorie e movimenti. Ci vuole un attimo.';
+
+  @override
+  String get authRestoreCaption => 'Leggo il file e lo carico sul server.';
+
+  @override
+  String get authNameWhileWaiting => 'Intanto, come ti chiamo?';
+
+  @override
+  String get authNameTitle => 'Come ti chiamo?';
+
+  @override
+  String get authNameHint => 'Il tuo nome';
+
+  @override
+  String get authNameNote =>
+      'Serve solo per salutarti in home. Lo cambi quando vuoi nel profilo.';
+
+  @override
+  String get authStart => 'Inizia';
+
+  @override
+  String get authAllDone => 'Tutto fatto.';
+
+  @override
+  String get authDownloadSetupSubtitle => 'Scarica i dati su questo telefono';
 }

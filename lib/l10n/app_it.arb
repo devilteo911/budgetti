@@ -17,37 +17,23 @@
   "commonWallet": "Conto",
   "commonTags": "Tag",
   "commonSystem": "Sistema",
-  "authConnectionError": "Errore di connessione",
-  "authProfileMissing": "Profilo mancante (errore)",
-  "authDetailedError": "Errore dettagliato: {error}",
   "authLoginFailed": "Accesso non riuscito",
-  "authCannotReachServer": "Impossibile raggiungere il server. Controlla l'URL in Impostazioni > Integrazioni.",
-  "authLoginTagline": "Gestisci le tue finanze da professionista",
   "authEmail": "Email",
   "authPassword": "Password",
   "authLogIn": "Accedi",
   "authSetServer": "Imposta server",
-  "authWhoAreYou": "Chi sei?",
-  "authChooseUsername": "Scegli un nome utente",
-  "authUsernameHint": "Dicci come chiamarti nell'app.",
-  "authUsername": "Nome utente",
-  "authUsernameMinLength": "Il nome utente deve avere almeno {min} caratteri",
-  "authGetStarted": "Inizia",
-  "authSyncSetupTitle": "Configura la sincronizzazione",
-  "authSyncSetupSubtitle": "Come devono allinearsi questo dispositivo e il server?",
-  "authCheckingServer": "Controllo del server…",
-  "authServerUnreachable": "Impossibile raggiungere il server.",
-  "authServerHasData": "Il server ha già dati per questo account ({count, plural, =1 {1 movimento} other {{count} movimenti}}).",
-  "authServerNoData": "Il server non ha ancora dati per questo account.",
+  "authNameMinLength": "Il nome deve avere almeno {min} caratteri",
+  "authCheckingServer": "Controllo il server…",
+  "authServerUnreachable": "Il server non risponde.",
   "authRetrySubtitle": "Controlla di nuovo la connessione al server",
   "authUseServerData": "Usa i dati del server",
-  "authUseServerDataSubtitle": "Scarica tutto su questo dispositivo ({count, plural, =1 {1 movimento} other {{count} movimenti}})",
-  "authUploadDeviceData": "Carica i dati di questo dispositivo",
-  "authUploadDeviceDataSubtitle": "Invia tutti i dati locali al server ({count, plural, =1 {1 movimento} other {{count} movimenti}})",
-  "authRestoreBackup": "Ripristina un file di backup",
-  "authRestoreBackupSubtitle": "Importa un backup JSON di Budgetti, poi caricalo sul server",
-  "authContinueWithoutSync": "Continua senza sincronizzare",
-  "authContinueWithoutSyncSubtitle": "Mantieni per ora i dati locali e del server così come sono",
+  "authUseServerDataSubtitle": "Scarica {count, plural, =1 {1 movimento} other {{count} movimenti}} su questo telefono",
+  "authUploadDeviceData": "Carica quelli del telefono",
+  "authUploadDeviceDataSubtitle": "Invia {count, plural, =1 {1 movimento} other {{count} movimenti}} al server",
+  "authRestoreBackup": "Ripristina un backup",
+  "authRestoreBackupSubtitle": "Da un file JSON, poi lo carica sul server",
+  "authContinueWithoutSync": "Più tardi",
+  "authContinueWithoutSyncSubtitle": "Lascia telefono e server come sono",
   "authActionDownload": "Download",
   "authActionUpload": "Caricamento",
   "authActionRestore": "Ripristino",
@@ -742,23 +728,9 @@
   "txYouReceived": "Hai ricevuto",
   "txYouSpent": "Hai speso",
   "txYouTransferred": "Hai trasferito",
-  "@authDetailedError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@authUsernameMinLength": {
+  "@authNameMinLength": {
     "placeholders": {
       "min": {
-        "type": "int"
-      }
-    }
-  },
-  "@authServerHasData": {
-    "placeholders": {
-      "count": {
         "type": "int"
       }
     }
@@ -766,14 +738,16 @@
   "@authUseServerDataSubtitle": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
   "@authUploadDeviceDataSubtitle": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2228,5 +2202,54 @@
         "type": "String"
       }
     }
-  }
+  },
+  "authBalanceOff": "Saldo",
+  "authShow": "Mostra",
+  "authHide": "Nascondi",
+  "authSameCredentials": "Le stesse credenziali della Ledger sul web",
+  "authServerSilent": "non risponde",
+  "authServerDownTitle": "Il server non risponde",
+  "authServerSheet": "Server",
+  "authServerHint": "Il telefono deve essere sulla stessa rete Wi-Fi del server. L'indirizzo è quello del PocketBase di casa.",
+  "authBack": "Indietro",
+  "authTryAgain": "Prova di nuovo",
+  "authFirstAlignment": "Primo allineamento",
+  "authOnServer": "Sul server",
+  "authOnPhone": "Sul telefono",
+  "authTransactionsUnit": "{count, plural, =1 {movimento} other {movimenti}}",
+  "authCaptionPhoneEmpty": "Il telefono è vuoto: conviene scaricare tutto dal server. Si può rifare in Impostazioni, Integrazioni.",
+  "authCaptionServerEmpty": "Il server è vuoto: conviene caricare i dati del telefono. Si può rifare in Impostazioni, Integrazioni.",
+  "authCaptionBoth": "Telefono e server hanno entrambi dei dati: scegli quale dei due è giusto. Si può rifare in Impostazioni, Integrazioni.",
+  "authCaptionNone": "Non c'è niente da allineare: puoi iniziare da zero.",
+  "authNothingToDownload": "Non c'è niente da scaricare",
+  "authNothingToUpload": "Non c'è niente da caricare",
+  "authDownloading": "Scarico dal server",
+  "authUploading": "Carico sul server",
+  "authRestoring": "Ripristino il backup",
+  "authOfTotal": "di {total}",
+  "authDownloadFirst": "Prima conti e categorie, poi i movimenti.",
+  "authDownloadMore": "Conti e categorie sono già arrivati. Mancano ancora dei movimenti.",
+  "authUploadCaption": "Invio conti, categorie e movimenti. Ci vuole un attimo.",
+  "authRestoreCaption": "Leggo il file e lo carico sul server.",
+  "authNameWhileWaiting": "Intanto, come ti chiamo?",
+  "authNameTitle": "Come ti chiamo?",
+  "authNameHint": "Il tuo nome",
+  "authNameNote": "Serve solo per salutarti in home. Lo cambi quando vuoi nel profilo.",
+  "authStart": "Inizia",
+  "@authTransactionsUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@authOfTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "authAllDone": "Tutto fatto.",
+  "authDownloadSetupSubtitle": "Scarica i dati su questo telefono"
 }

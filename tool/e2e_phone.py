@@ -75,15 +75,16 @@ def nodes():
     return out
 
 
-def find(label):
+def find(label, last=False):
     """An exact label wins over a prefix, so "Elimina" is the button, not the
-    dialog title "Eliminare le transazioni?"."""
+    dialog title "Eliminare le transazioni?". `last` takes the lowest match: a
+    sheet's title and its key can share a word ("Accedi") and the key is below."""
     found = nodes()
     first_line = lambda s: s.split("\n")[0]
     for match in (lambda s: first_line(s) == label, lambda s: s.startswith(label)):
-        for text, _, box in found:
-            if match(text):
-                return box
+        boxes = [box for text, _, box in found if match(text)]
+        if boxes:
+            return boxes[-1] if last else boxes[0]
     return None
 
 
@@ -91,18 +92,18 @@ def tap_box(box):
     adb("shell", "input", "tap", str((box[0] + box[2]) // 2), str((box[1] + box[3]) // 2))
 
 
-def wait(label, seconds=15):
+def wait(label, seconds=15, last=False):
     deadline = time.time() + seconds
     while time.time() < deadline:
-        box = find(label)
+        box = find(label, last)
         if box:
             return box
         time.sleep(0.7)
     sys.exit(f'"{label}" did not appear within {seconds}s')
 
 
-def tap(label, seconds=15):
-    tap_box(wait(label, seconds))
+def tap(label, seconds=15, last=False):
+    tap_box(wait(label, seconds, last))
 
 
 def type_text(text):
@@ -129,13 +130,24 @@ def replace_field(box, text):
 
 
 def set_server_host(host):
-    """On the login screen: the address under the button opens host and port."""
-    tap("http")
-    wait("Server PocketBase")
+    """On the login screen: the server at the top right opens host and port."""
+    deadline = time.time() + 15
+    while True:
+        # its label is the host, "non risponde" or "Imposta server", in the head
+        head = [box for text, _, box in nodes()
+                if box[1] < 400 and box[0] > 400 and
+                (re.fullmatch(r"[\d.]+|[\w.-]+\.\w+", text) or text in ("non risponde", "Imposta server"))]
+        if head:
+            tap_box(head[0])
+            break
+        if time.time() > deadline:
+            sys.exit("the server key did not appear on the login screen")
+        time.sleep(0.7)
+    wait("Cambiare server")
     replace_field(fields()[0], host)
     close_keyboard()
     tap("Salva")
-    wait(f"http://{host}")
+    wait(host)
 
 
 def request(path, body=None, token=None):
@@ -215,15 +227,21 @@ def login():
     close_keyboard()
     replace_field(fields()[1], PASSWORD)
     close_keyboard()
-    tap("Accedi")
-    tap("Continua senza sincronizzare", 30)
+    tap("Accedi", last=True)
+    tap("Più tardi", 30)
     wait("Dashboard", 30)
     print("signed in, local data left as it was")
 
 
 def logout():
     tap("Impostazioni")
-    tap("Profilo")
+    # the profile card is named after the owner and the account's address
+    deadline = time.time() + 15
+    while not (card := [b for t, _, b in nodes() if "@" in t]):
+        if time.time() > deadline:
+            sys.exit("the profile card did not appear")
+        time.sleep(0.7)
+    tap_box(card[0])
     tap("Esci")
     wait("Accedi", 30)
     set_server_host(RESTORE_HOST)

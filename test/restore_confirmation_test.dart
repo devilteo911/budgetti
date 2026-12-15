@@ -34,6 +34,7 @@ class _Sync implements PocketBaseSyncService {
     bool full = false,
     bool pull = true,
     bool push = true,
+    void Function(String collection, int fetched)? onFetched,
   }) async => const SyncSummary();
   @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);

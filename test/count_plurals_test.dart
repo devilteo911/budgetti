@@ -62,18 +62,21 @@ void main() {
   });
 
   test('sync setup: how many transactions', () {
-    expect(it.authServerHasData(1),
-        'Il server ha già dati per questo account (1 movimento).');
-    expect(it.authServerHasData(2),
-        'Il server ha già dati per questo account (2 movimenti).');
-    expect(en.authServerHasData(1),
-        'The server already has data for this user (1 transaction).');
+    expect(it.authUseServerDataSubtitle(1),
+        'Scarica 1 movimento su questo telefono');
+    expect(it.authUseServerDataSubtitle(1248),
+        'Scarica 1.248 movimenti su questo telefono');
+    expect(en.authUseServerDataSubtitle(1),
+        'Downloads 1 transaction to this phone');
     expect(en.authUseServerDataSubtitle(2),
-        'Download everything to this device (2 transactions)');
-    expect(it.authUploadDeviceDataSubtitle(1),
-        'Invia tutti i dati locali al server (1 movimento)');
+        'Downloads 2 transactions to this phone');
+    expect(it.authUploadDeviceDataSubtitle(1), 'Invia 1 movimento al server');
     expect(en.authUploadDeviceDataSubtitle(2),
-        'Push all local data to the server (2 transactions)');
+        'Sends 2 transactions to the server');
+    // the unit under a count on the first-sync display
+    expect(it.authTransactionsUnit(1), 'movimento');
+    expect(it.authTransactionsUnit(0), 'movimenti');
+    expect(en.authTransactionsUnit(1), 'transaction');
   });
 
   test('import, linked payments and the recent list', () {

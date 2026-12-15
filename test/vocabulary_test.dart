@@ -111,7 +111,7 @@ void main() {
       expect(en.notifEmailReview, 'Bank transfer to review');
       expect(en.txWhatKindOfTransfer, 'What kind of bank transfer is this?');
       expect(en.setAccount, 'General');
-      expect(en.authServerNoData, 'The server has no data for this user yet.');
+      expect(en.authNameMinLength(3), isNot(contains('Username')));
     });
 
     test('an account, once and many', () {

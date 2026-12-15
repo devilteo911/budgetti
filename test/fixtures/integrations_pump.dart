@@ -120,6 +120,7 @@ class FakeSync implements PocketBaseSyncService {
     bool full = false,
     bool pull = true,
     bool push = true,
+    void Function(String collection, int fetched)? onFetched,
   }) async {
     runs.add((full: full, pull: pull, push: push));
     return const SyncSummary();

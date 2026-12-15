@@ -17,37 +17,23 @@
   "commonWallet": "Account",
   "commonTags": "Tags",
   "commonSystem": "System",
-  "authConnectionError": "Connection Error",
-  "authProfileMissing": "Profile missing (Error)",
-  "authDetailedError": "Detailed error: {error}",
   "authLoginFailed": "Login failed",
-  "authCannotReachServer": "Cannot reach server. Check the URL in Settings > Integrations.",
-  "authLoginTagline": "Manage your finances like a pro",
   "authEmail": "Email",
   "authPassword": "Password",
-  "authLogIn": "Log In",
+  "authLogIn": "Sign in",
   "authSetServer": "Set server",
-  "authWhoAreYou": "Who are you?",
-  "authChooseUsername": "Choose a Username",
-  "authUsernameHint": "Tell us what to call you in the app.",
-  "authUsername": "Username",
-  "authUsernameMinLength": "Username must be at least {min} characters",
-  "authGetStarted": "Get Started",
-  "authSyncSetupTitle": "Set up sync",
-  "authSyncSetupSubtitle": "How should this device and the server line up?",
+  "authNameMinLength": "The name must be at least {min} characters",
   "authCheckingServer": "Checking the server…",
-  "authServerUnreachable": "Could not reach the server.",
-  "authServerHasData": "The server already has data for this user ({count, plural, =1 {1 transaction} other {{count} transactions}}).",
-  "authServerNoData": "The server has no data for this user yet.",
+  "authServerUnreachable": "The server isn't answering.",
   "authRetrySubtitle": "Check the server connection again",
   "authUseServerData": "Use the server's data",
-  "authUseServerDataSubtitle": "Download everything to this device ({count, plural, =1 {1 transaction} other {{count} transactions}})",
-  "authUploadDeviceData": "Upload this device's data",
-  "authUploadDeviceDataSubtitle": "Push all local data to the server ({count, plural, =1 {1 transaction} other {{count} transactions}})",
-  "authRestoreBackup": "Restore a backup file",
-  "authRestoreBackupSubtitle": "Import a Budgetti JSON backup, then upload it",
-  "authContinueWithoutSync": "Continue without syncing",
-  "authContinueWithoutSyncSubtitle": "Keep local and server data as they are for now",
+  "authUseServerDataSubtitle": "Downloads {count, plural, =1 {1 transaction} other {{count} transactions}} to this phone",
+  "authUploadDeviceData": "Upload the phone's",
+  "authUploadDeviceDataSubtitle": "Sends {count, plural, =1 {1 transaction} other {{count} transactions}} to the server",
+  "authRestoreBackup": "Restore a backup",
+  "authRestoreBackupSubtitle": "From a JSON file, then uploads it to the server",
+  "authContinueWithoutSync": "Later",
+  "authContinueWithoutSyncSubtitle": "Leaves the phone and the server as they are",
   "authActionDownload": "Download",
   "authActionUpload": "Upload",
   "authActionRestore": "Restore",
@@ -898,23 +884,9 @@
   "txYouReceived": "You received",
   "txYouSpent": "You spent",
   "txYouTransferred": "You transferred",
-  "@authDetailedError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@authUsernameMinLength": {
+  "@authNameMinLength": {
     "placeholders": {
       "min": {
-        "type": "int"
-      }
-    }
-  },
-  "@authServerHasData": {
-    "placeholders": {
-      "count": {
         "type": "int"
       }
     }
@@ -922,14 +894,16 @@
   "@authUseServerDataSubtitle": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
   "@authUploadDeviceDataSubtitle": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2571,5 +2545,54 @@
         "type": "String"
       }
     }
-  }
+  },
+  "authBalanceOff": "Balance",
+  "authShow": "Show",
+  "authHide": "Hide",
+  "authSameCredentials": "The same credentials as the Ledger on the web",
+  "authServerSilent": "not answering",
+  "authServerDownTitle": "The server isn't answering",
+  "authServerSheet": "Server",
+  "authServerHint": "The phone has to be on the same Wi-Fi network as the server. The address is your home PocketBase's.",
+  "authBack": "Back",
+  "authTryAgain": "Try again",
+  "authFirstAlignment": "First alignment",
+  "authOnServer": "On the server",
+  "authOnPhone": "On the phone",
+  "authTransactionsUnit": "{count, plural, =1 {transaction} other {transactions}}",
+  "authCaptionPhoneEmpty": "The phone is empty: it is best to download everything from the server. You can redo it in Settings, Integrations.",
+  "authCaptionServerEmpty": "The server is empty: it is best to upload the phone's data. You can redo it in Settings, Integrations.",
+  "authCaptionBoth": "The phone and the server both hold data: choose which of the two is right. You can redo it in Settings, Integrations.",
+  "authCaptionNone": "There is nothing to line up: you can start from scratch.",
+  "authNothingToDownload": "There is nothing to download",
+  "authNothingToUpload": "There is nothing to upload",
+  "authDownloading": "Downloading from the server",
+  "authUploading": "Uploading to the server",
+  "authRestoring": "Restoring the backup",
+  "authOfTotal": "of {total}",
+  "authDownloadFirst": "Accounts and categories first, then the transactions.",
+  "authDownloadMore": "Accounts and categories are already here. Some transactions are still to come.",
+  "authUploadCaption": "Sending accounts, categories and transactions. It takes a moment.",
+  "authRestoreCaption": "Reading the file and uploading it to the server.",
+  "authNameWhileWaiting": "Meanwhile, what should I call you?",
+  "authNameTitle": "What should I call you?",
+  "authNameHint": "Your name",
+  "authNameNote": "It is only used to greet you on the home. You can change it any time in the profile.",
+  "authStart": "Start",
+  "@authTransactionsUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@authOfTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "authAllDone": "All done.",
+  "authDownloadSetupSubtitle": "Downloads the data to this phone"
 }
