@@ -538,7 +538,30 @@ settings**, `NotificationService.openSystemSettings` over the `budgetti/notifica
 `openAppNotificationSettings`, not the listener-access page of the bank capture), **on** and **off** (no lamp, no key: the
 owner's own switch is not a fault). The screen checks the permission again on resume (`WidgetsBindingObserver`), so coming
 back from the system settings with it given puts the lamp out; a refused prompt keeps it lit until the phone lets them
-through, and switching the general switch off clears it (they are no longer wanted). The card says "On" / "Off" in its calm states (the board draws only the blocked one; this wording is ours). Then the currency tile (`showChoiceSheet`) and the switch rows. Integrazioni keeps the old look until #79.
+through, and switching the general switch off clears it (they are no longer wanted). The card says "On" / "Off" in its calm states (the board draws only the blocked one; this wording is ours). Then the currency tile (`showChoiceSheet`) and the switch rows.
+
+**Integrazioni** (#79, `integrations_screen.dart`, top-level route `/settings/integrations`, no bottom bar; the lower row of `KitImpostazioni`) is
+`InstrumentSegments` **Cloud | Banca | Backup** over a display or notice and a white sheet of `InstrumentRow`s; every control of the old page is in exactly one
+tab (`IntegrationKeys` names the ones tests touch). **Cloud**: the display *Ultima sincronizzazione* (the time of the last run as `StrumentoText.figureBoard`,
+dashes before the first; the caption by `SyncOutcome`, lamp lit for `failed` / `expired`), amber *Sincronizza ora* with the quiet *Invia tutto* / *Scarica tutto* in it,
+then Server (the sheet below), Google Drive (connect / the account with *Esci*, backup now, restore) and the spreadsheet rows. **Banca**: an `InstrumentNotice`
+*Cattura dalle notifiche* whose lamp is `captureAccess(wanted, granted)` of `settings_rules.dart` (pure): **missing** (a capture wanted, the phone refuses: lamp lit,
+"Manca l'accesso", amber *Apri impostazioni*), **granted** (a capture on and allowed: calm, with a quiet *Apri impostazioni* to check or revoke the access)
+and **idle** (nothing switched on, whatever the phone allows: "Cattura spenta") are calm; until the phone has answered, access reads as allowed, so the lamp never lights on a guess. The switches show a capture that is switched on *and* allowed;
+a tap without access asks in a `ConfirmSheet` and the switch turns on by itself when access is granted on resume. Widiba's rows appear only with a Google account,
+*Leggi le notifiche ora* only while a capture is on. **Backup**: the display *Ultimo backup* (`backupState`: never / ok / failed, the lamp for a failed one), the automatic
+backup switch with Time and Folder under it, and a *File* group (export, import). `lastSyncSummary` is joined by `pb_last_sync_ran_at` and `pb_last_sync_outcome`
+(`SyncSummary.outcome`: expired > failed > in step > changed) so the display has a time and a sentence, not only the old summary text. *Cambiare server*
+(`showPbServerSheet`, shared with the login screen) and every small text question (spreadsheet name and id, custom search window) are `showFieldsSheet`
+(`instrument/fields_sheet.dart`: handle, title, a `DescriptionTile` per field with no capital letter and no autocorrect, a wide amber key; returns the trimmed values or null). Every restore asks first in a
+`ConfirmSheet` through `confirmRestore` (Drive and the sync-setup file: "this phone"; the file import of Backup, `fromFile: true`: "Importare il backup?", dark
+*Importa*), and `instrumentToast` takes an `action` (the *Review* key after a statement import). Tests: `integrations_screen_test.dart`,
+`revolut_switch_test.dart` (the capture switches and the lamp), `restore_confirmation_test.dart`, over `fixtures/integrations_pump.dart` (fakes and `pumpIntegrations`).
+`SettingsScaffold` / `SettingsTile` / `SettingsSection` have no caller left (#83 deletes them).
+**Known ceilings.** The detail of a run that moved rows ("↑3 pushed · ↓2 pulled") is the sync service's own English text, in Italian too, as in the sync toast
+(`ponytail:` counts stored and a localized sentence are the way out); an install that predates the display has a summary but no `pb_last_sync_ran_at`, so Cloud
+reads "Mai sincronizzato" until its next sync (autosync, minutes); the statement import's toast key is not under a widget test (the toast's own is,
+`instrument_toast_test.dart`); the thirty `set*` keys only the old screen used are gone from both ARBs.
 
 **Conti, Categorie, Tag** (#78, the same board: `KitImpostazioni`) are top-level routes too (`/settings/wallets`, `/settings/categories`,
 `/settings/tags`, no bottom bar), all on `ManagePage` (`settings/widgets/manage_page.dart`: the header with the plus key, an optional

@@ -1,323 +1,312 @@
-import 'package:budgetti/core/database/database.dart' show PendingTransaction;
-import 'package:budgetti/core/providers/providers.dart';
-import 'package:budgetti/core/services/bank_sync_service.dart';
-import 'package:budgetti/core/services/google_auth_service.dart';
-import 'package:budgetti/core/services/notification_listener_service.dart';
-import 'package:budgetti/core/services/notification_logic.dart';
+import 'package:budgetti/core/widgets/instrument/confirm_sheet.dart';
+import 'package:budgetti/core/widgets/instrument/lamp.dart';
+import 'package:budgetti/core/widgets/instrument/switch.dart';
 import 'package:budgetti/features/settings/integrations_screen.dart';
-import 'package:budgetti/l10n/app_localizations.dart';
 import 'package:budgetti/l10n/app_localizations_en.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_sign_in/google_sign_in.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-class _Listener implements NotificationListenerService {
-  bool access = false;
-  int opened = 0;
-  @override
-  Future<bool> isAccessEnabled() async => access;
-  @override
-  Future<void> openSettings() async => opened++;
-  @override
-  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
-}
+import 'fixtures/integrations_pump.dart';
+import 'fixtures/load_geist.dart';
+import 'fixtures/piva_form_pump.dart' show ensureSqlite;
 
-/// Counts the "read now" drains; nothing new in either buffer.
-class _Bank implements BankSyncService {
-  int drains = 0;
-  @override
-  Future<List<PendingTransaction>> syncNotifications() async {
-    drains++;
-    return const [];
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
-}
-
-class _Logic implements NotificationLogic {
-  @override
-  Future<void> updateBankSyncSchedule() async {}
-  @override
-  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
-}
-
-class _Auth implements GoogleAuthService {
-  @override
-  GoogleSignInAccount? get currentUser => null;
-  @override
-  Stream<GoogleSignInAccount?> get onCurrentUserChanged => const Stream.empty();
-  @override
-  Future<GoogleSignInAccount?> signInSilently() async => null;
-  @override
-  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
-}
-
-/// The Revolut switch flipped ON the moment it was tapped and stayed ON after
-/// "Later" while the row below said "Not granted". It now shows whether capture
-/// is actually working — switched on AND allowed.
+/// The Banca tab's capture switches. The Revolut switch flipped ON the moment it
+/// was tapped and stayed ON after "Later" while the notice said access was
+/// missing: a switch shows whether capture is actually working, switched on AND
+/// allowed. The lamp of the notice is lit only for a capture the owner wants
+/// that the phone does not let read.
 void main() {
   final l10n = AppLocalizationsEn();
-  late _Listener listener;
-  late _Bank bank;
-  late SharedPreferences prefs;
 
-  Future<void> pumpScreen(WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues({});
-    prefs = await SharedPreferences.getInstance();
-    tester.view.physicalSize = const Size(1080, 4000);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-    final overrides = <Override>[
-      sharedPreferencesProvider.overrideWithValue(prefs),
-      notificationListenerProvider.overrideWithValue(listener),
-      bankSyncServiceProvider.overrideWithValue(bank),
-      notificationLogicProvider.overrideWithValue(_Logic()),
-      googleAuthServiceProvider.overrideWithValue(_Auth()),
-    ];
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: overrides,
-        child: MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const IntegrationsScreen(),
-        ),
-      ),
-    );
+  setUpAll(() async {
+    ensureSqlite();
+    await loadGeist();
+  });
+
+  Finder switchOf(Key row) => find.descendant(
+    of: find.byKey(row),
+    matching: find.byType(InstrumentSwitch),
+  );
+  bool isOn(WidgetTester tester, Key row) =>
+      tester.widget<InstrumentSwitch>(switchOf(row)).value;
+
+  Finder lamp({required bool on}) => find.descendant(
+    of: find.byKey(IntegrationKeys.notice),
+    matching: find.byWidgetPredicate((w) => w is Lamp && w.on == on),
+  );
+
+  /// Banca, with the phone's access as given.
+  Future<IntegrationsRig> banca(
+    WidgetTester tester, {
+    bool access = false,
+    Map<String, Object> prefs = const {},
+  }) => pumpIntegrations(tester, access: access, prefs: prefs, tab: 1);
+
+  /// A word of the question on top (the notice behind it may say it too).
+  Finder inTheSheet(String text) =>
+      find.descendant(of: find.byType(ConfirmSheet), matching: find.text(text));
+
+  Future<void> tap(WidgetTester tester, Key row) async {
+    await tester.tap(find.byKey(row));
     await tester.pumpAndSettle();
   }
 
-  // The Revolut tile is the first switch on the screen (the email-sync one only
-  // shows with a Google account, and auto-backup comes after).
-  Finder revolutSwitch() => find.byType(Switch).first;
-
-  bool switchOn(WidgetTester tester) =>
-      tester.widget<Switch>(revolutSwitch()).value;
-
-  setUp(() {
-    listener = _Listener();
-    bank = _Bank();
-  });
-
-  testWidgets('without access the switch stays off and the row says so', (
-    tester,
-  ) async {
-    await pumpScreen(tester);
-
-    await tester.tap(revolutSwitch());
-    await tester.pumpAndSettle();
-    expect(find.text(l10n.setNotificationAccess), findsWidgets); // the dialog
-    await tester.tap(find.text(l10n.setLater));
-    await tester.pumpAndSettle();
-
-    expect(switchOn(tester), isFalse, reason: 'capture is not working');
-    expect(find.text(l10n.setNotGranted), findsOneWidget);
-  });
-
-  testWidgets('it turns on by itself once access is granted', (tester) async {
-    await pumpScreen(tester);
-    await tester.tap(revolutSwitch());
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.setOpenSettings));
-    await tester.pumpAndSettle();
-    expect(listener.opened, 1);
-    expect(switchOn(tester), isFalse);
-
-    // The owner grants access on the system screen and comes back.
-    listener.access = true;
+  Future<void> grant(WidgetTester tester, IntegrationsRig rig) async {
+    rig.listener.access = true;
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
+  }
 
-    expect(switchOn(tester), isTrue);
-    expect(find.text(l10n.setGranted), findsOneWidget);
-  });
-
-  testWidgets('with access already granted it turns on at once, no dialog', (
-    tester,
-  ) async {
-    listener.access = true;
-    await pumpScreen(tester);
-
-    await tester.tap(revolutSwitch());
-    await tester.pumpAndSettle();
-
-    expect(switchOn(tester), isTrue);
-    expect(find.text(l10n.setOpenSettings), findsNothing);
-  });
-
-  testWidgets(
-    'tapping a switch that shows off but is waiting cancels the wait',
-    (tester) async {
-      await pumpScreen(tester);
-      await tester.tap(revolutSwitch());
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(l10n.setLater));
-      await tester.pumpAndSettle();
-      expect(find.text(l10n.setNotGranted), findsOneWidget);
-
-      await tester.tap(revolutSwitch());
-      await tester.pumpAndSettle();
-
-      expect(switchOn(tester), isFalse);
-      expect(find.text(l10n.setNotGranted), findsNothing);
-      expect(find.text(l10n.setOpenSettings), findsNothing);
-    },
-  );
-
-  testWidgets('switching a working capture off turns it off', (tester) async {
-    listener.access = true;
-    await pumpScreen(tester);
-    await tester.tap(revolutSwitch());
-    await tester.pumpAndSettle();
-
-    await tester.tap(revolutSwitch());
-    await tester.pumpAndSettle();
-
-    expect(switchOn(tester), isFalse);
-  });
-
-  // PayPal is the second switch of the same section: same listener, same access
-  // grant, same logic, its own pref.
-  group('the PayPal switch', () {
-    Finder paypalSwitch() => find.byType(Switch).at(1);
-    bool paypalOn(WidgetTester tester) =>
-        tester.widget<Switch>(paypalSwitch()).value;
-
-    testWidgets('sits below the Revolut one, with its own labels', (
+  group('the notice: what the lamp says', () {
+    testWidgets('nothing switched on: calm, and it says capture is off', (
       tester,
     ) async {
-      await pumpScreen(tester);
+      await banca(tester);
 
-      expect(find.text(l10n.setSyncPayPalNotifications), findsOneWidget);
-      expect(find.text(l10n.setSyncPayPalNotificationsSubtitle), findsOneWidget);
+      expect(find.text(l10n.intCaptureOff), findsOneWidget);
+      expect(lamp(on: true), findsNothing);
+    });
+
+    testWidgets('access granted with a capture on: no lamp, a quiet key', (
+      tester,
+    ) async {
+      final rig = await banca(tester, access: true);
+      await tap(tester, IntegrationKeys.revolut);
+
+      expect(find.text(l10n.intAccessGranted), findsOneWidget);
+      expect(lamp(on: true), findsNothing);
+      // The way to the system page stays, to check or revoke the access.
+      await tester.tap(find.text(l10n.setOpenSettings));
+      await tester.pumpAndSettle();
+      expect(rig.listener.opened, 1);
+    });
+
+    testWidgets('access granted but nothing switched on promises nothing', (
+      tester,
+    ) async {
+      await banca(tester, access: true);
+
+      expect(find.text(l10n.intCaptureOff), findsOneWidget);
+      expect(find.text(l10n.intAccessGranted), findsNothing);
+      expect(lamp(on: true), findsNothing);
+    });
+
+    testWidgets(
+      'a capture wanted without access lights the lamp and names it',
+      (tester) async {
+        await banca(tester);
+        await tap(tester, IntegrationKeys.revolut);
+        await tester.tap(find.text(l10n.setLater));
+        await tester.pumpAndSettle();
+
+        expect(find.text(l10n.intAccessMissing), findsOneWidget);
+        expect(find.text(l10n.intAccessMissingBody), findsOneWidget);
+        expect(lamp(on: true), findsOneWidget);
+      },
+    );
+
+    testWidgets('its key opens the system settings', (tester) async {
+      final rig = await banca(tester);
+      await tap(tester, IntegrationKeys.revolut);
+      await tester.tap(find.text(l10n.setLater));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(l10n.setOpenSettings));
+      await tester.pumpAndSettle();
+
+      expect(rig.listener.opened, 1);
+    });
+
+    testWidgets('granting access puts the lamp out', (tester) async {
+      final rig = await banca(tester);
+      await tap(tester, IntegrationKeys.revolut);
+      await tester.tap(find.text(l10n.setLater));
+      await tester.pumpAndSettle();
+      expect(lamp(on: true), findsOneWidget);
+
+      await grant(tester, rig);
+
+      expect(lamp(on: true), findsNothing);
+      expect(find.text(l10n.intAccessGranted), findsOneWidget);
+    });
+  });
+
+  group('the Revolut switch', () {
+    testWidgets('without access it stays off and the notice says so', (
+      tester,
+    ) async {
+      await banca(tester);
+
+      await tap(tester, IntegrationKeys.revolut);
+      expect(find.byType(ConfirmSheet), findsOneWidget);
+      expect(find.text(l10n.setNotificationAccess), findsOneWidget);
+      await tester.tap(find.text(l10n.setLater));
+      await tester.pumpAndSettle();
+
+      expect(isOn(tester, IntegrationKeys.revolut), isFalse);
+      expect(find.text(l10n.intAccessMissing), findsOneWidget);
+    });
+
+    testWidgets('it turns on by itself once access is granted', (tester) async {
+      final rig = await banca(tester);
+      await tap(tester, IntegrationKeys.revolut);
+      await tester.tap(inTheSheet(l10n.setOpenSettings));
+      await tester.pumpAndSettle();
+      expect(rig.listener.opened, 1);
+      expect(isOn(tester, IntegrationKeys.revolut), isFalse);
+
+      // The owner grants access on the system screen and comes back.
+      await grant(tester, rig);
+
+      expect(isOn(tester, IntegrationKeys.revolut), isTrue);
+    });
+
+    testWidgets('with access already granted it turns on at once, no sheet', (
+      tester,
+    ) async {
+      await banca(tester, access: true);
+
+      await tap(tester, IntegrationKeys.revolut);
+
+      expect(isOn(tester, IntegrationKeys.revolut), isTrue);
+      expect(find.byType(ConfirmSheet), findsNothing);
+    });
+
+    testWidgets(
+      'tapping a switch that shows off but is waiting cancels the wait',
+      (tester) async {
+        await banca(tester);
+        await tap(tester, IntegrationKeys.revolut);
+        await tester.tap(find.text(l10n.setLater));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.intAccessMissing), findsOneWidget);
+
+        await tap(tester, IntegrationKeys.revolut);
+
+        expect(isOn(tester, IntegrationKeys.revolut), isFalse);
+        expect(find.text(l10n.intAccessMissing), findsNothing);
+        expect(find.byType(ConfirmSheet), findsNothing);
+      },
+    );
+
+    testWidgets('switching a working capture off turns it off', (tester) async {
+      await banca(tester, access: true);
+      await tap(tester, IntegrationKeys.revolut);
+
+      await tap(tester, IntegrationKeys.revolut);
+
+      expect(isOn(tester, IntegrationKeys.revolut), isFalse);
+    });
+  });
+
+  // PayPal is the second switch of the same tab: same listener, same access
+  // grant, same logic, its own pref.
+  group('the PayPal switch', () {
+    testWidgets('sits below the Revolut one, with its own words', (
+      tester,
+    ) async {
+      await banca(tester);
+
+      expect(find.text(l10n.intPayPal), findsOneWidget);
+      expect(find.text(l10n.intPayPalSub), findsOneWidget);
       expect(
-        tester.getTopLeft(find.text(l10n.setSyncPayPalNotifications)).dy,
-        greaterThan(
-          tester.getTopLeft(find.text(l10n.setSyncRevolutNotifications)).dy,
-        ),
+        tester.getTopLeft(find.text(l10n.intPayPal)).dy,
+        greaterThan(tester.getTopLeft(find.text(l10n.intRevolut)).dy),
       );
-      expect(paypalOn(tester), isFalse);
+      expect(isOn(tester, IntegrationKeys.paypal), isFalse);
     });
 
     testWidgets('with access granted it turns on alone, Revolut stays off', (
       tester,
     ) async {
-      listener.access = true;
-      await pumpScreen(tester);
+      final rig = await banca(tester, access: true);
 
-      await tester.tap(paypalSwitch());
-      await tester.pumpAndSettle();
+      await tap(tester, IntegrationKeys.paypal);
 
-      expect(paypalOn(tester), isTrue);
-      expect(switchOn(tester), isFalse);
-      expect(find.text(l10n.setOpenSettings), findsNothing);
-      expect(prefs.getBool('paypal_sync_enabled'), isTrue);
-      expect(prefs.getBool('revolut_sync_enabled'), isNot(isTrue));
+      expect(isOn(tester, IntegrationKeys.paypal), isTrue);
+      expect(isOn(tester, IntegrationKeys.revolut), isFalse);
+      expect(find.byType(ConfirmSheet), findsNothing);
+      expect(rig.prefs.getBool('paypal_sync_enabled'), isTrue);
+      expect(rig.prefs.getBool('revolut_sync_enabled'), isNot(isTrue));
     });
 
-    testWidgets('without access it stays off and the row says so', (
+    testWidgets('without access it stays off and the notice says so', (
       tester,
     ) async {
-      await pumpScreen(tester);
+      await banca(tester);
 
-      await tester.tap(paypalSwitch());
-      await tester.pumpAndSettle();
-      expect(find.text(l10n.setNotificationAccess), findsWidgets); // the dialog
+      await tap(tester, IntegrationKeys.paypal);
+      expect(find.text(l10n.setNotificationAccess), findsOneWidget);
       await tester.tap(find.text(l10n.setLater));
       await tester.pumpAndSettle();
 
-      expect(paypalOn(tester), isFalse, reason: 'capture is not working');
-      expect(find.text(l10n.setNotGranted), findsOneWidget);
+      expect(isOn(tester, IntegrationKeys.paypal), isFalse);
+      expect(find.text(l10n.intAccessMissing), findsOneWidget);
     });
 
     testWidgets('it turns on by itself once access is granted', (tester) async {
-      await pumpScreen(tester);
-      await tester.tap(paypalSwitch());
+      final rig = await banca(tester);
+      await tap(tester, IntegrationKeys.paypal);
+      await tester.tap(inTheSheet(l10n.setOpenSettings));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(l10n.setOpenSettings));
-      await tester.pumpAndSettle();
-      expect(listener.opened, 1);
-      expect(paypalOn(tester), isFalse);
+      expect(rig.listener.opened, 1);
+      expect(isOn(tester, IntegrationKeys.paypal), isFalse);
 
-      listener.access = true;
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-      await tester.pumpAndSettle();
+      await grant(tester, rig);
 
-      expect(paypalOn(tester), isTrue);
-      expect(switchOn(tester), isFalse);
+      expect(isOn(tester, IntegrationKeys.paypal), isTrue);
+      expect(isOn(tester, IntegrationKeys.revolut), isFalse);
     });
 
     testWidgets('tapping it while it waits for access cancels the wait', (
       tester,
     ) async {
-      await pumpScreen(tester);
-      await tester.tap(paypalSwitch());
-      await tester.pumpAndSettle();
+      final rig = await banca(tester);
+      await tap(tester, IntegrationKeys.paypal);
       await tester.tap(find.text(l10n.setLater));
       await tester.pumpAndSettle();
 
-      await tester.tap(paypalSwitch());
-      await tester.pumpAndSettle();
+      await tap(tester, IntegrationKeys.paypal);
 
-      expect(paypalOn(tester), isFalse);
-      expect(find.text(l10n.setNotGranted), findsNothing);
-      expect(find.text(l10n.setOpenSettings), findsNothing);
-      expect(prefs.getBool('paypal_sync_enabled'), isFalse);
+      expect(isOn(tester, IntegrationKeys.paypal), isFalse);
+      expect(find.text(l10n.intAccessMissing), findsNothing);
+      expect(find.byType(ConfirmSheet), findsNothing);
+      expect(rig.prefs.getBool('paypal_sync_enabled'), isFalse);
     });
 
-    testWidgets('the access and read-now rows show while either switch is on', (
+    testWidgets('the read-now row shows while either switch is on', (
       tester,
     ) async {
-      listener.access = true;
-      await pumpScreen(tester);
-      Finder readNow() => find.text(l10n.setReadNotificationsNow);
-      Finder accessRow() => find.text(l10n.setGranted);
-      expect(readNow(), findsNothing);
-      expect(accessRow(), findsNothing);
+      await banca(tester, access: true);
+      final readNow = find.byKey(IntegrationKeys.readNotifications);
+      expect(readNow, findsNothing);
 
-      await tester.tap(paypalSwitch()); // PayPal alone
-      await tester.pumpAndSettle();
-      expect(readNow(), findsOneWidget);
-      expect(accessRow(), findsOneWidget);
+      await tap(tester, IntegrationKeys.paypal); // PayPal alone
+      expect(readNow, findsOneWidget);
 
-      await tester.tap(revolutSwitch()); // both
-      await tester.pumpAndSettle();
-      await tester.tap(paypalSwitch()); // Revolut alone
-      await tester.pumpAndSettle();
-      expect(readNow(), findsOneWidget);
-      expect(accessRow(), findsOneWidget);
+      await tap(tester, IntegrationKeys.revolut); // both
+      await tap(tester, IntegrationKeys.paypal); // Revolut alone
+      expect(readNow, findsOneWidget);
 
-      await tester.tap(revolutSwitch()); // none
-      await tester.pumpAndSettle();
-      expect(readNow(), findsNothing);
-      expect(accessRow(), findsNothing);
+      await tap(tester, IntegrationKeys.revolut); // none
+      expect(readNow, findsNothing);
     });
 
     // "Read now" drains whichever source is on and does not name Revolut when
     // the one that is on is PayPal.
-    for (final (name, source) in [
-      ('PayPal', () => find.byType(Switch).at(1)),
-      ('Revolut', () => find.byType(Switch).first),
+    for (final (name, row) in [
+      ('PayPal', IntegrationKeys.paypal),
+      ('Revolut', IntegrationKeys.revolut),
     ]) {
       testWidgets('reading $name alone with nothing new says so neutrally', (
         tester,
       ) async {
-        listener.access = true;
-        await pumpScreen(tester);
-        await tester.tap(source());
-        await tester.pumpAndSettle();
+        final rig = await banca(tester, access: true);
+        await tap(tester, row);
 
-        await tester.tap(find.text(l10n.setReadNotificationsNow));
-        await tester.pumpAndSettle();
+        await tap(tester, IntegrationKeys.readNotifications);
 
-        expect(bank.drains, 1);
+        expect(rig.bank.drains, 1);
         expect(find.text(l10n.setNoNewNotifications), findsOneWidget);
         expect(
           find.descendant(

@@ -209,6 +209,8 @@ class PersistenceService {
   static const _pbLastSyncAtKey = 'pb_last_sync_at'; // millis since epoch
   static const _pbPullSyncAtKey = 'pb_pull_sync_at'; // millis since epoch
   static const _pbLastSyncSummaryKey = 'pb_last_sync_summary';
+  static const _pbLastSyncRanKey = 'pb_last_sync_ran_at'; // millis since epoch
+  static const _pbLastSyncOutcomeKey = 'pb_last_sync_outcome';
 
   /// Push cursor: the max local `lastUpdated` confirmed pushed. Drives which
   /// local rows a sync pushes.
@@ -261,8 +263,21 @@ class PersistenceService {
 
   String getLastSyncSummary() =>
       _prefs.getString(_pbLastSyncSummaryKey) ?? 'Never synced';
-  Future<void> setLastSyncSummary(String s) =>
-      _prefs.setString(_pbLastSyncSummaryKey, s);
+
+  /// Stores what a sync run said and when it ended, with how it ended
+  /// ([outcome]: a `SyncOutcome` name) for the Cloud tab's display.
+  Future<void> setLastSyncSummary(String s, {required String outcome}) async {
+    await _prefs.setString(_pbLastSyncSummaryKey, s);
+    await _prefs.setInt(
+      _pbLastSyncRanKey,
+      DateTime.now().millisecondsSinceEpoch,
+    );
+    await _prefs.setString(_pbLastSyncOutcomeKey, outcome);
+  }
+
+  /// When the last sync ended (millis), 0 for never.
+  int getLastSyncRanAt() => _prefs.getInt(_pbLastSyncRanKey) ?? 0;
+  String? getLastSyncOutcome() => _prefs.getString(_pbLastSyncOutcomeKey);
 
   /// PocketBase auth blob (token + record), persisted by AsyncAuthStore so a
   /// cold start rehydrates the session without re-prompting login.

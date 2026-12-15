@@ -1611,9 +1611,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setIntegrations => 'Integrazioni';
 
   @override
-  String get setCloudSync => 'Sincronizzazione cloud';
-
-  @override
   String get setServer => 'Server';
 
   @override
@@ -1626,15 +1623,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setPushEverything => 'Invia tutto';
 
   @override
-  String get setPushEverythingSubtitle =>
-      'Carica tutti i dati locali (categorie, tag, conti, movimenti, budget) sul server';
-
-  @override
   String get setPullEverything => 'Scarica tutto';
-
-  @override
-  String get setPullEverythingSubtitle =>
-      'Scarica tutti i dati del server su questo dispositivo';
 
   @override
   String get setConfigureServerFirst => 'Configura prima l\'URL del server';
@@ -1645,16 +1634,10 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get setPbServerTitle => 'Server PocketBase';
-
-  @override
   String get setPbHost => 'Host o IP';
 
   @override
   String get setPbPort => 'Porta';
-
-  @override
-  String get setGoogleDrive => 'Google Drive';
 
   @override
   String get setConnectDrive => 'Connetti Google Drive';
@@ -1664,12 +1647,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get setDriveConnected => 'Drive connesso';
-
-  @override
-  String get setBackupNow => 'Esegui backup ora';
-
-  @override
-  String get setRestoreFromBackup => 'Ripristina da backup';
 
   @override
   String get setGoogleConnected => 'Connesso a Google';
@@ -1708,9 +1685,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get setGoogleSheets => 'Google Sheets';
-
-  @override
   String get setSpreadsheet => 'Foglio di calcolo';
 
   @override
@@ -1730,21 +1704,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get setNeverSynced => 'Mai sincronizzato';
-
-  @override
-  String setLastSync(String date) {
-    return 'Ultima sincronizzazione: $date';
-  }
-
-  @override
-  String get setBankEmailSync => 'Sincronizzazione email banca';
-
-  @override
-  String get setSyncWidibaEmail => 'Sincronizza email Widiba';
-
-  @override
-  String get setSyncWidibaEmailSubtitle =>
-      'Crea bozze dalle email di widiba@widiba.it';
 
   @override
   String get setSearchWindow => 'Finestra di ricerca';
@@ -1800,23 +1759,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get setBankNotificationSync => 'Sincronizzazione notifiche banca';
-
-  @override
-  String get setSyncRevolutNotifications => 'Sincronizza notifiche Revolut';
-
-  @override
-  String get setSyncRevolutNotificationsSubtitle =>
-      'Crea bozze dalle notifiche push di Revolut';
-
-  @override
-  String get setSyncPayPalNotifications => 'Sincronizza notifiche PayPal';
-
-  @override
-  String get setSyncPayPalNotificationsSubtitle =>
-      'Crea bozze dai soldi ricevuti e inviati con PayPal';
-
-  @override
   String get setNotificationAccess => 'Accesso alle notifiche';
 
   @override
@@ -1828,15 +1770,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get setOpenSettings => 'Apri impostazioni';
-
-  @override
-  String get setGranted => 'Concesso';
-
-  @override
-  String get setNotGranted => 'Non concesso — tocca per aprire le impostazioni';
-
-  @override
-  String get setReadNotificationsNow => 'Leggi notifiche ora';
 
   @override
   String setUnreadNotifications(int count) {
@@ -1860,13 +1793,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String setNotificationReadFailed(String error) {
     return 'Lettura notifiche fallita: $error';
   }
-
-  @override
-  String get setImportRevolutStatement => 'Importa estratto conto Revolut';
-
-  @override
-  String get setImportRevolutStatementSubtitle =>
-      'Da CSV — crea bozze da rivedere, salta i doppioni';
 
   @override
   String setCountToReview(int count) {
@@ -1907,14 +1833,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get setAutoBackup => 'Backup automatico';
-
-  @override
   String get setAutoBackupToggle => 'Backup automatico';
-
-  @override
-  String get setAutoBackupToggleSubtitle =>
-      'Backup locale giornaliero (cloud se connesso)';
 
   @override
   String get setLastBackup => 'Ultimo backup';
@@ -1923,28 +1842,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setNeverBackedUp => 'Nessun backup finora';
 
   @override
-  String get setBackupTime => 'Orario backup';
-
-  @override
-  String get setBackupFolder => 'Cartella backup';
-
-  @override
-  String get setDefaultBackupFolder => 'Predefinita (Interna)';
-
-  @override
-  String get setDataManagement => 'Gestione dati';
-
-  @override
   String get setExportBackup => 'Esporta backup (JSON)';
 
   @override
-  String get setExportBackupSubtitle => 'File di backup locale';
-
-  @override
   String get setImportBackup => 'Importa backup (JSON)';
-
-  @override
-  String get setImportBackupSubtitle => 'Ripristina da file locale';
 
   @override
   String get statsTitle => 'Statistiche';
@@ -3350,4 +3251,141 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get setFieldIcon => 'Icona';
+
+  @override
+  String get intTabCloud => 'Cloud';
+
+  @override
+  String get intTabBank => 'Banca';
+
+  @override
+  String get intTabBackup => 'Backup';
+
+  @override
+  String get intLastSync => 'Ultima sincronizzazione';
+
+  @override
+  String intSyncInStep(String day) {
+    return '$day. Telefono e server sono allineati.';
+  }
+
+  @override
+  String intSyncDetail(String day, String detail) {
+    return '$day. $detail';
+  }
+
+  @override
+  String intSyncFailed(String day) {
+    return '$day. Non è andata a buon fine.';
+  }
+
+  @override
+  String get intSyncExpired => 'Sessione scaduta. Accedi di nuovo.';
+
+  @override
+  String get intServerTitle => 'Cambiare server';
+
+  @override
+  String get intDriveBackupNow => 'Esegui backup ora su Drive';
+
+  @override
+  String get intDriveRestore => 'Ripristina da Drive';
+
+  @override
+  String get intSheetUpdate => 'Aggiorna il foglio ora';
+
+  @override
+  String intSheetLast(String when) {
+    return 'Ultima volta $when';
+  }
+
+  @override
+  String get intWidiba => 'Email Widiba';
+
+  @override
+  String get intWidibaSub => 'Bozze da widiba@widiba.it';
+
+  @override
+  String get intReadEmails => 'Leggi le email ora';
+
+  @override
+  String get intRevolut => 'Notifiche Revolut';
+
+  @override
+  String get intRevolutSub => 'Bozze dalle notifiche push';
+
+  @override
+  String get intPayPal => 'Notifiche PayPal';
+
+  @override
+  String get intPayPalSub => 'Soldi ricevuti e inviati';
+
+  @override
+  String get intReadNotifications => 'Leggi le notifiche ora';
+
+  @override
+  String get intStatement => 'Importa estratto Revolut';
+
+  @override
+  String get intStatementSub => 'Da CSV, salta i doppioni';
+
+  @override
+  String get intCaptureLabel => 'Cattura dalle notifiche';
+
+  @override
+  String get intAccessMissing => 'Manca l\'accesso';
+
+  @override
+  String get intAccessMissingBody =>
+      'Senza, le notifiche di Revolut e PayPal non diventano bozze.';
+
+  @override
+  String get intAccessGranted => 'Accesso concesso';
+
+  @override
+  String get intAccessGrantedBody =>
+      'Le notifiche di Revolut e PayPal diventano bozze.';
+
+  @override
+  String get intCaptureOff => 'Cattura spenta';
+
+  @override
+  String get intCaptureOffBody =>
+      'Accendi Revolut o PayPal per leggere le loro notifiche.';
+
+  @override
+  String intBackupWhen(String day) {
+    return '$day, riuscito.';
+  }
+
+  @override
+  String get intAutoBackupSub => 'Ogni giorno, anche su Drive se connesso';
+
+  @override
+  String get intBackupTime => 'Orario';
+
+  @override
+  String get intBackupFolder => 'Cartella';
+
+  @override
+  String get intFolderDefault => 'Predefinita (interna)';
+
+  @override
+  String get intFileGroup => 'File';
+
+  @override
+  String get intExportSub => 'Un file sul telefono';
+
+  @override
+  String get intImportSub => 'Ripristina da un file';
+
+  @override
+  String get intImportTitle => 'Importare il backup?';
+
+  @override
+  String get intImportBody =>
+      'Sostituirà tutti i dati attuali. L\'azione non si può annullare.';
+
+  @override
+  String get intImport => 'Importa';
 }

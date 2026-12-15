@@ -707,25 +707,18 @@
   "setDailyReminderSubtitle": "Manual logging",
   "setReminderTime": "Reminder time",
   "setIntegrations": "Integrations",
-  "setCloudSync": "Cloud sync",
   "setServer": "Server",
   "setNotConfigured": "Not configured",
   "setSyncNow": "Sync now",
   "setPushEverything": "Push everything",
-  "setPushEverythingSubtitle": "Upload all local data (categories, tags, accounts, transactions, budgets) to the server",
   "setPullEverything": "Pull everything",
-  "setPullEverythingSubtitle": "Download all server data to this device",
   "setConfigureServerFirst": "Configure the server URL first",
   "setSyncFailed": "Sync failed: {error}",
-  "setPbServerTitle": "PocketBase server",
   "setPbHost": "Host or IP",
   "setPbPort": "Port",
-  "setGoogleDrive": "Google Drive",
   "setConnectDrive": "Connect Google Drive",
   "setConnectDriveSubtitle": "Cloud backup & restore",
   "setDriveConnected": "Drive Connected",
-  "setBackupNow": "Backup now",
-  "setRestoreFromBackup": "Restore from backup",
   "setGoogleConnected": "Successfully connected to Google",
   "setSignInFailed": "Sign in failed: {error}",
   "setSignInCancelled": "Sign-in was cancelled",
@@ -736,7 +729,6 @@
   "setUnknown": "Unknown",
   "setRestoreDone": "Restore successful",
   "setRestoreFailed": "Restore failed: {error}",
-  "setGoogleSheets": "Google Sheets",
   "setSpreadsheet": "Spreadsheet",
   "setSheetsConfig": "Google Sheets Config",
   "setSpreadsheetId": "Spreadsheet ID",
@@ -744,10 +736,6 @@
   "setSheetName": "Sheet Name",
   "setSheetNameHint": "e.g., Spese",
   "setNeverSynced": "Never synced",
-  "setLastSync": "Last sync: {date}",
-  "setBankEmailSync": "Bank email sync",
-  "setSyncWidibaEmail": "Sync Widiba emails",
-  "setSyncWidibaEmailSubtitle": "Create drafts from widiba@widiba.it emails",
   "setSearchWindow": "Search window",
   "setDaysCount": "{count, plural, =1 {1 day} other {{count} days}}",
   "setCustom": "Custom…",
@@ -757,43 +745,25 @@
   "setUnreadEmails": "{count, plural, =1 {1 unrecognized email} other {{count} unrecognized emails}}",
   "setNoNewTransactions": "No new transactions",
   "setEmailSyncFailed": "Email sync failed: {error}",
-  "setBankNotificationSync": "Bank notification sync",
-  "setSyncRevolutNotifications": "Sync Revolut notifications",
-  "setSyncRevolutNotificationsSubtitle": "Create drafts from Revolut push notifications",
-  "setSyncPayPalNotifications": "Sync PayPal notifications",
-  "setSyncPayPalNotificationsSubtitle": "Creates drafts from money received and sent with PayPal",
   "setNotificationAccess": "Notification access",
   "setNotificationAccessBody": "To read Revolut and PayPal notifications, Budgetti needs access to system notifications. Open settings?",
   "setLater": "Later",
   "setOpenSettings": "Open settings",
-  "setGranted": "Granted",
-  "setNotGranted": "Not granted — tap to open settings",
-  "setReadNotificationsNow": "Read notifications now",
   "setUnreadNotifications": "{count, plural, =1 {1 unrecognized notification} other {{count} unrecognized notifications}}",
   "setNoNewNotifications": "No new notifications",
   "setNotificationAccessMissing": "Notification access not granted",
   "setNotificationReadFailed": "Reading notifications failed: {error}",
-  "setImportRevolutStatement": "Import Revolut statement",
-  "setImportRevolutStatementSubtitle": "From CSV — creates drafts to review, skips duplicates",
   "setCountToReview": "{count} to review",
   "setCountAlreadyPresent": "{count} already present",
   "setCountUnreadableRows": "{count, plural, =1 {1 unreadable row} other {{count} unreadable rows}}",
   "setNoTransactionsInFile": "No transactions found in the file",
   "setReview": "Review",
   "setStatementImportFailed": "Statement import failed: {error}",
-  "setAutoBackup": "Auto Backup",
   "setAutoBackupToggle": "Automatic backup",
-  "setAutoBackupToggleSubtitle": "Daily local backup (cloud if connected)",
   "setLastBackup": "Last backup",
   "setNeverBackedUp": "No backup yet",
-  "setBackupTime": "Backup time",
-  "setBackupFolder": "Backup folder",
-  "setDefaultBackupFolder": "Default (Internal)",
-  "setDataManagement": "Data Management",
   "setExportBackup": "Export backup (JSON)",
-  "setExportBackupSubtitle": "Local backup file",
   "setImportBackup": "Import backup (JSON)",
-  "setImportBackupSubtitle": "Restore from local file",
   "statsTitle": "Stats",
   "statsError": "Error: {err}",
   "statsTrends": "Trends",
@@ -1390,13 +1360,6 @@
   "@setRestoreFailed": {
     "placeholders": {
       "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@setLastSync": {
-    "placeholders": {
-      "date": {
         "type": "String"
       }
     }
@@ -2525,6 +2488,85 @@
   "@setWalletDefaultSince": {
     "placeholders": {
       "date": {
+        "type": "String"
+      }
+    }
+  },
+  "intTabCloud": "Cloud",
+  "intTabBank": "Bank",
+  "intTabBackup": "Backup",
+  "intLastSync": "Last sync",
+  "intSyncInStep": "{day}. Phone and server are in step.",
+  "intSyncDetail": "{day}. {detail}",
+  "intSyncFailed": "{day}. It did not go through.",
+  "intSyncExpired": "Session expired. Sign in again.",
+  "intServerTitle": "Change server",
+  "intDriveBackupNow": "Back up to Drive now",
+  "intDriveRestore": "Restore from Drive",
+  "intSheetUpdate": "Update the sheet now",
+  "intSheetLast": "Last time {when}",
+  "intWidiba": "Widiba emails",
+  "intWidibaSub": "Drafts from widiba@widiba.it",
+  "intReadEmails": "Read emails now",
+  "intRevolut": "Revolut notifications",
+  "intRevolutSub": "Drafts from push notifications",
+  "intPayPal": "PayPal notifications",
+  "intPayPalSub": "Money received and sent",
+  "intReadNotifications": "Read notifications now",
+  "intStatement": "Import Revolut statement",
+  "intStatementSub": "From CSV, skips duplicates",
+  "intCaptureLabel": "Capture from notifications",
+  "intAccessMissing": "Access is missing",
+  "intAccessMissingBody": "Without it, Revolut and PayPal notifications do not become drafts.",
+  "intAccessGranted": "Access granted",
+  "intAccessGrantedBody": "Revolut and PayPal notifications become drafts.",
+  "intCaptureOff": "Capture is off",
+  "intCaptureOffBody": "Turn on Revolut or PayPal to read their notifications.",
+  "intBackupWhen": "{day}, succeeded.",
+  "intAutoBackupSub": "Every day, on Drive too if connected",
+  "intBackupTime": "Time",
+  "intBackupFolder": "Folder",
+  "intFolderDefault": "Default (internal)",
+  "intFileGroup": "File",
+  "intExportSub": "A file on the phone",
+  "intImportSub": "Restore from a file",
+  "intImportTitle": "Import the backup?",
+  "intImportBody": "It replaces all current data. This cannot be undone.",
+  "intImport": "Import",
+  "@intSyncInStep": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "@intSyncDetail": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@intSyncFailed": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "@intSheetLast": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "@intBackupWhen": {
+    "placeholders": {
+      "day": {
         "type": "String"
       }
     }

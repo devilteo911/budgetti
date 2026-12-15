@@ -1576,9 +1576,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setIntegrations => 'Integrations';
 
   @override
-  String get setCloudSync => 'Cloud sync';
-
-  @override
   String get setServer => 'Server';
 
   @override
@@ -1591,15 +1588,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setPushEverything => 'Push everything';
 
   @override
-  String get setPushEverythingSubtitle =>
-      'Upload all local data (categories, tags, accounts, transactions, budgets) to the server';
-
-  @override
   String get setPullEverything => 'Pull everything';
-
-  @override
-  String get setPullEverythingSubtitle =>
-      'Download all server data to this device';
 
   @override
   String get setConfigureServerFirst => 'Configure the server URL first';
@@ -1610,16 +1599,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get setPbServerTitle => 'PocketBase server';
-
-  @override
   String get setPbHost => 'Host or IP';
 
   @override
   String get setPbPort => 'Port';
-
-  @override
-  String get setGoogleDrive => 'Google Drive';
 
   @override
   String get setConnectDrive => 'Connect Google Drive';
@@ -1629,12 +1612,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setDriveConnected => 'Drive Connected';
-
-  @override
-  String get setBackupNow => 'Backup now';
-
-  @override
-  String get setRestoreFromBackup => 'Restore from backup';
 
   @override
   String get setGoogleConnected => 'Successfully connected to Google';
@@ -1673,9 +1650,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get setGoogleSheets => 'Google Sheets';
-
-  @override
   String get setSpreadsheet => 'Spreadsheet';
 
   @override
@@ -1695,21 +1669,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setNeverSynced => 'Never synced';
-
-  @override
-  String setLastSync(String date) {
-    return 'Last sync: $date';
-  }
-
-  @override
-  String get setBankEmailSync => 'Bank email sync';
-
-  @override
-  String get setSyncWidibaEmail => 'Sync Widiba emails';
-
-  @override
-  String get setSyncWidibaEmailSubtitle =>
-      'Create drafts from widiba@widiba.it emails';
 
   @override
   String get setSearchWindow => 'Search window';
@@ -1765,23 +1724,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get setBankNotificationSync => 'Bank notification sync';
-
-  @override
-  String get setSyncRevolutNotifications => 'Sync Revolut notifications';
-
-  @override
-  String get setSyncRevolutNotificationsSubtitle =>
-      'Create drafts from Revolut push notifications';
-
-  @override
-  String get setSyncPayPalNotifications => 'Sync PayPal notifications';
-
-  @override
-  String get setSyncPayPalNotificationsSubtitle =>
-      'Creates drafts from money received and sent with PayPal';
-
-  @override
   String get setNotificationAccess => 'Notification access';
 
   @override
@@ -1793,15 +1735,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setOpenSettings => 'Open settings';
-
-  @override
-  String get setGranted => 'Granted';
-
-  @override
-  String get setNotGranted => 'Not granted — tap to open settings';
-
-  @override
-  String get setReadNotificationsNow => 'Read notifications now';
 
   @override
   String setUnreadNotifications(int count) {
@@ -1824,13 +1757,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String setNotificationReadFailed(String error) {
     return 'Reading notifications failed: $error';
   }
-
-  @override
-  String get setImportRevolutStatement => 'Import Revolut statement';
-
-  @override
-  String get setImportRevolutStatementSubtitle =>
-      'From CSV — creates drafts to review, skips duplicates';
 
   @override
   String setCountToReview(int count) {
@@ -1865,14 +1791,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get setAutoBackup => 'Auto Backup';
-
-  @override
   String get setAutoBackupToggle => 'Automatic backup';
-
-  @override
-  String get setAutoBackupToggleSubtitle =>
-      'Daily local backup (cloud if connected)';
 
   @override
   String get setLastBackup => 'Last backup';
@@ -1881,28 +1800,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setNeverBackedUp => 'No backup yet';
 
   @override
-  String get setBackupTime => 'Backup time';
-
-  @override
-  String get setBackupFolder => 'Backup folder';
-
-  @override
-  String get setDefaultBackupFolder => 'Default (Internal)';
-
-  @override
-  String get setDataManagement => 'Data Management';
-
-  @override
   String get setExportBackup => 'Export backup (JSON)';
 
   @override
-  String get setExportBackupSubtitle => 'Local backup file';
-
-  @override
   String get setImportBackup => 'Import backup (JSON)';
-
-  @override
-  String get setImportBackupSubtitle => 'Restore from local file';
 
   @override
   String get statsTitle => 'Stats';
@@ -3290,4 +3191,141 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setFieldIcon => 'Icon';
+
+  @override
+  String get intTabCloud => 'Cloud';
+
+  @override
+  String get intTabBank => 'Bank';
+
+  @override
+  String get intTabBackup => 'Backup';
+
+  @override
+  String get intLastSync => 'Last sync';
+
+  @override
+  String intSyncInStep(String day) {
+    return '$day. Phone and server are in step.';
+  }
+
+  @override
+  String intSyncDetail(String day, String detail) {
+    return '$day. $detail';
+  }
+
+  @override
+  String intSyncFailed(String day) {
+    return '$day. It did not go through.';
+  }
+
+  @override
+  String get intSyncExpired => 'Session expired. Sign in again.';
+
+  @override
+  String get intServerTitle => 'Change server';
+
+  @override
+  String get intDriveBackupNow => 'Back up to Drive now';
+
+  @override
+  String get intDriveRestore => 'Restore from Drive';
+
+  @override
+  String get intSheetUpdate => 'Update the sheet now';
+
+  @override
+  String intSheetLast(String when) {
+    return 'Last time $when';
+  }
+
+  @override
+  String get intWidiba => 'Widiba emails';
+
+  @override
+  String get intWidibaSub => 'Drafts from widiba@widiba.it';
+
+  @override
+  String get intReadEmails => 'Read emails now';
+
+  @override
+  String get intRevolut => 'Revolut notifications';
+
+  @override
+  String get intRevolutSub => 'Drafts from push notifications';
+
+  @override
+  String get intPayPal => 'PayPal notifications';
+
+  @override
+  String get intPayPalSub => 'Money received and sent';
+
+  @override
+  String get intReadNotifications => 'Read notifications now';
+
+  @override
+  String get intStatement => 'Import Revolut statement';
+
+  @override
+  String get intStatementSub => 'From CSV, skips duplicates';
+
+  @override
+  String get intCaptureLabel => 'Capture from notifications';
+
+  @override
+  String get intAccessMissing => 'Access is missing';
+
+  @override
+  String get intAccessMissingBody =>
+      'Without it, Revolut and PayPal notifications do not become drafts.';
+
+  @override
+  String get intAccessGranted => 'Access granted';
+
+  @override
+  String get intAccessGrantedBody =>
+      'Revolut and PayPal notifications become drafts.';
+
+  @override
+  String get intCaptureOff => 'Capture is off';
+
+  @override
+  String get intCaptureOffBody =>
+      'Turn on Revolut or PayPal to read their notifications.';
+
+  @override
+  String intBackupWhen(String day) {
+    return '$day, succeeded.';
+  }
+
+  @override
+  String get intAutoBackupSub => 'Every day, on Drive too if connected';
+
+  @override
+  String get intBackupTime => 'Time';
+
+  @override
+  String get intBackupFolder => 'Folder';
+
+  @override
+  String get intFolderDefault => 'Default (internal)';
+
+  @override
+  String get intFileGroup => 'File';
+
+  @override
+  String get intExportSub => 'A file on the phone';
+
+  @override
+  String get intImportSub => 'Restore from a file';
+
+  @override
+  String get intImportTitle => 'Import the backup?';
+
+  @override
+  String get intImportBody =>
+      'It replaces all current data. This cannot be undone.';
+
+  @override
+  String get intImport => 'Import';
 }

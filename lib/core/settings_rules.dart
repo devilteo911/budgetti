@@ -60,3 +60,49 @@ AccountKind accountKind(String name) {
   }
   return AccountKind.bank;
 }
+
+/// What the Banca tab's notice says about the phone's access to notifications.
+enum CaptureAccess {
+  /// The owner switched a capture on and the phone does not let it read: the
+  /// lamp, and the key to the system settings.
+  missing,
+
+  /// A capture is on and working.
+  granted,
+
+  /// No capture is switched on, whatever the phone allows: nothing to be wrong,
+  /// nothing to promise.
+  idle,
+}
+
+CaptureAccess captureAccess({required bool wanted, required bool granted}) =>
+    !wanted
+    ? CaptureAccess.idle
+    : granted
+    ? CaptureAccess.granted
+    : CaptureAccess.missing;
+
+/// How the Backup tab's display reads the automatic backup.
+enum BackupState {
+  never,
+  ok,
+
+  /// The last run left an error: it is said, even after a good run before it.
+  failed,
+}
+
+BackupState backupState({required int lastMillis, required String? error}) =>
+    error != null
+    ? BackupState.failed
+    : lastMillis == 0
+    ? BackupState.never
+    : BackupState.ok;
+
+/// How the last PocketBase sync ended, as the sync stored it (`outcome` of its
+/// summary, by [name]).
+enum SyncOutcome { never, inSync, changed, failed, expired }
+
+SyncOutcome syncOutcome(String? stored) => SyncOutcome.values.firstWhere(
+  (o) => o.name == stored,
+  orElse: () => SyncOutcome.never,
+);

@@ -1,6 +1,6 @@
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/providers/providers.dart';
-import 'package:budgetti/core/widgets/pb_server_dialog.dart';
+import 'package:budgetti/core/widgets/pb_server_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pocketbase/pocketbase.dart' as pb;
@@ -129,7 +129,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   onPressed: _isLoading
                       ? null
                       : () async {
-                          if (await showPbServerDialog(context, ref) &&
+                          if (await showPbServerSheet(context, ref) &&
                               mounted) {
                             setState(() {});
                           }

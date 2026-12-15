@@ -102,6 +102,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const PreferencesScreen(),
       ),
       GoRoute(
+        path: '/settings/integrations',
+        builder: (context, state) => const IntegrationsScreen(),
+      ),
+      GoRoute(
         path: '/settings/categories',
         builder: (context, state) => const CategoriesScreen(),
       ),
@@ -178,12 +182,6 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/settings',
                 builder: (context, state) => const SettingsScreen(),
-                routes: [
-                  GoRoute(
-                    path: 'integrations',
-                    builder: (context, state) => const IntegrationsScreen(),
-                  ),
-                ],
               ),
             ],
           ),

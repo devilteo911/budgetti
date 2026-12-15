@@ -2654,12 +2654,6 @@ abstract class AppLocalizations {
   /// **'Integrations'**
   String get setIntegrations;
 
-  /// No description provided for @setCloudSync.
-  ///
-  /// In en, this message translates to:
-  /// **'Cloud sync'**
-  String get setCloudSync;
-
   /// No description provided for @setServer.
   ///
   /// In en, this message translates to:
@@ -2684,23 +2678,11 @@ abstract class AppLocalizations {
   /// **'Push everything'**
   String get setPushEverything;
 
-  /// No description provided for @setPushEverythingSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Upload all local data (categories, tags, accounts, transactions, budgets) to the server'**
-  String get setPushEverythingSubtitle;
-
   /// No description provided for @setPullEverything.
   ///
   /// In en, this message translates to:
   /// **'Pull everything'**
   String get setPullEverything;
-
-  /// No description provided for @setPullEverythingSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Download all server data to this device'**
-  String get setPullEverythingSubtitle;
 
   /// No description provided for @setConfigureServerFirst.
   ///
@@ -2714,12 +2696,6 @@ abstract class AppLocalizations {
   /// **'Sync failed: {error}'**
   String setSyncFailed(String error);
 
-  /// No description provided for @setPbServerTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'PocketBase server'**
-  String get setPbServerTitle;
-
   /// No description provided for @setPbHost.
   ///
   /// In en, this message translates to:
@@ -2731,12 +2707,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Port'**
   String get setPbPort;
-
-  /// No description provided for @setGoogleDrive.
-  ///
-  /// In en, this message translates to:
-  /// **'Google Drive'**
-  String get setGoogleDrive;
 
   /// No description provided for @setConnectDrive.
   ///
@@ -2755,18 +2725,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drive Connected'**
   String get setDriveConnected;
-
-  /// No description provided for @setBackupNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Backup now'**
-  String get setBackupNow;
-
-  /// No description provided for @setRestoreFromBackup.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore from backup'**
-  String get setRestoreFromBackup;
 
   /// No description provided for @setGoogleConnected.
   ///
@@ -2828,12 +2786,6 @@ abstract class AppLocalizations {
   /// **'Restore failed: {error}'**
   String setRestoreFailed(String error);
 
-  /// No description provided for @setGoogleSheets.
-  ///
-  /// In en, this message translates to:
-  /// **'Google Sheets'**
-  String get setGoogleSheets;
-
   /// No description provided for @setSpreadsheet.
   ///
   /// In en, this message translates to:
@@ -2875,30 +2827,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Never synced'**
   String get setNeverSynced;
-
-  /// No description provided for @setLastSync.
-  ///
-  /// In en, this message translates to:
-  /// **'Last sync: {date}'**
-  String setLastSync(String date);
-
-  /// No description provided for @setBankEmailSync.
-  ///
-  /// In en, this message translates to:
-  /// **'Bank email sync'**
-  String get setBankEmailSync;
-
-  /// No description provided for @setSyncWidibaEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync Widiba emails'**
-  String get setSyncWidibaEmail;
-
-  /// No description provided for @setSyncWidibaEmailSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Create drafts from widiba@widiba.it emails'**
-  String get setSyncWidibaEmailSubtitle;
 
   /// No description provided for @setSearchWindow.
   ///
@@ -2954,36 +2882,6 @@ abstract class AppLocalizations {
   /// **'Email sync failed: {error}'**
   String setEmailSyncFailed(String error);
 
-  /// No description provided for @setBankNotificationSync.
-  ///
-  /// In en, this message translates to:
-  /// **'Bank notification sync'**
-  String get setBankNotificationSync;
-
-  /// No description provided for @setSyncRevolutNotifications.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync Revolut notifications'**
-  String get setSyncRevolutNotifications;
-
-  /// No description provided for @setSyncRevolutNotificationsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Create drafts from Revolut push notifications'**
-  String get setSyncRevolutNotificationsSubtitle;
-
-  /// No description provided for @setSyncPayPalNotifications.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync PayPal notifications'**
-  String get setSyncPayPalNotifications;
-
-  /// No description provided for @setSyncPayPalNotificationsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Creates drafts from money received and sent with PayPal'**
-  String get setSyncPayPalNotificationsSubtitle;
-
   /// No description provided for @setNotificationAccess.
   ///
   /// In en, this message translates to:
@@ -3008,24 +2906,6 @@ abstract class AppLocalizations {
   /// **'Open settings'**
   String get setOpenSettings;
 
-  /// No description provided for @setGranted.
-  ///
-  /// In en, this message translates to:
-  /// **'Granted'**
-  String get setGranted;
-
-  /// No description provided for @setNotGranted.
-  ///
-  /// In en, this message translates to:
-  /// **'Not granted — tap to open settings'**
-  String get setNotGranted;
-
-  /// No description provided for @setReadNotificationsNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Read notifications now'**
-  String get setReadNotificationsNow;
-
   /// No description provided for @setUnreadNotifications.
   ///
   /// In en, this message translates to:
@@ -3049,18 +2929,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reading notifications failed: {error}'**
   String setNotificationReadFailed(String error);
-
-  /// No description provided for @setImportRevolutStatement.
-  ///
-  /// In en, this message translates to:
-  /// **'Import Revolut statement'**
-  String get setImportRevolutStatement;
-
-  /// No description provided for @setImportRevolutStatementSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'From CSV — creates drafts to review, skips duplicates'**
-  String get setImportRevolutStatementSubtitle;
 
   /// No description provided for @setCountToReview.
   ///
@@ -3098,23 +2966,11 @@ abstract class AppLocalizations {
   /// **'Statement import failed: {error}'**
   String setStatementImportFailed(String error);
 
-  /// No description provided for @setAutoBackup.
-  ///
-  /// In en, this message translates to:
-  /// **'Auto Backup'**
-  String get setAutoBackup;
-
   /// No description provided for @setAutoBackupToggle.
   ///
   /// In en, this message translates to:
   /// **'Automatic backup'**
   String get setAutoBackupToggle;
-
-  /// No description provided for @setAutoBackupToggleSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Daily local backup (cloud if connected)'**
-  String get setAutoBackupToggleSubtitle;
 
   /// No description provided for @setLastBackup.
   ///
@@ -3128,53 +2984,17 @@ abstract class AppLocalizations {
   /// **'No backup yet'**
   String get setNeverBackedUp;
 
-  /// No description provided for @setBackupTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Backup time'**
-  String get setBackupTime;
-
-  /// No description provided for @setBackupFolder.
-  ///
-  /// In en, this message translates to:
-  /// **'Backup folder'**
-  String get setBackupFolder;
-
-  /// No description provided for @setDefaultBackupFolder.
-  ///
-  /// In en, this message translates to:
-  /// **'Default (Internal)'**
-  String get setDefaultBackupFolder;
-
-  /// No description provided for @setDataManagement.
-  ///
-  /// In en, this message translates to:
-  /// **'Data Management'**
-  String get setDataManagement;
-
   /// No description provided for @setExportBackup.
   ///
   /// In en, this message translates to:
   /// **'Export backup (JSON)'**
   String get setExportBackup;
 
-  /// No description provided for @setExportBackupSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Local backup file'**
-  String get setExportBackupSubtitle;
-
   /// No description provided for @setImportBackup.
   ///
   /// In en, this message translates to:
   /// **'Import backup (JSON)'**
   String get setImportBackup;
-
-  /// No description provided for @setImportBackupSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore from local file'**
-  String get setImportBackupSubtitle;
 
   /// No description provided for @statsTitle.
   ///
@@ -5293,6 +5113,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Icon'**
   String get setFieldIcon;
+
+  /// No description provided for @intTabCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud'**
+  String get intTabCloud;
+
+  /// No description provided for @intTabBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank'**
+  String get intTabBank;
+
+  /// No description provided for @intTabBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get intTabBackup;
+
+  /// No description provided for @intLastSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sync'**
+  String get intLastSync;
+
+  /// No description provided for @intSyncInStep.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}. Phone and server are in step.'**
+  String intSyncInStep(String day);
+
+  /// No description provided for @intSyncDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}. {detail}'**
+  String intSyncDetail(String day, String detail);
+
+  /// No description provided for @intSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}. It did not go through.'**
+  String intSyncFailed(String day);
+
+  /// No description provided for @intSyncExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Session expired. Sign in again.'**
+  String get intSyncExpired;
+
+  /// No description provided for @intServerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change server'**
+  String get intServerTitle;
+
+  /// No description provided for @intDriveBackupNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up to Drive now'**
+  String get intDriveBackupNow;
+
+  /// No description provided for @intDriveRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from Drive'**
+  String get intDriveRestore;
+
+  /// No description provided for @intSheetUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the sheet now'**
+  String get intSheetUpdate;
+
+  /// No description provided for @intSheetLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last time {when}'**
+  String intSheetLast(String when);
+
+  /// No description provided for @intWidiba.
+  ///
+  /// In en, this message translates to:
+  /// **'Widiba emails'**
+  String get intWidiba;
+
+  /// No description provided for @intWidibaSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts from widiba@widiba.it'**
+  String get intWidibaSub;
+
+  /// No description provided for @intReadEmails.
+  ///
+  /// In en, this message translates to:
+  /// **'Read emails now'**
+  String get intReadEmails;
+
+  /// No description provided for @intRevolut.
+  ///
+  /// In en, this message translates to:
+  /// **'Revolut notifications'**
+  String get intRevolut;
+
+  /// No description provided for @intRevolutSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts from push notifications'**
+  String get intRevolutSub;
+
+  /// No description provided for @intPayPal.
+  ///
+  /// In en, this message translates to:
+  /// **'PayPal notifications'**
+  String get intPayPal;
+
+  /// No description provided for @intPayPalSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Money received and sent'**
+  String get intPayPalSub;
+
+  /// No description provided for @intReadNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Read notifications now'**
+  String get intReadNotifications;
+
+  /// No description provided for @intStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Revolut statement'**
+  String get intStatement;
+
+  /// No description provided for @intStatementSub.
+  ///
+  /// In en, this message translates to:
+  /// **'From CSV, skips duplicates'**
+  String get intStatementSub;
+
+  /// No description provided for @intCaptureLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture from notifications'**
+  String get intCaptureLabel;
+
+  /// No description provided for @intAccessMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Access is missing'**
+  String get intAccessMissing;
+
+  /// No description provided for @intAccessMissingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Without it, Revolut and PayPal notifications do not become drafts.'**
+  String get intAccessMissingBody;
+
+  /// No description provided for @intAccessGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Access granted'**
+  String get intAccessGranted;
+
+  /// No description provided for @intAccessGrantedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Revolut and PayPal notifications become drafts.'**
+  String get intAccessGrantedBody;
+
+  /// No description provided for @intCaptureOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture is off'**
+  String get intCaptureOff;
+
+  /// No description provided for @intCaptureOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Revolut or PayPal to read their notifications.'**
+  String get intCaptureOffBody;
+
+  /// No description provided for @intBackupWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, succeeded.'**
+  String intBackupWhen(String day);
+
+  /// No description provided for @intAutoBackupSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day, on Drive too if connected'**
+  String get intAutoBackupSub;
+
+  /// No description provided for @intBackupTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get intBackupTime;
+
+  /// No description provided for @intBackupFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get intBackupFolder;
+
+  /// No description provided for @intFolderDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default (internal)'**
+  String get intFolderDefault;
+
+  /// No description provided for @intFileGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get intFileGroup;
+
+  /// No description provided for @intExportSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A file on the phone'**
+  String get intExportSub;
+
+  /// No description provided for @intImportSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from a file'**
+  String get intImportSub;
+
+  /// No description provided for @intImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import the backup?'**
+  String get intImportTitle;
+
+  /// No description provided for @intImportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It replaces all current data. This cannot be undone.'**
+  String get intImportBody;
+
+  /// No description provided for @intImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get intImport;
 }
 
 class _AppLocalizationsDelegate

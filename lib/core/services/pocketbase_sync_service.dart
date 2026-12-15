@@ -4,6 +4,7 @@ import 'package:budgetti/core/database/database.dart';
 import 'package:budgetti/core/finance_math.dart' show clampShare;
 import 'package:budgetti/core/services/color_slots.dart';
 import 'package:budgetti/core/services/persistence_service.dart';
+import 'package:budgetti/core/settings_rules.dart' show SyncOutcome;
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pocketbase/pocketbase.dart' as pb;
@@ -48,6 +49,15 @@ class SyncSummary {
   });
 
   bool get hasChanges => pushed + pulled + conflicts + remoteWins > 0;
+
+  /// How it ended (the Cloud tab's display).
+  SyncOutcome get outcome => authExpired
+      ? SyncOutcome.expired
+      : error != null
+      ? SyncOutcome.failed
+      : !hasChanges && skipped == 0 && deadLettered == 0
+      ? SyncOutcome.inSync
+      : SyncOutcome.changed;
 
   @override
   String toString() {
@@ -787,7 +797,10 @@ class PocketBaseSyncService {
         firstSkipReason: firstSkipReason,
       );
       if (authExpired) sessionExpired.value = true;
-      await _persistence.setLastSyncSummary(summary.toString());
+      await _persistence.setLastSyncSummary(
+        summary.toString(),
+        outcome: summary.outcome.name,
+      );
       return summary;
     } on SyncAuthExpired {
       // The pre-flight probe found a dead session: nothing ran, both cursors
@@ -796,11 +809,17 @@ class PocketBaseSyncService {
       debugPrint('PB sync: auth expired before any traffic');
       sessionExpired.value = true;
       const summary = SyncSummary(authExpired: true);
-      await _persistence.setLastSyncSummary(summary.toString());
+      await _persistence.setLastSyncSummary(
+        summary.toString(),
+        outcome: summary.outcome.name,
+      );
       return summary;
     } catch (e) {
       debugPrint('PocketBase sync failed: $e');
-      await _persistence.setLastSyncSummary('Sync failed');
+      await _persistence.setLastSyncSummary(
+        'Sync failed',
+        outcome: SyncOutcome.failed.name,
+      );
       return SyncSummary(error: e.toString());
     } finally {
       _isSyncing = false;

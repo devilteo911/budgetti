@@ -177,12 +177,19 @@ class DescriptionTile extends StatelessWidget {
     this.trailing,
     this.suffix,
     this.onSheet = false,
+    this.capitalization = TextCapitalization.sentences,
+    this.autocorrect = true,
   });
 
   final TextEditingController controller;
   final FocusNode focus;
   final String label;
   final double height;
+
+  /// An address, an id or a name that is not a sentence says `none` and turns
+  /// autocorrect off.
+  final TextCapitalization capitalization;
+  final bool autocorrect;
 
   /// What to correct. An empty field says it where the value goes; one with
   /// something typed says it where the label is (the typed value stays).
@@ -222,7 +229,8 @@ class DescriptionTile extends StatelessWidget {
       keyboardType: keyboardType,
       onChanged: onChanged,
       textInputAction: TextInputAction.done,
-      textCapitalization: TextCapitalization.sentences,
+      textCapitalization: capitalization,
+      autocorrect: autocorrect,
       maxLines: 1,
       cursorColor: t.amber,
       // 1.3 is Geist's own: Material's 1.43 would leak into a Text with none

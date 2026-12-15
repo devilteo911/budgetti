@@ -1,3 +1,5 @@
+import 'package:budgetti/core/services/pocketbase_sync_service.dart'
+    show SyncSummary;
 import 'package:budgetti/core/settings_rules.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -121,6 +123,73 @@ void main() {
     test('anything else is a bank', () {
       expect(accountKind('Widiba'), AccountKind.bank);
       expect(accountKind(''), AccountKind.bank);
+    });
+  });
+
+  group('captureAccess: what the Banca notice says', () {
+    test('a capture that is on and allowed is calm', () {
+      expect(captureAccess(wanted: true, granted: true), CaptureAccess.granted);
+    });
+
+    test('wanted and refused is the one trouble (the lamp)', () {
+      expect(captureAccess(wanted: true, granted: false), CaptureAccess.missing);
+    });
+
+    test('nothing wanted is nothing wrong, with or without the access', () {
+      expect(captureAccess(wanted: false, granted: false), CaptureAccess.idle);
+      expect(captureAccess(wanted: false, granted: true), CaptureAccess.idle);
+    });
+  });
+
+  group('backupState: the display of the Backup tab', () {
+    test('never ran, nothing failed', () {
+      expect(backupState(lastMillis: 0, error: null), BackupState.never);
+    });
+
+    test('ran without a word of trouble', () {
+      expect(backupState(lastMillis: 1, error: null), BackupState.ok);
+    });
+
+    test('an error is said even after a good run', () {
+      expect(backupState(lastMillis: 1, error: 'disk full'), BackupState.failed);
+      expect(backupState(lastMillis: 0, error: 'disk full'), BackupState.failed);
+    });
+  });
+
+  group('syncOutcome: what the sync stored about its last run', () {
+    test('every outcome reads back from the code it was stored as', () {
+      // Literals: they are what is on the phone, so a renamed case must fail.
+      expect(syncOutcome('inSync'), SyncOutcome.inSync);
+      expect(syncOutcome('changed'), SyncOutcome.changed);
+      expect(syncOutcome('failed'), SyncOutcome.failed);
+      expect(syncOutcome('expired'), SyncOutcome.expired);
+    });
+
+    test('nothing stored, or a code from a newer build, is never', () {
+      expect(syncOutcome(null), SyncOutcome.never);
+      expect(syncOutcome('something-else'), SyncOutcome.never);
+    });
+  });
+
+  group('SyncSummary.outcome: how a run ended, for the Cloud display', () {
+    test('nothing to move is in step', () {
+      expect(const SyncSummary().outcome, SyncOutcome.inSync);
+    });
+
+    test('rows moved is a change; a skipped row alone is too', () {
+      expect(const SyncSummary(pushed: 2).outcome, SyncOutcome.changed);
+      expect(const SyncSummary(skipped: 1).outcome, SyncOutcome.changed);
+    });
+
+    test('an expired session and an error win over the counts', () {
+      expect(
+        const SyncSummary(authExpired: true, pushed: 2).outcome,
+        SyncOutcome.expired,
+      );
+      expect(
+        const SyncSummary(error: 'boom', pulled: 1).outcome,
+        SyncOutcome.failed,
+      );
     });
   });
 }
