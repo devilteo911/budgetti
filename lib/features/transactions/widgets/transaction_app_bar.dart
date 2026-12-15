@@ -1,7 +1,7 @@
 import 'package:budgetti/core/l10n.dart';
+import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/models/transaction.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// The bar Movimenti shows while rows are selected: close, edit (one row),
 /// select all, delete. Outside a selection the screen has no bar — its head is
@@ -36,9 +36,8 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       title: Text(
         context.l10n.txSelected(selectedIds.length).toUpperCase(),
-        style: GoogleFonts.jetBrainsMono(
+        style: StrumentoText.label.copyWith(
           color: scheme.onSurface,
-          fontSize: 13,
           fontWeight: FontWeight.w700,
           letterSpacing: 1.2,
         ),
