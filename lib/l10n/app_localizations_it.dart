@@ -1175,6 +1175,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setAmoledBlackSubtitle => 'Sfondo nero puro in modalità scura';
 
   @override
+  String get setHaptics => 'Vibrazione';
+
+  @override
+  String get setHapticsSubtitle => 'Una tacca a ogni passo di ghiere e cursori';
+
+  @override
+  String get setSounds => 'Suoni';
+
+  @override
+  String get setSoundsSubtitle =>
+      'Un clic breve; segue la suoneria del telefono';
+
+  @override
   String get setCategories => 'Categorie';
 
   @override

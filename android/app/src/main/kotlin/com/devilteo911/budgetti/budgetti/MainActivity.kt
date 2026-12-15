@@ -8,8 +8,25 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    private var feel: FeelPlayer? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        val player = FeelPlayer(this, window.decorView).also { feel = it }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "budgetti/feel")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "play") {
+                    player.play(
+                        call.argument<Int>("feel") ?: 0,
+                        call.argument<Boolean>("haptic") ?: true,
+                        call.argument<Boolean>("sound") ?: true,
+                        (call.argument<Double>("pitch") ?: 1.0).toFloat(),
+                    )
+                    result.success(null)
+                } else {
+                    result.notImplemented()
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "budgetti/notifications")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -30,6 +47,11 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    override fun onDestroy() {
+        feel?.release()
+        super.onDestroy()
     }
 
     private fun isAccessEnabled(): Boolean =

@@ -1,3 +1,4 @@
+import 'package:budgetti/core/feel.dart';
 import 'package:budgetti/core/theme/app_theme.dart';
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/header.dart';
@@ -6,6 +7,7 @@ import 'package:budgetti/core/widgets/instrument/segments.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../fixtures/feel_log.dart';
 import '../fixtures/load_geist.dart';
 
 Widget host(
@@ -34,14 +36,17 @@ void main() {
       (value: 'c', label: 'Scuro'),
     ];
 
-    Color? faceOf(WidgetTester tester, String value) =>
-        (tester
-                    .widget<AnimatedContainer>(
-                      find.byKey(InstrumentSegments.faceKey(value)),
-                    )
-                    .decoration
-                as BoxDecoration?)
-            ?.color;
+    /// The thumb's colour when it sits on [value]'s segment, else null.
+    Color? faceOf(WidgetTester tester, String value) {
+      final thumb = tester.getCenter(find.byKey(InstrumentSegments.thumbKey));
+      final hit = tester.getRect(find.byKey(InstrumentSegments.hitKey(value)));
+      if (!hit.contains(thumb)) return null;
+      return (tester
+                  .widget<DecoratedBox>(find.byKey(InstrumentSegments.thumbKey))
+                  .decoration
+              as BoxDecoration)
+          .color;
+    }
 
     testWidgets('shows every word, and the chosen one wears the inverse face', (
       tester,
@@ -103,12 +108,14 @@ void main() {
               ),
             );
             await tester.pumpAndSettle();
-            final box = tester.widgetList<DecoratedBox>(
-              find.descendant(
-                of: find.byType(InstrumentSegments<String>),
-                matching: find.byType(DecoratedBox),
-              ),
-            ).first;
+            final box = tester
+                .widgetList<DecoratedBox>(
+                  find.descendant(
+                    of: find.byType(InstrumentSegments<String>),
+                    matching: find.byType(DecoratedBox),
+                  ),
+                )
+                .first;
             expect(
               (box.decoration as BoxDecoration).color,
               onSheet ? t.sheetTile : t.tile,
@@ -202,6 +209,191 @@ void main() {
         );
       },
     );
+  });
+
+  group('InstrumentSegments, held and carried', () {
+    final options = [
+      (value: 'a', label: 'Sistema'),
+      (value: 'b', label: 'Chiaro'),
+      (value: 'c', label: 'Scuro'),
+    ];
+
+    late String value;
+    final reported = <String>[];
+
+    Future<void> pump(WidgetTester tester, {String start = 'a'}) async {
+      value = start;
+      reported.clear();
+      await tester.pumpWidget(
+        host(
+          StatefulBuilder(
+            builder: (context, set) => InstrumentSegments<String>(
+              options: options,
+              value: value,
+              onChanged: (v) => set(() {
+                reported.add(v);
+                value = v;
+              }),
+            ),
+          ),
+        ),
+      );
+    }
+
+    Offset thumb(WidgetTester tester) =>
+        tester.getCenter(find.byKey(InstrumentSegments.thumbKey));
+
+    Offset centreOf(WidgetTester tester, String v) =>
+        tester.getCenter(find.byKey(InstrumentSegments.hitKey(v)));
+
+    testWidgets('a finger carries the thumb, and each edge it crosses chooses '
+        'and clicks', (tester) async {
+      final log = FeelLog.start();
+      await pump(tester);
+      final from = centreOf(tester, 'a');
+
+      final g = await tester.startGesture(from);
+      await g.moveTo(from + const Offset(40, 0)); // past the touch slop
+      await g.moveTo(centreOf(tester, 'b'));
+      await tester.pump();
+      // under the finger, not on a word yet nor animating there
+      expect(thumb(tester).dx, closeTo(centreOf(tester, 'b').dx, 1));
+      await g.moveTo(centreOf(tester, 'c'));
+      await tester.pump();
+
+      expect(reported, ['b', 'c']);
+      expect(log.count(Feel.detent), 2);
+      expect(thumb(tester).dx, closeTo(centreOf(tester, 'c').dx, 1));
+      await g.up();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('between two words each takes the thumb\'s colour only where '
+        'the thumb is under it', (tester) async {
+      await pump(tester);
+      final a = centreOf(tester, 'a');
+      final between = Offset((a.dx + centreOf(tester, 'b').dx) / 2, a.dy);
+      Color? colour(String label) =>
+          tester.widget<Text>(find.text(label)).style?.color;
+
+      expect(find.byType(ShaderMask), findsNothing, reason: 'at rest: plain');
+      final g = await tester.startGesture(a);
+      await g.moveTo(a + const Offset(30, 0));
+      await g.moveTo(between);
+      await tester.pump();
+
+      // halfway: the two words under the thumb are cut by its edges
+      expect(
+        find.descendant(
+          of: find.byKey(InstrumentSegments.hitKey('a')),
+          matching: find.byType(ShaderMask),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(InstrumentSegments.hitKey('b')),
+          matching: find.byType(ShaderMask),
+        ),
+        findsOneWidget,
+      );
+      await g.up();
+      await tester.pumpAndSettle();
+      expect(find.byType(ShaderMask), findsNothing);
+      expect(colour('Chiaro'), StrumentoTokens.light.inverseText);
+      expect(colour('Sistema'), StrumentoTokens.light.soft);
+    });
+
+    testWidgets('let go, the thumb settles on the word it chose, with a '
+        'landing', (tester) async {
+      final log = FeelLog.start();
+      await pump(tester);
+      final a = centreOf(tester, 'a');
+
+      final g = await tester.startGesture(a);
+      await g.moveTo(a + const Offset(30, 0));
+      await g.moveTo(centreOf(tester, 'b') + const Offset(14, 0));
+      await g.up();
+      await tester.pumpAndSettle();
+
+      expect(thumb(tester).dx, closeTo(centreOf(tester, 'b').dx, 0.5));
+      expect(log.count(Feel.land), 1);
+    });
+
+    testWidgets('a tap sends the thumb across with one click', (tester) async {
+      final log = FeelLog.start();
+      await pump(tester);
+
+      await tester.tap(find.text('Scuro'));
+      await tester.pump(); // the animation starts on this frame
+      await tester.pump(const Duration(milliseconds: 60));
+      // on its way: neither where it was nor there yet
+      expect(thumb(tester).dx, greaterThan(centreOf(tester, 'a').dx));
+      expect(thumb(tester).dx, lessThan(centreOf(tester, 'c').dx));
+      await tester.pumpAndSettle();
+
+      expect(thumb(tester).dx, closeTo(centreOf(tester, 'c').dx, 0.5));
+      expect(reported, ['c']);
+      expect(log.played, [Feel.detent]);
+    });
+
+    testWidgets('touching the word already chosen clicks nothing', (
+      tester,
+    ) async {
+      final log = FeelLog.start();
+      await pump(tester, start: 'b');
+
+      await tester.tap(find.text('Chiaro'));
+      await tester.pumpAndSettle();
+
+      expect(log.calls, isEmpty);
+    });
+
+    testWidgets('pushed past the end of the groove it knocks, once', (
+      tester,
+    ) async {
+      final log = FeelLog.start();
+      await pump(tester, start: 'c');
+      final c = centreOf(tester, 'c');
+      final edge = tester.getRect(find.byType(InstrumentSegments<String>));
+
+      final g = await tester.startGesture(c);
+      await g.moveTo(c + const Offset(-30, 0));
+      await g.moveTo(c);
+      for (var i = 1; i <= 4; i++) {
+        await g.moveTo(Offset(edge.right + 10.0 * i, c.dy));
+        await tester.pump();
+      }
+
+      expect(log.count(Feel.stop), 1, reason: 'one push, one knock');
+      expect(reported, isEmpty);
+      await g.up();
+      await tester.pumpAndSettle();
+      expect(value, 'c');
+    });
+
+    testWidgets('a parent that refuses the change gets the thumb back', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          InstrumentSegments<String>(
+            options: options,
+            value: 'a',
+            onChanged: (_) {}, // never accepts
+          ),
+        ),
+      );
+      final a = centreOf(tester, 'a');
+
+      final g = await tester.startGesture(a);
+      await g.moveTo(a + const Offset(30, 0));
+      await g.moveTo(centreOf(tester, 'c'));
+      await g.up();
+      await tester.pumpAndSettle();
+
+      expect(thumb(tester).dx, closeTo(a.dx, 0.5));
+    });
   });
 
   group('InstrumentHeader', () {

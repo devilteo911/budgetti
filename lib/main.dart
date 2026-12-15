@@ -354,6 +354,8 @@ class BudgettiApp extends ConsumerWidget {
     final router = ref.watch(routerProvider);
     final settings = ref.watch(themeSettingsProvider);
     final localeSettings = ref.watch(localeSettingsProvider);
+    // a phone that turned the clicks off starts quiet
+    ref.watch(feelSettingsProvider);
 
     // Keep intl (DateFormat) in step with the UI locale. In 'system' mode
     // MaterialApp resolves the platform locale itself; mirror that here.

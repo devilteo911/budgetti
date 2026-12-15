@@ -208,6 +208,8 @@ void main() {
           ),
         ),
       );
+      // the names glide to a new layout; read it where they have settled
+      await tester.pumpAndSettle();
       return [for (final y in years) tester.getCenter(find.text('$y')).dx];
     }
 

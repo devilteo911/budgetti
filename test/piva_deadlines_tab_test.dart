@@ -472,23 +472,23 @@ void main() {
     (tester) async {
       await pumpPiva(tester, payments: [inps]);
 
-      final face = tester.widget<AnimatedContainer>(
-        find.byKey(InstrumentSegments.faceKey(PivaTab.deadlines)),
-      );
+      final thumb = tester.getCenter(find.byKey(InstrumentSegments.thumbKey));
+      Rect hit(PivaTab tab) =>
+          tester.getRect(find.byKey(InstrumentSegments.hitKey(tab)));
+      expect(hit(PivaTab.deadlines).contains(thumb), isTrue);
+      for (final other in [PivaTab.income, PivaTab.estimate]) {
+        expect(hit(other).contains(thumb), isFalse);
+      }
       expect(
-        (face.decoration as BoxDecoration).color,
+        (tester
+                    .widget<DecoratedBox>(
+                      find.byKey(InstrumentSegments.thumbKey),
+                    )
+                    .decoration
+                as BoxDecoration)
+            .color,
         StrumentoTokens.light.inverseFace,
       );
-      for (final other in [PivaTab.income, PivaTab.estimate]) {
-        expect(
-          tester
-              .widget<AnimatedContainer>(
-                find.byKey(InstrumentSegments.faceKey(other)),
-              )
-              .decoration,
-          isNull,
-        );
-      }
     },
   );
 

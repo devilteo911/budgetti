@@ -129,6 +129,7 @@ class _PreferencesScreenState extends ConsumerState<PreferencesScreen>
     final t = StrumentoTokens.of(context);
     final l10n = context.l10n;
     final persistence = ref.watch(persistenceServiceProvider);
+    final feel = ref.watch(feelSettingsProvider);
     final currency =
         ref.watch(userProfileProvider).value?['currency'] as String? ?? 'EUR';
     final hasProfile = ref.watch(pivaProfileProvider).value != null;
@@ -274,6 +275,25 @@ class _PreferencesScreenState extends ConsumerState<PreferencesScreen>
                         masterOn: masterOn,
                         prefOn: persistence.getPivaRemindersEnabled(),
                       ),
+                      // the feel of the dials and sliders ([Feel]): theirs to turn
+                      // off, whatever the phone's own touch feedback says
+                      _switchRow(
+                        title: l10n.setHaptics,
+                        subtitle: l10n.setHapticsSubtitle,
+                        value: feel.haptics,
+                        onChanged: ref
+                            .read(feelSettingsProvider.notifier)
+                            .setHaptics,
+                      ),
+                      _switchRow(
+                        title: l10n.setSounds,
+                        subtitle: l10n.setSoundsSubtitle,
+                        value: feel.sounds,
+                        onChanged: ref
+                            .read(feelSettingsProvider.notifier)
+                            .setSounds,
+                        hairline: false,
+                      ),
                     ],
                   ),
                 ),
@@ -331,7 +351,6 @@ class _PreferencesScreenState extends ConsumerState<PreferencesScreen>
       subtitle: subtitle,
       value: value,
       onChanged: tappable ? _setPivaReminders : null,
-      hairline: false,
     );
   }
 

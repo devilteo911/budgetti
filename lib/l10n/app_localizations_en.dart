@@ -1149,6 +1149,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setAmoledBlackSubtitle => 'Pure black background in dark mode';
 
   @override
+  String get setHaptics => 'Vibration';
+
+  @override
+  String get setHapticsSubtitle =>
+      'A notch for every step of a dial or a slider';
+
+  @override
+  String get setSounds => 'Sounds';
+
+  @override
+  String get setSoundsSubtitle =>
+      'A short click; it follows the phone\'s ringer';
+
+  @override
   String get setCategories => 'Categories';
 
   @override
