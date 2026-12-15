@@ -75,7 +75,7 @@ class PivaDeadlineScreen extends ConsumerStatefulWidget {
 }
 
 class _PivaDeadlineScreenState extends ConsumerState<PivaDeadlineScreen> {
-  static const _gap = 10.0;
+  static const _gap = 8.0;
   static const _tileHeight = 104.0;
 
   /// The deadline the screen opened on: everything below reads this, never
@@ -441,7 +441,7 @@ class _PivaDeadlineScreenState extends ConsumerState<PivaDeadlineScreen> {
                   caption: caption,
                   captionAlert: refusal != null,
                 ),
-                const SizedBox(height: _gap + 1),
+                const SizedBox(height: _gap),
                 if (_handMade) ...[
                   DescriptionTile(
                     key: PivaDeadlineKeys.label,
@@ -460,7 +460,7 @@ class _PivaDeadlineScreenState extends ConsumerState<PivaDeadlineScreen> {
                 pair(kindTile, dueTile),
                 const SizedBox(height: _gap),
                 pair(paidTile, noteTile),
-                const SizedBox(height: 28),
+                const SizedBox(height: 27),
                 if (!typing)
                   Keypad(
                     decimal: symbols.DECIMAL_SEP,

@@ -21,9 +21,12 @@ String pivaWeekdayDay(DateTime d, String locale) =>
 
 /// A label as the lists show it: the no-break space before each ` · ` keeps the
 /// dot on the line of the word it follows, where a plain wrap would leave it
-/// dangling at the start of the next one. Display only — never saved, never
-/// compared.
-String pivaNoBreak(String s) => s.replaceAll(' · ', '\u00A0· ');
+/// dangling at the start of the next one, and one before a closing year keeps
+/// "Saldo 2026" together instead of leaving "2026" alone. Display only — never
+/// saved, never compared.
+String pivaNoBreak(String s) => s
+    .replaceAll(' · ', '\u00A0· ')
+    .replaceFirstMapped(RegExp(r' ((?:19|20)\d{2})$'), (m) => '\u00A0${m[1]}');
 
 // The fiscal terms. Identical in both languages (decision of the parent issue),
 // so Dart constants and not ARB keys: a key translated twice the same is one

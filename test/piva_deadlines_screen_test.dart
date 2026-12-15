@@ -507,7 +507,7 @@ void main() {
         (tester) async {
           await open(tester, [late, integrativo]);
 
-          await tester.tap(inRow(id, find.text(label)));
+          await tester.tap(inRow(id, find.text(pivaNoBreak(label))));
           await tester.pumpAndSettle();
 
           final shown = tester.widget<PivaDeadlineScreen>(opened());

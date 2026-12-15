@@ -156,7 +156,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        tester.widget<PivaProfileScreen>(find.byType(PivaProfileScreen)).existing,
+        tester
+            .widget<PivaProfileScreen>(find.byType(PivaProfileScreen))
+            .existing,
         isNull,
       );
     });
@@ -1208,7 +1210,9 @@ void main() {
         await pumpMissing(tester);
 
         expect(
-          tester.getSemantics(find.text('Il registro non\ncopre tutto il 2025')),
+          tester.getSemantics(
+            find.text('Il registro non\ncopre tutto il 2025'),
+          ),
           containsSemantics(
             isHeader: true,
             label: 'Il registro non\ncopre tutto il 2025',
@@ -1249,12 +1253,23 @@ void main() {
     'pivaNoBreak glues each dot to the word before it and changes nothing else',
     () {
       expect(
-        pivaNoBreak('Imposta sostitutiva · Saldo 2025'),
-        'Imposta sostitutiva\u00A0· Saldo 2025',
+        pivaNoBreak('Imposta sostitutiva · Saldo ministeriale'),
+        'Imposta sostitutiva\u00A0· Saldo ministeriale',
       );
       expect(pivaNoBreak('Bollo'), 'Bollo');
     },
   );
+
+  test('pivaNoBreak keeps a closing year with the word it belongs to', () {
+    expect(
+      pivaNoBreak('Imposta sostitutiva · Saldo 2025'),
+      'Imposta sostitutiva\u00A0· Saldo\u00A02025',
+    );
+    expect(pivaNoBreak('Bollo 2025'), 'Bollo\u00A02025');
+    // only a year, only at the end
+    expect(pivaNoBreak('Acconto 1500'), 'Acconto 1500');
+    expect(pivaNoBreak('2025 Bollo'), '2025 Bollo');
+  });
 
   test('pivaDay: the first of an Italian month is "1°", English is not', () {
     expect(pivaDay(DateTime(2025, 3, 1), 'it', year: true), '1° marzo 2025');
