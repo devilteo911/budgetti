@@ -1,14 +1,20 @@
 import 'package:budgetti/core/providers/providers.dart';
+import 'package:budgetti/core/services/finance_service.dart';
 import 'package:budgetti/core/theme/app_theme.dart';
+import 'package:budgetti/core/theme/strumento.dart';
+import 'package:budgetti/core/widgets/instrument/confirm_sheet.dart';
 import 'package:budgetti/core/widgets/instrument/lamp.dart';
 import 'package:budgetti/core/widgets/skeleton.dart';
 import 'package:budgetti/features/transactions/transactions_screen.dart';
 import 'package:budgetti/features/transactions/widgets/month_ruler.dart';
+import 'package:budgetti/features/transactions/widgets/movimenti_filter_sheet.dart';
 import 'package:budgetti/features/transactions/widgets/movimenti_header.dart';
+import 'package:budgetti/features/transactions/widgets/selection_bar.dart';
 import 'package:budgetti/l10n/app_localizations.dart';
 import 'package:budgetti/models/account.dart';
 import 'package:budgetti/models/category.dart';
 import 'package:budgetti/models/period.dart';
+import 'package:budgetti/models/tag.dart';
 import 'package:budgetti/models/transaction.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -97,6 +103,11 @@ void main() {
 
   late ProviderContainer container;
 
+  /// The ids each delete the screen asked the service for.
+  final deleted = <List<String>>[];
+
+  setUp(deleted.clear);
+
   Future<void> pump(
     WidgetTester tester, {
     String language = 'it',
@@ -104,6 +115,8 @@ void main() {
     List<Transaction>? rows,
     bool loading = false,
     List<String> categories = const [],
+    List<Category> catalog = const [],
+    List<Tag> tags = const [],
     double width = 390,
   }) async {
     tester.view.devicePixelRatio = 1;
@@ -143,7 +156,9 @@ void main() {
         accountsProvider.overrideWith(
           (ref) => Stream.value([account('Revolut'), account('Widiba')]),
         ),
-        categoriesProvider.overrideWith((ref) => Stream.value(<Category>[])),
+        categoriesProvider.overrideWith((ref) => Stream.value(catalog)),
+        tagsProvider.overrideWith((ref) => Stream.value(tags)),
+        financeServiceProvider.overrideWithValue(_Spy(deleted)),
         receivablesProvider.overrideWithValue(
           const AsyncData({
             'g1': (owed: 43.0, received: 0.0, outstanding: 43.0),
@@ -174,6 +189,29 @@ void main() {
   }
 
   String nb(String s) => s.replaceAll(' €', ' €');
+
+  Category cat(String name) => Category(
+    id: name,
+    userId: 'u',
+    name: name,
+    iconCode: 0,
+    colorHex: 0xFF123456,
+    type: 'expense',
+  );
+
+  Tag tag(String name) =>
+      Tag(id: name, userId: 'u', name: name, colorHex: 0xFF654321);
+
+  /// A chip of the open sheet: the head behind it repeats a chosen category.
+  Finder inSheet(String text) => find.descendant(
+    of: find.byType(MovimentiFilterSheet),
+    matching: find.text(text),
+  );
+
+  Future<void> openFilters(WidgetTester tester) async {
+    await tester.tap(find.byKey(MovimentiHeader.filterKey));
+    await tester.pumpAndSettle();
+  }
 
   DateTimeRange range() =>
       container.read(transactionFiltersProvider).dateRange!;
@@ -411,7 +449,10 @@ void main() {
 
       expect(container.read(transactionSearchProvider) ?? '', isEmpty);
       expect(
-        tester.widget<TextField>(find.byKey(MovimentiHeader.searchKey)).controller!.text,
+        tester
+            .widget<TextField>(find.byKey(MovimentiHeader.searchKey))
+            .controller!
+            .text,
         isEmpty,
       );
       expect(find.byKey(MovimentiHeader.clearKey), findsNothing);
@@ -500,16 +541,493 @@ void main() {
     });
   });
 
+  group('the filter sheet', () {
+    final catalog = [cat('Spesa alimentare'), cat('Auto'), cat('Lavoro')];
+    final tags = [tag('vacanze'), tag('lavoro')];
+
+    testWidgets(
+      'offers the periods, the categories and the tags, this month chosen',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        await pump(tester, catalog: catalog, tags: tags);
+        await openFilters(tester);
+
+        for (final label in [
+          'Filtri',
+          'Azzera tutto',
+          'Periodo',
+          'Questo mese',
+          '7 giorni',
+          '30 giorni',
+          "Quest'anno",
+          'Sempre',
+          'Scegli date',
+          'Categorie',
+          'Spesa alimentare',
+          'Auto',
+          'Tag',
+          'vacanze',
+        ]) {
+          expect(find.text(label), findsWidgets, reason: label);
+        }
+        expect(
+          tester.getSemantics(find.text('Questo mese').last),
+          containsSemantics(isSelected: true),
+        );
+        expect(
+          tester.getSemantics(find.text('7 giorni').last),
+          isNot(containsSemantics(isSelected: true)),
+        );
+        semantics.dispose();
+      },
+    );
+
+    testWidgets('a chip is never drawn in its category\'s colour', (
+      tester,
+    ) async {
+      await pump(tester, catalog: catalog, tags: tags);
+      await openFilters(tester);
+
+      Color? faceOf(String label) {
+        final box = tester.widget<DecoratedBox>(
+          find
+              .ancestor(of: inSheet(label), matching: find.byType(DecoratedBox))
+              .first,
+        );
+        return (box.decoration as BoxDecoration).color;
+      }
+
+      // `cat()` and `tag()` carry a colour; the chips read the Strumento tokens
+      final off = StrumentoTokens.light.sheetTile;
+      expect(faceOf('Auto'), off);
+      expect(faceOf('vacanze'), off);
+      await tester.tap(inSheet('Auto'));
+      await tester.pumpAndSettle();
+      expect(faceOf('Auto'), StrumentoTokens.light.inverseFace);
+    });
+
+    testWidgets('a preset sets the period the list is on', (tester) async {
+      await pump(tester, catalog: catalog);
+      await openFilters(tester);
+
+      await tester.tap(inSheet('7 giorni'));
+      await tester.pumpAndSettle();
+      expect(
+        range(),
+        DateTimeRange(
+          start: DateTime(2026, 12, 8),
+          end: DateTime(2026, 12, 14, 23, 59, 59, 999),
+        ),
+      );
+
+      await tester.tap(inSheet("Quest'anno"));
+      await tester.pumpAndSettle();
+      expect(range().start, DateTime(2026, 1, 1));
+
+      await tester.tap(inSheet('Sempre'));
+      await tester.pumpAndSettle();
+      expect(container.read(transactionFiltersProvider).dateRange, isNull);
+
+      await tester.tap(inSheet('Questo mese'));
+      await tester.pumpAndSettle();
+      expect(range().start, DateTime(2026, 12, 1));
+    });
+
+    testWidgets('the button says how many movements the list will show', (
+      tester,
+    ) async {
+      await pump(tester, catalog: catalog);
+      await openFilters(tester);
+      // December: five rows
+      expect(find.text('Mostra 5 movimenti'), findsOneWidget);
+
+      await tester.tap(inSheet('Spesa alimentare'));
+      await tester.pumpAndSettle();
+      expect(find.text('Mostra 2 movimenti'), findsOneWidget);
+
+      // the whole year adds the November one
+      await tester.tap(inSheet('Sempre'));
+      await tester.pumpAndSettle();
+      expect(find.text('Mostra 3 movimenti'), findsOneWidget);
+
+      // no category at all: the six of the whole ledger
+      await tester.tap(inSheet('Spesa alimentare'));
+      await tester.pumpAndSettle();
+      expect(find.text('Mostra 6 movimenti'), findsOneWidget);
+
+      await tester.tap(inSheet('Lavoro'));
+      await tester.pumpAndSettle();
+      expect(find.text('Mostra 1 movimento'), findsOneWidget);
+    });
+
+    testWidgets(
+      'nothing to show says so, and the button still closes the sheet',
+      (tester) async {
+        await pump(tester, catalog: catalog, rows: const []);
+        await openFilters(tester);
+
+        expect(find.text('Nessun movimento'), findsOneWidget);
+        await tester.tap(inSheet('Nessun movimento'));
+        await tester.pumpAndSettle();
+        expect(find.text('Filtri'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'the button closes the sheet and the list is the one it counted',
+      (tester) async {
+        await pump(tester, catalog: catalog);
+        await openFilters(tester);
+        await tester.tap(inSheet('Auto'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(inSheet('Mostra 1 movimento'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Filtri'), findsNothing);
+        expect(find.text('Vega Carburanti'), findsOneWidget);
+        expect(find.text('Esselunga'), findsNothing);
+      },
+    );
+
+    testWidgets('a tag and a category stack', (tester) async {
+      await pump(tester, catalog: catalog, tags: tags);
+      await openFilters(tester);
+
+      await tester.tap(inSheet('vacanze'));
+      await tester.tap(inSheet('Auto'));
+      await tester.pumpAndSettle();
+
+      final f = container.read(transactionFiltersProvider);
+      expect(f.tags, ['vacanze']);
+      expect(f.categories, ['Auto']);
+    });
+
+    testWidgets('Azzera tutto: the month is back, no category, no tag', (
+      tester,
+    ) async {
+      await pump(tester, catalog: catalog, tags: tags);
+      await openFilters(tester);
+      await tester.tap(inSheet('Sempre'));
+      await tester.tap(inSheet('Auto'));
+      await tester.tap(inSheet('vacanze'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(inSheet('Azzera tutto'));
+      await tester.pumpAndSettle();
+
+      final f = container.read(transactionFiltersProvider);
+      expect(f.dateRange!.start, DateTime(2026, 12, 1));
+      expect(f.categories, isEmpty);
+      expect(f.tags, isEmpty);
+    });
+
+    testWidgets('Scegli date opens the picker, on the range the filters hold', (
+      tester,
+    ) async {
+      await pump(tester, catalog: catalog);
+      await openFilters(tester);
+
+      await tester.tap(inSheet('Scegli date'));
+      await tester.pumpAndSettle();
+
+      // its last selectable day is today: a range ending after it would assert
+      expect(tester.takeException(), isNull);
+      expect(find.byType(DateRangePickerDialog), findsOneWidget);
+    });
+
+    testWidgets('a range that reaches past today still opens the picker', (
+      tester,
+    ) async {
+      await pump(tester, catalog: catalog);
+      // the picker asserts on a range ending after its last day, today
+      container
+          .read(transactionFiltersProvider.notifier)
+          .setDateRange(
+            DateTimeRange(
+              start: DateTime(2026, 12, 1),
+              end: DateTime(2026, 12, 31),
+            ),
+          );
+      await tester.pumpAndSettle();
+      await openFilters(tester);
+
+      await tester.tap(inSheet('1 dic → 31 dic'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(DateRangePickerDialog), findsOneWidget);
+    });
+
+    testWidgets('a picked stretch is named by its days on the last chip', (
+      tester,
+    ) async {
+      await pump(tester, catalog: catalog);
+      container
+          .read(transactionFiltersProvider.notifier)
+          .setDateRange(
+            DateTimeRange(
+              start: DateTime(2026, 11, 3),
+              end: DateTime(2026, 11, 9),
+            ),
+          );
+      await tester.pumpAndSettle();
+      await openFilters(tester);
+
+      expect(inSheet('3 nov → 9 nov'), findsOneWidget);
+      expect(inSheet('Scegli date'), findsNothing);
+    });
+
+    testWidgets('in English', (tester) async {
+      await pump(tester, language: 'en', catalog: catalog);
+      await openFilters(tester);
+
+      for (final label in [
+        'Filters',
+        'Reset all',
+        'Date range',
+        'This month',
+        '7 days',
+        '30 days',
+        'This year',
+        'All time',
+        'Pick dates',
+        'Categories',
+        'Show 5 transactions',
+      ]) {
+        expect(find.text(label), findsWidgets, reason: label);
+      }
+    });
+  });
+
   group('selection', () {
-    testWidgets('a long press selects a row and the bar counts it', (
+    Future<void> select(WidgetTester tester, List<String> names) async {
+      await tester.longPress(find.text(names.first));
+      await tester.pumpAndSettle();
+      for (final n in names.skip(1)) {
+        await tester.tap(find.text(n));
+        await tester.pumpAndSettle();
+      }
+    }
+
+    testWidgets('a long press selects a row; the head says how many', (
       tester,
     ) async {
       await pump(tester);
 
-      await tester.longPress(find.text('Vega Carburanti'));
+      await select(tester, ['Vega Carburanti']);
+      expect(find.text('1 selezionato'), findsOneWidget);
+
+      await tester.tap(find.text('Esselunga').first);
+      await tester.pumpAndSettle();
+      expect(find.text('2 selezionati'), findsOneWidget);
+      // the search and the ruler give way to the count
+      expect(find.byKey(MovimentiHeader.searchKey), findsNothing);
+      expect(find.text('Ago'), findsNothing);
+    });
+
+    testWidgets(
+      'a tap on a selected row lets it go; the last one ends the selection',
+      (tester) async {
+        await pump(tester);
+        await select(tester, ['Vega Carburanti']);
+
+        await tester.tap(find.text('Vega Carburanti'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('1 selezionato'), findsNothing);
+        expect(find.byKey(MovimentiHeader.searchKey), findsOneWidget);
+      },
+    );
+
+    testWidgets('the two actions sit at the bottom: select all and delete', (
+      tester,
+    ) async {
+      await pump(tester);
+      await select(tester, ['Vega Carburanti']);
+
+      expect(find.text('Seleziona tutto'), findsOneWidget);
+      expect(find.text('Elimina'), findsOneWidget);
+
+      await tester.tap(find.text('Seleziona tutto'));
+      await tester.pumpAndSettle();
+      expect(find.text('5 selezionati'), findsOneWidget);
+      expect(find.text('Deseleziona tutto'), findsOneWidget);
+
+      await tester.tap(find.text('Deseleziona tutto'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(MovimentiHeader.searchKey), findsOneWidget);
+    });
+
+    testWidgets('the cross ends the selection', (tester) async {
+      await pump(tester);
+      await select(tester, ['Vega Carburanti', 'Cena da Gino']);
+
+      await tester.tap(find.byKey(SelectionHeader.closeKey));
       await tester.pumpAndSettle();
 
-      expect(find.text('1 SELEZIONATA'), findsOneWidget);
+      expect(find.byKey(MovimentiHeader.searchKey), findsOneWidget);
+      expect(container.read(transactionSelectionProvider), isEmpty);
+    });
+
+    testWidgets('back ends the selection before it leaves the tab', (
+      tester,
+    ) async {
+      await pump(tester);
+      await select(tester, ['Vega Carburanti']);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(container.read(transactionSelectionProvider), isEmpty);
+      expect(find.byKey(MovimentiHeader.searchKey), findsOneWidget);
+    });
+
+    testWidgets('deleting asks first, and names how many and which', (
+      tester,
+    ) async {
+      await pump(tester);
+      await select(tester, ['Vega Carburanti', 'Cena da Gino']);
+
+      await tester.tap(find.text('Elimina'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Eliminare 2 movimenti?'), findsOneWidget);
+      expect(
+        find.text(
+          nb(
+            'Vega Carburanti e Cena da Gino, −189,00 € in tutto. Non si può annullare.',
+          ),
+        ),
+        findsOneWidget,
+      );
+      // nothing is deleted until it is confirmed
+      expect(deleted, isEmpty);
+    });
+
+    testWidgets('Annulla leaves the data and the selection as they are', (
+      tester,
+    ) async {
+      await pump(tester);
+      await select(tester, ['Vega Carburanti', 'Cena da Gino']);
+      await tester.tap(find.text('Elimina'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Annulla'));
+      await tester.pumpAndSettle();
+
+      expect(deleted, isEmpty);
+      expect(find.text('Eliminare 2 movimenti?'), findsNothing);
+      expect(find.text('2 selezionati'), findsOneWidget);
+    });
+
+    testWidgets(
+      'a tap outside the sheet is a no: nothing deleted, still selecting',
+      (tester) async {
+        await pump(tester);
+        await select(tester, ['Vega Carburanti']);
+        await tester.tap(find.text('Elimina'));
+        await tester.pumpAndSettle();
+
+        await tester.tapAt(const Offset(195, 40));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Eliminare 1 movimento?'), findsNothing);
+        expect(deleted, isEmpty);
+        expect(find.text('1 selezionato'), findsOneWidget);
+      },
+    );
+
+    testWidgets('one row is named alone, three are listed with an "e"', (
+      tester,
+    ) async {
+      await pump(tester);
+      await select(tester, ['Vega Carburanti']);
+      await tester.tap(find.text('Elimina'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          nb('Vega Carburanti, −60,00 € in tutto. Non si può annullare.'),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Annulla'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Esselunga').first);
+      await tester.tap(find.text('Cena da Gino'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Elimina'));
+      await tester.pumpAndSettle();
+      expect(find.text('Eliminare 3 movimenti?'), findsOneWidget);
+      expect(
+        find.text(
+          nb(
+            'Esselunga, Vega Carburanti e Cena da Gino, −243,20 € in tutto. Non si può annullare.',
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets(
+      'confirming deletes exactly the selected ones, and the selection ends',
+      (tester) async {
+        await pump(tester);
+        await select(tester, ['Vega Carburanti', 'Cena da Gino']);
+        await tester.tap(find.text('Elimina'));
+        await tester.pumpAndSettle();
+
+        // the sheet's own Elimina, the one with the lamp
+        await tester.tap(
+          find.descendant(
+            of: find.byKey(ConfirmSheet.sheetKey),
+            matching: find.text('Elimina'),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(deleted, [
+          ['v1', 'g1'],
+        ]);
+        expect(container.read(transactionSelectionProvider), isEmpty);
+        expect(find.byKey(MovimentiHeader.searchKey), findsOneWidget);
+      },
+    );
+
+    testWidgets('names beyond three are counted, not listed', (tester) async {
+      await pump(tester);
+      await select(tester, ['Vega Carburanti']);
+      await tester.tap(find.text('Seleziona tutto'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Elimina'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Eliminare 5 movimenti?'), findsOneWidget);
+      expect(
+        find.textContaining('e altri 2, '),
+        findsOneWidget,
+        reason: 'three names, then "e altri 2"',
+      );
+    });
+
+    testWidgets('in English', (tester) async {
+      await pump(tester, language: 'en');
+      await select(tester, ['Vega Carburanti', 'Cena da Gino']);
+      expect(find.text('2 selected'), findsOneWidget);
+      expect(find.text('Select all'), findsOneWidget);
+
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Delete 2 transactions?'), findsOneWidget);
+      expect(
+        find.text(
+          'Vega Carburanti and Cena da Gino, −€189.00 in all. This cannot be undone.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Cancel'), findsOneWidget);
     });
   });
 
@@ -592,4 +1110,20 @@ class _Page extends PaginatedTransactionsNotifier {
 
   @override
   Future<void> loadMore() async {}
+}
+
+/// The service, for what the screen asks of it: a delete is written down, not made.
+class _Spy implements FinanceService {
+  _Spy(this.deleted);
+
+  final List<List<String>> deleted;
+
+  @override
+  Future<void> deleteTransactions(
+    List<String> ids, {
+    bool followUp = true,
+  }) async => deleted.add(List.of(ids));
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

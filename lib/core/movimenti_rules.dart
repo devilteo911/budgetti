@@ -62,3 +62,21 @@ DayKind dayKind(DateTime day, DateTime now) {
   }
   return DayKind.other;
 }
+
+/// What the delete confirmation says about the [rows] it is about to delete:
+/// the names of the first [max], how many more there are, and what they add up
+/// to as the rows read (to the cent, never -0.0). A row without a description
+/// is named by its category.
+({List<String> shown, int more, double total}) deleteSummary(
+  List<Transaction> rows,
+) {
+  const max = 3;
+  String name(Transaction t) =>
+      t.description.trim().isEmpty ? t.category : t.description.trim();
+  final cents = (rows.fold(0.0, (s, t) => s + t.amount) * 100).round() / 100;
+  return (
+    shown: [for (final t in rows.take(max)) name(t)],
+    more: rows.length > max ? rows.length - max : 0,
+    total: cents == 0 ? 0.0 : cents,
+  );
+}

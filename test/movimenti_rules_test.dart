@@ -157,4 +157,59 @@ void main() {
       );
     });
   });
+
+  group('deleteSummary', () {
+    Transaction named(
+      String id,
+      String name,
+      double amount, {
+      String category = 'Casa',
+    }) => Transaction(
+      id: id,
+      accountId: 'a',
+      amount: amount,
+      date: DateTime(2026, 12, 14),
+      description: name,
+      category: category,
+      type: amount > 0 ? 'income' : 'expense',
+    );
+
+    test('names the rows and adds them up as they read', () {
+      final s = deleteSummary([
+        named('1', 'Esselunga', -54.20),
+        named('2', 'Vega Carburanti', -60),
+      ]);
+
+      expect(s.shown, ['Esselunga', 'Vega Carburanti']);
+      expect(s.more, 0);
+      expect(s.total, -114.20);
+    });
+
+    test('names three at most and counts the rest', () {
+      final s = deleteSummary([
+        for (var i = 1; i <= 5; i++) named('$i', 'Voce $i', -1),
+      ]);
+
+      expect(s.shown, ['Voce 1', 'Voce 2', 'Voce 3']);
+      expect(s.more, 2);
+      expect(s.total, -5);
+    });
+
+    test('an income and an expense net out, to the cent', () {
+      final s = deleteSummary([
+        named('1', 'a', -0.1),
+        named('2', 'b', -0.2),
+        named('3', 'c', 0.3),
+      ]);
+
+      expect(s.total, 0);
+      expect(s.total.isNegative, isFalse);
+    });
+
+    test('a row without a description is named by its category', () {
+      final s = deleteSummary([named('1', '  ', -5, category: 'Svago')]);
+
+      expect(s.shown, ['Svago']);
+    });
+  });
 }

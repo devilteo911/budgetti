@@ -31,6 +31,12 @@ String dayShort(BuildContext context, DateTime day, DateTime now) {
   };
 }
 
+/// "3 nov → 9 nov": a stretch of days that is not a month, as a chip names it.
+String rangeLabel(String locale, DateTime start, DateTime end) {
+  final f = DateFormat('d MMM', locale);
+  return '${f.format(start)} → ${f.format(end)}';
+}
+
 /// "Dicembre", or "Dicembre 2025" in another year: the heading of a month group.
 String monthHeading(BuildContext context, DateTime month, DateTime now) {
   final locale = Localizations.localeOf(context).toString();

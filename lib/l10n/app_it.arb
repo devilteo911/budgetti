@@ -552,15 +552,11 @@
   "txAllTime": "Sempre",
   "txAllWallets": "Tutti i conti",
   "txAlreadyInAccount": "Già nel conto",
-  "txApplyFilters": "Applica filtri",
   "txApprove": "Approva",
   "txBetweenYourWallets": "Giroconto tra i tuoi conti",
   "txCategories": "Categorie",
   "txCredit": "Accredito",
-  "txCustom": "Personalizzato",
   "txDateRange": "Periodo",
-  "txDeleteConfirm": "{count, plural, =1 {Vuoi eliminare 1 movimento?} other {Vuoi eliminare {count} movimenti?}}",
-  "txDeleteTransactionsTitle": "Eliminare i movimenti?",
   "txDetails": "Dettagli",
   "txDestinationWallet": "Conto di destinazione",
   "txEditExpense": "Modifica spesa",
@@ -617,8 +613,6 @@
   "txPaysBackMissingShort": "← mancante",
   "txInvalidAmount": "Non valido",
   "txIsSameExpense": "È la stessa spesa?",
-  "txLast30Days": "Ultimi 30 giorni",
-  "txLast7Days": "Ultimi 7 giorni",
   "txMovements": "Movimenti",
   "txMovementUndecided": "Movimento — da decidere",
   "txNewExpense": "Nuova spesa",
@@ -658,10 +652,8 @@
   "txSearch": "Cerca",
   "txSearchClear": "Cancella",
   "txClearSelection": "Annulla selezione",
-  "txEditSelected": "Modifica",
   "txSelectAll": "Seleziona tutto",
   "txDeselectAll": "Deseleziona tutto",
-  "txSelected": "{count, plural, =1 {1 selezionata} other {{count} selezionate}}",
   "txSepaUndecided": "Bonifico SEPA — da decidere",
   "txSourceWallet": "Conto di origine",
   "txSwipeNext": "Scorri per il movimento successivo",
@@ -1230,13 +1222,6 @@
       }
     }
   },
-  "@txDeleteConfirm": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@txError": {
     "placeholders": {
       "error": {
@@ -1341,13 +1326,6 @@
     }
   },
   "@txReviewBannerCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@txSelected": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -1541,6 +1519,68 @@
     "placeholders": {
       "amount": {
         "type": "String"
+      }
+    }
+  },
+  "movPresetThisMonth": "Questo mese",
+  "movPresetLast7": "7 giorni",
+  "movPresetLast30": "30 giorni",
+  "movPresetThisYear": "Quest'anno",
+  "movPresetPick": "Scegli date",
+  "movShowCount": "{count, plural, =0{Nessun movimento} =1{Mostra 1 movimento} other{Mostra {count} movimenti}}",
+  "@movShowCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "movSelected": "{count, plural, =1{1 selezionato} other{{count} selezionati}}",
+  "@movSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "movDeleteTitle": "{count, plural, =1{Eliminare 1 movimento?} other{Eliminare {count} movimenti?}}",
+  "@movDeleteTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "movDeleteBody": "{names}, {total} in tutto. Non si può annullare.",
+  "@movDeleteBody": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "movNamesJoin": "{list} e {last}",
+  "@movNamesJoin": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "movNamesMore": "{list} e altri {count}",
+  "@movNamesMore": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
       }
     }
   }

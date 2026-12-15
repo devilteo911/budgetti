@@ -594,8 +594,6 @@ class TransactionFilterState {
     this.tags = const [],
   });
 
-  bool get isEmpty => dateRange == null && categories.isEmpty && tags.isEmpty;
-
   TransactionFilterState copyWith({
     DateTimeRange? Function()? dateRange,
     List<String>? categories,
@@ -679,14 +677,37 @@ class TransactionFiltersNotifier extends Notifier<TransactionFilterState> {
     state = state.copyWith(tags: tags);
   }
 
-  void reset() {
-    state = TransactionFilterState();
+  /// Back to what Movimenti opens on: the current month, no category, no tag.
+  void reset([DateTime? now]) {
+    _defaultFor = now ?? DateTime.now();
+    state = TransactionFilterState(dateRange: _defaultRange(_defaultFor));
   }
 }
 
 final transactionFiltersProvider =
     NotifierProvider<TransactionFiltersNotifier, TransactionFilterState>(
       TransactionFiltersNotifier.new,
+    );
+
+/// The Movimenti rows that are selected, by id. Here and not in the screen
+/// because the bar at the bottom of the shell steps aside while there is one.
+class TransactionSelectionNotifier extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const {};
+
+  void toggle(String id) =>
+      state = state.contains(id) ? ({...state}..remove(id)) : {...state, id};
+
+  void selectAll(Iterable<String> ids) => state = {...ids};
+
+  void clear() {
+    if (state.isNotEmpty) state = const {};
+  }
+}
+
+final transactionSelectionProvider =
+    NotifierProvider<TransactionSelectionNotifier, Set<String>>(
+      TransactionSelectionNotifier.new,
     );
 
 /// The ledger's search box: null = closed, '' = open and empty. One source of
@@ -703,6 +724,15 @@ final transactionSearchProvider =
     NotifierProvider<TransactionSearchNotifier, String?>(
       TransactionSearchNotifier.new,
     );
+
+/// Movimenti has something Back ends before it leaves the tab: a selection or
+/// a search. The screen's own `PopScope` does the ending; the shell reads this
+/// to tell the app a route holds Back (see `ScaffoldWithNavBar`).
+final movimentiHoldsBackProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(transactionSelectionProvider).isNotEmpty ||
+      (ref.watch(transactionSearchProvider) ?? '').isNotEmpty,
+);
 
 final paginatedTransactionsProvider =
     NotifierProvider<PaginatedTransactionsNotifier, PaginatedTransactionsState>(

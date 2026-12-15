@@ -1973,16 +1973,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get txAllTime => 'All Time';
+  String get txAllTime => 'All time';
 
   @override
   String get txAllWallets => 'All Accounts';
 
   @override
   String get txAlreadyInAccount => 'Already in the account';
-
-  @override
-  String get txApplyFilters => 'Apply Filters';
 
   @override
   String get txApprove => 'Approve';
@@ -1997,24 +1994,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txCredit => 'Credit';
 
   @override
-  String get txCustom => 'Custom';
-
-  @override
   String get txDateRange => 'Date range';
-
-  @override
-  String txDeleteConfirm(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Are you sure you want to delete $count transactions?',
-      one: 'Are you sure you want to delete 1 transaction?',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get txDeleteTransactionsTitle => 'Delete Transactions?';
 
   @override
   String get txDetails => 'Details';
@@ -2211,12 +2191,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txIsSameExpense => 'Is this the same expense?';
 
   @override
-  String get txLast30Days => 'Last 30 Days';
-
-  @override
-  String get txLast7Days => 'Last 7 Days';
-
-  @override
   String get txMovements => 'Transactions';
 
   @override
@@ -2347,24 +2321,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txClearSelection => 'Clear selection';
 
   @override
-  String get txEditSelected => 'Edit';
-
-  @override
   String get txSelectAll => 'Select all';
 
   @override
   String get txDeselectAll => 'Deselect all';
-
-  @override
-  String txSelected(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count selected',
-      one: '1 selected',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get txSepaUndecided => 'SEPA transfer — to decide';
@@ -2591,5 +2551,69 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String movOwnShare(String amount) {
     return 'your share $amount';
+  }
+
+  @override
+  String get movPresetThisMonth => 'This month';
+
+  @override
+  String get movPresetLast7 => '7 days';
+
+  @override
+  String get movPresetLast30 => '30 days';
+
+  @override
+  String get movPresetThisYear => 'This year';
+
+  @override
+  String get movPresetPick => 'Pick dates';
+
+  @override
+  String movShowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count transactions',
+      one: 'Show 1 transaction',
+      zero: 'Nothing to show',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String movSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selected',
+      one: '1 selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String movDeleteTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count transactions?',
+      one: 'Delete 1 transaction?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String movDeleteBody(String names, String total) {
+    return '$names, $total in all. This cannot be undone.';
+  }
+
+  @override
+  String movNamesJoin(String list, String last) {
+    return '$list and $last';
+  }
+
+  @override
+  String movNamesMore(String list, int count) {
+    return '$list and $count more';
   }
 }

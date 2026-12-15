@@ -2006,9 +2006,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txAlreadyInAccount => 'Già nel conto';
 
   @override
-  String get txApplyFilters => 'Applica filtri';
-
-  @override
   String get txApprove => 'Approva';
 
   @override
@@ -2021,24 +2018,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txCredit => 'Accredito';
 
   @override
-  String get txCustom => 'Personalizzato';
-
-  @override
   String get txDateRange => 'Periodo';
-
-  @override
-  String txDeleteConfirm(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Vuoi eliminare $count movimenti?',
-      one: 'Vuoi eliminare 1 movimento?',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get txDeleteTransactionsTitle => 'Eliminare i movimenti?';
 
   @override
   String get txDetails => 'Dettagli';
@@ -2235,12 +2215,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txIsSameExpense => 'È la stessa spesa?';
 
   @override
-  String get txLast30Days => 'Ultimi 30 giorni';
-
-  @override
-  String get txLast7Days => 'Ultimi 7 giorni';
-
-  @override
   String get txMovements => 'Movimenti';
 
   @override
@@ -2371,24 +2345,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txClearSelection => 'Annulla selezione';
 
   @override
-  String get txEditSelected => 'Modifica';
-
-  @override
   String get txSelectAll => 'Seleziona tutto';
 
   @override
   String get txDeselectAll => 'Deseleziona tutto';
-
-  @override
-  String txSelected(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count selezionate',
-      one: '1 selezionata',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get txSepaUndecided => 'Bonifico SEPA — da decidere';
@@ -2622,5 +2582,69 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String movOwnShare(String amount) {
     return 'tua parte $amount';
+  }
+
+  @override
+  String get movPresetThisMonth => 'Questo mese';
+
+  @override
+  String get movPresetLast7 => '7 giorni';
+
+  @override
+  String get movPresetLast30 => '30 giorni';
+
+  @override
+  String get movPresetThisYear => 'Quest\'anno';
+
+  @override
+  String get movPresetPick => 'Scegli date';
+
+  @override
+  String movShowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mostra $count movimenti',
+      one: 'Mostra 1 movimento',
+      zero: 'Nessun movimento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String movSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selezionati',
+      one: '1 selezionato',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String movDeleteTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Eliminare $count movimenti?',
+      one: 'Eliminare 1 movimento?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String movDeleteBody(String names, String total) {
+    return '$names, $total in tutto. Non si può annullare.';
+  }
+
+  @override
+  String movNamesJoin(String list, String last) {
+    return '$list e $last';
+  }
+
+  @override
+  String movNamesMore(String list, int count) {
+    return '$list e altri $count';
   }
 }

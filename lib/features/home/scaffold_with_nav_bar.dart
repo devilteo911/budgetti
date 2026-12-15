@@ -12,6 +12,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:budgetti/core/widgets/app_sheet.dart';
 
+/// The branch of Movimenti in the shell.
+const kMovimentiBranch = 1;
+
+/// Whether the bottom bar is on screen. It steps aside for the keyboard, and
+/// for Movimenti's own bar while rows are selected there: a selection left over
+/// must not hide the bar on another tab, where it would be the only way out.
+bool bottomBarShown({
+  required bool keyboardOpen,
+  required int branch,
+  required bool selecting,
+}) => !keyboardOpen && !(selecting && branch == kMovimentiBranch);
+
 class ScaffoldWithNavBar extends ConsumerStatefulWidget {
   const ScaffoldWithNavBar({required this.navigationShell, super.key});
 
@@ -84,47 +96,65 @@ class _ScaffoldWithNavBarState extends ConsumerState<ScaffoldWithNavBar>
     // The body resizes for the keyboard, which would carry the bar up with it
     // and park it over whatever the user is typing against (the ledger search).
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final selecting = ref.watch(
+      transactionSelectionProvider.select((s) => s.isNotEmpty),
+    );
+    final holdsBack =
+        currentIndex == kMovimentiBranch &&
+        ref.watch(movimentiHoldsBackProvider);
 
-    return DockSnackBarTheme(
-      child: Scaffold(
-        extendBody: true,
-        body: Stack(
-          children: [
-            // The body runs to the bottom edge, under the bar. Screens that want
-            // their last scroll item fully visible above it end their scrollable
-            // with DockMetrics.clearance.
-            Positioned.fill(child: widget.navigationShell),
-            if (!keyboardOpen)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: BottomBar(
-                  slots: buildNavSlots(
-                    context.l10n,
-                    reviewCount: ref.watch(reviewInboxCountProvider),
-                    onAdd: () {
-                      HapticFeedback.mediumImpact();
-                      _onAddTransaction();
-                    },
+    // The screen's own PopScope ends the selection or the search, but it sits
+    // in the tab's navigator. Closing a sheet over it makes the app's root
+    // navigator report "nothing to pop", and the last report wins: Back then
+    // left the app. A PopScope on this route, the root's, keeps the report true
+    // for as long as Movimenti holds Back. It never fires: the tab's goes first.
+    return PopScope(
+      canPop: !holdsBack,
+      child: DockSnackBarTheme(
+        child: Scaffold(
+          extendBody: true,
+          body: Stack(
+            children: [
+              // The body runs to the bottom edge, under the bar. Screens that want
+              // their last scroll item fully visible above it end their scrollable
+              // with DockMetrics.clearance.
+              Positioned.fill(child: widget.navigationShell),
+              if (bottomBarShown(
+                keyboardOpen: keyboardOpen,
+                branch: currentIndex,
+                selecting: selecting,
+              ))
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: BottomBar(
+                    slots: buildNavSlots(
+                      context.l10n,
+                      reviewCount: ref.watch(reviewInboxCountProvider),
+                      onAdd: () {
+                        HapticFeedback.mediumImpact();
+                        _onAddTransaction();
+                      },
+                    ),
+                    currentBranchIndex: currentIndex,
+                    onBranchSelected: _goBranch,
                   ),
-                  currentBranchIndex: currentIndex,
-                  onBranchSelected: _goBranch,
+                ),
+              // Live backend-sync indicator, top-right, above all screens.
+              Positioned(
+                top: MediaQuery.of(context).viewPadding.top + 12,
+                right: 16,
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: ref
+                      .watch(pocketBaseSyncServiceProvider)
+                      .syncing,
+                  builder: (context, syncing, _) =>
+                      syncing ? const _SyncSpinner() : const SizedBox.shrink(),
                 ),
               ),
-            // Live backend-sync indicator, top-right, above all screens.
-            Positioned(
-              top: MediaQuery.of(context).viewPadding.top + 12,
-              right: 16,
-              child: ValueListenableBuilder<bool>(
-                valueListenable: ref
-                    .watch(pocketBaseSyncServiceProvider)
-                    .syncing,
-                builder: (context, syncing, _) =>
-                    syncing ? const _SyncSpinner() : const SizedBox.shrink(),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -378,7 +408,7 @@ List<NavSlot> buildNavSlots(
 }) => [
   NavSlot.branch(0, Icons.home_outlined, Icons.home, l10n.authNavDashboard),
   NavSlot.branch(
-    1,
+    kMovimentiBranch,
     Icons.sort,
     Icons.sort,
     l10n.authNavHistory,

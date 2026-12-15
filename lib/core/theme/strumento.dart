@@ -59,6 +59,10 @@ class StrumentoTokens extends ThemeExtension<StrumentoTokens> {
   /// The icon or label on a [keyFace].
   final Color onKey;
 
+  /// What a field, a chip or a quiet key is on the white sheet: the ink a
+  /// seventh of the way in. [tile] is the same step on the grey body.
+  Color get sheetTile => Color.alphaBlend(ink.withValues(alpha: 0.07), sheet);
+
   /// The lower edge of an amber key: its own colour, a tenth darker.
   Color get amberEdge => Color.lerp(amber, const Color(0xFF000000), 0.1)!;
 

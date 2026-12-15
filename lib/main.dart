@@ -377,6 +377,7 @@ class BudgettiApp extends ConsumerWidget {
       darkTheme: AppTheme.buildTheme(brightness: Brightness.dark, amoled: settings.amoled),
       themeMode: settings.mode,
       routerConfig: router,
+      builder: AppTheme.overlayBuilder,
       // Every Navigator reports whether it can pop, and the last report
       // wins. Closing a root-navigator overlay (a bottom sheet, the date
       // picker) over a page pushed on a tab's own navigator reported "can't

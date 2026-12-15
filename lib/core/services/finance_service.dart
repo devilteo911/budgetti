@@ -581,8 +581,11 @@ class FinanceService {
     final where = <String>['is_deleted = 0', 'user_id = ?'];
     final vars = <Variable>[Variable(_userId)];
     if (accountId != null) {
-      where.add('account_id = ?');
-      vars.add(Variable(accountId));
+      // The list's own account rule (see getTransactions): a transfer belongs
+      // to both of its accounts, so its incoming leg is counted under the
+      // destination, or "Mostra N movimenti" would be one short of the list.
+      where.add("(account_id = ? OR (to_account_id = ? AND type = 'transfer'))");
+      vars.addAll([Variable(accountId), Variable(accountId)]);
     }
     if (startDate != null || endDate != null) {
       where.add('date BETWEEN ? AND ?');

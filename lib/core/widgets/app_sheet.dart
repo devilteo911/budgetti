@@ -1,4 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
+/// What a sheet (or a bar standing where one would) leaves under its last
+/// control: the gesture bar's inset, and never less than 16.
+double sheetBottomPadding(BuildContext context) =>
+    math.max(16, MediaQuery.viewPaddingOf(context).bottom);
 
 /// Every modal bottom sheet in the app goes through here.
 ///

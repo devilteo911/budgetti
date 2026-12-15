@@ -1,8 +1,23 @@
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
 class AppTheme {
   AppTheme._();
+
+  /// `MaterialApp.builder`: the status bar's icons follow the theme. Left
+  /// alone they keep whatever the last route that set them chose, and the
+  /// full-screen date picker left them white on the light body.
+  static Widget overlayBuilder(BuildContext context, Widget? child) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+        statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+      ),
+      child: child ?? const SizedBox.shrink(),
+    );
+  }
 
   /// The Strumento theme, light or dark: the boards' tokens and Geist.
   /// [amoled] only turns the dark body pure black.

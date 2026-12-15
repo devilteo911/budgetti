@@ -6,11 +6,13 @@ import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/models/transaction.dart';
 import 'package:budgetti/features/transactions/add_transaction_modal.dart';
-import 'package:budgetti/features/transactions/transaction_filter_sheet.dart';
 import 'package:budgetti/core/widgets/wallet_picker_sheet.dart';
 import 'package:budgetti/features/transactions/widgets/transaction_list.dart';
 import 'package:budgetti/features/transactions/widgets/movimenti_header.dart';
-import 'package:budgetti/features/transactions/widgets/transaction_app_bar.dart';
+import 'package:budgetti/features/transactions/widgets/movimenti_filter_sheet.dart';
+import 'package:budgetti/features/transactions/widgets/selection_bar.dart';
+import 'package:budgetti/core/movimenti_rules.dart';
+import 'package:budgetti/core/widgets/instrument/confirm_sheet.dart';
 import 'package:budgetti/core/widgets/app_sheet.dart';
 
 class TransactionsScreen extends ConsumerStatefulWidget {
@@ -24,7 +26,6 @@ class TransactionsScreen extends ConsumerStatefulWidget {
 }
 
 class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
-  final Set<String> _selectedIds = {};
   final ScrollController _scrollController = ScrollController();
 
   @override
@@ -46,85 +47,58 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     }
   }
 
-  void _toggleSelection(String id) {
-    setState(() {
-      if (_selectedIds.contains(id)) {
-        _selectedIds.remove(id);
-      } else {
-        _selectedIds.add(id);
-      }
-    });
-  }
+  /// Asks first, naming how many and which, and deletes only once it is
+  /// confirmed. The rows are the selected ones still in the list, in its order.
+  Future<void> _deleteSelected(List<Transaction> transactions) async {
+    final selected = ref.read(transactionSelectionProvider);
+    final rows = [
+      for (final t in transactions)
+        if (selected.contains(t.id)) t,
+    ];
+    if (rows.isEmpty) return;
 
-  Future<void> _deleteSelected() async {
-    final count = _selectedIds.length;
-    if (count == 0) return;
-
-    final scheme = Theme.of(context).colorScheme;
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(context.l10n.txDeleteTransactionsTitle),
-        content: Text(context.l10n.txDeleteConfirm(count)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(context.l10n.commonCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(
-              context.l10n.commonDelete,
-              style: TextStyle(color: scheme.error),
-            ),
-          ),
-        ],
-      ),
-    );
-
-    if (confirm == true) {
-      try {
-        await ref
-            .read(financeServiceProvider)
-            .deleteTransactions(_selectedIds.toList());
-        setState(() {
-          _selectedIds.clear();
-        });
-      } catch (e) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(context.l10n.txError(errorText(context, e))),
-            ),
+    final l10n = context.l10n;
+    final currency = ref.read(currencyProvider);
+    final summary = deleteSummary(rows);
+    final names = summary.shown.length == 1 && summary.more == 0
+        ? summary.shown.single
+        : summary.more > 0
+        ? l10n.movNamesMore(summary.shown.join(', '), summary.more)
+        : l10n.movNamesJoin(
+            summary.shown.take(summary.shown.length - 1).join(', '),
+            summary.shown.last,
           );
-        }
+    final confirm = await showConfirmSheet(
+      context,
+      title: l10n.movDeleteTitle(rows.length),
+      body: l10n.movDeleteBody(
+        names,
+        '${summary.total < 0 ? '−' : ''}${currency.format(summary.total.abs())}',
+      ),
+      cancelLabel: l10n.commonCancel,
+      confirmLabel: l10n.commonDelete,
+    );
+    if (!confirm || !mounted) return;
+
+    try {
+      await ref.read(financeServiceProvider).deleteTransactions([
+        for (final t in rows) t.id,
+      ]);
+      ref.read(transactionSelectionProvider.notifier).clear();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.txError(errorText(context, e)))),
+        );
       }
     }
-  }
-
-  void _editSelected(List<Transaction> allTransactions) {
-    if (_selectedIds.length != 1) return;
-
-    final transactionToEdit = allTransactions.firstWhere(
-      (t) => _selectedIds.contains(t.id),
-    );
-
-    showAppSheet(
-      context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (context) => AddTransactionModal(transaction: transactionToEdit),
-    ).then((_) {
-      setState(() => _selectedIds.clear());
-    });
   }
 
   void _showFilterSheet() {
     showAppSheet(
       context,
       isScrollControlled: true,
-      showDragHandle: true,
-      builder: (context) => const TransactionFilterSheet(),
+      builder: (context) => MovimentiFilterSheet(now: widget.now),
     );
   }
 
@@ -179,37 +153,42 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final paginatedState = ref.watch(paginatedTransactionsProvider);
     final transactions = paginatedState.transactions;
     final scheme = Theme.of(context).colorScheme;
-    final searching = (ref.watch(transactionSearchProvider) ?? '').isNotEmpty;
+    final selectedIds = ref.watch(transactionSelectionProvider);
+    final selecting = selectedIds.isNotEmpty;
+    final holdsBack = ref.watch(movimentiHoldsBackProvider);
+    final allSelected =
+        transactions.isNotEmpty &&
+        transactions.every((t) => selectedIds.contains(t.id));
 
     return PopScope(
-      // Back clears a search before it leaves the tab.
-      canPop: !searching,
+      // Back ends a selection, then clears a search, before it leaves the tab.
+      canPop: !holdsBack,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) ref.read(transactionSearchProvider.notifier).close();
+        if (didPop) return;
+        if (selecting) {
+          ref.read(transactionSelectionProvider.notifier).clear();
+        } else {
+          ref.read(transactionSearchProvider.notifier).close();
+        }
       },
       child: Scaffold(
         // the sheet of the list is this surface; the head lays the body over it
         backgroundColor: StrumentoTokens.of(context).sheet,
-        appBar: _selectedIds.isEmpty
-            ? null
-            : SelectionAppBar(
-                allTransactions: transactions,
-                selectedIds: _selectedIds,
-                onClearSelection: () => setState(() => _selectedIds.clear()),
-                onDeleteSelected: _deleteSelected,
-                onEditSelected: _editSelected,
-                onSelectAll: () {
-                  setState(() {
-                    final allIds = transactions.map((t) => t.id).toSet();
-                    if (_selectedIds.length == transactions.length &&
-                        _selectedIds.containsAll(allIds)) {
-                      _selectedIds.clear();
-                    } else {
-                      _selectedIds.addAll(allIds);
-                    }
-                  });
+        bottomNavigationBar: selecting
+            ? SelectionBar(
+                allSelected: allSelected,
+                // ponytail: "all" is the rows loaded so far, a page at a time
+                onToggleAll: () {
+                  final notifier = ref.read(
+                    transactionSelectionProvider.notifier,
+                  );
+                  allSelected
+                      ? notifier.clear()
+                      : notifier.selectAll(transactions.map((t) => t.id));
                 },
-              ),
+                onDelete: () => _deleteSelected(transactions),
+              )
+            : null,
         body: RefreshIndicator(
           onRefresh: _refresh,
           color: scheme.primary,
@@ -218,15 +197,24 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
             transactions: transactions,
             paginatedState: paginatedState,
             scrollController: _scrollController,
-            selectedIds: _selectedIds,
-            onToggleSelection: _toggleSelection,
+            selectedIds: selectedIds,
+            onToggleSelection: ref
+                .read(transactionSelectionProvider.notifier)
+                .toggle,
             onAdd: _showAdd,
             now: widget.now,
-            header: MovimentiHeader(
-              now: widget.now,
-              onFilter: _showFilterSheet,
-              onAccount: _showWalletFilterSheet,
-            ),
+            header: selecting
+                ? SelectionHeader(
+                    count: selectedIds.length,
+                    onClose: ref
+                        .read(transactionSelectionProvider.notifier)
+                        .clear,
+                  )
+                : MovimentiHeader(
+                    now: widget.now,
+                    onFilter: _showFilterSheet,
+                    onAccount: _showWalletFilterSheet,
+                  ),
           ),
         ),
       ),

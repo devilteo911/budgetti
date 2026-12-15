@@ -38,6 +38,7 @@ void main() {
     String type, {
     double othersShare = 0,
     String? reimbursesId,
+    String? toAccount,
   }) =>
       db.into(db.transactions).insert(TransactionsCompanion.insert(
             id: id,
@@ -50,6 +51,7 @@ void main() {
             date: DateTime(2026, 8, 1),
             othersShare: Value(othersShare),
             reimbursesId: Value(reimbursesId),
+            toAccountId: Value(toAccount),
           ));
 
   setUp(() {
@@ -106,6 +108,31 @@ void main() {
     await insert('over', 'a1', -40, 'expense', othersShare: 80);
 
     expect(await service.watchTotals().first, (0.0, 0.0, 2, 2));
+  });
+
+  // The filter sheet's button and the header say how many rows the list holds,
+  // so the totals take the list's own account rule: a transfer belongs to both
+  // of its accounts, and the incoming leg is listed under the destination.
+  test('with an account chosen, the count is the list\'s, an incoming transfer too',
+      () async {
+    await insert('move', 'a1', -500, 'transfer', toAccount: 'a2');
+    await insert('lunch', 'a2', -12, 'expense');
+    await insert('other', 'a3', -9, 'expense');
+
+    final listed = await service.getTransactions(accountId: 'a2');
+    final totals = await service.watchTotals(accountId: 'a2').first;
+
+    expect(listed.map((t) => t.id), unorderedEquals(['move', 'lunch']));
+    expect(totals.$3, 2);
+    // the transfer moves money between accounts: no income, no expense
+    expect((totals.$1, totals.$2, totals.$4), (0.0, 12.0, 1));
+  });
+
+  test('a row retyped away from transfer is not incoming to anyone', () async {
+    await insert('old', 'a1', -30, 'expense', toAccount: 'a2');
+
+    expect((await service.watchTotals(accountId: 'a2').first).$3, 0);
+    expect(await service.getTransactions(accountId: 'a2'), isEmpty);
   });
 
   test('the hero provider follows the ledger down to zero', () async {

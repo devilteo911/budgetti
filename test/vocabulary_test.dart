@@ -53,7 +53,7 @@ void main() {
       expect(it.txMovements, 'Movimenti');
       expect(it.statsTransactions, 'Movimenti');
       expect(it.setAllTransactions, 'Tutti i movimenti');
-      expect(it.txDeleteTransactionsTitle, 'Eliminare i movimenti?');
+      expect(it.movDeleteTitle(2), 'Eliminare 2 movimenti?');
     });
 
     test('nothing yet, in each place that says it', () {
@@ -77,8 +77,8 @@ void main() {
       expect(it.txNowLooksDuplicate, contains('un movimento già registrato'));
       expect(it.instMissingRates(1, 3), '1 delle 3 rate scadute finora non ha un movimento collegato.');
       expect(it.instMissingRates(2, 5), '2 delle 5 rate scadute finora non hanno un movimento collegato.');
-      expect(it.txDeleteConfirm(1), 'Vuoi eliminare 1 movimento?');
-      expect(it.txDeleteConfirm(3), 'Vuoi eliminare 3 movimenti?');
+      expect(it.movDeleteTitle(1), 'Eliminare 1 movimento?');
+      expect(it.movDeleteTitle(3), 'Eliminare 3 movimenti?');
       expect(it.importFound(3), 'Movimenti trovati: 3');
     });
 

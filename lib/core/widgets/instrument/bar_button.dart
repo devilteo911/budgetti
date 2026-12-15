@@ -23,6 +23,8 @@ class BarButton extends StatelessWidget {
     this.onPressed,
     this.tone = BarButtonTone.action,
     this.busy = false,
+    this.wide = false,
+    this.onSheet = false,
   });
 
   /// What the face of the button is called in tests.
@@ -33,20 +35,34 @@ class BarButton extends StatelessWidget {
   static const double _edge = 3;
   static const double _height = 46;
 
+  /// A [wide] one stands taller: 56 in all, the amber one being a 53 face over
+  /// its 3 px edge.
+  static const double _wideHeight = 56;
+
   final String label;
   final VoidCallback? onPressed;
   final BarButtonTone tone;
   final bool busy;
+
+  /// Full width and taller: the button that closes a sheet or answers a question.
+  final bool wide;
+
+  /// The button is on the white sheet, not on the grey body: the secondary one
+  /// takes the step the sheet's fields take.
+  final bool onSheet;
 
   @override
   Widget build(BuildContext context) {
     final t = StrumentoTokens.of(context);
     final (face, ink) = switch (tone) {
       BarButtonTone.action => (t.amber, t.onAmber),
-      BarButtonTone.secondary => (t.tile, t.ink),
+      BarButtonTone.secondary => (onSheet ? t.sheetTile : t.tile, t.ink),
       BarButtonTone.irreversible => (t.keyFace, t.onKey),
     };
     final active = onPressed != null && !busy;
+    final amber = tone == BarButtonTone.action;
+    final height = wide ? _wideHeight - (amber ? _edge : 0) : _height;
+    final edgeRoom = wide && !amber ? 0.0 : _edge;
     final text = StrumentoText.value.copyWith(
       fontWeight: FontWeight.w600,
       color: ink,
@@ -66,12 +82,12 @@ class BarButton extends StatelessWidget {
           builder: (context, pressed) => ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 124, minHeight: 48),
             child: Padding(
-              padding: const EdgeInsets.only(bottom: _edge),
+              padding: EdgeInsets.only(bottom: edgeRoom),
               child: DecoratedBox(
                 key: faceKey,
                 decoration: BoxDecoration(
                   color: face,
-                  borderRadius: BorderRadius.circular(_height / 2),
+                  borderRadius: BorderRadius.circular(height / 2),
                   boxShadow: tone == BarButtonTone.action && !pressed
                       ? [
                           BoxShadow(
@@ -82,7 +98,8 @@ class BarButton extends StatelessWidget {
                       : null,
                 ),
                 child: SizedBox(
-                  height: _height,
+                  height: height,
+                  width: wide ? double.infinity : null,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24),
                     child: Row(

@@ -91,7 +91,7 @@ class _MovimentiHeaderState extends ConsumerState<MovimentiHeader> {
         ? l10n.txAllTime
         : month != null
         ? monthHeading(context, month, now)
-        : '${DateFormat('d MMM', locale).format(range.start)} → ${DateFormat('d MMM', locale).format(range.end)}';
+        : rangeLabel(locale, range.start, range.end);
     void backToThisMonth() {
       final r = defaultFilterRange(now);
       notifier.setDateRange(DateTimeRange(start: r.start, end: r.end));

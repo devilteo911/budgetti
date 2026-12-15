@@ -3395,7 +3395,7 @@ abstract class AppLocalizations {
   /// No description provided for @txAllTime.
   ///
   /// In en, this message translates to:
-  /// **'All Time'**
+  /// **'All time'**
   String get txAllTime;
 
   /// No description provided for @txAllWallets.
@@ -3409,12 +3409,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Already in the account'**
   String get txAlreadyInAccount;
-
-  /// No description provided for @txApplyFilters.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply Filters'**
-  String get txApplyFilters;
 
   /// No description provided for @txApprove.
   ///
@@ -3440,29 +3434,11 @@ abstract class AppLocalizations {
   /// **'Credit'**
   String get txCredit;
 
-  /// No description provided for @txCustom.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom'**
-  String get txCustom;
-
   /// No description provided for @txDateRange.
   ///
   /// In en, this message translates to:
   /// **'Date range'**
   String get txDateRange;
-
-  /// No description provided for @txDeleteConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1 {Are you sure you want to delete 1 transaction?} other {Are you sure you want to delete {count} transactions?}}'**
-  String txDeleteConfirm(int count);
-
-  /// No description provided for @txDeleteTransactionsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete Transactions?'**
-  String get txDeleteTransactionsTitle;
 
   /// No description provided for @txDetails.
   ///
@@ -3800,18 +3776,6 @@ abstract class AppLocalizations {
   /// **'Is this the same expense?'**
   String get txIsSameExpense;
 
-  /// No description provided for @txLast30Days.
-  ///
-  /// In en, this message translates to:
-  /// **'Last 30 Days'**
-  String get txLast30Days;
-
-  /// No description provided for @txLast7Days.
-  ///
-  /// In en, this message translates to:
-  /// **'Last 7 Days'**
-  String get txLast7Days;
-
   /// No description provided for @txMovements.
   ///
   /// In en, this message translates to:
@@ -4046,12 +4010,6 @@ abstract class AppLocalizations {
   /// **'Clear selection'**
   String get txClearSelection;
 
-  /// No description provided for @txEditSelected.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit'**
-  String get txEditSelected;
-
   /// No description provided for @txSelectAll.
   ///
   /// In en, this message translates to:
@@ -4063,12 +4021,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Deselect all'**
   String get txDeselectAll;
-
-  /// No description provided for @txSelected.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1 {1 selected} other {{count} selected}}'**
-  String txSelected(int count);
 
   /// No description provided for @txSepaUndecided.
   ///
@@ -4375,6 +4327,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'your share {amount}'**
   String movOwnShare(String amount);
+
+  /// No description provided for @movPresetThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get movPresetThisMonth;
+
+  /// No description provided for @movPresetLast7.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get movPresetLast7;
+
+  /// No description provided for @movPresetLast30.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get movPresetLast30;
+
+  /// No description provided for @movPresetThisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'This year'**
+  String get movPresetThisYear;
+
+  /// No description provided for @movPresetPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick dates'**
+  String get movPresetPick;
+
+  /// No description provided for @movShowCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing to show} =1{Show 1 transaction} other{Show {count} transactions}}'**
+  String movShowCount(int count);
+
+  /// No description provided for @movSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 selected} other{{count} selected}}'**
+  String movSelected(int count);
+
+  /// No description provided for @movDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete 1 transaction?} other{Delete {count} transactions?}}'**
+  String movDeleteTitle(int count);
+
+  /// No description provided for @movDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{names}, {total} in all. This cannot be undone.'**
+  String movDeleteBody(String names, String total);
+
+  /// No description provided for @movNamesJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'{list} and {last}'**
+  String movNamesJoin(String list, String last);
+
+  /// No description provided for @movNamesMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{list} and {count} more'**
+  String movNamesMore(String list, int count);
 }
 
 class _AppLocalizationsDelegate

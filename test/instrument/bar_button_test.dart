@@ -65,6 +65,42 @@ void main() {
     expect(find.byType(Lamp), findsNothing);
   });
 
+  testWidgets('on the sheet the alternative is the sheet\'s own step, in both themes', (
+    tester,
+  ) async {
+    for (final (brightness, tokens) in [
+      (Brightness.light, StrumentoTokens.light),
+      (Brightness.dark, StrumentoTokens.dark),
+    ]) {
+      await tester.pumpWidget(
+        host(
+          BarButton(
+            label: 'Annulla',
+            tone: BarButtonTone.secondary,
+            onSheet: true,
+            onPressed: () {},
+          ),
+          brightness: brightness,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(face(tester), tokens.sheetTile);
+      if (brightness == Brightness.light) {
+        // white sheet, the ink a seventh of the way in: the board's (241, 241, 241)
+        final c = face(tester);
+        expect([(c.r * 255).round(), (c.g * 255).round(), (c.b * 255).round()], everyElement(inInclusiveRange(237, 242)));
+      }
+      if (brightness == Brightness.dark) {
+        // the board's chip on the dark sheet reads (57, 57, 59)
+        final c = face(tester);
+        expect([(c.r * 255).round(), (c.g * 255).round(), (c.b * 255).round()], everyElement(inInclusiveRange(54, 59)));
+      }
+      // and it stands off the sheet it is on
+      expect(face(tester), isNot(tokens.sheet));
+    }
+  });
+
   testWidgets('what cannot be undone is dark and carries a lit lamp', (
     tester,
   ) async {
@@ -136,5 +172,40 @@ void main() {
       tester.getSize(find.byType(BarButton)).height,
       greaterThanOrEqualTo(48),
     );
+  });
+
+  testWidgets('wide fills the width it is given and stands taller, as on the sheets', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host(BarButton(label: 'Salva', wide: true, onPressed: () {})));
+    expect(tester.getSize(find.byKey(BarButton.faceKey)), const Size(160, 53));
+
+    // the alternative has no edge: its face is the whole 56
+    await tester.pumpWidget(
+      host(
+        BarButton(
+          label: 'Annulla',
+          tone: BarButtonTone.secondary,
+          wide: true,
+          onPressed: () {},
+        ),
+      ),
+    );
+    expect(tester.getSize(find.byKey(BarButton.faceKey)), const Size(160, 56));
+
+    await tester.pumpWidget(
+      host(
+        BarButton(
+          label: 'Elimina',
+          tone: BarButtonTone.irreversible,
+          wide: true,
+          onPressed: () {},
+        ),
+      ),
+    );
+    expect(tester.getSize(find.byKey(BarButton.faceKey)), const Size(160, 56));
+
+    await tester.pumpWidget(host(BarButton(label: 'Salva', onPressed: () {})));
+    expect(tester.getSize(find.byKey(BarButton.faceKey)).height, 46);
   });
 }

@@ -24,7 +24,7 @@ After modifying `lib/core/database/database.dart`, always regenerate with `build
 - **Routing**: GoRouter with `StatefulShellRoute` for bottom navigation — configured in `lib/core/router/app_router.dart`
 - **Database**: Drift ORM over SQLite for local persistence — schema in `lib/core/database/database.dart`, generated code in `database.g.dart`
 - **Backend**: PocketBase for auth and cloud sync (`PocketBaseSyncService`; auth via `AuthService` + `AsyncAuthStore`)
-- **Theme**: "Strumento" (redesign, spec #57), light/dark/system — `lib/core/theme/app_theme.dart` builds the `ThemeData` from the tokens in `lib/core/theme/strumento.dart` (`StrumentoTokens`, `StrumentoText`, Geist bundled in `assets/fonts`); the Nero AMOLED switch only turns the dark body pure black. Palettes, Monet and the glass skin are gone (a phone that had one stored reads brightness and AMOLED and ignores the rest). The `GoogleFonts` calls and `ledger_style.dart` are the old look, retired screen by screen (#64–#83). The components of the *Componenti* board live in `lib/core/widgets/instrument/` (`Lamp`, `RoundKey`, `BarButton`, `InstrumentDisplay`, `InstrumentTile`, `TickRuler`, `InstrumentSegments`, `InstrumentHeader`; `Pressable` sinks them while held). The bar at the bottom of the main screens is `BottomBar` (`scaffold_with_nav_bar.dart`): a flush strip, not the capsule the board shows as a specimen, because Home and Impostazioni draw it flush; a lamp on *Movimenti* says drafts wait. `DockMetrics` keeps its name: it is how far screens clear the bar
+- **Theme**: "Strumento" (redesign, spec #57), light/dark/system — `lib/core/theme/app_theme.dart` builds the `ThemeData` from the tokens in `lib/core/theme/strumento.dart` (`StrumentoTokens`, `StrumentoText`, Geist bundled in `assets/fonts`); the Nero AMOLED switch only turns the dark body pure black. Palettes, Monet and the glass skin are gone (a phone that had one stored reads brightness and AMOLED and ignores the rest). The `GoogleFonts` calls and `ledger_style.dart` are the old look, retired screen by screen (#64–#83). The components of the *Componenti* board live in `lib/core/widgets/instrument/` (`Lamp`, `RoundKey`, `BarButton`, `InstrumentDisplay`, `InstrumentTile`, `TickRuler`, `InstrumentSegments`, `InstrumentHeader`; `Pressable` sinks them while held; `SheetHandle` and `ConfirmSheet` are the sheets' grip and question). The bar at the bottom of the main screens is `BottomBar` (`scaffold_with_nav_bar.dart`): a flush strip, not the capsule the board shows as a specimen, because Home and Impostazioni draw it flush; a lamp on *Movimenti* says drafts wait. `DockMetrics` keeps its name: it is how far screens clear the bar. The status bar's icons follow the theme (`AppTheme.overlayBuilder`, the `MaterialApp.builder`): without it the full-screen date picker left them white on the light body
 
 ### Data flow
 
@@ -151,7 +151,9 @@ amount, the colour slots, the Sheets export and the import preview. Details:
 - Movimenti's `watchTotals` is the rule in SQL (it cannot call Dart): income
   skips `COALESCE(reimburses_id, '') != ''`, expense is
   `MAX(0, ROUND(-amount - others_share, 2))`; `count` stays a count of rows (all of
-  them, transfers too: it is what the list shows), `expenseCount` the expenses
+  them, transfers too, and an incoming transfer leg under its destination account, the
+  list's own account rule: it is what the list shows and what the filter sheet's button
+  promises), `expenseCount` the expenses
   without transfers, which is what the search's "on average X per expense" divides by.
 - `pivaIncome` leaves out any row with a `reimbursesId`: a reimbursement is never
   compensi, even when its expense is gone (`_pivaIncomeQuery` stays unfiltered:
@@ -266,8 +268,29 @@ the sheet meet at a fractional pixel (a seam showed on the phone otherwise).
   bottom bar's lamp and the Home key.
 - `figure.dart` (`lib/core/widgets/instrument/`) is the big-figure component the Home
   shares: sign first, then the currency (English) before the whole part, the cents small.
-  The selection bar (`SelectionAppBar`) and the filter sheet are still the old ones, to be
-  redrawn by #67.
+- **Filters** (`movimenti_filter_sheet.dart`): a sheet with the period presets, the
+  categories and the tags as plain chips (no category or tag colour). Every chip applies at
+  once, and the amber button says "Mostra N movimenti" with N = `filteredTotalsProvider.count`,
+  the very query the list runs. The presets are pure, in `models/period.dart`
+  (`PeriodPreset.range`, each ending at the end of today; `presetOf` reads a range back as a
+  preset, by calendar days; `pickerBounds` pulls the range into the date picker's bounds so
+  *Scegli date* can never assert). *Azzera tutto* is back to the current month, no category,
+  no tag (`reset`, not "all time").
+- **Selection**: the rows selected live in `transactionSelectionProvider` (not in the screen:
+  the shell hides its bottom bar while there is one, `bottomBarShown`, only on Movimenti's
+  branch). A long press starts it, a tap toggles; the head becomes the cross and "N selezionati"
+  (`SelectionHeader`), and `SelectionBar` (*Seleziona tutto* / *Elimina*) takes the dock's place.
+  Back ends the selection before it clears a search; the shell holds a `PopScope` of its own
+  (`movimentiHoldsBackProvider`) so the app's root navigator keeps reporting "this route
+  handles Back" after a sheet closes over the tab (the last report wins, and Back left the
+  app). *Seleziona tutto* is the rows loaded so far, a page at a time (`ponytail:`). There is no edit action: a row is edited
+  from its page. *Elimina* asks first, in a `ConfirmSheet` (`instrument/confirm_sheet.dart`,
+  reused by the states sweep): "Eliminare N movimenti?", the first three names and what they
+  add up to as the rows read (`deleteSummary`); *Annulla* or a swipe away deletes nothing.
+- On a sheet the quiet key and the chips take `StrumentoTokens.sheetTile` (the ink a
+  seventh of the way in), not `tile`, which on the dark sheet is the sheet itself.
+  `BarButton(wide: true)` is the sheet's full-width button, 56 high in all tones;
+  `onSheet: true` gives the secondary one the sheet's step.
 
 ### Partita IVA
 
