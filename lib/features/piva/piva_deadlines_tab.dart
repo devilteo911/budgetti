@@ -56,7 +56,11 @@ class PivaDeadlinesTab extends ConsumerWidget {
       label: l10n.pivaDlNext,
       figure: next == null ? null : plainMoney(currency, next.amount),
       unit: currency.currencySymbol,
-      figureStyle: StrumentoText.figureHero,
+      // the board's figure is the kit's 62, tracked as the 72 is (-5 %), not the
+      // hero of Rate: measured against Scadenze, 216 px for "1.240,00"
+      figureStyle: StrumentoText.figure.copyWith(letterSpacing: -3.1),
+      figureGap: 19,
+      titleGap: 7,
       title: next == null ? null : pivaNoBreak(next.label),
       caption: next == null || due == null
           ? l10n.pivaDlNothingUpcoming
@@ -102,7 +106,7 @@ class PivaDeadlinesTab extends ConsumerWidget {
                   // another year says so: "Entro giugno" could be this June
                   label: l10n.pivaTileBy(
                     DateFormat(
-                      tiles.month.year == now.year ? 'MMMM' : 'MMMM y',
+                      tiles.month.year == now.year ? 'MMMM' : 'MMM y',
                       locale,
                     ).format(tiles.month),
                   ),
@@ -174,10 +178,7 @@ class PivaDeadlinesTab extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         l10n.pivaAllDeadlines,
-                        style: StrumentoText.value.copyWith(
-                          color: t.ink,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: pivaRowTitle(t),
                       ),
                     ),
                     Icon(Icons.chevron_right, color: t.ink, size: 22),
@@ -222,7 +223,7 @@ class _DayRow extends StatelessWidget {
           ),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 11),
+          padding: const EdgeInsets.symmetric(vertical: 10),
           child: Row(
             children: [
               SizedBox(
@@ -242,27 +243,12 @@ class _DayRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      day,
-                      style: StrumentoText.value.copyWith(
-                        color: t.ink,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      sub,
-                      style: StrumentoText.detail.copyWith(color: t.soft),
-                    ),
+                    Text(day, style: pivaRowTitle(t)),
+                    Text(sub, style: pivaRowSub(t)),
                   ],
                 ),
               ),
-              Text(
-                sum,
-                style: StrumentoText.value.copyWith(
-                  color: t.ink,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+              Text(sum, style: pivaRowTitle(t)),
             ],
           ),
         ),

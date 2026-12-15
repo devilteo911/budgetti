@@ -342,11 +342,12 @@ void main() {
         // No saved row: the next one is an estimate of 2027.
         await pumpPiva(tester);
         final next = nextPivaDeadline(calendar(const []), pivaToday)!;
-        final month = DateFormat.MMMM('it').format(next.dueDate!);
+        final month = DateFormat('MMM y', 'it').format(next.dueDate!);
         expect(next.dueDate!.year, isNot(pivaToday.year));
 
-        // another year: the year is said, or "Entro giugno" could be this June
-        expect(find.text('Entro $month ${next.dueDate!.year}'), findsOneWidget);
+        // another year: the year is said, or "Entro giugno" could be this June;
+        // the month short, or the label shrinks to fit the tile
+        expect(find.text('Entro $month'), findsOneWidget);
         expect(find.text('Entro dicembre'), findsNothing);
       },
     );

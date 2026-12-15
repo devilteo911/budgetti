@@ -235,7 +235,7 @@ class _Row extends ConsumerWidget {
             kind,
             if (isPassThrough(row)) l10n.pivaDlPassThrough,
           ].join(', ');
-    final soft = StrumentoText.detail.copyWith(color: t.soft);
+    final soft = pivaRowSub(t);
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -274,10 +274,7 @@ class _Row extends ConsumerWidget {
                               children: [
                                 Text(
                                   pivaNoBreak(row.label),
-                                  style: StrumentoText.value.copyWith(
-                                    color: t.ink,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                                  style: pivaRowTitle(t),
                                 ),
                                 Text(sub, style: soft),
                                 if (row.note.isNotEmpty)
@@ -288,10 +285,9 @@ class _Row extends ConsumerWidget {
                           const SizedBox(width: 10),
                           Text(
                             plainMoney(currency, row.amount),
-                            style: StrumentoText.value.copyWith(
+                            style: pivaRowTitle(
+                              t,
                               color: paid ? t.soft : t.ink,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 15,
                             ),
                           ),
                         ],

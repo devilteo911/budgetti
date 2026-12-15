@@ -259,7 +259,8 @@ class PivaFigureTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               line(label, soft),
-              const SizedBox(height: 6),
+              // 4 and 2: the board's tile is 87.5 tall (Geist's line is 1.3 em)
+              const SizedBox(height: 4),
               line(
                 value,
                 StrumentoText.name.copyWith(
@@ -268,7 +269,7 @@ class PivaFigureTile extends StatelessWidget {
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 2),
               line(sub, soft),
             ],
           ),
@@ -277,6 +278,14 @@ class PivaFigureTile extends StatelessWidget {
     );
   }
 }
+
+/// What a deadline row says, as the board sets it: 14 and 12.5 where the kit's
+/// row is 16 and 14 (measured on "Poi, nel 2027" and "Tutte le scadenze": the
+/// kit's reads 12 % large).
+TextStyle pivaRowTitle(StrumentoTokens t, {Color? color}) => StrumentoText.value
+    .copyWith(color: color ?? t.ink, fontSize: 14, fontWeight: FontWeight.w600);
+TextStyle pivaRowSub(StrumentoTokens t) =>
+    StrumentoText.detail.copyWith(color: t.soft, fontSize: 12.5);
 
 /// The mark in front of a deadline (see [DeadlineSign]): the lamp, a filled dot,
 /// a hollow one, a dashed one, a check. Decoration: the row's words say the same.
