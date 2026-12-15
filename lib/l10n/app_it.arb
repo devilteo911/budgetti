@@ -492,17 +492,15 @@
   "setTagsRestored": "Tag predefiniti ripristinati",
   "setNothingToRestore": "Niente da ripristinare",
   "setDeleteCategoryTitle": "Eliminare la categoria?",
-  "setDeleteTagTitle": "Elimina tag",
-  "setDeleteWalletTitle": "Elimina conto",
+  "setDeleteTagTitle": "Eliminare il tag?",
+  "setDeleteWalletTitle": "Eliminare il conto?",
   "setDeleteConfirmBody": "Eliminare '{name}'?",
   "setDeleteWalletBody": "Eliminare '{name}'? I movimenti non verranno eliminati ma potrebbero restare senza conto.",
   "setErrorWithDetails": "Errore: {error}",
   "setNewCategory": "Nuova categoria",
   "setEditCategory": "Modifica categoria",
   "setFieldName": "Nome",
-  "setFieldType": "Tipo",
   "setFieldDescription": "Descrizione (opzionale)",
-  "setFieldSelectIcon": "Seleziona icona",
   "setIconGroupCommon": "Più comuni",
   "setIconGroupFoodDrink": "Cibo e bevande",
   "setIconGroupTransport": "Trasporti",
@@ -512,25 +510,18 @@
   "setIconGroupHomeUtilities": "Casa e utenze",
   "setIconGroupWorkFinance": "Lavoro e finanza",
   "setIconGroupTravel": "Viaggi",
-  "setCategoryNameHint": "es. Spese, Affitto...",
-  "setCategoryDescriptionHint": "Aggiungi una breve nota su questa categoria...",
   "setSaveCategory": "Salva categoria",
-  "setSelectColor": "Seleziona colore",
   "setNewTag": "Nuovo tag",
   "setEditTag": "Modifica tag",
   "setTagName": "Nome tag",
-  "setColor": "Colore",
   "setCreateTag": "Crea tag",
   "setUpdateTag": "Aggiorna tag",
   "setNewWallet": "Nuovo conto",
   "setEditWallet": "Modifica conto",
-  "setWalletNameHint": "Nome conto (es. PayPal, Banca)",
   "setInitialAmount": "Importo iniziale",
   "setStartingDate": "Data di inizio",
   "setAllTransactions": "Tutti i movimenti",
   "setSetAsDefault": "Imposta come predefinito",
-  "setCreateWallet": "Crea conto",
-  "setUpdateWallet": "Aggiorna conto",
   "setWalletSince": "Dal {date}",
   "setGeneral": "Generali",
   "setCurrency": "Valuta",
@@ -2180,5 +2171,19 @@
     }
   },
   "pivaDeclEntryEmpty": "Il registro non ha ancora movimenti.",
-  "pivaDeclFromLedger": "Dal registro"
+  "pivaDeclFromLedger": "Dal registro",
+  "setErrName": "Scrivi un nome.",
+  "setWalletDefault": "Predefinito",
+  "setWalletDefaultSince": "Predefinito, dal {date}",
+  "setWalletDefaultAll": "Predefinito, tutti i movimenti",
+  "commonYes": "Sì",
+  "commonNo": "No",
+  "setFieldIcon": "Icona",
+  "@setWalletDefaultSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

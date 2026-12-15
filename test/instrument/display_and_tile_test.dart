@@ -38,6 +38,44 @@ void main() {
       },
     );
 
+    testWidgets(
+      'smallCents draws the cents smaller, in either language, and leaves a whole figure alone',
+      (tester) async {
+        double? centsSize(String figure) {
+          final text = tester.widget<Text>(find.text(figure));
+          final span = text.textSpan;
+          return span is! TextSpan || span.children == null
+              ? null
+              : (span.children!.last as TextSpan).style?.fontSize;
+        }
+
+        for (final (figure, size) in [
+          ('12.480,32', 28.0),
+          ('12,480.32', 28.0),
+          ('480', null),
+          ('12.480', null),
+          ('1,240', null),
+        ]) {
+          await tester.pumpWidget(
+            host(
+              InstrumentDisplay(
+                label: 'Saldo',
+                figure: figure,
+                figureStyle: StrumentoText.figure,
+                smallCents: true,
+              ),
+            ),
+          );
+          expect(centsSize(figure), size, reason: figure);
+        }
+        // no figure is the dashes, whole
+        await tester.pumpWidget(
+          host(const InstrumentDisplay(label: 'Saldo', smallCents: true)),
+        );
+        expect(centsSize('––,––'), isNull);
+      },
+    );
+
     testWidgets('lamp lit when it needs a decision', (tester) async {
       await tester.pumpWidget(
         host(

@@ -44,3 +44,19 @@ String avatarInitial(String name) {
   if (trimmed.isEmpty) return '?';
   return String.fromCharCode(trimmed.runes.first).toUpperCase();
 }
+
+/// What an account row draws on its disc.
+enum AccountKind { bank, card, web, cash }
+
+/// The picture of an account, read from its name.
+// ponytail: a few names the owner uses (the board draws four pictures); an
+// account has no type of its own, so anything unknown is a bank.
+AccountKind accountKind(String name) {
+  final n = name.trim().toLowerCase();
+  if (n.contains('contant') || n.contains('cash')) return AccountKind.cash;
+  if (n.contains('paypal')) return AccountKind.web;
+  if (n.contains('revolut') || n.contains('carta') || n.contains('card')) {
+    return AccountKind.card;
+  }
+  return AccountKind.bank;
+}

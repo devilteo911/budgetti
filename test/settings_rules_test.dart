@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// What the settings screens decide: how Preferenze reads the notifications
 /// (the lamp is for a phone that blocks what the owner asked for), and the
-/// letter on the avatar when there is no picture.
+/// letter on the avatar when there is no picture, and the picture of an account.
 void main() {
   group('notificationsReading: the display of Preferenze', () {
     test('asked for and blocked by the phone: the lamp state', () {
@@ -96,6 +96,31 @@ void main() {
     test('no name gives a question mark, never an empty disc', () {
       expect(avatarInitial(''), '?');
       expect(avatarInitial('   '), '?');
+    });
+  });
+
+  group('accountKind: the picture on an account row', () {
+    test('the money in the pocket', () {
+      expect(accountKind('Contanti'), AccountKind.cash);
+      expect(accountKind('Cash'), AccountKind.cash);
+    });
+
+    test('an online wallet', () {
+      expect(accountKind('PayPal'), AccountKind.web);
+    });
+
+    test('a card account', () {
+      expect(accountKind('Revolut'), AccountKind.card);
+      expect(accountKind('Carta prepagata'), AccountKind.card);
+    });
+
+    test('capitals and edge spaces do not matter', () {
+      expect(accountKind('  PAYPAL '), AccountKind.web);
+    });
+
+    test('anything else is a bank', () {
+      expect(accountKind('Widiba'), AccountKind.bank);
+      expect(accountKind(''), AccountKind.bank);
     });
   });
 }

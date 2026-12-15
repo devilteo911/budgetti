@@ -1,4 +1,5 @@
 import 'package:budgetti/core/theme/strumento.dart';
+import 'package:budgetti/core/widgets/instrument/figure.dart' show centsRatio;
 import 'package:budgetti/core/widgets/instrument/lamp.dart';
 import 'package:flutter/material.dart';
 
@@ -20,6 +21,8 @@ class InstrumentDisplay extends StatelessWidget {
     this.figureStyle,
     this.figureGap = 14,
     this.titleGap = 10,
+    this.lead,
+    this.smallCents = false,
   });
 
   /// What the panel is called in tests.
@@ -57,6 +60,36 @@ class InstrumentDisplay extends StatelessWidget {
   final double figureGap;
   final double titleGap;
 
+  /// A picture before the figure, when the figure is a name ("Ristoranti" with
+  /// its icon).
+  final Widget? lead;
+
+  /// The cents of the [figure] ("12.480,32") are drawn small, as the Home's
+  /// balance is. A figure with no cents is left as it is.
+  final bool smallCents;
+
+  /// The figure as a Text, its last two digits small when [smallCents] and it
+  /// ends in a separator and two digits.
+  Widget _figure(String text, TextStyle style, {required bool split}) {
+    final cut = text.lastIndexOf(RegExp('[.,]'));
+    if (!smallCents || !split || cut < 0 || text.length - cut != 3) {
+      return Text(text, maxLines: 1, style: style);
+    }
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: text.substring(0, cut)),
+          TextSpan(
+            text: text.substring(cut),
+            style: TextStyle(fontSize: style.fontSize! * centsRatio),
+          ),
+        ],
+      ),
+      maxLines: 1,
+      style: style,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = StrumentoTokens.of(context);
@@ -86,6 +119,7 @@ class InstrumentDisplay extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
+                  if (lead != null) ...[lead!, const SizedBox(width: 16)],
                   // The figure takes the room the unit leaves and shrinks to it: a
                   // big one (72) must not be cut in half by a spacer's flex.
                   Expanded(
@@ -95,10 +129,10 @@ class InstrumentDisplay extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
+                          _figure(
                             figure ?? _noData,
-                            maxLines: 1,
-                            style: figureText.copyWith(
+                            split: figure != null,
+                            figureText.copyWith(
                               height: 1,
                               color: figure == null
                                   ? t.soft.withValues(alpha: 0.35)

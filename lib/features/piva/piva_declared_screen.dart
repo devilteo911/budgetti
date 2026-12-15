@@ -11,7 +11,6 @@ import 'package:budgetti/core/widgets/instrument/header.dart';
 import 'package:budgetti/core/widgets/instrument/keypad.dart';
 import 'package:budgetti/core/widgets/instrument/toast.dart';
 import 'package:budgetti/features/piva/piva_format.dart';
-import 'package:budgetti/features/piva/piva_parts.dart';
 import 'package:budgetti/models/piva.dart'
     show PivaProfileData, declaredFromForm;
 import 'package:flutter/material.dart';
@@ -163,7 +162,7 @@ class _PivaDeclaredScreenState extends ConsumerState<PivaDeclaredScreen> {
                     decimal: symbols.DECIMAL_SEP,
                   ),
                   unit: currency.currencySymbol,
-                  figureStyle: pivaDisplayFigure,
+                  figureStyle: StrumentoText.figureBoard,
                   figureGap: 30,
                   editing: true,
                   caption: caption,

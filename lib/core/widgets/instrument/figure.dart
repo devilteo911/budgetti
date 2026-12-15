@@ -2,6 +2,9 @@ import 'package:budgetti/core/theme/strumento.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+/// The cents of a big figure against its whole part: 28 where the Home's is 62.
+const centsRatio = 28 / 62;
+
 /// `12.480,32`: the figure with its cents and no currency, for a figure that
 /// draws the currency apart ([MoneyFigure]) or leaves it out (a row of a list).
 String plainMoney(NumberFormat c, double v) => NumberFormat.currency(
@@ -67,7 +70,7 @@ class MoneyFigure extends StatelessWidget {
       height: 1,
     );
     if (size != null) big = big.copyWith(fontSize: size);
-    final small = big.copyWith(fontSize: big.fontSize! * 28 / 62);
+    final small = big.copyWith(fontSize: big.fontSize! * centsRatio);
     final symbol = currency.currencySymbol;
     final before = currency.positivePrefix.trim().isNotEmpty;
     return Semantics(

@@ -225,7 +225,8 @@ class DescriptionTile extends StatelessWidget {
       textCapitalization: TextCapitalization.sentences,
       maxLines: 1,
       cursorColor: t.amber,
-      style: StrumentoText.value.copyWith(color: t.ink),
+      // 1.3 is Geist's own: Material's 1.43 would leak into a Text with none
+      style: StrumentoText.value.copyWith(color: t.ink, height: 1.3),
       decoration: InputDecoration(
         isCollapsed: true,
         border: InputBorder.none,
@@ -264,6 +265,7 @@ class DescriptionTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: StrumentoText.label.copyWith(
                         color: typed && error != null ? t.lampText : t.soft,
+                        height: 1.3,
                       ),
                     ),
                     if (suffix == null)

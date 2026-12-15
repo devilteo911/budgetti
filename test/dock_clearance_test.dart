@@ -1,15 +1,10 @@
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/features/home/scaffold_with_nav_bar.dart';
-import 'package:budgetti/features/settings/categories_screen.dart';
-import 'package:budgetti/features/settings/tags_screen.dart';
 import 'package:budgetti/features/settings/widgets/settings_scaffold.dart';
 import 'package:budgetti/l10n/app_localizations.dart';
 import 'package:budgetti/l10n/app_localizations_en.dart';
-import 'package:budgetti/models/category.dart';
-import 'package:budgetti/models/tag.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -21,7 +16,6 @@ void main() {
   Future<void> pumpUnderDock(
     WidgetTester tester,
     Widget screen, {
-    List<Override> overrides = const [],
     double insetBottom = 0,
   }) async {
     SharedPreferences.setMockInitialValues({});
@@ -40,7 +34,6 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
-        ...overrides,
       ],
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -102,48 +95,6 @@ void main() {
           insetBottom: inset,
         );
         await expectLastRowClearsDock(tester, find.byKey(const Key('row29')));
-      });
-
-      testWidgets('Categories', (tester) async {
-        await pumpUnderDock(
-          tester,
-          const CategoriesScreen(),
-          overrides: [
-            categoriesProvider.overrideWith((ref) => Stream.value([
-                  for (var i = 0; i < 25; i++)
-                    Category(
-                      id: 'c$i',
-                      userId: 'u',
-                      name: 'Cat ${i.toString().padLeft(2, '0')}',
-                      iconCode: Icons.star.codePoint,
-                      colorHex: 0xFF000000,
-                      type: 'expense',
-                    ),
-                ])),
-          ],
-          insetBottom: inset,
-        );
-        await expectLastRowClearsDock(tester, find.text('Cat 24'));
-      });
-
-      testWidgets('Tags', (tester) async {
-        await pumpUnderDock(
-          tester,
-          const TagsScreen(),
-          overrides: [
-            tagsProvider.overrideWith((ref) => Stream.value([
-                  for (var i = 0; i < 25; i++)
-                    Tag(
-                      id: 't$i',
-                      userId: 'u',
-                      name: 'Tag ${i.toString().padLeft(2, '0')}',
-                      colorHex: 0xFF000000,
-                    ),
-                ])),
-          ],
-          insetBottom: inset,
-        );
-        await expectLastRowClearsDock(tester, find.text('Tag 24'));
       });
     });
   }

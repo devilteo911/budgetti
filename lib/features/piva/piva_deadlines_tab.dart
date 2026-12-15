@@ -56,7 +56,7 @@ class PivaDeadlinesTab extends ConsumerWidget {
       label: l10n.pivaDlNext,
       figure: next == null ? null : plainMoney(currency, next.amount),
       unit: currency.currencySymbol,
-      figureStyle: pivaDisplayFigure,
+      figureStyle: StrumentoText.figureBoard,
       figureGap: 14,
       titleGap: 12,
       title: next == null ? null : pivaNoBreak(next.label),

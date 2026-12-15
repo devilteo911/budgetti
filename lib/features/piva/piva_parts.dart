@@ -279,15 +279,6 @@ class PivaFigureTile extends StatelessWidget {
   }
 }
 
-/// The figure of every Partita IVA display: the kit's 62 a hair larger (63) and
-/// tracked at -5 %, not Rate's 72 (measured on the boards: "1.240,00" is 217 to
-/// 222 px wide on *Prima le scadenze* / *Una scadenza*, "41.000" 178 on *L'anno
-/// prima*, which 63 reproduces within 2 px).
-final pivaDisplayFigure = StrumentoText.figure.copyWith(
-  fontSize: 63,
-  letterSpacing: -3.15,
-);
-
 /// What a deadline row says, as the board sets it: 14 and 12.5 where the kit's
 /// row is 16 and 14 (measured on "Poi, nel 2027" and "Tutte le scadenze": the
 /// kit's reads 12 % large).

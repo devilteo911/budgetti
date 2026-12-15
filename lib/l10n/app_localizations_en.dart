@@ -1354,10 +1354,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setIncome => 'Income';
 
   @override
-  String get setRestoreDefaults => 'Restore Defaults';
+  String get setRestoreDefaults => 'Restore defaults';
 
   @override
-  String get setRestoreDefaultsTitle => 'Restore Defaults?';
+  String get setRestoreDefaultsTitle => 'Restore defaults?';
 
   @override
   String get setRestoreCategoriesBody =>
@@ -1387,13 +1387,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setNothingToRestore => 'Nothing to restore';
 
   @override
-  String get setDeleteCategoryTitle => 'Delete Category?';
+  String get setDeleteCategoryTitle => 'Delete category?';
 
   @override
-  String get setDeleteTagTitle => 'Delete Tag';
+  String get setDeleteTagTitle => 'Delete tag?';
 
   @override
-  String get setDeleteWalletTitle => 'Delete Account';
+  String get setDeleteWalletTitle => 'Delete account?';
 
   @override
   String setDeleteConfirmBody(String name) {
@@ -1411,22 +1411,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get setNewCategory => 'New Category';
+  String get setNewCategory => 'New category';
 
   @override
-  String get setEditCategory => 'Edit Category';
+  String get setEditCategory => 'Edit category';
 
   @override
   String get setFieldName => 'Name';
 
   @override
-  String get setFieldType => 'Type';
-
-  @override
   String get setFieldDescription => 'Description (optional)';
-
-  @override
-  String get setFieldSelectIcon => 'Select icon';
 
   @override
   String get setIconGroupCommon => 'Common';
@@ -1456,62 +1450,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setIconGroupTravel => 'Travel';
 
   @override
-  String get setCategoryNameHint => 'e.g. Shopping, Rent...';
+  String get setSaveCategory => 'Save category';
 
   @override
-  String get setCategoryDescriptionHint =>
-      'Add a short note about this category...';
+  String get setNewTag => 'New tag';
 
   @override
-  String get setSaveCategory => 'Save Category';
+  String get setEditTag => 'Edit tag';
 
   @override
-  String get setSelectColor => 'Select Color';
+  String get setTagName => 'Tag name';
 
   @override
-  String get setNewTag => 'New Tag';
+  String get setCreateTag => 'Create tag';
 
   @override
-  String get setEditTag => 'Edit Tag';
+  String get setUpdateTag => 'Update tag';
 
   @override
-  String get setTagName => 'Tag Name';
+  String get setNewWallet => 'New account';
 
   @override
-  String get setColor => 'Color';
+  String get setEditWallet => 'Edit account';
 
   @override
-  String get setCreateTag => 'Create Tag';
+  String get setInitialAmount => 'Initial amount';
 
   @override
-  String get setUpdateTag => 'Update Tag';
-
-  @override
-  String get setNewWallet => 'New Account';
-
-  @override
-  String get setEditWallet => 'Edit Account';
-
-  @override
-  String get setWalletNameHint => 'Account Name (e.g. PayPal, Bank)';
-
-  @override
-  String get setInitialAmount => 'Initial Amount';
-
-  @override
-  String get setStartingDate => 'Starting Date';
+  String get setStartingDate => 'Starting date';
 
   @override
   String get setAllTransactions => 'All transactions';
 
   @override
   String get setSetAsDefault => 'Set as default';
-
-  @override
-  String get setCreateWallet => 'Create Account';
-
-  @override
-  String get setUpdateWallet => 'Update Account';
 
   @override
   String setWalletSince(String date) {
@@ -3295,4 +3267,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pivaDeclFromLedger => 'From the ledger';
+
+  @override
+  String get setErrName => 'Enter a name.';
+
+  @override
+  String get setWalletDefault => 'Default';
+
+  @override
+  String setWalletDefaultSince(String date) {
+    return 'Default, from $date';
+  }
+
+  @override
+  String get setWalletDefaultAll => 'Default, all transactions';
+
+  @override
+  String get commonYes => 'Yes';
+
+  @override
+  String get commonNo => 'No';
+
+  @override
+  String get setFieldIcon => 'Icon';
 }

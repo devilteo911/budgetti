@@ -1,361 +1,295 @@
-import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/error_text.dart';
+import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/providers/providers.dart';
-import 'package:budgetti/models/tag.dart';
-import 'package:budgetti/features/home/scaffold_with_nav_bar.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:uuid/uuid.dart';
+import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/app_sheet.dart';
 import 'package:budgetti/core/widgets/discard_guard.dart';
+import 'package:budgetti/core/widgets/instrument/bar_button.dart';
+import 'package:budgetti/core/widgets/instrument/confirm_sheet.dart';
+import 'package:budgetti/core/widgets/instrument/round_key.dart';
+import 'package:budgetti/core/widgets/instrument/row.dart';
+import 'package:budgetti/core/widgets/instrument/sheet_handle.dart';
+import 'package:budgetti/core/widgets/instrument/toast.dart';
+import 'package:budgetti/features/budget/widgets/budget_disc.dart';
+import 'package:budgetti/features/settings/widgets/manage_page.dart';
+import 'package:budgetti/features/transactions/widgets/add_parts.dart'
+    show DescriptionTile;
+import 'package:budgetti/models/tag.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
+/// What a test finds in the list of tags by.
+class TagKeys {
+  TagKeys._();
+
+  static const add = Key('tags-add');
+  static const restore = Key('tags-restore');
+  static Key row(String id) => ValueKey('tag-row-$id');
+  static Key delete(String id) => ValueKey('tag-delete-$id');
+}
+
+/// What a test finds in the tag sheet by.
+class TagSheetKeys {
+  TagSheetKeys._();
+
+  static const name = Key('tag-name');
+  static const save = Key('tag-save');
+}
+
+/// *Tag*: a row a tag, the trash key at its end asking before it deletes, and the
+/// sheet that creates one (the plus) or renames one (a touch on the row). No
+/// colour to choose and none drawn (ADR 0002): the tag is its name.
 class TagsScreen extends ConsumerWidget {
   const TagsScreen({super.key});
 
+  void _edit(BuildContext context, [Tag? tag]) => showAppSheet<void>(
+    context,
+    isScrollControlled: true,
+    builder: (_) => _TagSheet(tag: tag),
+  );
+
+  Future<void> _delete(BuildContext context, WidgetRef ref, Tag tag) async {
+    final l10n = context.l10n;
+    final yes = await showConfirmSheet(
+      context,
+      title: l10n.setDeleteTagTitle,
+      body: l10n.setDeleteConfirmBody(tag.name),
+      cancelLabel: l10n.commonCancel,
+      confirmLabel: l10n.commonDelete,
+    );
+    if (yes) await ref.read(financeServiceProvider).deleteTag(tag.id);
+  }
+
+  Future<void> _restore(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final service = ref.read(financeServiceProvider);
+    final yes = await showConfirmSheet(
+      context,
+      title: l10n.setRestoreDefaultsTitle,
+      body: l10n.setRestoreTagsBody,
+      cancelLabel: l10n.commonCancel,
+      confirmLabel: l10n.setRestore,
+      confirmTone: BarButtonTone.action,
+    );
+    if (!yes || !context.mounted) return;
+    final revived = await service.restoreDefaultTags();
+    if (!context.mounted) return;
+    messenger
+      ..clearSnackBars()
+      ..showSnackBar(
+        instrumentToast(
+          context,
+          revived == 0 ? l10n.setNothingToRestore : l10n.setTagsRestored,
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
-    final tagsAsync = ref.watch(tagsProvider);
+    final t = StrumentoTokens.of(context);
+    final l10n = context.l10n;
+    final async = ref.watch(tagsProvider);
+    final tags = async.value;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          context.l10n.setTags,
-          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: scheme.onSurface,
-          ),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.add),
-            onPressed: () {
-              HapticFeedback.heavyImpact();
-              _showTagEditor(context, ref, null);
-            },
-          ),
-          PopupMenuButton<String>(
-            onSelected: (value) async {
-              if (value != 'restore') return;
-              final confirm = await showDialog<bool>(
-                context: context,
-                builder: (ctx) => AlertDialog(
-                  title: Text(ctx.l10n.setRestoreDefaultsTitle),
-                  content: Text(
-                    ctx.l10n.setRestoreTagsBody,
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(ctx, false),
-                      child: Text(ctx.l10n.commonCancel),
+    return ManagePage(
+      title: l10n.setTags,
+      addLabel: l10n.setNewTag,
+      addKey: TagKeys.add,
+      onAdd: () => _edit(context),
+      child: tags == null
+          ? async.hasError
+                ? ManageEmpty(
+                    alert: true,
+                    text: l10n.setErrorWithDetails(
+                      errorText(context, async.error!, async.stackTrace),
                     ),
-                    TextButton(
-                      onPressed: () => Navigator.pop(ctx, true),
-                      child: Text(ctx.l10n.setRestore),
+                  )
+                : const SizedBox.shrink()
+          : ListView(
+              padding: EdgeInsets.fromLTRB(
+                22,
+                6,
+                22,
+                24 + MediaQuery.paddingOf(context).bottom,
+              ),
+              children: [
+                if (tags.isEmpty)
+                  ManageEmpty(text: l10n.setNoTags)
+                else
+                  for (var i = 0; i < tags.length; i++)
+                    Column(
+                      key: TagKeys.row(tags[i].id),
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: InstrumentRow(
+                                title: tags[i].name,
+                                leading: const BudgetDisc(
+                                  icon: Icons.sell_outlined,
+                                ),
+                                vertical: 8,
+                                hairline: false,
+                                onTap: () => _edit(context, tags[i]),
+                              ),
+                            ),
+                            RoundKey(
+                              key: TagKeys.delete(tags[i].id),
+                              icon: Icons.delete_outline,
+                              label: l10n.commonDelete,
+                              size: 34,
+                              tone: RoundKeyTone.light,
+                              onSheet: true,
+                              onPressed: () => _delete(context, ref, tags[i]),
+                            ),
+                          ],
+                        ),
+                        // under the last row too, as the board has it
+                        ColoredBox(
+                          color: t.ink.withValues(alpha: 0.1),
+                          child: const SizedBox(
+                            height: 1,
+                            width: double.infinity,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                const SizedBox(height: 18),
+                BarButton(
+                  key: TagKeys.restore,
+                  label: l10n.setRestoreDefaults,
+                  tone: BarButtonTone.secondary,
+                  wide: true,
+                  onSheet: true,
+                  onPressed: () => _restore(context, ref),
                 ),
-              );
-              if (confirm == true) {
-                final revived =
-                    await ref.read(financeServiceProvider).restoreDefaultTags();
-                ref.invalidate(tagsProvider);
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(revived == 0
-                          ? context.l10n.setNothingToRestore
-                          : context.l10n.setTagsRestored),
-                    ),
-                  );
-                }
-              }
-            },
-            itemBuilder: (_) => [
-              PopupMenuItem<String>(
-                value: 'restore',
-                child: Text(context.l10n.setRestoreDefaults),
-              ),
-            ],
-          ),
-        ],
-      ),
-      body: tagsAsync.when(
-        data: (tags) {
-          if (tags.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.label_outline,
-                      size: 64,
-                      color: scheme.onSurface.withValues(alpha: 0.3)),
-                  const SizedBox(height: 16),
-                  Text(
-                    context.l10n.setNoTags,
-                    style: TextStyle(
-                      color: scheme.onSurface.withValues(alpha: 0.6),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }
-          return ListView.separated(
-            padding: EdgeInsets.fromLTRB(16, 8, 16, DockMetrics.clearance(context)),
-            itemCount: tags.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
-            itemBuilder: (_, index) {
-              final tag = tags[index];
-              return _TagTile(
-                tag: tag,
-                onEdit: () => _showTagEditor(context, ref, tag),
-                onDelete: () => _deleteTag(context, ref, tag),
-              );
-            },
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) =>
-            Center(child: Text(context.l10n.setErrorWithDetails(errorText(context, e)))),
-      ),
-    );
-  }
-
-  void _showTagEditor(BuildContext context, WidgetRef ref, Tag? tag) {
-    showAppSheet(
-      context,
-      isScrollControlled: true,
-      builder: (_) => _TagEditorModal(tag: tag),
-    );
-  }
-
-  void _deleteTag(BuildContext context, WidgetRef ref, Tag tag) async {
-    final scheme = Theme.of(context).colorScheme;
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(ctx.l10n.setDeleteTagTitle),
-        content: Text(ctx.l10n.setDeleteConfirmBody(tag.name)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(ctx.l10n.commonCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: TextButton.styleFrom(foregroundColor: scheme.error),
-            child: Text(ctx.l10n.commonDelete),
-          ),
-        ],
-      ),
-    );
-    if (confirm == true) {
-      await ref.read(financeServiceProvider).deleteTag(tag.id);
-      ref.invalidate(tagsProvider);
-    }
-  }
-}
-
-class _TagTile extends StatelessWidget {
-  final Tag tag;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
-
-  const _TagTile({
-    required this.tag,
-    required this.onEdit,
-    required this.onDelete,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: scheme.surfaceContainerHigh,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        onTap: onEdit,
-        borderRadius: BorderRadius.circular(20),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            children: [
-              Container(
-                width: 20,
-                height: 20,
-                decoration: BoxDecoration(
-                  color: Color(tag.colorHex),
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Text(
-                  tag.name,
-                  style: TextStyle(
-                    color: scheme.onSurface,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              IconButton(
-                icon: Icon(
-                  Icons.delete_outline,
-                  color: scheme.error,
-                  size: 20,
-                ),
-                onPressed: onDelete,
-              ),
-            ],
-          ),
-        ),
-      ),
+              ],
+            ),
     );
   }
 }
 
-class _TagEditorModal extends StatefulWidget {
+/// *Nuovo tag* / *Modifica tag*: a title, the name as a tile, and the amber key
+/// that writes it. Letting it go with a typed change asks first.
+class _TagSheet extends ConsumerStatefulWidget {
+  const _TagSheet({this.tag});
+
   final Tag? tag;
-  const _TagEditorModal({this.tag});
 
   @override
-  State<_TagEditorModal> createState() => _TagEditorModalState();
+  ConsumerState<_TagSheet> createState() => _TagSheetState();
 }
 
-class _TagEditorModalState extends State<_TagEditorModal> {
-  final _nameController = TextEditingController();
-  int _selectedColor = 0xFF4CAF50;
-
-  String get _snapshot => '${_nameController.text}|$_selectedColor';
-  late final String _openedWith;
-
-  static const _colors = [
-    0xFFF44336, 0xFFE91E63, 0xFF9C27B0, 0xFF673AB7, 0xFF3F51B5,
-    0xFF2196F3, 0xFF03A9F4, 0xFF00BCD4, 0xFF009688, 0xFF4CAF50,
-    0xFF8BC34A, 0xFFCDDC39, 0xFFFFEB3B, 0xFFFFC107, 0xFFFF9800,
-    0xFFFF5722, 0xFF795548, 0xFF9E9E9E, 0xFF607D8B,
-  ];
+class _TagSheetState extends ConsumerState<_TagSheet> {
+  late final _name = TextEditingController(text: widget.tag?.name ?? '');
+  final _focus = FocusNode();
+  late final String _openedWith = _name.text;
+  bool _missing = false;
+  bool _saving = false;
 
   @override
   void initState() {
     super.initState();
-    if (widget.tag != null) {
-      _nameController.text = widget.tag!.name;
-      _selectedColor = widget.tag!.colorHex;
+    _focus.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final name = _name.text.trim();
+    if (name.isEmpty) {
+      setState(() => _missing = true);
+      return;
     }
-    _openedWith = _snapshot;
+    final old = widget.tag;
+    final service = ref.read(financeServiceProvider);
+    final navigator = Navigator.of(context);
+    setState(() => _saving = true);
+    try {
+      final tag = Tag(
+        id: old?.id ?? const Uuid().v4(),
+        // the service stamps the owner
+        userId: old?.userId ?? '',
+        name: name,
+        // the colour an existing tag has is kept, never asked for
+        colorHex: old?.colorHex ?? newItemColorHex,
+      );
+      if (old == null) {
+        await service.addTag(tag);
+      } else {
+        await service.updateTag(tag);
+      }
+      navigator.pop();
+    } catch (e, st) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..clearSnackBars()
+          ..showSnackBar(
+            instrumentToast(
+              context,
+              context.l10n.txError(errorText(context, e, st)),
+            ),
+          );
+        setState(() => _saving = false);
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final t = StrumentoTokens.of(context);
+    final l10n = context.l10n;
     return DiscardGuard(
-      isDirty: () => _snapshot != _openedWith,
-      child: Consumer(
-      builder: (context, ref, _) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-          left: 20,
-          right: 20,
-          top: 24,
+      isDirty: () => _name.text != _openedWith,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          22,
+          0,
+          22,
+          MediaQuery.viewInsetsOf(context).bottom + sheetBottomPadding(context),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const SheetHandle(),
+            const SizedBox(height: 18),
             Text(
-              widget.tag != null
-                  ? context.l10n.setEditTag
-                  : context.l10n.setNewTag,
-              style: Theme.of(context).textTheme.titleLarge,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            TextField(
-              controller: _nameController,
-              decoration: InputDecoration(
-                labelText: context.l10n.setTagName,
-                border: const OutlineInputBorder(),
+              widget.tag == null ? l10n.setNewTag : l10n.setEditTag,
+              style: StrumentoText.name.copyWith(
+                color: t.ink,
+                fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(height: 24),
-            Text(
-              context.l10n.setColor,
-              style: TextStyle(
-                color: scheme.onSurfaceVariant,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-              ),
+            const SizedBox(height: 14),
+            DescriptionTile(
+              fieldKey: TagSheetKeys.name,
+              controller: _name,
+              focus: _focus,
+              label: l10n.setTagName,
+              error: _missing ? l10n.setErrName : null,
+              height: 66,
+              autofocus: true,
+              onSheet: true,
+              onChanged: (_) => setState(() => _missing = false),
             ),
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 100,
-              child: GridView.builder(
-                gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 7,
-                  mainAxisSpacing: 8,
-                  crossAxisSpacing: 8,
-                ),
-                itemCount: _colors.length,
-                itemBuilder: (_, i) {
-                  final color = _colors[i];
-                  final selected = _selectedColor == color;
-                  return InkWell(
-                    onTap: () => setState(() => _selectedColor = color),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Color(color),
-                        shape: BoxShape.circle,
-                        border: selected
-                            ? Border.all(color: scheme.onSurface, width: 2.5)
-                            : null,
-                      ),
-                    ),
-                  );
-                },
-              ),
+            const SizedBox(height: 16),
+            BarButton(
+              key: TagSheetKeys.save,
+              label: widget.tag == null ? l10n.setCreateTag : l10n.setUpdateTag,
+              wide: true,
+              onPressed: _saving ? null : _save,
             ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: () async {
-                final name = _nameController.text.trim();
-                if (name.isEmpty) return;
-                final service = ref.read(financeServiceProvider);
-                final navigator = Navigator.of(context);
-                final userId = ref.read(currentUserIdProvider);
-                if (widget.tag != null) {
-                  await service.updateTag(Tag(
-                    id: widget.tag!.id,
-                    userId: userId,
-                    name: name,
-                    colorHex: _selectedColor,
-                  ));
-                } else {
-                  await service.addTag(Tag(
-                    id: const Uuid().v4(),
-                    userId: userId,
-                    name: name,
-                    colorHex: _selectedColor,
-                  ));
-                }
-                ref.invalidate(tagsProvider);
-                navigator.pop();
-              },
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-              ),
-              child: Text(widget.tag != null
-                  ? context.l10n.setUpdateTag
-                  : context.l10n.setCreateTag),
-            ),
-            const SizedBox(height: 32),
           ],
         ),
-      ),
       ),
     );
   }

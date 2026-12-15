@@ -18,7 +18,6 @@ import 'package:budgetti/core/widgets/instrument/tile.dart';
 import 'package:budgetti/core/widgets/instrument/toast.dart';
 import 'package:budgetti/features/piva/piva_entry_sheet.dart';
 import 'package:budgetti/features/piva/piva_format.dart';
-import 'package:budgetti/features/piva/piva_parts.dart';
 import 'package:budgetti/features/transactions/widgets/add_parts.dart'
     show DescriptionTile;
 import 'package:budgetti/models/piva.dart' show PivaDeadline, isPassThrough;
@@ -433,7 +432,7 @@ class _PivaDeadlineScreenState extends ConsumerState<PivaDeadlineScreen> {
                     decimal: symbols.DECIMAL_SEP,
                   ),
                   unit: currency.currencySymbol,
-                  figureStyle: pivaDisplayFigure,
+                  figureStyle: StrumentoText.figureBoard,
                   figureGap: 30,
                   titleGap: 4,
                   editing: true,

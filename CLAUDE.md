@@ -538,8 +538,27 @@ settings**, `NotificationService.openSystemSettings` over the `budgetti/notifica
 `openAppNotificationSettings`, not the listener-access page of the bank capture), **on** and **off** (no lamp, no key: the
 owner's own switch is not a fault). The screen checks the permission again on resume (`WidgetsBindingObserver`), so coming
 back from the system settings with it given puts the lamp out; a refused prompt keeps it lit until the phone lets them
-through, and switching the general switch off clears it (they are no longer wanted). The card says "On" / "Off" in its calm states (the board draws only the blocked one; this wording is ours). Then the currency tile (`showChoiceSheet`) and the switch rows. The rest of Settings (Categorie, Tag, Conti,
-Integrazioni) keeps the old look until #78/#79.
+through, and switching the general switch off clears it (they are no longer wanted). The card says "On" / "Off" in its calm states (the board draws only the blocked one; this wording is ours). Then the currency tile (`showChoiceSheet`) and the switch rows. Integrazioni keeps the old look until #79.
+
+**Conti, Categorie, Tag** (#78, the same board: `KitImpostazioni`) are top-level routes too (`/settings/wallets`, `/settings/categories`,
+`/settings/tags`, no bottom bar), all on `ManagePage` (`settings/widgets/manage_page.dart`: the header with the plus key, an optional
+display, the white sheet; `ManageEmpty` the word and the key of an empty list). **Conti**: the display is the sum
+(`InstrumentDisplay(smallCents: true)`, `StrumentoText.figureBoard`), a row a conto (`BudgetDisc` of `accountKind`, the pure name-to-kind rule
+of `settings_rules.dart`) and, beside it, the star that makes it the default (a disc: dark with an amber star when it is, outline otherwise).
+**Modifica conto** (`wallet_editor_screen.dart`, full-screen, `DiscardGuard`) is the keypad of Aggiungi under the display of the initial
+amount (*Elimina* in the scan slot, asking first in a `ConfirmSheet`; the keypad stays at the foot and gives its place to the system keyboard
+while the name is typed); **Categorie**: Spese / Entrate segments (`InstrumentSegments(onSheet: true)`), a 3-column grid of cells (icon over name,
+no colour), *Ripristina predefiniti* at the foot; **Modifica categoria** (`category_editor_screen.dart`, `DiscardGuard`) is a display with the
+icon disc (`InstrumentDisplay.lead`) and the name, a sheet with the name, the kind, the description and the icon picker (the nine **localized**
+groups of `category_icon_groups`, all ~100 icons: the board draws a trimmed grid), and a pinned row *Elimina* / *Salva categoria*; **Tag**: a list
+(a trash key per row, asking first) and a sheet for a new / renamed tag (`DiscardGuard` too). **No colour is drawn or asked** (ADR 0002): an
+existing row keeps its `colorHex` / `colorSlot`, a new category writes `colorSlot` through `FinanceService.addCategory` (`nextColorSlot`, test)
+and the old picker is gone. Where it differs from the board, on purpose: *Ripristina predefiniti* is on the Tag list too (the board does not draw it; the
+feature stays); and **an initial amount cannot be typed negative** any more (the keypad has no minus: an account that already opened below
+zero keeps its sign, a new one cannot start there — the old text field could; say so if a card account needs it). The lists show nothing while they load (the
+Conti display reads dashes), where the old ones drew a skeleton or a spinner. `test/fixtures/manage_pump.dart` (`pumpManage`, `manageTest`) is the harness of the five screens' tests: a real `FinanceService`
+over an in-memory Drift, and the teardown a screen on a real stream needs. `DescriptionTile` pins `height: 1.3` (the M3 leak, again).
+`category_editor_modal.dart` and `wallet_skeleton.dart` are deleted.
 
 ### Partita IVA
 
@@ -834,8 +853,8 @@ wraps keeps each `·` glued to the word before it (`pivaNoBreak`, display only).
 
 **What the Piva screens measure** (against `PartitaIVA.png` at 1 dp = 1 px). The display's lamp is the section's:
 `deadlineLit` of the next deadline, and `nextPivaDeadline` skips a 0 € one ("acconto non dovuto" asks for nothing). A
-month in another year reads short (`MMM y`, "Entro feb 2027"). The big figure of the Piva displays is `pivaDisplayFigure`
-(63, −3.15: the board's 62 does not survive Geist's own metrics), shared by Scadenze, *Una scadenza* and *L'anno prima*.
+month in another year reads short (`MMM y`, "Entro feb 2027"). The big figure of the Piva displays is `StrumentoText.figureBoard`
+(63, −3.15: the board's 62 does not survive Geist's own metrics), shared by Scadenze, *Una scadenza*, *L'anno prima*, Conti and *Modifica conto*.
 A title that wraps is broken at the space nearest the middle (`balancedBreak`, 3 words or more) rather than leaving one
 word on the second line. **Line height:** Material 3's `DefaultTextStyle` leaks `height` 1.43 into any `Text` whose style
 sets none, so a row is ~10 % taller than the board's (Geist's own is 1.3): the Piva rows and tiles set `height: 1.3`

@@ -10,6 +10,7 @@ class InstrumentSegments<T extends Object> extends StatelessWidget {
     required this.options,
     required this.value,
     required this.onChanged,
+    this.onSheet = false,
   });
 
   /// A segment's visible face and its touch area, so tests can read them.
@@ -24,6 +25,10 @@ class InstrumentSegments<T extends Object> extends StatelessWidget {
   final T value;
   final ValueChanged<T> onChanged;
 
+  /// The groove is on the white sheet, not on the grey body: the step the
+  /// sheet's fields take (on the dark sheet `tile` would vanish into it).
+  final bool onSheet;
+
   @override
   Widget build(BuildContext context) {
     final t = StrumentoTokens.of(context);
@@ -37,7 +42,7 @@ class InstrumentSegments<T extends Object> extends StatelessWidget {
             width: double.infinity,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: t.tile,
+                color: onSheet ? t.sheetTile : t.tile,
                 borderRadius: BorderRadius.circular(_groove / 2),
               ),
             ),

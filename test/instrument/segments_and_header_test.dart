@@ -83,6 +83,42 @@ void main() {
       expect(faceOf(tester, 'b'), StrumentoTokens.dark.inverseFace);
     });
 
+    testWidgets(
+      'on a sheet the groove is the sheet\'s step, so it shows in the dark too',
+      (tester) async {
+        for (final brightness in [Brightness.light, Brightness.dark]) {
+          final t = brightness == Brightness.light
+              ? StrumentoTokens.light
+              : StrumentoTokens.dark;
+          for (final onSheet in [false, true]) {
+            await tester.pumpWidget(
+              host(
+                InstrumentSegments<String>(
+                  options: options,
+                  value: 'a',
+                  onChanged: (_) {},
+                  onSheet: onSheet,
+                ),
+                brightness: brightness,
+              ),
+            );
+            await tester.pumpAndSettle();
+            final box = tester.widgetList<DecoratedBox>(
+              find.descendant(
+                of: find.byType(InstrumentSegments<String>),
+                matching: find.byType(DecoratedBox),
+              ),
+            ).first;
+            expect(
+              (box.decoration as BoxDecoration).color,
+              onSheet ? t.sheetTile : t.tile,
+              reason: '$brightness onSheet=$onSheet',
+            );
+          }
+        }
+      },
+    );
+
     testWidgets('touching another word reports it', (tester) async {
       String? picked;
       await tester.pumpWidget(

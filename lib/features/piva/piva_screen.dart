@@ -222,7 +222,7 @@ class _NoProfile extends StatelessWidget {
           child: InstrumentDisplay(
             label: l10n.pivaDlNext,
             unit: '€',
-            figureStyle: pivaDisplayFigure,
+            figureStyle: StrumentoText.figureBoard,
             footer: PivaDayRuler(
               // no mark at all: not even today
               ruler: (

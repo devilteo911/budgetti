@@ -196,6 +196,13 @@ class StrumentoText {
     height: 1,
   );
 
+  /// The figure of a display on the boards that set it at 62: a hair larger (63)
+  /// and tracked at -5 %, not Rate's 72 (measured on the boards: "1.240,00" is
+  /// 217 to 222 px wide on *Prima le scadenze* / *Una scadenza*, "41.000" 178 on
+  /// *L'anno prima*, which 63 reproduces within 2 px). Partita IVA's displays,
+  /// Conti and Modifica conto.
+  static final figureBoard = figure.copyWith(fontSize: 63, letterSpacing: -3.15);
+
   /// The title of a screen.
   static final title = _base.copyWith(fontSize: 34, fontWeight: FontWeight.w600);
 

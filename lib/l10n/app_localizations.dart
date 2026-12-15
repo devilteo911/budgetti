@@ -2237,13 +2237,13 @@ abstract class AppLocalizations {
   /// No description provided for @setRestoreDefaults.
   ///
   /// In en, this message translates to:
-  /// **'Restore Defaults'**
+  /// **'Restore defaults'**
   String get setRestoreDefaults;
 
   /// No description provided for @setRestoreDefaultsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Restore Defaults?'**
+  /// **'Restore defaults?'**
   String get setRestoreDefaultsTitle;
 
   /// No description provided for @setRestoreCategoriesBody.
@@ -2297,19 +2297,19 @@ abstract class AppLocalizations {
   /// No description provided for @setDeleteCategoryTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delete Category?'**
+  /// **'Delete category?'**
   String get setDeleteCategoryTitle;
 
   /// No description provided for @setDeleteTagTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delete Tag'**
+  /// **'Delete tag?'**
   String get setDeleteTagTitle;
 
   /// No description provided for @setDeleteWalletTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delete Account'**
+  /// **'Delete account?'**
   String get setDeleteWalletTitle;
 
   /// No description provided for @setDeleteConfirmBody.
@@ -2333,13 +2333,13 @@ abstract class AppLocalizations {
   /// No description provided for @setNewCategory.
   ///
   /// In en, this message translates to:
-  /// **'New Category'**
+  /// **'New category'**
   String get setNewCategory;
 
   /// No description provided for @setEditCategory.
   ///
   /// In en, this message translates to:
-  /// **'Edit Category'**
+  /// **'Edit category'**
   String get setEditCategory;
 
   /// No description provided for @setFieldName.
@@ -2348,23 +2348,11 @@ abstract class AppLocalizations {
   /// **'Name'**
   String get setFieldName;
 
-  /// No description provided for @setFieldType.
-  ///
-  /// In en, this message translates to:
-  /// **'Type'**
-  String get setFieldType;
-
   /// No description provided for @setFieldDescription.
   ///
   /// In en, this message translates to:
   /// **'Description (optional)'**
   String get setFieldDescription;
-
-  /// No description provided for @setFieldSelectIcon.
-  ///
-  /// In en, this message translates to:
-  /// **'Select icon'**
-  String get setFieldSelectIcon;
 
   /// No description provided for @setIconGroupCommon.
   ///
@@ -2420,94 +2408,64 @@ abstract class AppLocalizations {
   /// **'Travel'**
   String get setIconGroupTravel;
 
-  /// No description provided for @setCategoryNameHint.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g. Shopping, Rent...'**
-  String get setCategoryNameHint;
-
-  /// No description provided for @setCategoryDescriptionHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a short note about this category...'**
-  String get setCategoryDescriptionHint;
-
   /// No description provided for @setSaveCategory.
   ///
   /// In en, this message translates to:
-  /// **'Save Category'**
+  /// **'Save category'**
   String get setSaveCategory;
-
-  /// No description provided for @setSelectColor.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Color'**
-  String get setSelectColor;
 
   /// No description provided for @setNewTag.
   ///
   /// In en, this message translates to:
-  /// **'New Tag'**
+  /// **'New tag'**
   String get setNewTag;
 
   /// No description provided for @setEditTag.
   ///
   /// In en, this message translates to:
-  /// **'Edit Tag'**
+  /// **'Edit tag'**
   String get setEditTag;
 
   /// No description provided for @setTagName.
   ///
   /// In en, this message translates to:
-  /// **'Tag Name'**
+  /// **'Tag name'**
   String get setTagName;
-
-  /// No description provided for @setColor.
-  ///
-  /// In en, this message translates to:
-  /// **'Color'**
-  String get setColor;
 
   /// No description provided for @setCreateTag.
   ///
   /// In en, this message translates to:
-  /// **'Create Tag'**
+  /// **'Create tag'**
   String get setCreateTag;
 
   /// No description provided for @setUpdateTag.
   ///
   /// In en, this message translates to:
-  /// **'Update Tag'**
+  /// **'Update tag'**
   String get setUpdateTag;
 
   /// No description provided for @setNewWallet.
   ///
   /// In en, this message translates to:
-  /// **'New Account'**
+  /// **'New account'**
   String get setNewWallet;
 
   /// No description provided for @setEditWallet.
   ///
   /// In en, this message translates to:
-  /// **'Edit Account'**
+  /// **'Edit account'**
   String get setEditWallet;
-
-  /// No description provided for @setWalletNameHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Account Name (e.g. PayPal, Bank)'**
-  String get setWalletNameHint;
 
   /// No description provided for @setInitialAmount.
   ///
   /// In en, this message translates to:
-  /// **'Initial Amount'**
+  /// **'Initial amount'**
   String get setInitialAmount;
 
   /// No description provided for @setStartingDate.
   ///
   /// In en, this message translates to:
-  /// **'Starting Date'**
+  /// **'Starting date'**
   String get setStartingDate;
 
   /// No description provided for @setAllTransactions.
@@ -2521,18 +2479,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set as default'**
   String get setSetAsDefault;
-
-  /// No description provided for @setCreateWallet.
-  ///
-  /// In en, this message translates to:
-  /// **'Create Account'**
-  String get setCreateWallet;
-
-  /// No description provided for @setUpdateWallet.
-  ///
-  /// In en, this message translates to:
-  /// **'Update Account'**
-  String get setUpdateWallet;
 
   /// No description provided for @setWalletSince.
   ///
@@ -5305,6 +5251,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'From the ledger'**
   String get pivaDeclFromLedger;
+
+  /// No description provided for @setErrName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name.'**
+  String get setErrName;
+
+  /// No description provided for @setWalletDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get setWalletDefault;
+
+  /// No description provided for @setWalletDefaultSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Default, from {date}'**
+  String setWalletDefaultSince(String date);
+
+  /// No description provided for @setWalletDefaultAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Default, all transactions'**
+  String get setWalletDefaultAll;
+
+  /// No description provided for @commonYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get commonYes;
+
+  /// No description provided for @commonNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get commonNo;
+
+  /// No description provided for @setFieldIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get setFieldIcon;
 }
 
 class _AppLocalizationsDelegate

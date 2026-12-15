@@ -1425,10 +1425,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setDeleteCategoryTitle => 'Eliminare la categoria?';
 
   @override
-  String get setDeleteTagTitle => 'Elimina tag';
+  String get setDeleteTagTitle => 'Eliminare il tag?';
 
   @override
-  String get setDeleteWalletTitle => 'Elimina conto';
+  String get setDeleteWalletTitle => 'Eliminare il conto?';
 
   @override
   String setDeleteConfirmBody(String name) {
@@ -1455,13 +1455,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setFieldName => 'Nome';
 
   @override
-  String get setFieldType => 'Tipo';
-
-  @override
   String get setFieldDescription => 'Descrizione (opzionale)';
-
-  @override
-  String get setFieldSelectIcon => 'Seleziona icona';
 
   @override
   String get setIconGroupCommon => 'Più comuni';
@@ -1491,17 +1485,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setIconGroupTravel => 'Viaggi';
 
   @override
-  String get setCategoryNameHint => 'es. Spese, Affitto...';
-
-  @override
-  String get setCategoryDescriptionHint =>
-      'Aggiungi una breve nota su questa categoria...';
-
-  @override
   String get setSaveCategory => 'Salva categoria';
-
-  @override
-  String get setSelectColor => 'Seleziona colore';
 
   @override
   String get setNewTag => 'Nuovo tag';
@@ -1511,9 +1495,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get setTagName => 'Nome tag';
-
-  @override
-  String get setColor => 'Colore';
 
   @override
   String get setCreateTag => 'Crea tag';
@@ -1528,9 +1509,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setEditWallet => 'Modifica conto';
 
   @override
-  String get setWalletNameHint => 'Nome conto (es. PayPal, Banca)';
-
-  @override
   String get setInitialAmount => 'Importo iniziale';
 
   @override
@@ -1541,12 +1519,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get setSetAsDefault => 'Imposta come predefinito';
-
-  @override
-  String get setCreateWallet => 'Crea conto';
-
-  @override
-  String get setUpdateWallet => 'Aggiorna conto';
 
   @override
   String setWalletSince(String date) {
@@ -3355,4 +3327,27 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get pivaDeclFromLedger => 'Dal registro';
+
+  @override
+  String get setErrName => 'Scrivi un nome.';
+
+  @override
+  String get setWalletDefault => 'Predefinito';
+
+  @override
+  String setWalletDefaultSince(String date) {
+    return 'Predefinito, dal $date';
+  }
+
+  @override
+  String get setWalletDefaultAll => 'Predefinito, tutti i movimenti';
+
+  @override
+  String get commonYes => 'Sì';
+
+  @override
+  String get commonNo => 'No';
+
+  @override
+  String get setFieldIcon => 'Icona';
 }
