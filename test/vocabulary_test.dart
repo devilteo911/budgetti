@@ -81,7 +81,6 @@ void main() {
     test('an account is a conto, a transfer a giroconto', () {
       expect(it.commonWallet, 'Conto');
       expect(it.setWallets, 'Conti');
-      expect(it.uiAllWallets, 'Tutti i conti');
       expect(it.setNewWallet, 'Nuovo conto');
       expect(it.setDeleteWalletBody('PayPal'), contains('I movimenti non verranno eliminati ma potrebbero restare senza conto'));
       expect(it.commonTransfer, 'Giroconto');

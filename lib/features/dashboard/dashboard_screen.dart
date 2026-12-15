@@ -61,7 +61,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               WidgetsBinding.instance.addPostFrameCallback((_) {
                  context.go('/onboarding');
               });
-              return const Center(child: CircularProgressIndicator());
+              return const ShimmerLoading(child: DashboardSkeleton());
             }
 
             return accountsAsync.when(

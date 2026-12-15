@@ -3,6 +3,8 @@ import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/display.dart';
 import 'package:budgetti/core/widgets/instrument/header.dart';
+import 'package:budgetti/core/widgets/instrument/row.dart';
+import 'package:budgetti/core/widgets/instrument/switch.dart';
 import 'package:budgetti/core/widgets/instrument/tick_ruler.dart';
 import 'package:budgetti/features/settings/widgets/appearance_selectors.dart';
 import 'package:flutter/material.dart';
@@ -87,18 +89,17 @@ class AppearanceScreen extends ConsumerWidget {
                           .read(localeSettingsProvider.notifier)
                           .setLanguage,
                     ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        l10n.setAmoledBlack,
-                        style: StrumentoText.value.copyWith(color: t.ink),
+                    InstrumentRow(
+                      title: l10n.setAmoledBlack,
+                      subtitle: l10n.setAmoledBlackSubtitle,
+                      toggled: settings.amoled,
+                      trailing: InstrumentSwitch(
+                        value: settings.amoled,
+                        onChanged: null,
                       ),
-                      subtitle: Text(
-                        l10n.setAmoledBlackSubtitle,
-                        style: StrumentoText.label.copyWith(color: t.soft),
-                      ),
-                      value: settings.amoled,
-                      onChanged: notifier.setAmoled,
+                      onTap: () => notifier.setAmoled(!settings.amoled),
+                      hairline: false,
+                      vertical: 11,
                     ),
                   ],
                 ),

@@ -8,7 +8,11 @@ import 'package:flutter/material.dart';
 /// white sheet (KitStati, *Caricamento*). Every list that waits on a read says
 /// so with this, so the sheet does not jump when the rows come.
 class SheetSkeleton extends StatelessWidget {
-  const SheetSkeleton({super.key});
+  /// [groups] is how many of the two groups to draw: the page of a list still to
+  /// come at its foot is one.
+  const SheetSkeleton({super.key, this.groups = 2});
+
+  final int groups;
 
   @override
   Widget build(BuildContext context) {
@@ -53,16 +57,18 @@ class SheetSkeleton extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          head(),
-          row(110, 150),
-          row(130, 120),
-          row(90, 140),
-          head(),
-          row(120, 110),
-          row(100, 150),
-          row(140, 130),
+          for (final g in _groups.take(groups)) ...[
+            head(),
+            for (final (title, sub) in g) row(title, sub),
+          ],
         ],
       ),
     );
   }
 }
+
+/// The bars' widths, a group of three rows each: title and line under it.
+const _groups = [
+  [(110.0, 150.0), (130.0, 120.0), (90.0, 140.0)],
+  [(120.0, 110.0), (100.0, 150.0), (140.0, 130.0)],
+];

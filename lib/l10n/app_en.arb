@@ -538,8 +538,6 @@
   "importFoundLabel": "Found in the file",
   "importCaptionQif": "Total {total}. Swipe a row to take it off.",
   "importCaptionStatement": "Total {total}. The new ones land in To review.",
-  "uiSelectWallet": "Select Account",
-  "uiAllWallets": "All Accounts",
   "notifBackupDone": "Auto-backup completed successfully.",
   "notifBackupFailed": "Auto-backup failed. Check settings.",
   "notifBudgetAlertTitle": "Budget Alert",

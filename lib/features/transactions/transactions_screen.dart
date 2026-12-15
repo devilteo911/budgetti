@@ -9,7 +9,7 @@ import 'package:budgetti/features/home/scaffold_with_nav_bar.dart'
     show DockMetrics;
 import 'package:budgetti/models/transaction.dart';
 import 'package:budgetti/features/transactions/add_transaction_screen.dart';
-import 'package:budgetti/core/widgets/wallet_picker_sheet.dart';
+import 'package:budgetti/core/widgets/instrument/choice_sheet.dart';
 import 'package:budgetti/features/transactions/widgets/transaction_list.dart';
 import 'package:budgetti/features/transactions/widgets/movimenti_header.dart';
 import 'package:budgetti/features/transactions/widgets/movimenti_filter_sheet.dart';
@@ -109,18 +109,27 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     );
   }
 
-  void _showWalletFilterSheet() {
-    showAppSheet(
+  Future<void> _showWalletFilterSheet() async {
+    final accounts = ref.read(accountsProvider).value ?? const [];
+    if (accounts.isEmpty) return;
+    final l10n = context.l10n;
+    final currency = ref.read(currencyProvider);
+    final picked = await showChoiceSheet(
       context,
-      builder: (context) => WalletPickerSheet(
-        title: context.l10n.txFilterByWallet,
-        selectedWalletId: ref.watch(selectedWalletIdProvider),
-        showAllWalletsOption: true,
-        onWalletSelected: (account) {
-          ref.read(selectedWalletIdProvider.notifier).set(account?.id);
-        },
-      ),
+      title: l10n.txFilterByWallet,
+      noneLabel: l10n.txAllWallets,
+      selectedId: ref.read(selectedWalletIdProvider),
+      options: [
+        for (final a in accounts)
+          ChoiceOption(
+            id: a.id,
+            title: a.name,
+            amount: currency.format(a.balance),
+          ),
+      ],
     );
+    if (picked == null || !mounted) return;
+    ref.read(selectedWalletIdProvider.notifier).set(picked.id);
   }
 
   void _showAdd() => openAddTransaction(context);

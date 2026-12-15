@@ -1640,18 +1640,6 @@ abstract class AppLocalizations {
   /// **'Total {total}. The new ones land in To review.'**
   String importCaptionStatement(String total);
 
-  /// No description provided for @uiSelectWallet.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Account'**
-  String get uiSelectWallet;
-
-  /// No description provided for @uiAllWallets.
-  ///
-  /// In en, this message translates to:
-  /// **'All Accounts'**
-  String get uiAllWallets;
-
   /// No description provided for @notifBackupDone.
   ///
   /// In en, this message translates to:

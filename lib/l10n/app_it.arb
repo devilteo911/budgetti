@@ -382,8 +382,6 @@
   "importFoundLabel": "Trovate nel file",
   "importCaptionQif": "Totale {total}. Scorri una riga per toglierla.",
   "importCaptionStatement": "Totale {total}. Le nuove finiscono in Da rivedere.",
-  "uiSelectWallet": "Seleziona conto",
-  "uiAllWallets": "Tutti i conti",
   "notifBackupDone": "Backup automatico completato.",
   "notifBackupFailed": "Backup automatico non riuscito. Controlla le impostazioni.",
   "notifBudgetAlertTitle": "Avviso budget",

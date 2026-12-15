@@ -1029,12 +1029,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get uiSelectWallet => 'Select Account';
-
-  @override
-  String get uiAllWallets => 'All Accounts';
-
-  @override
   String get notifBackupDone => 'Auto-backup completed successfully.';
 
   @override

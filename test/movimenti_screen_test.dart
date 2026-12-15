@@ -2,8 +2,10 @@ import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/services/finance_service.dart';
 import 'package:budgetti/core/theme/app_theme.dart';
 import 'package:budgetti/core/theme/strumento.dart';
+import 'package:budgetti/core/widgets/instrument/choice_sheet.dart';
 import 'package:budgetti/core/widgets/instrument/confirm_sheet.dart';
 import 'package:budgetti/core/widgets/instrument/lamp.dart';
+import 'package:budgetti/core/widgets/instrument/sheet_skeleton.dart';
 import 'package:budgetti/core/widgets/skeleton.dart';
 import 'package:budgetti/features/transactions/transactions_screen.dart';
 import 'package:budgetti/features/transactions/widgets/month_ruler.dart';
@@ -114,6 +116,7 @@ void main() {
     Brightness brightness = Brightness.light,
     List<Transaction>? rows,
     bool loading = false,
+    bool hasMore = false,
     List<String> categories = const [],
     List<Category> catalog = const [],
     List<Tag> tags = const [],
@@ -134,8 +137,11 @@ void main() {
           ),
         ),
         paginatedTransactionsProvider.overrideWith(
-          () =>
-              _Page((ref) => loading ? const [] : rows ?? shown(ref), loading),
+          () => _Page(
+            (ref) => loading ? const [] : rows ?? shown(ref),
+            loading,
+            hasMore: hasMore,
+          ),
         ),
         filteredTotalsProvider.overrideWith((ref) {
           final list = loading ? <Transaction>[] : rows ?? shown(ref);
@@ -181,7 +187,7 @@ void main() {
       tester.element(find.byType(TransactionsScreen)),
     );
     // a skeleton shimmers for as long as it is there: it never settles
-    if (loading) {
+    if (loading || hasMore) {
       await tester.pump(const Duration(milliseconds: 100));
     } else {
       await tester.pumpAndSettle();
@@ -232,6 +238,34 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(MonthRuler.tickKey(DateTime(2026, 11))), findsNothing);
+    });
+
+    testWidgets('the account name opens the kit\'s choice sheet, and a row '
+        'filters by it', (tester) async {
+      await pump(tester);
+
+      await tester.tap(find.text('Tutti i conti'));
+      await tester.pumpAndSettle();
+      // the kit's rows, not a Material ListTile
+      expect(find.byType(ListTile), findsNothing);
+      expect(find.byKey(choiceNoneKey), findsOneWidget);
+      expect(find.byKey(choiceRowKey('Widiba')), findsOneWidget);
+
+      await tester.tap(find.byKey(choiceRowKey('Widiba')));
+      await tester.pumpAndSettle();
+      expect(container.read(selectedWalletIdProvider), 'Widiba');
+      expect(find.text('Widiba'), findsWidgets);
+    });
+
+    testWidgets('a next page on its way is a skeleton at the foot, no spinner', (
+      tester,
+    ) async {
+      await pump(tester, hasMore: true);
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -3000));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.byType(SheetSkeleton), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
     });
 
     testWidgets('the net of the month, as the totals give it', (tester) async {
@@ -1092,16 +1126,17 @@ class _Filters extends TransactionFiltersNotifier {
 
 /// The page query, as a fixture: its rows follow the filters and the search.
 class _Page extends PaginatedTransactionsNotifier {
-  _Page(this._rows, this._loading);
+  _Page(this._rows, this._loading, {this.hasMore = false});
 
   final List<Transaction> Function(Ref ref) _rows;
   final bool _loading;
+  final bool hasMore;
 
   @override
   PaginatedTransactionsState build() => PaginatedTransactionsState(
     transactions: _rows(ref),
     isLoading: _loading,
-    hasMore: false,
+    hasMore: hasMore,
     offset: 0,
   );
 

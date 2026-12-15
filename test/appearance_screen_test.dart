@@ -1,6 +1,8 @@
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/theme/app_theme.dart';
 import 'package:budgetti/core/theme/strumento.dart';
+import 'package:budgetti/core/widgets/instrument/row.dart';
+import 'package:budgetti/core/widgets/instrument/switch.dart';
 import 'package:budgetti/features/settings/appearance_screen.dart';
 import 'package:budgetti/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -131,7 +133,10 @@ void main() {
             expect(find.text(gone), findsNothing, reason: gone);
           }
           expect(find.byIcon(Icons.wallpaper), findsNothing);
-          expect(find.byType(Switch), findsOneWidget); // AMOLED only
+          // AMOLED only, and the kit's switch, not Material's
+          expect(find.byType(InstrumentSwitch), findsOneWidget);
+          expect(find.byType(Switch), findsNothing);
+          expect(find.byType(SwitchListTile), findsNothing);
         },
       );
     }
@@ -184,7 +189,8 @@ void main() {
       );
       expect(container.read(themeSettingsProvider).amoled, isFalse);
 
-      await tester.tap(find.byType(Switch));
+      // the whole row turns it, as in Preferenze
+      await tester.tap(find.byType(InstrumentRow));
       await tester.pumpAndSettle();
 
       expect(container.read(themeSettingsProvider).amoled, isTrue);

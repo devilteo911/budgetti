@@ -127,12 +127,8 @@ class TransactionList extends ConsumerWidget {
             ),
           ],
           if (paginatedState.hasMore)
-            SliverToBoxAdapter(
-              child: const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Center(child: CircularProgressIndicator()),
-              ),
-            ),
+            // the next page is on its way: its shape, not a spinner
+            const SliverToBoxAdapter(child: SheetSkeleton(groups: 1)),
         ],
       );
     }
