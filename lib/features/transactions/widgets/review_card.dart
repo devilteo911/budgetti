@@ -54,6 +54,7 @@ class ReviewKeys {
   static const copy = Key('review-copy');
   static const fill = Key('review-fill');
   static const approveReady = Key('review-approve-ready');
+  static const listFoot = Key('review-list-foot');
   static const backHome = Key('review-back-home');
   static Key differs(String field) => ValueKey('review-differs-$field');
   static Key destination(String id) => ValueKey('review-destination-$id');
@@ -259,13 +260,7 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.revCopied),
-          behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.fromLTRB(14, 0, 14, 132),
-        ),
-      );
+      ..showSnackBar(reviewSnack(context, context.l10n.revCopied));
   }
 
   // A drag takes the card with the finger; letting go far enough is the key it

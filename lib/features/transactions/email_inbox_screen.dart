@@ -37,12 +37,16 @@ class EmailInboxScreen extends ConsumerStatefulWidget {
 }
 
 /// The draft's amount in ITS currency. A euro draft goes through [currency]; a
-/// foreign push keeps its original figure ("−12,50 USD"), because the stored
-/// amount is that figure read as euros and showing it as euros would be a lie.
+/// foreign push keeps its original figure ("12,50 $", unsigned, as the board has
+/// it), because the stored amount is that figure read as euros and showing it as
+/// euros would be a lie.
 String draftAmountLabel(PendingTransaction d, NumberFormat currency) {
   final foreign = draftForeignAmount(d);
   if (foreign == null) return currency.format(d.parsedAmount);
-  return '${d.parsedAmount < 0 ? '−' : '+'}${foreign.amount} ${foreign.currency}';
+  // ponytail: the two currencies the parser reads besides the euro; any other
+  // code is shown as it came.
+  final sign = const {'USD': r'$', 'GBP': '£'}[foreign.currency];
+  return '${foreign.amount} ${sign ?? foreign.currency}';
 }
 
 class _EmailInboxScreenState extends ConsumerState<EmailInboxScreen> {
@@ -52,10 +56,27 @@ class _EmailInboxScreenState extends ConsumerState<EmailInboxScreen> {
   String? _openAccountFor;
   final _seen = <String>{};
 
-  /// The ticks and the buttons are 118 high under the screen's edge.
-  static const double _toastClearance = 132;
-
   DateTime get _now => widget.now ?? DateTime.now();
+
+  ScaffoldMessengerState? _messenger;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _messenger = ScaffoldMessenger.maybeOf(context);
+  }
+
+  @override
+  void dispose() {
+    // The messenger is the app's: a toast left on it would roll over to the next
+    // screen and stay there, its Annulla pointing at nothing. After the frame,
+    // because a screen leaving cannot ask its ancestor to rebuild.
+    final messenger = _messenger;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (messenger != null && messenger.mounted) messenger.clearSnackBars();
+    });
+    super.dispose();
+  }
 
   /// Brings the draft back to the card after an Undo.
   void _show(String id) => setState(() {
@@ -76,18 +97,7 @@ class _EmailInboxScreenState extends ConsumerState<EmailInboxScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          duration: const Duration(seconds: 5),
-          // Above the foot, not over it: Ignore and Approve are the next touch.
-          behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.fromLTRB(14, 0, 14, _toastClearance),
-          action: undo == null
-              ? null
-              : SnackBarAction(label: context.l10n.detUndo, onPressed: undo),
-        ),
-      );
+      ..showSnackBar(reviewSnack(context, message, undo: undo));
   }
 
   String _nameOf(PendingTransaction d) => _draftName(context, d);
@@ -381,6 +391,7 @@ class _DraftList extends ConsumerWidget {
     }
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
           child: DecoratedBox(
@@ -412,6 +423,7 @@ class _DraftList extends ConsumerWidget {
           ),
         ),
         ColoredBox(
+          key: ReviewKeys.listFoot,
           color: t.sheet,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 6, 14, 14),

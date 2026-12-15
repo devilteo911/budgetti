@@ -1143,7 +1143,7 @@ void main() {
       expect(find.text("I couldn't read it"), findsOneWidget);
       expect(find.text('PayPal notification'), findsOneWidget);
       expect(find.text('−54.20'), findsOneWidget);
-      expect(find.text('−12,50 USD'), findsOneWidget);
+      expect(find.text('12,50 \$'), findsOneWidget);
     });
 
     testWidgets('the ready ones have a key that books them at once', (
@@ -1208,6 +1208,9 @@ void main() {
       await tap(tester, find.byKey(ReviewKeys.toggle));
 
       expect(find.byKey(ReviewKeys.approveReady), findsNothing);
+      // The sheet runs to the bottom edge across the whole width, with or
+      // without the key (a footer that shrank to its padding left a stub).
+      expect(tester.getSize(find.byKey(ReviewKeys.listFoot)).width, 384);
     });
   });
 
@@ -1335,6 +1338,33 @@ void main() {
       await tap(tester, find.byKey(ReviewKeys.backHome));
 
       expect(find.byType(EmailInboxScreen), findsNothing);
+    });
+
+    // The messenger belongs to the whole app: a toast left on it shows up over
+    // the next screen, with an Annulla that no longer has a screen to go to.
+    testWidgets('a toast does not outlive the screen', (tester) async {
+      await pumpInbox(
+        tester,
+        drafts: () => insertDraft(db),
+        wrap: (screen) => Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => Navigator.of(
+                context,
+              ).push(MaterialPageRoute<void>(builder: (_) => screen)),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tap(tester, find.text('open'));
+      await tap(tester, find.byKey(ReviewKeys.ignore));
+      expect(find.byType(SnackBar), findsOneWidget);
+
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
+      await settle(tester);
+
+      expect(find.byType(SnackBar), findsNothing);
     });
 
     testWidgets('the day\'s tally counts what was booked and ignored here', (

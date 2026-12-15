@@ -85,7 +85,9 @@ class InstrumentTile extends StatelessWidget {
                             Flexible(
                               child: Text(
                                 label,
-                                maxLines: 1,
+                                // "Categoria, suggerita" wraps beside the disc
+                                // rather than being cut.
+                                maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: StrumentoText.label.copyWith(
                                   color: t.soft,
