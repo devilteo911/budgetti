@@ -2633,4 +2633,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String addTypicalSpend(String name, String amount) {
     return 'At $name you spend $amount on average.';
   }
+
+  @override
+  String get addHowMany => 'How many';
+
+  @override
+  String addPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'people',
+      one: 'person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addOffered => 'Of which I offer';
+
+  @override
+  String get addOfferedLess => 'One fewer';
+
+  @override
+  String get addOfferedMore => 'One more';
+
+  @override
+  String get addAllAdvanced => 'I advanced it all';
+
+  @override
+  String get addDone => 'Done';
+
+  @override
+  String addSplitIn(int count) {
+    return 'In $count';
+  }
+
+  @override
+  String get addSplitAll => 'All';
+
+  @override
+  String addSplitSentence(String others, String own) {
+    return 'The others owe you $others. Only your share, $own, counts.';
+  }
+
+  @override
+  String addDateMoved(String when) {
+    return 'Moved to $when. Turning faster jumps a week.';
+  }
+
+  @override
+  String get addReimburses => 'Pays back';
+
+  @override
+  String addReimbursesNote(String title) {
+    return 'Doesn\'t count as income: it closes what was owed for $title.';
+  }
+
+  @override
+  String get addReimbursesMissing =>
+      'Doesn\'t count as income: the expense it closes is no longer there.';
 }

@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:budgetti/core/add_rules.dart';
 import 'package:budgetti/core/error_text.dart';
 import 'package:budgetti/core/l10n.dart';
+import 'package:budgetti/core/movimenti_rules.dart' show DayKind, dayKind;
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/services/bank_sync_service.dart'
     show learnedCategory;
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/discard_guard.dart';
+import 'package:budgetti/core/widgets/instrument/dials.dart';
 import 'package:budgetti/core/widgets/instrument/figure.dart';
 import 'package:budgetti/core/widgets/instrument/keypad.dart';
 import 'package:budgetti/core/widgets/instrument/lamp.dart';
@@ -49,7 +51,7 @@ Future<void> openAddTransaction(
 }
 
 /// What stands where the keypad is.
-enum _Panel { keypad, category, account, toAccount }
+enum _Panel { keypad, category, account, toAccount, date, split, reimburses }
 
 /// Aggiungi: the amount on the display, a calculator keypad, the kind of movement
 /// and five fields. A field that has more to choose from puts its panel in place
@@ -67,6 +69,8 @@ class AddTransactionScreen extends ConsumerStatefulWidget {
   static const descriptionKey = Key('add-description');
   static const categoryKey = Key('add-category');
   static const accountKey = Key('add-account');
+  static const splitKey = Key('add-split');
+  static const reimbursesKey = Key('add-reimburses');
   static const toAccountKey = Key('add-to-account');
   static const dateKey = Key('add-date');
   static const displayKey = Key('add-display');
@@ -101,6 +105,21 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   String? _toAccountId;
   _Panel _panel = _Panel.keypad;
 
+  /// The split of an expense, as the knob has it: in how many, how many of the
+  /// others the owner offered, or all advanced. What the others owe is worked out
+  /// from the amount where it is shown and where it is saved ([othersShareOf]),
+  /// never kept: the amount may still be typed after the knob was turned.
+  int _people = 1;
+  int _offered = 0;
+  bool _all = false;
+
+  /// The shared expense an income pays back (a reimbursement).
+  String? _reimbursesId;
+
+  /// The wheel (or Oggi) has moved the day since the screen opened: only then
+  /// does the display say it moved.
+  bool _dateMoved = false;
+
   bool _saving = false;
   bool _scanning = false;
 
@@ -119,7 +138,8 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
 
   /// Only what was typed: the account and the category are filled in after the
   /// first frame, so counting them would make an untouched screen look dirty.
-  String get _typed => '$_amount|${_description.text}';
+  String get _typed =>
+      '$_amount|${_description.text}|$_people|$_offered|$_all|$_reimbursesId';
   late String _openedWith;
 
   DateTime get _now => widget.now ?? DateTime.now();
@@ -232,13 +252,49 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     setState(() => _panel = _panel == panel ? _Panel.keypad : panel);
   }
 
+  /// Shared expenses this income may pay back, newest first: the 60 latest, and
+  /// whichever one is linked already even past that, so a link stays removable.
+  ///
+  /// ponytail: no amount/date matching; add a "still owed first" order if
+  /// scrolling it gets annoying.
+  List<Transaction> _sharedExpenses() {
+    if (_type != 'income') return const []; // only an income reads them
+    final all = [
+      for (final t
+          in ref.watch(shareTransactionsProvider).value ??
+              const <Transaction>[])
+        if (t.isExpense && t.othersShare > 0) t,
+    ]..sort((a, b) => b.date.compareTo(a.date));
+    return [
+      ...all.take(60),
+      ...all.skip(60).where((t) => t.id == _reimbursesId),
+    ];
+  }
+
+  /// Links the income to [expense] (or to none) and closes the panel; a blank
+  /// amount takes what is still owed on it, as a rata's amount is prefilled.
+  void _linkTo(Transaction? expense) => setState(() {
+    _reimbursesId = expense?.id;
+    _panel = _Panel.keypad;
+    final owed = expense == null
+        ? 0.0
+        : ref.read(receivablesProvider).value?[expense.id]?.outstanding ?? 0;
+    if (owed > 0 && _amount.isEmpty) _amount = amountEntryText(owed);
+  });
+
   void _setType(String type) => setState(() {
+    if (type == _type) return; // the segment already chosen: nothing changes
     _type = type;
     _message = null;
     _refused.clear();
     _panel = _Panel.keypad;
     _category = null;
     _categoryTouched = false;
+    // A share belongs to an expense and a link to an income.
+    _people = 1;
+    _offered = 0;
+    _all = false;
+    _reimbursesId = null;
   });
 
   Future<void> _scan() async {
@@ -258,18 +314,6 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     } finally {
       if (mounted) setState(() => _scanning = false);
     }
-  }
-
-  Future<void> _pickDate() async {
-    _descriptionFocus.unfocus();
-    final now = _now;
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _date.isAfter(now) ? now : _date,
-      firstDate: DateTime(2020),
-      lastDate: now,
-    );
-    if (picked != null && mounted) setState(() => _date = picked);
   }
 
   Future<void> _submit() async {
@@ -314,6 +358,10 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
           : (_categoryOf(ref.read(categoriesProvider).value ?? const []) ??
                 'Uncategorized'),
       type: _type,
+      othersShare: _type == 'expense'
+          ? othersShareOf(amount, _people, offered: _offered, all: _all)
+          : 0,
+      reimbursesId: _type == 'income' ? _reimbursesId : null,
     );
 
     // Claim synchronously: without the flag a double tap fires two awaits,
@@ -359,17 +407,59 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     DateFormat('EEEE d MMMM', locale).format(_date),
   )!;
 
-  /// What the display says under the figure: a message first, else what the
-  /// ledger knows of this merchant.
-  ({String text, bool error})? _caption(NumberFormat currency) {
+  /// What the display says under the figure: a message first, then what the open
+  /// panel or the field it set has to say, else what the ledger knows of this
+  /// merchant.
+  ({String text, bool error})? _caption(
+    NumberFormat currency,
+    String locale,
+    List<Transaction> sharedExpenses,
+  ) {
+    final l10n = context.l10n;
     final message = _message;
     if (message != null) return (text: message, error: _messageIsError);
+    if (_panel == _Panel.date && _dateMoved) {
+      final when = switch (dayKind(_date, _now)) {
+        DayKind.today => l10n.movToday.toLowerCase(),
+        DayKind.yesterday => l10n.movYesterday.toLowerCase(),
+        DayKind.other => DateFormat('EEEE d MMMM', locale).format(_date),
+      };
+      return (text: l10n.addDateMoved(when), error: false);
+    }
+    final amount = amountOf(_amount);
+    if (_type == 'expense') {
+      final others = othersShareOf(
+        amount,
+        _people,
+        offered: _offered,
+        all: _all,
+      );
+      if (others > 0) {
+        return (
+          text: l10n.addSplitSentence(
+            currency.format(others),
+            currency.format(amount - others),
+          ),
+          error: false,
+        );
+      }
+    }
+    if (_type == 'income' && _reimbursesId != null) {
+      // Dangling or not, a reimbursement is never income.
+      final linked = sharedExpenses.where((t) => t.id == _reimbursesId);
+      return (
+        text: linked.isEmpty
+            ? l10n.addReimbursesMissing
+            : l10n.addReimbursesNote(reimburseTitle(linked.first)),
+        error: false,
+      );
+    }
     if (_type != 'expense') return null;
     // ponytail: scans the loaded ledger on every build (a keystroke); index by merchant if it ever lags.
     final typical = typicalSpend(_description.text, _history());
     if (typical == null) return null;
     return (
-      text: context.l10n.addTypicalSpend(
+      text: l10n.addTypicalSpend(
         _description.text.trim(),
         wholeMoney(currency, typical.roundToDouble()),
       ),
@@ -407,7 +497,8 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
         accounts.where((a) => a.id == id).map((a) => a.name).firstOrNull ?? '—';
     final decimal = NumberFormat.decimalPattern(locale).symbols.DECIMAL_SEP;
     final shown = _amount.isEmpty ? null : _amount.replaceAll('.', decimal);
-    final caption = _caption(currency);
+    final sharedExpenses = _sharedExpenses();
+    final caption = _caption(currency, locale, sharedExpenses);
     final transfer = _type == 'transfer';
     // The keyboard stands where the keypad is. Keyed on the keyboard, not on the
     // focus: Back closes the keyboard and leaves the field focused.
@@ -447,8 +538,44 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
         locale: locale,
       ),
       height: _tileHeight,
-      onPressed: _pickDate,
+      chosen: _panel == _Panel.date,
+      adornment: const TickGlyph(),
+      onPressed: () => _open(_Panel.date),
     );
+    final shared = _all || _people > 1;
+    final splitTile = InstrumentTile(
+      key: AddTransactionScreen.splitKey,
+      label: l10n.addSplit,
+      value: _all
+          ? l10n.addSplitAll
+          : _people > 1
+          ? l10n.addSplitIn(_people)
+          : l10n.addSplitNo,
+      height: _tileHeight,
+      chosen: _panel == _Panel.split,
+      adornment: KnobGlyph(count: _people, lit: shared),
+      onPressed: () => _open(_Panel.split),
+    );
+    final linked = _reimbursesId == null
+        ? null
+        : sharedExpenses.where((e) => e.id == _reimbursesId).firstOrNull;
+    final reimbursesTile = InstrumentTile(
+      key: AddTransactionScreen.reimbursesKey,
+      label: l10n.addReimburses,
+      value: _reimbursesId == null
+          ? l10n.addSplitNo
+          : linked == null
+          ? l10n.txLinkedMissing
+          : '${reimburseTitle(linked)}, '
+                '${DateFormat('d MMM', locale).format(linked.date)}',
+      height: _tileHeight,
+      chosen: _panel == _Panel.reimburses,
+      adornment: _reimbursesId == null ? null : const _LinkDisc(),
+      onPressed: () => _open(_Panel.reimburses),
+    );
+    // On the board an income that pays an expense back has no category (a
+    // reimbursement counts for nothing): the account takes its place.
+    final payingBack = _type == 'income' && _reimbursesId != null;
 
     return DiscardGuard(
       isDirty: () => _typed != _openedWith,
@@ -456,6 +583,10 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
         backgroundColor: t.body,
         body: SafeArea(
           child: SingleChildScrollView(
+            // A dial is turned with a finger: the page must not take the drag.
+            physics: _panel == _Panel.date || _panel == _Panel.split
+                ? const NeverScrollableScrollPhysics()
+                : null,
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -512,35 +643,36 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                     ),
                     flex: transfer ? 1 : 237,
                   ),
-                  if (!transfer) _tile(categoryTile, flex: 114),
+                  if (payingBack)
+                    _tile(accountTile, flex: 114)
+                  else if (!transfer)
+                    _tile(categoryTile, flex: 114),
                 ]),
                 const SizedBox(height: _rowGap),
                 _row([
-                  _tile(accountTile),
-                  if (transfer)
-                    _tile(
-                      InstrumentTile(
-                        key: AddTransactionScreen.toAccountKey,
-                        label: l10n.txTo,
-                        value: accountName(_toAccountId),
-                        error: _refused.contains('toAccount')
-                            ? l10n.txSelect
-                            : null,
-                        height: _tileHeight,
-                        chosen: _panel == _Panel.toAccount,
-                        onPressed: () => _open(_Panel.toAccount),
+                  if (payingBack) ...[
+                    _tile(dateTile),
+                    _tile(reimbursesTile, flex: 2),
+                  ] else ...[
+                    _tile(accountTile),
+                    if (transfer)
+                      _tile(
+                        InstrumentTile(
+                          key: AddTransactionScreen.toAccountKey,
+                          label: l10n.txTo,
+                          value: accountName(_toAccountId),
+                          error: _refused.contains('toAccount')
+                              ? l10n.txSelect
+                              : null,
+                          height: _tileHeight,
+                          chosen: _panel == _Panel.toAccount,
+                          onPressed: () => _open(_Panel.toAccount),
+                        ),
                       ),
-                    ),
-                  _tile(dateTile),
-                  // The split opens with its knob (#69): until then it is off.
-                  if (_type == 'expense')
-                    _tile(
-                      InstrumentTile(
-                        label: l10n.addSplit,
-                        value: l10n.addSplitNo,
-                        height: _tileHeight,
-                      ),
-                    ),
+                    _tile(dateTile),
+                    if (_type == 'expense') _tile(splitTile),
+                    if (_type == 'income') _tile(reimbursesTile),
+                  ],
                 ]),
                 const SizedBox(height: _rowGap),
                 if (typing)
@@ -565,6 +697,38 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                         _categoryTouched = true;
                         _panel = _Panel.keypad;
                       }),
+                    ),
+                    _Panel.date => DatePanel(
+                      date: _date,
+                      now: _now,
+                      first: DateTime(2020),
+                      locale: locale,
+                      onChanged: (d) => setState(() {
+                        _date = d;
+                        _dateMoved = true;
+                      }),
+                      onDone: () => setState(() => _panel = _Panel.keypad),
+                    ),
+                    _Panel.split => SplitPanel(
+                      people: _people,
+                      offered: _offered,
+                      all: _all,
+                      onPeople: (n) => setState(() {
+                        _people = n;
+                        _all = false;
+                        _offered = clampOffered(_offered, n);
+                      }),
+                      onOffered: (k) => setState(() => _offered = k),
+                      onAll: () => setState(() => _all = !_all),
+                      onDone: () => setState(() => _panel = _Panel.keypad),
+                    ),
+                    _Panel.reimburses => ReimbursePanel(
+                      expenses: sharedExpenses,
+                      receivables: ref.watch(receivablesProvider).value,
+                      currency: currency,
+                      locale: locale,
+                      selectedId: _reimbursesId,
+                      onPicked: _linkTo,
                     ),
                     _Panel.account || _Panel.toAccount => AccountPanel(
                       accounts: accounts,
@@ -812,6 +976,24 @@ class _DescriptionTile extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The mark of a linked income: a dark disc with a chain.
+class _LinkDisc extends StatelessWidget {
+  const _LinkDisc();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = StrumentoTokens.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(color: t.keyFace, shape: BoxShape.circle),
+      child: SizedBox(
+        width: 30,
+        height: 30,
+        child: Icon(Icons.link, size: 16, color: t.onKey),
       ),
     );
   }

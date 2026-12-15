@@ -1598,5 +1598,57 @@
         "type": "String"
       }
     }
-  }
+  },
+  "addHowMany": "In quanti",
+  "addPeople": "{count, plural, =1{persona} other{persone}}",
+  "@addPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addOffered": "Di cui offro",
+  "addOfferedLess": "Uno in meno",
+  "addOfferedMore": "Uno in più",
+  "addAllAdvanced": "Ho anticipato tutto",
+  "addDone": "Fatto",
+  "addSplitIn": "In {count}",
+  "@addSplitIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addSplitAll": "Tutto",
+  "addSplitSentence": "Gli altri ti devono {others}. Nei tuoi conti entra solo la tua parte, {own}.",
+  "@addSplitSentence": {
+    "placeholders": {
+      "others": {
+        "type": "String"
+      },
+      "own": {
+        "type": "String"
+      }
+    }
+  },
+  "addDateMoved": "Spostata a {when}. Scorrendo più veloce salta di una settimana.",
+  "@addDateMoved": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "addReimburses": "Restituisce",
+  "addReimbursesNote": "Non conta come entrata: chiude quello che ti dovevano per {title}.",
+  "@addReimbursesNote": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "addReimbursesMissing": "Non conta come entrata: la spesa che chiude non c'è più."
 }

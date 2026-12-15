@@ -4423,6 +4423,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'At {name} you spend {amount} on average.'**
   String addTypicalSpend(String name, String amount);
+
+  /// No description provided for @addHowMany.
+  ///
+  /// In en, this message translates to:
+  /// **'How many'**
+  String get addHowMany;
+
+  /// No description provided for @addPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{person} other{people}}'**
+  String addPeople(int count);
+
+  /// No description provided for @addOffered.
+  ///
+  /// In en, this message translates to:
+  /// **'Of which I offer'**
+  String get addOffered;
+
+  /// No description provided for @addOfferedLess.
+  ///
+  /// In en, this message translates to:
+  /// **'One fewer'**
+  String get addOfferedLess;
+
+  /// No description provided for @addOfferedMore.
+  ///
+  /// In en, this message translates to:
+  /// **'One more'**
+  String get addOfferedMore;
+
+  /// No description provided for @addAllAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'I advanced it all'**
+  String get addAllAdvanced;
+
+  /// No description provided for @addDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get addDone;
+
+  /// No description provided for @addSplitIn.
+  ///
+  /// In en, this message translates to:
+  /// **'In {count}'**
+  String addSplitIn(int count);
+
+  /// No description provided for @addSplitAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get addSplitAll;
+
+  /// No description provided for @addSplitSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'The others owe you {others}. Only your share, {own}, counts.'**
+  String addSplitSentence(String others, String own);
+
+  /// No description provided for @addDateMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to {when}. Turning faster jumps a week.'**
+  String addDateMoved(String when);
+
+  /// No description provided for @addReimburses.
+  ///
+  /// In en, this message translates to:
+  /// **'Pays back'**
+  String get addReimburses;
+
+  /// No description provided for @addReimbursesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn\'t count as income: it closes what was owed for {title}.'**
+  String addReimbursesNote(String title);
+
+  /// No description provided for @addReimbursesMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn\'t count as income: the expense it closes is no longer there.'**
+  String get addReimbursesMissing;
 }
 
 class _AppLocalizationsDelegate

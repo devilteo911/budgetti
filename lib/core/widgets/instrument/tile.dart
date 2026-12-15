@@ -7,7 +7,8 @@ import 'package:flutter/material.dart';
 /// available (faded); [error] says in the lamp colour what to correct, where the
 /// value would be. A [height] fixes the tile (the label at the top, the value at
 /// the foot) so a row of them is level; [leading] stands where the label would,
-/// which stays what a screen reader says.
+/// which stays what a screen reader says; an [adornment] stands at the top right
+/// (the marks of a dial, a link): decoration, never read aloud.
 class InstrumentTile extends StatelessWidget {
   const InstrumentTile({
     super.key,
@@ -18,6 +19,7 @@ class InstrumentTile extends StatelessWidget {
     this.error,
     this.height,
     this.leading,
+    this.adornment,
   });
 
   /// What the tile is called in tests.
@@ -30,6 +32,7 @@ class InstrumentTile extends StatelessWidget {
   final String? error;
   final double? height;
   final Widget? leading;
+  final Widget? adornment;
 
   @override
   Widget build(BuildContext context) {
@@ -74,11 +77,20 @@ class InstrumentTile extends StatelessWidget {
                       ? MainAxisAlignment.start
                       : MainAxisAlignment.spaceBetween,
                   children: [
-                    leading ??
-                        Text(
-                          label,
-                          style: StrumentoText.label.copyWith(color: t.soft),
-                        ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        leading ??
+                            Text(
+                              label,
+                              style: StrumentoText.label.copyWith(
+                                color: t.soft,
+                              ),
+                            ),
+                        if (adornment != null) adornment!,
+                      ],
+                    ),
                     if (height == null) const SizedBox(height: 8),
                     Text(
                       error ?? value,

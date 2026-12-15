@@ -68,3 +68,65 @@ double? typicalSpend(String description, List<Transaction> txns) {
   if (costs.length < 2) return null;
   return costs.reduce((a, b) => a + b) / costs.length;
 }
+
+/// The knob of "in quanti" has eight notches on three quarters of a turn.
+const splitMax = 8;
+const _knobStart = -135.0; // the first notch, lower left
+const _knobStep = 270.0 / (splitMax - 1); // the last, lower right: +135
+
+/// Where notch [people] (1–8) stands, in degrees clockwise from the top.
+double splitAngle(int people) =>
+    _knobStart + (people.clamp(1, splitMax) - 1) * _knobStep;
+
+/// The notch a finger at [degrees] (clockwise from the top, −180…180) is on: the
+/// nearest one, and the quarter turn at the bottom goes to the nearer end.
+int splitCountAt(double degrees) {
+  if (degrees <= _knobStart) return 1;
+  if (degrees >= -_knobStart) return splitMax;
+  return ((degrees - _knobStart) / _knobStep).round() + 1;
+}
+
+/// How many of the others the owner pays for without asking back stays below the
+/// whole table: 0…[people] − 1.
+int clampOffered(int offered, int people) =>
+    offered.clamp(0, people > 1 ? people - 1 : 0);
+
+/// What the others owe for an expense shared as the knob says, through the
+/// editor's own rules: "in [people], of which I offer [offered]" is
+/// `splitShare`, [all] ("Ho anticipato tutto") is the clamped whole amount.
+double othersShareOf(
+  double amount,
+  int people, {
+  int offered = 0,
+  bool all = false,
+}) => all
+    ? clampShare(amount.abs(), amount)
+    : splitShare(amount, people, offered: offered);
+
+/// The date wheel turns a day every [wheelDegreesPerDay] of the finger's travel
+/// round it, and a week at a time once the finger passes [wheelFastDegreesPerSecond].
+const wheelDegreesPerDay = 6.0;
+const wheelFastDegreesPerSecond = 360.0;
+
+/// The days one step of the wheel moves, whichever way it turns.
+int wheelDays(double degreesPerSecond) =>
+    degreesPerSecond.abs() >= wheelFastDegreesPerSecond ? 7 : 1;
+
+/// [day] moved by [days] calendar days (the time of day is kept) and held between
+/// [first] and [last]: the wheel never passes today, which it reaches as [last]
+/// says, and a [day] already on the last (or the first) day stays exactly as it is.
+DateTime shiftDay(DateTime day, int days, DateTime first, DateTime last) {
+  DateTime ymd(DateTime d) => DateTime(d.year, d.month, d.day);
+  final moved = DateTime(
+    day.year,
+    day.month,
+    day.day + days,
+    day.hour,
+    day.minute,
+  );
+  if (moved.isAfter(last)) return ymd(day) == ymd(last) ? day : last;
+  if (ymd(moved).isBefore(ymd(first))) {
+    return ymd(day) == ymd(first) ? day : first;
+  }
+  return moved;
+}

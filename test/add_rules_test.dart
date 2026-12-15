@@ -163,6 +163,128 @@ void main() {
       expect(typicalSpend('   ', [tx(-50), tx(-60)]), isNull);
     });
   });
+
+  // The knob of "in quanti": eight notches on three quarters of a turn, the first
+  // at the lower left and the last at the lower right.
+  group('the split knob', () {
+    test('the notches stand where the board draws them', () {
+      expect(splitAngle(1), -135);
+      expect(splitAngle(8), 135);
+      // 3 is the upper left, 4 and 5 sit either side of the top.
+      expect(splitAngle(3), closeTo(-57.86, 0.01));
+      expect(splitAngle(4), closeTo(-19.29, 0.01));
+      expect(splitAngle(5), closeTo(19.29, 0.01));
+    });
+
+    test('a finger at a notch finds that notch', () {
+      for (var n = 1; n <= 8; n++) {
+        expect(splitCountAt(splitAngle(n)), n);
+      }
+    });
+
+    test('between two notches the nearer wins', () {
+      expect(splitCountAt(splitAngle(3) + 10), 3);
+      expect(splitCountAt(splitAngle(3) + 25), 4);
+      expect(splitCountAt(splitAngle(6) - 25), 5);
+    });
+
+    test('the quarter turn at the bottom goes to the nearer end', () {
+      expect(splitCountAt(-170), 1);
+      expect(splitCountAt(170), 8);
+    });
+  });
+
+  group('the date wheel', () {
+    final today = DateTime(2026, 12, 14, 9, 30);
+    final first = DateTime(2020);
+
+    test('a step moves by calendar days and keeps the time of day', () {
+      final day = DateTime(2026, 12, 9, 18, 45);
+      expect(shiftDay(day, -3, first, today), DateTime(2026, 12, 6, 18, 45));
+      expect(shiftDay(day, 4, first, today), DateTime(2026, 12, 13, 18, 45));
+    });
+
+    test('it never goes past today, which is today as it is', () {
+      expect(shiftDay(DateTime(2026, 12, 12), 7, first, today), today);
+      expect(shiftDay(today, 1, first, today), today);
+    });
+
+    test('on today already it stays as it is, whatever the time says', () {
+      // 9:00 today, the clock at 9:30: turning on must not rewrite the minute.
+      expect(
+        shiftDay(DateTime(2026, 12, 14, 9), 1, first, today),
+        DateTime(2026, 12, 14, 9),
+      );
+    });
+
+    test('an evening moved onto today is held at now, not in the future', () {
+      expect(shiftDay(DateTime(2026, 12, 13, 23), 1, first, today), today);
+    });
+
+    test('it never goes before the first day', () {
+      expect(shiftDay(DateTime(2020, 1, 3), -7, first, today), first);
+    });
+
+    test('a night of daylight saving is still one calendar day', () {
+      // Europe/Rome springs forward on 29 March 2026; the day count is a
+      // calendar one, whatever the hours between two midnights.
+      expect(
+        shiftDay(DateTime(2026, 3, 28, 12), 2, first, today),
+        DateTime(2026, 3, 30, 12),
+      );
+    });
+
+    test('a slow turn moves a day, a quick one a week, either way', () {
+      expect(wheelDays(120), 1);
+      expect(wheelDays(-120), 1);
+      expect(wheelDays(700), 7);
+      expect(wheelDays(-700), 7);
+    });
+  });
+
+  // The knob writes through the editor's own rules (finance_math), never a
+  // second implementation: same figures as `splitShare` / all advanced.
+  group('othersShareOf', () {
+    test(
+      'a dinner of 129 for three: the others owe 86, the owner keeps 43',
+      () {
+        expect(othersShareOf(129, 3), 86);
+        expect(129 - othersShareOf(129, 3), 43);
+      },
+    );
+
+    test('an offered share stays in the owner\'s part', () {
+      expect(othersShareOf(129, 3, offered: 1), 43);
+      expect(othersShareOf(129, 3, offered: 2), 0);
+    });
+
+    test('alone, nobody owes anything', () {
+      expect(othersShareOf(129, 1), 0);
+    });
+
+    test(
+      'all advanced: the others owe the whole amount, whatever the table',
+      () {
+        expect(othersShareOf(129, 3, offered: 1, all: true), 129);
+        expect(othersShareOf(129, 1, all: true), 129);
+        expect(othersShareOf(0, 3, all: true), 0);
+      },
+    );
+
+    test('an expense is stored negative: the sign does not matter', () {
+      expect(othersShareOf(-129, 3), 86);
+      expect(othersShareOf(-129, 1, all: true), 129);
+    });
+  });
+
+  group('clampOffered', () {
+    test('an offer never reaches the whole table', () {
+      expect(clampOffered(5, 3), 2);
+      expect(clampOffered(-1, 3), 0);
+      expect(clampOffered(1, 3), 1);
+      expect(clampOffered(1, 1), 0);
+    });
+  });
 }
 
 double? typedSpend(List<Transaction> history) =>

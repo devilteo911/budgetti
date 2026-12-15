@@ -1813,5 +1813,57 @@
         "type": "String"
       }
     }
-  }
+  },
+  "addHowMany": "How many",
+  "addPeople": "{count, plural, =1{person} other{people}}",
+  "@addPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addOffered": "Of which I offer",
+  "addOfferedLess": "One fewer",
+  "addOfferedMore": "One more",
+  "addAllAdvanced": "I advanced it all",
+  "addDone": "Done",
+  "addSplitIn": "In {count}",
+  "@addSplitIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addSplitAll": "All",
+  "addSplitSentence": "The others owe you {others}. Only your share, {own}, counts.",
+  "@addSplitSentence": {
+    "placeholders": {
+      "others": {
+        "type": "String"
+      },
+      "own": {
+        "type": "String"
+      }
+    }
+  },
+  "addDateMoved": "Moved to {when}. Turning faster jumps a week.",
+  "@addDateMoved": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "addReimburses": "Pays back",
+  "addReimbursesNote": "Doesn't count as income: it closes what was owed for {title}.",
+  "@addReimbursesNote": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "addReimbursesMissing": "Doesn't count as income: the expense it closes is no longer there."
 }

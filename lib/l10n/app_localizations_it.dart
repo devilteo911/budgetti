@@ -2664,4 +2664,63 @@ class AppLocalizationsIt extends AppLocalizations {
   String addTypicalSpend(String name, String amount) {
     return 'Da $name spendi in media $amount a volta.';
   }
+
+  @override
+  String get addHowMany => 'In quanti';
+
+  @override
+  String addPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'persone',
+      one: 'persona',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addOffered => 'Di cui offro';
+
+  @override
+  String get addOfferedLess => 'Uno in meno';
+
+  @override
+  String get addOfferedMore => 'Uno in più';
+
+  @override
+  String get addAllAdvanced => 'Ho anticipato tutto';
+
+  @override
+  String get addDone => 'Fatto';
+
+  @override
+  String addSplitIn(int count) {
+    return 'In $count';
+  }
+
+  @override
+  String get addSplitAll => 'Tutto';
+
+  @override
+  String addSplitSentence(String others, String own) {
+    return 'Gli altri ti devono $others. Nei tuoi conti entra solo la tua parte, $own.';
+  }
+
+  @override
+  String addDateMoved(String when) {
+    return 'Spostata a $when. Scorrendo più veloce salta di una settimana.';
+  }
+
+  @override
+  String get addReimburses => 'Restituisce';
+
+  @override
+  String addReimbursesNote(String title) {
+    return 'Non conta come entrata: chiude quello che ti dovevano per $title.';
+  }
+
+  @override
+  String get addReimbursesMissing =>
+      'Non conta come entrata: la spesa che chiude non c\'è più.';
 }
