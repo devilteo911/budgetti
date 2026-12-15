@@ -1159,23 +1159,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importSelectWalletTitle => 'Select Account';
 
   @override
-  String get importPreviewTitle => 'Import Preview';
+  String get importPreviewTitle => 'Import preview';
 
   @override
-  String get importToWallet => 'Import to Account';
+  String get importToWallet => 'Import to account';
 
   @override
-  String importFound(int count) {
-    return 'Transactions found: $count';
+  String get importConfirm => 'Confirm import';
+
+  @override
+  String get importFoundLabel => 'Found in the file';
+
+  @override
+  String importCaptionQif(String total) {
+    return 'Total $total. Swipe a row to take it off.';
   }
 
   @override
-  String importTotal(String amount) {
-    return 'Total: $amount';
+  String importCaptionStatement(String total) {
+    return 'Total $total. The new ones land in To review.';
   }
-
-  @override
-  String get importConfirm => 'Confirm Import';
 
   @override
   String get chartNoDataYear => 'No data available for this year';

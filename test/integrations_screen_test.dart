@@ -1,8 +1,14 @@
+import 'dart:io';
+
+import 'package:budgetti/core/database/database.dart' show PendingTransaction;
 import 'package:budgetti/core/providers/providers.dart';
+import 'package:budgetti/core/services/bank_sync_service.dart'
+    show RevolutImportResult;
 import 'package:budgetti/core/widgets/instrument/choice_sheet.dart';
 import 'package:budgetti/core/widgets/instrument/fields_sheet.dart';
 import 'package:budgetti/core/widgets/instrument/lamp.dart';
 import 'package:budgetti/core/widgets/pb_server_sheet.dart';
+import 'package:budgetti/features/import/import_preview_screen.dart';
 import 'package:budgetti/features/settings/integrations_screen.dart';
 import 'package:budgetti/l10n/app_localizations_en.dart';
 import 'package:budgetti/l10n/app_localizations_it.dart';
@@ -347,6 +353,117 @@ void main() {
       expect(rig.prefs.getString('sheets_spreadsheet_id'), 'abc123');
       expect(rig.prefs.getString('sheets_sheet_name'), 'Budget');
       expect(find.text('Budget'), findsOneWidget);
+    });
+  });
+
+  group('Banca: a statement is previewed before anything is filed', () {
+    const csv = '''
+"Conto personale (EUR)",,,,,,,
+Data,Descrizione,Categoria,"Denaro in entrata/uscita",Saldo,"Imposte ritenute","Altre imposte",Costi
+"23 giu 2026","Pagamento da ROSSI MARIO",Ricarica,"100,00€","100,00€","0,00€","0,00€","0,00€"
+"24 giu 2026",Conad,Esercente,"-12,26€","87,74€","0,00€","0,00€","0,00€"
+Totale,,,"82,74€",,"0,00€","0,00€","0,00€"
+''';
+
+    PendingTransaction draft(String id) => PendingTransaction(
+      id: id,
+      userId: null,
+      gmailMessageId: id,
+      source: 'revolut',
+      emailSubject: 's',
+      emailReceivedAt: DateTime(2026, 6, 24),
+      parsedAmount: -12.26,
+      parsedDescription: 'Conad',
+      parsedDate: DateTime(2026, 6, 24),
+      suggestedType: 'expense',
+      suggestedCategory: null,
+      counterparty: null,
+      rawSnippet: '',
+      status: 'pending',
+      createdAt: DateTime(2026, 6, 24),
+      duplicateOfId: null,
+      duplicateScore: null,
+      duplicateDismissed: false,
+    );
+
+    /// Banca with a file picked, the statement row tapped and the file read
+    /// (real IO, outside the test clock).
+    Future<IntegrationsRig> pickStatement(
+      WidgetTester tester, {
+      String body = csv,
+    }) async {
+      final dir = Directory.systemTemp.createTempSync('statement');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final file = File('${dir.path}/estratto.csv')..writeAsStringSync(body);
+      final rig = await pumpIntegrations(tester, tab: 1, pick: file.path);
+      // The tap runs in the real zone, or the file read never gets back.
+      await tester.runAsync(() async {
+        await tester.tap(find.text(l10n.intStatement));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      });
+      await tester.pumpAndSettle();
+      return rig;
+    }
+
+    testWidgets('the rows are shown and nothing is filed before the key', (
+      tester,
+    ) async {
+      final rig = await pickStatement(tester);
+
+      expect(find.byType(ImportPreviewScreen), findsOneWidget);
+      expect(find.text('Pagamento Da Rossi Mario'), findsOneWidget);
+      expect(find.text('Conad'), findsOneWidget);
+      expect(find.text('Revolut'), findsOneWidget);
+      expect(rig.bank.statementImports, 0);
+    });
+
+    testWidgets('closing the preview files nothing and says nothing', (
+      tester,
+    ) async {
+      final rig = await pickStatement(tester);
+
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ImportPreviewScreen), findsNothing);
+      expect(rig.bank.statementImports, 0);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('the key files the statement and the notice offers Review', (
+      tester,
+    ) async {
+      final rig = await pickStatement(tester);
+      rig.bank.statementResult = RevolutImportResult(
+        drafts: [draft('d1'), draft('d2')],
+        duplicates: 1,
+        unreadable: 0,
+      );
+
+      await tester.tap(find.byKey(ImportKeys.confirm));
+      await tester.pumpAndSettle();
+      // the screen that pushed the preview carries on in the real zone
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(rig.bank.statementImports, 1);
+      expect(find.byType(ImportPreviewScreen), findsNothing);
+      expect(find.text('2 to review, 1 already present'), findsOneWidget);
+      await tester.tap(find.text(l10n.setReview));
+      await tester.pumpAndSettle();
+      expect(find.text('the inbox'), findsOneWidget);
+    });
+
+    testWidgets('a file with no readable row skips the preview and says so', (
+      tester,
+    ) async {
+      final rig = await pickStatement(tester, body: 'not a statement');
+
+      expect(find.byType(ImportPreviewScreen), findsNothing);
+      expect(rig.bank.statementImports, 1);
+      expect(find.text(l10n.setNoTransactionsInFile), findsOneWidget);
     });
   });
 

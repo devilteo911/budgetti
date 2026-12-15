@@ -79,7 +79,7 @@ void main() {
       expect(it.instMissing(2), '2 rate scadute non hanno un movimento.');
       expect(it.movDeleteTitle(1), 'Eliminare 1 movimento?');
       expect(it.movDeleteTitle(3), 'Eliminare 3 movimenti?');
-      expect(it.importFound(3), 'Movimenti trovati: 3');
+      expect(it.importSuccess(3), 'Movimenti importati: 3');
     });
 
     test('an account is a conto, a transfer a giroconto', () {

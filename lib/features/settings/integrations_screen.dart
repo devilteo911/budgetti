@@ -6,8 +6,11 @@ import 'package:budgetti/core/database/database.dart' show PendingTransaction;
 import 'package:budgetti/core/error_text.dart';
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/providers/providers.dart';
+import 'package:budgetti/core/services/bank_sync_service.dart'
+    show RevolutImportResult;
 import 'package:budgetti/core/services/notification_logic.dart';
 import 'package:budgetti/core/services/persistence_service.dart';
+import 'package:budgetti/core/services/revolut_statement_parser.dart';
 import 'package:budgetti/core/settings_rules.dart';
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/confirm_restore.dart';
@@ -24,6 +27,7 @@ import 'package:budgetti/core/widgets/instrument/segments.dart';
 import 'package:budgetti/core/widgets/instrument/switch.dart';
 import 'package:budgetti/core/widgets/instrument/toast.dart';
 import 'package:budgetti/core/widgets/pb_server_sheet.dart';
+import 'package:budgetti/features/import/import_preview_screen.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -415,36 +419,61 @@ class _IntegrationsScreenState extends ConsumerState<IntegrationsScreen>
     final path = result?.files.single.path;
     if (path == null || !mounted) return;
 
-    await _busy(() async {
-      try {
-        final csv = await File(path).readAsString();
-        final r = await ref.read(bankSyncServiceProvider).importStatement(csv);
+    try {
+      final csv = await File(path).readAsString();
+      final bank = ref.read(bankSyncServiceProvider);
+      final parsed = const RevolutStatementParser().parse(csv);
+      RevolutImportResult? imported;
+      if (parsed.rows.isEmpty) {
+        // Nothing readable to preview: the notice says what the file held.
+        imported = await _busy(() => bank.importStatement(csv));
+      } else {
         if (!mounted) return;
-        final parts = [
-          if (r.drafts.isNotEmpty)
-            context.l10n.setCountToReview(r.drafts.length),
-          if (r.duplicates > 0)
-            context.l10n.setCountAlreadyPresent(r.duplicates),
-          if (r.unreadable > 0)
-            context.l10n.setCountUnreadableRows(r.unreadable),
-        ];
-        _say(
-          parts.isEmpty
-              ? context.l10n.setNoTransactionsInFile
-              : parts.join(' · '),
-          action: r.drafts.isEmpty
-              ? null
-              : (
-                  label: context.l10n.setReview,
-                  onPressed: () => router.push('/review-inbox'),
+        // Nothing is filed before the preview's key.
+        final confirmed = await Navigator.of(context, rootNavigator: true)
+            .push<bool>(
+              MaterialPageRoute(
+                builder: (_) => ImportPreviewScreen(
+                  rows: [
+                    for (final (i, d) in parsed.rows.indexed)
+                      ImportRow(
+                        id: '$i',
+                        description: d.description,
+                        date: d.date,
+                        amount: d.amount,
+                      ),
+                  ],
+                  fixedAccount: 'Revolut',
+                  onConfirm: (_, _) async =>
+                      imported = await bank.importStatement(csv),
                 ),
-        );
-      } catch (e) {
-        if (mounted) {
-          _say(context.l10n.setStatementImportFailed(errorText(context, e)));
-        }
+              ),
+            );
+        if (confirmed != true) return;
       }
-    });
+      final r = imported;
+      if (!mounted || r == null) return;
+      final parts = [
+        if (r.drafts.isNotEmpty) context.l10n.setCountToReview(r.drafts.length),
+        if (r.duplicates > 0) context.l10n.setCountAlreadyPresent(r.duplicates),
+        if (r.unreadable > 0) context.l10n.setCountUnreadableRows(r.unreadable),
+      ];
+      _say(
+        parts.isEmpty
+            ? context.l10n.setNoTransactionsInFile
+            : parts.join(', '),
+        action: r.drafts.isEmpty
+            ? null
+            : (
+                label: context.l10n.setReview,
+                onPressed: () => router.push('/review-inbox'),
+              ),
+      );
+    } catch (e) {
+      if (mounted) {
+        _say(context.l10n.setStatementImportFailed(errorText(context, e)));
+      }
+    }
   }
 
   // ---------- Auto backup ----------
@@ -672,6 +701,7 @@ class _IntegrationsScreenState extends ConsumerState<IntegrationsScreen>
       label: l10n.intLastSync,
       figure: ranAt == 0 ? null : _time(ranAt),
       figureStyle: StrumentoText.figureBoard,
+      tightFigure: true,
       lamp: trouble,
       caption: caption,
       captionAlert: trouble,
@@ -886,6 +916,7 @@ class _IntegrationsScreenState extends ConsumerState<IntegrationsScreen>
       label: l10n.setLastBackup,
       figure: last == 0 ? null : _time(last),
       figureStyle: StrumentoText.figureBoard,
+      tightFigure: true,
       lamp: state == BackupState.failed,
       captionAlert: state == BackupState.failed,
       caption: switch (state) {

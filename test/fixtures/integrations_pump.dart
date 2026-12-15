@@ -19,6 +19,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -84,9 +85,23 @@ class FakeListener implements NotificationListenerService {
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 
-/// Counts the "read now" drains; nothing new in either buffer.
+/// Counts the "read now" drains (nothing new in either buffer) and the
+/// statements it was asked to file, answering [statementResult].
 class FakeBank implements BankSyncService {
   int drains = 0;
+  int statementImports = 0;
+  RevolutImportResult statementResult = const RevolutImportResult(
+    drafts: [],
+    duplicates: 0,
+    unreadable: 0,
+  );
+
+  @override
+  Future<RevolutImportResult> importStatement(String csv) async {
+    statementImports++;
+    return statementResult;
+  }
+
   @override
   Future<List<PendingTransaction>> syncNotifications() async {
     drains++;
@@ -127,6 +142,10 @@ class FakeLogic implements NotificationLogic {
 
 /// Hands back one backup file without opening the system picker.
 class FakePicker extends FilePicker {
+  FakePicker([this.path = '/backups/backup.json']);
+
+  final String path;
+
   @override
   Future<FilePickerResult?> pickFiles({
     String? dialogTitle,
@@ -143,7 +162,7 @@ class FakePicker extends FilePicker {
     bool lockParentWindow = false,
     bool readSequential = false,
   }) async => FilePickerResult([
-    PlatformFile(name: 'backup.json', size: 0, path: '/backups/backup.json'),
+    PlatformFile(name: path.split('/').last, size: 0, path: path),
   ]);
 }
 
@@ -168,12 +187,13 @@ Future<IntegrationsRig> pumpIntegrations(
   bool signedIn = false,
   Map<String, Object> prefs = const {},
   int tab = 0,
+  String pick = '/backups/backup.json',
   List<Override> overrides = const [],
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
   final rig = IntegrationsRig(await SharedPreferences.getInstance());
   rig.listener.access = access;
-  FilePicker.platform = FakePicker();
+  FilePicker.platform = FakePicker(pick);
   tester.view
     ..physicalSize = const Size(384, 853) * 2.8125
     ..devicePixelRatio = 2.8125;
@@ -195,12 +215,20 @@ Future<IntegrationsRig> pumpIntegrations(
         pocketBaseSyncServiceProvider.overrideWithValue(rig.sync),
         ...overrides,
       ],
-      child: MaterialApp(
+      child: MaterialApp.router(
         theme: AppTheme.buildTheme(brightness: Brightness.light),
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const IntegrationsScreen(),
+        routerConfig: GoRouter(
+          routes: [
+            GoRoute(path: '/', builder: (_, _) => const IntegrationsScreen()),
+            GoRoute(
+              path: '/review-inbox',
+              builder: (_, _) => const Text('the inbox'),
+            ),
+          ],
+        ),
       ),
     ),
   );

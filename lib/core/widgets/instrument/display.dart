@@ -23,6 +23,7 @@ class InstrumentDisplay extends StatelessWidget {
     this.titleGap = 10,
     this.lead,
     this.smallCents = false,
+    this.tightFigure = false,
   });
 
   /// What the panel is called in tests.
@@ -59,6 +60,11 @@ class InstrumentDisplay extends StatelessWidget {
   /// than a 72 one).
   final double figureGap;
   final double titleGap;
+
+  /// Takes the room a figure keeps under its digits (a 63 line box is mostly
+  /// descender), so a caption sits right under it, as on the boards of the
+  /// import preview, the last sync and the last backup.
+  final bool tightFigure;
 
   /// A picture before the figure, when the figure is a name ("Ristoranti" with
   /// its icon).
@@ -116,57 +122,62 @@ class InstrumentDisplay extends StatelessWidget {
                 ],
               ),
               SizedBox(height: figureGap),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  if (lead != null) ...[lead!, const SizedBox(width: 16)],
-                  // The figure takes the room the unit leaves and shrinks to it: a
-                  // big one (72) must not be cut in half by a spacer's flex.
-                  Expanded(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _figure(
-                            figure ?? _noData,
-                            split: figure != null,
-                            figureText.copyWith(
-                              height: 1,
-                              color: figure == null
-                                  ? t.soft.withValues(alpha: 0.35)
-                                  : t.ink,
-                            ),
-                          ),
-                          if (editing)
-                            Padding(
-                              padding: const EdgeInsets.only(left: 3),
-                              child: ColoredBox(
-                                key: caretKey,
-                                color: t.amber,
-                                child: SizedBox(
-                                  width: 2,
-                                  height:
-                                      (figureText.fontSize ??
-                                          StrumentoText.figureSheet.fontSize!) *
-                                      0.7,
-                                ),
+              _Trim(
+                tight: tightFigure,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    if (lead != null) ...[lead!, const SizedBox(width: 16)],
+                    // The figure takes the room the unit leaves and shrinks to it: a
+                    // big one (72) must not be cut in half by a spacer's flex.
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _figure(
+                              figure ?? _noData,
+                              split: figure != null,
+                              figureText.copyWith(
+                                height: 1,
+                                color: figure == null
+                                    ? t.soft.withValues(alpha: 0.35)
+                                    : t.ink,
                               ),
                             ),
-                        ],
+                            if (editing)
+                              Padding(
+                                padding: const EdgeInsets.only(left: 3),
+                                child: ColoredBox(
+                                  key: caretKey,
+                                  color: t.amber,
+                                  child: SizedBox(
+                                    width: 2,
+                                    height:
+                                        (figureText.fontSize ??
+                                            StrumentoText
+                                                .figureSheet
+                                                .fontSize!) *
+                                        0.7,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  if (unit != null)
-                    Text(
-                      unit!,
-                      style: StrumentoText.name.copyWith(
-                        color: t.soft,
-                        fontWeight: FontWeight.w400,
+                    if (unit != null)
+                      Text(
+                        unit!,
+                        style: StrumentoText.name.copyWith(
+                          color: t.soft,
+                          fontWeight: FontWeight.w400,
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
               if (title != null) ...[
                 SizedBox(height: titleGap),
@@ -194,4 +205,24 @@ class InstrumentDisplay extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A box that stops short of its child's bottom edge when [tight]: the child
+/// still paints whole, the next widget just starts closer.
+class _Trim extends StatelessWidget {
+  const _Trim({required this.tight, required this.child});
+
+  final bool tight;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => tight
+      ? Align(
+          alignment: Alignment.topLeft,
+          // ponytail: 0.8 of a 63 line box ends at the digits' baseline; a
+          // figure whose line box is a different share needs its own factor
+          heightFactor: 0.8,
+          child: child,
+        )
+      : child;
 }

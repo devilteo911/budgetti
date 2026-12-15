@@ -480,4 +480,51 @@ void main() {
       );
     });
   });
+
+  group('what the import preview asked of the kit', () {
+    testWidgets('tightFigure takes the room under the digits: a shorter face', (
+      tester,
+    ) async {
+      Future<double> faceHeight({required bool tight}) async {
+        await tester.pumpWidget(
+          host(
+            InstrumentDisplay(
+              label: 'Trovate nel file',
+              figure: '23',
+              figureStyle: StrumentoText.figureBoard,
+              tightFigure: tight,
+              caption: 'Totale',
+            ),
+          ),
+        );
+        return tester.getSize(find.byKey(InstrumentDisplay.faceKey)).height;
+      }
+
+      expect(
+        await faceHeight(tight: true),
+        lessThan(await faceHeight(tight: false)),
+      );
+    });
+
+    testWidgets('a trailing mark is drawn and the tile still answers a tap', (
+      tester,
+    ) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        host(
+          InstrumentTile(
+            label: 'Importa nel conto',
+            value: 'Widiba',
+            height: 66,
+            onPressed: () => taps++,
+            trailing: const Icon(Icons.chevron_right, key: Key('mark')),
+          ),
+        ),
+      );
+
+      expect(find.byKey(const Key('mark')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('mark')));
+      expect(taps, 1);
+    });
+  });
 }

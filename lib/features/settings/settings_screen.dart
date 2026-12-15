@@ -7,9 +7,10 @@ import 'package:budgetti/core/widgets/instrument/header.dart';
 import 'package:budgetti/core/widgets/instrument/pressable.dart';
 import 'package:budgetti/core/widgets/instrument/row.dart';
 import 'package:budgetti/core/widgets/instrument/tile.dart';
+import 'package:budgetti/core/widgets/instrument/toast.dart';
 import 'package:budgetti/features/budget/widgets/budget_disc.dart';
 import 'package:budgetti/features/home/scaffold_with_nav_bar.dart';
-import 'package:budgetti/features/import/import_transactions_screen.dart';
+import 'package:budgetti/features/import/import_preview_screen.dart';
 import 'package:budgetti/features/piva/piva_format.dart';
 import 'package:budgetti/features/profile/avatar_disc.dart';
 import 'package:file_picker/file_picker.dart';
@@ -264,10 +265,40 @@ class SettingsScreen extends ConsumerWidget {
         .parseQifFile(file);
     if (!context.mounted) return;
 
-    Navigator.of(context, rootNavigator: true).push(
+    final byId = {for (final t in transactions) t.id: t};
+    var imported = 0;
+    final done = await Navigator.of(context, rootNavigator: true).push<bool>(
       MaterialPageRoute(
-        builder: (_) => ImportTransactionsScreen(transactions: transactions),
+        builder: (_) => ImportPreviewScreen(
+          rows: [
+            for (final t in transactions)
+              ImportRow(
+                id: t.id,
+                description: t.description,
+                date: t.date,
+                amount: t.amount,
+                category: t.category,
+              ),
+          ],
+          onConfirm: (kept, accountId) async {
+            await ref.read(financeServiceProvider).addTransactions([
+              for (final r in kept) byId[r.id]!.copyWith(accountId: accountId),
+            ]);
+            imported = kept.length;
+          },
+        ),
       ),
     );
+    if (done == true && context.mounted) {
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(
+          instrumentToast(
+            context,
+            context.l10n.importSuccess(imported),
+            clearance: DockMetrics.clearance(context),
+          ),
+        );
+    }
   }
 }

@@ -1,4 +1,5 @@
 import 'package:budgetti/core/theme/app_theme.dart';
+import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/toast.dart';
 import 'package:budgetti/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -11,10 +12,11 @@ void main() {
     WidgetTester tester, {
     VoidCallback? undo,
     ({String label, VoidCallback onPressed})? action,
+    Brightness brightness = Brightness.light,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.buildTheme(brightness: Brightness.light),
+        theme: AppTheme.buildTheme(brightness: brightness),
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -59,4 +61,20 @@ void main() {
     expect(find.text('Done'), findsOneWidget);
     expect(find.byType(SnackBarAction), findsNothing);
   });
+
+  // The boards' toast is a dark pill on the light phone and a dark grey one on
+  // the dark phone, the action amber on both: never the light ink of a chip.
+  for (final b in Brightness.values) {
+    testWidgets('the pill is dark and the key amber in $b', (tester) async {
+      await show(tester, brightness: b, undo: () {});
+
+      final bar = tester.widget<SnackBar>(find.byType(SnackBar));
+      final t = StrumentoTokens.of(tester.element(find.byType(SnackBar)));
+      expect(bar.backgroundColor, t.keyFace);
+      expect(
+        tester.widget<SnackBarAction>(find.byType(SnackBarAction)).textColor,
+        t.amber,
+      );
+    });
+  }
 }

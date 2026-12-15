@@ -560,8 +560,7 @@ backup switch with Time and Folder under it, and a *File* group (export, import)
 `SettingsScaffold` / `SettingsTile` / `SettingsSection` have no caller left (#83 deletes them).
 **Known ceilings.** The detail of a run that moved rows ("↑3 pushed · ↓2 pulled") is the sync service's own English text, in Italian too, as in the sync toast
 (`ponytail:` counts stored and a localized sentence are the way out); an install that predates the display has a summary but no `pb_last_sync_ran_at`, so Cloud
-reads "Mai sincronizzato" until its next sync (autosync, minutes); the statement import's toast key is not under a widget test (the toast's own is,
-`instrument_toast_test.dart`); the thirty `set*` keys only the old screen used are gone from both ARBs.
+reads "Mai sincronizzato" until its next sync (autosync, minutes); the thirty `set*` keys only the old screen used are gone from both ARBs.
 
 **Conti, Categorie, Tag** (#78, the same board: `KitImpostazioni`) are top-level routes too (`/settings/wallets`, `/settings/categories`,
 `/settings/tags`, no bottom bar), all on `ManagePage` (`settings/widgets/manage_page.dart`: the header with the plus key, an optional
@@ -582,6 +581,23 @@ zero keeps its sign, a new one cannot start there — the old text field could; 
 Conti display reads dashes), where the old ones drew a skeleton or a spinner. `test/fixtures/manage_pump.dart` (`pumpManage`, `manageTest`) is the harness of the five screens' tests: a real `FinanceService`
 over an in-memory Drift, and the teardown a screen on a real stream needs. `DescriptionTile` pins `height: 1.3` (the M3 leak, again).
 `category_editor_modal.dart` and `wallet_skeleton.dart` are deleted.
+
+**Importa** (#80, `features/import/import_preview_screen.dart`, the *Importa da Quicken* board of `KitStati`): a Quicken file (Settings) and a Revolut statement
+(Integrazioni › Banca) both show **the preview before anything is written**: `ImportPreviewScreen` (full-screen route, the cross) is the display *Trovate nel file*
+(the row count, "Totale −1.482,60 €." and the way out), the tile *Importa nel conto*, the rows (icon of their category on the ink's tint, the name in words,
+`importDay`, the amount) and the amber *Conferma importazione* pinned at the foot. The screen writes nothing itself: its caller hands it `onConfirm(kept,
+accountId)` and it closes answering `true` when that returns; a failure is said in a toast kept clear of the key (`_footClearance`) and the screen stays. A
+Quicken file is `removable` (a swipe takes a row off; the account is chosen, the default pre-selected, `showChoiceSheet`); a statement has a `fixedAccount`
+("Revolut": a statement lands whole in the review inbox, whose approval picks the wallet) so its rows stay and the tile is only a statement of where. The rules
+are pure, `lib/core/import_rules.dart` (`previewReading`: count and cents-safe total, never "−0,00"; `importTitle`; `importDay`; `test/import_rules_test.dart`).
+A statement with no readable row skips the preview (the notice says what the file held, as before). The statement's count and total include rows the import
+will skip as already present (the preview cannot know), so its caption says "le nuove finiscono in Da rivedere"; the tile is the *place* ("Revolut"), not a
+wallet (approval picks that). While the write runs the screen cannot be left (`PopScope`, the cross is dead): its answer would be lost. The rows are the
+board's compact ones (53 line, 36 disc, 24 margin; Movimenti's are 61 / 40 / 26) and `InstrumentDisplay.tightFigure` trims the line box under a 63 figure so the
+caption sits where the board has it (the Cloud and Backup displays use it too); `InstrumentTile.trailing` is the chevron. **The notice after is the kit's toast**
+(`instrumentToast`, no *Annulla*; a dark pill in both themes, the key's face with a hairline, amber action, as the boards' light and dark phones): plain for a Quicken import ("Movimenti importati: 2"), with the one key *Rivedi* for a statement ("5 da rivedere, 12 già presenti"),
+which carries the router, not a context. Import behaviour and the three dedup layers are untouched (`importStatement` still parses and dedups the whole file).
+Tests: `import_preview_test.dart` (the screen), `qif_import_test.dart` (Settings → file → preview → write), `integrations_screen_test.dart` (the statement flow).
 
 ### Partita IVA
 

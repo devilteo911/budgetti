@@ -38,6 +38,7 @@ class InstrumentTile extends StatelessWidget {
     this.valueStyle,
     this.inset = 16,
     this.inert = false,
+    this.trailing,
   });
 
   /// What the tile is called in tests.
@@ -57,6 +58,10 @@ class InstrumentTile extends StatelessWidget {
   final TextStyle? valueStyle;
   final double inset;
   final bool inert;
+
+  /// A mark at the right, centred on the tile (the chevron of a tile that opens a
+  /// choice); it does not take the touch.
+  final Widget? trailing;
 
   /// Laid on the white sheet, not on the body: one step in from the sheet.
   final bool onSheet;
@@ -96,69 +101,91 @@ class InstrumentTile extends StatelessWidget {
               height: height == null
                   ? null
                   : height! * max(1, MediaQuery.textScalerOf(context).scale(1)),
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  inset,
-                  12,
-                  inset,
-                  height == null ? 14 : 11,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: height == null
-                      ? MainAxisAlignment.start
-                      : MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Stack(
+                fit: height == null ? StackFit.loose : StackFit.expand,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      inset,
+                      12,
+                      inset,
+                      height == null ? 14 : 11,
+                    ),
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: height == null
+                          ? MainAxisAlignment.start
+                          : MainAxisAlignment.spaceBetween,
                       children: [
-                        leading ??
-                            Flexible(
-                              child: Text(
-                                label,
-                                // "Categoria, suggerita" wraps beside the disc
-                                // rather than being cut.
-                                maxLines: 2,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            leading ??
+                                Flexible(
+                                  child: Text(
+                                    label,
+                                    // "Categoria, suggerita" wraps beside the disc
+                                    // rather than being cut.
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: StrumentoText.label.copyWith(
+                                      color: t.soft,
+                                    ),
+                                  ),
+                                ),
+                            if (adornment != null) ...[
+                              const SizedBox(width: 6),
+                              adornment!,
+                            ],
+                          ],
+                        ),
+                        if (height == null) const SizedBox(height: 8),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              error ?? value,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: error != null
+                                  ? StrumentoText.detail.copyWith(
+                                      color: t.lampText,
+                                    )
+                                  : (valueStyle ?? StrumentoText.value)
+                                        .copyWith(
+                                          color: placeholder ? t.soft : t.ink,
+                                        ),
+                            ),
+                            if (caption != null)
+                              Text(
+                                caption!,
+                                maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: StrumentoText.label.copyWith(
                                   color: t.soft,
                                 ),
                               ),
-                            ),
-                        if (adornment != null) ...[
-                          const SizedBox(width: 6),
-                          adornment!,
-                        ],
-                      ],
-                    ),
-                    if (height == null) const SizedBox(height: 8),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          error ?? value,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: error != null
-                              ? StrumentoText.detail.copyWith(color: t.lampText)
-                              : (valueStyle ?? StrumentoText.value).copyWith(
-                                  color: placeholder ? t.soft : t.ink,
-                                ),
+                          ],
                         ),
-                        if (caption != null)
-                          Text(
-                            caption!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: StrumentoText.label.copyWith(color: t.soft),
-                          ),
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                  if (trailing != null)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: Padding(
+                            padding: EdgeInsets.only(right: inset),
+                            child: trailing,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
           ),

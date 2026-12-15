@@ -1871,32 +1871,38 @@ abstract class AppLocalizations {
   /// No description provided for @importPreviewTitle.
   ///
   /// In en, this message translates to:
-  /// **'Import Preview'**
+  /// **'Import preview'**
   String get importPreviewTitle;
 
   /// No description provided for @importToWallet.
   ///
   /// In en, this message translates to:
-  /// **'Import to Account'**
+  /// **'Import to account'**
   String get importToWallet;
-
-  /// No description provided for @importFound.
-  ///
-  /// In en, this message translates to:
-  /// **'Transactions found: {count}'**
-  String importFound(int count);
-
-  /// No description provided for @importTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'Total: {amount}'**
-  String importTotal(String amount);
 
   /// No description provided for @importConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Confirm Import'**
+  /// **'Confirm import'**
   String get importConfirm;
+
+  /// No description provided for @importFoundLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Found in the file'**
+  String get importFoundLabel;
+
+  /// No description provided for @importCaptionQif.
+  ///
+  /// In en, this message translates to:
+  /// **'Total {total}. Swipe a row to take it off.'**
+  String importCaptionQif(String total);
+
+  /// No description provided for @importCaptionStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Total {total}. The new ones land in To review.'**
+  String importCaptionStatement(String total);
 
   /// No description provided for @chartNoDataYear.
   ///

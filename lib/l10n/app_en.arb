@@ -576,11 +576,12 @@
   "importSuccess": "{count, plural, =1 {Successfully imported 1 transaction} other {Successfully imported {count} transactions}}",
   "importError": "Error importing: {error}",
   "importSelectWalletTitle": "Select Account",
-  "importPreviewTitle": "Import Preview",
-  "importToWallet": "Import to Account",
-  "importFound": "Transactions found: {count}",
-  "importTotal": "Total: {amount}",
-  "importConfirm": "Confirm Import",
+  "importPreviewTitle": "Import preview",
+  "importToWallet": "Import to account",
+  "importConfirm": "Confirm import",
+  "importFoundLabel": "Found in the file",
+  "importCaptionQif": "Total {total}. Swipe a row to take it off.",
+  "importCaptionStatement": "Total {total}. The new ones land in To review.",
   "chartNoDataYear": "No data available for this year",
   "chartWeekShort": "W{week}",
   "uiSelectCategory": "Select Category",
@@ -1266,20 +1267,6 @@
   "@importError": {
     "placeholders": {
       "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@importFound": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@importTotal": {
-    "placeholders": {
-      "amount": {
         "type": "String"
       }
     }
@@ -2567,6 +2554,20 @@
   "@intBackupWhen": {
     "placeholders": {
       "day": {
+        "type": "String"
+      }
+    }
+  },
+  "@importCaptionQif": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@importCaptionStatement": {
+    "placeholders": {
+      "total": {
         "type": "String"
       }
     }

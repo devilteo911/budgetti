@@ -1197,17 +1197,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String get importToWallet => 'Importa nel conto';
 
   @override
-  String importFound(int count) {
-    return 'Movimenti trovati: $count';
-  }
-
-  @override
-  String importTotal(String amount) {
-    return 'Totale: $amount';
-  }
-
-  @override
   String get importConfirm => 'Conferma importazione';
+
+  @override
+  String get importFoundLabel => 'Trovate nel file';
+
+  @override
+  String importCaptionQif(String total) {
+    return 'Totale $total. Scorri una riga per toglierla.';
+  }
+
+  @override
+  String importCaptionStatement(String total) {
+    return 'Totale $total. Le nuove finiscono in Da rivedere.';
+  }
 
   @override
   String get chartNoDataYear => 'Nessun dato disponibile per quest\'anno';

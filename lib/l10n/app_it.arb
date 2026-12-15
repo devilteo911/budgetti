@@ -422,9 +422,10 @@
   "importSelectWalletTitle": "Seleziona conto",
   "importPreviewTitle": "Anteprima importazione",
   "importToWallet": "Importa nel conto",
-  "importFound": "Movimenti trovati: {count}",
-  "importTotal": "Totale: {amount}",
   "importConfirm": "Conferma importazione",
+  "importFoundLabel": "Trovate nel file",
+  "importCaptionQif": "Totale {total}. Scorri una riga per toglierla.",
+  "importCaptionStatement": "Totale {total}. Le nuove finiscono in Da rivedere.",
   "chartNoDataYear": "Nessun dato disponibile per quest'anno",
   "chartWeekShort": "S{week}",
   "uiSelectCategory": "Seleziona categoria",
@@ -944,20 +945,6 @@
   "@importError": {
     "placeholders": {
       "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@importFound": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@importTotal": {
-    "placeholders": {
-      "amount": {
         "type": "String"
       }
     }
@@ -2224,6 +2211,20 @@
   "@intBackupWhen": {
     "placeholders": {
       "day": {
+        "type": "String"
+      }
+    }
+  },
+  "@importCaptionQif": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@importCaptionStatement": {
+    "placeholders": {
+      "total": {
         "type": "String"
       }
     }
