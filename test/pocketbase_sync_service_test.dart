@@ -73,17 +73,20 @@ class _FakeClient extends SyncClient {
 
   @override
   Future<List<Map<String, dynamic>>> listChanges(
-      String c, DateTime since) async {
+      String c, DateTime since,
+      {void Function(int fetched)? onPage}) async {
     calls++;
     if (gate != null) await gate;
     if (authExpired) throw const SyncAuthExpired();
     if (failCollections.contains(c)) throw Exception('404: no collection $c');
     final entries = _store[c]?.entries.toList() ?? const [];
-    return entries.where((e) {
+    final rows = entries.where((e) {
       final up = e.value['updated'] as String?;
       if (up == null) return false;
       return DateTime.parse(up).isAfter(since);
     }).map((e) => {...e.value, 'id': e.key}).toList();
+    onPage?.call(rows.length);
+    return rows;
   }
 
   /// Test seam: ids the server refuses (bad id pattern, validation, outage).
@@ -370,6 +373,33 @@ void main() {
     final row = await _category(db2, 'c1');
     expect(row, isNotNull);
     expect(row!.isDeleted, true);
+  });
+
+  test('a pull says how many rows each collection has brought so far', () async {
+    final (_, _, client, service) = await _harness();
+    final stamp = DateTime.utc(2026, 7, 1).toIso8601String();
+    client._store['categories'] = {
+      for (final id in ['c1', 'c2'])
+        id: {
+          'name': id,
+          'iconCode': 1,
+          'colorHex': 2,
+          'type': 'expense',
+          'isDeleted': false,
+          'lastUpdated': stamp,
+          'updated': stamp,
+        },
+    };
+
+    final heard = <(String, int)>[];
+    await service.sync(
+      push: false,
+      onFetched: (collection, n) => heard.add((collection, n)),
+    );
+
+    expect(heard, contains(('categories', 2)));
+    // every other collection reported too (an empty one says 0)
+    expect(heard.map((h) => h.$1).toSet(), containsAll(syncedCollections));
   });
 
   test('NULL lastUpdated (seed/restore) is stamped then not re-pushed',

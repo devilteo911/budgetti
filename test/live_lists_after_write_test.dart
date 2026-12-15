@@ -15,7 +15,6 @@ import 'package:drift/native.dart' show NativeDatabase;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/open.dart' as sqlite3open;
@@ -35,12 +34,9 @@ void _ensureSqlite() {
 /// The screens over the real providers and an in-memory database: a
 /// transaction written through [FinanceService] — and nothing else, no
 /// `ref.invalidate` — has to reach what is on screen. The write sites (editor,
-/// draft approval, quick edit, bulk delete, CSV import) rely on exactly this.
+/// draft approval, the page of a transaction, bulk delete, CSV import) rely on exactly this.
 void main() {
-  setUpAll(() {
-    _ensureSqlite();
-    GoogleFonts.config.allowRuntimeFetching = false;
-  });
+  setUpAll(_ensureSqlite);
 
   late FinanceService service;
 
@@ -117,40 +113,49 @@ void main() {
 
   testWidgets('the ledger follows an add, an edit and a delete',
       (tester) async {
+    // the ledger opens on the current month, whatever month that is
+    const names = [
+      'January', 'February', 'March', 'April', 'May', 'June', 'July',
+      'August', 'September', 'October', 'November', 'December', //
+    ];
+    final month = names[DateTime.now().month - 1];
     await pump(tester, const TransactionsScreen());
-    expect(texts(tester), contains('MOVEMENTS | 0'));
+    expect(texts(tester), contains('No transactions in $month.'));
 
     await add(tester);
-    expect(texts(tester), contains('Pizzeria | Dining | -€42.00'));
-    expect(texts(tester), contains('EXPENSE | €42.00 | MOVEMENTS | 1'));
+    expect(texts(tester), contains('Pizzeria | Dining | \u221242.00'));
+    expect(texts(tester),
+        contains('Net for $month. Income 0, expenses 42.'));
 
     await edit(tester);
-    expect(texts(tester), contains('Trattoria | Dining | -€50.00'));
-    expect(texts(tester), contains('EXPENSE | €50.00 | MOVEMENTS | 1'));
+    expect(texts(tester), contains('Trattoria | Dining | \u221250.00'));
+    expect(texts(tester),
+        contains('Net for $month. Income 0, expenses 50.'));
 
     await delete(tester);
     expect(texts(tester), isNot(contains('Trattoria')));
-    expect(texts(tester), contains('EXPENSE | €0.00 | MOVEMENTS | 0'));
+    expect(texts(tester), contains('No transactions in $month.'));
     await unmount(tester);
   });
 
-  testWidgets('the dashboard totals follow an add, an edit and a delete',
+  testWidgets('the Home follows an add, an edit and a delete',
       (tester) async {
     await pump(tester, const DashboardScreen());
-    expect(texts(tester), contains('TOTAL BALANCE | €0.00'));
+    expect(texts(tester), contains('| € | 0 | .00 |'));
+    expect(texts(tester), contains('Spent 0 of €200,'));
 
     await add(tester);
-    expect(texts(tester), contains('TOTAL BALANCE | -€42.00'));
-    expect(texts(tester), contains('OUT | −42 | NET | −42'));
-    expect(texts(tester), contains('Pizzeria | DINING | −€42.00'));
+    expect(texts(tester), contains('\u2212 | € | 42 | .00'));
+    expect(texts(tester), contains('Spent 42 of €200,'));
 
     await edit(tester);
-    expect(texts(tester), contains('TOTAL BALANCE | -€50.00'));
-    expect(texts(tester), contains('OUT | −50 | NET | −50'));
-    expect(texts(tester), contains('Trattoria | DINING | −€50.00'));
+    expect(texts(tester), contains('\u2212 | € | 50 | .00'));
+    expect(texts(tester), contains('Spent 50 of €200,'));
 
     await delete(tester);
-    expect(texts(tester), contains('TOTAL BALANCE | €0.00'));
+    expect(texts(tester), contains('| € | 0 | .00 |'));
+    expect(texts(tester), contains('Spent 0 of €200,'));
+    // recent transactions are not on the Home any more
     expect(texts(tester), isNot(contains('Trattoria')));
     await unmount(tester);
   });
@@ -158,19 +163,20 @@ void main() {
   testWidgets('the budgets follow an add, an edit and a delete',
       (tester) async {
     await pump(tester, const BudgetScreen());
-    expect(texts(tester), contains('Dining | €0.00  /  €200.00'));
+    expect(texts(tester), contains('Dining | 0 of 200 | 0%'));
+    expect(texts(tester), contains('€200 left'));
 
     await add(tester);
-    expect(texts(tester), contains('Dining | €42.00  /  €200.00 | €42.00 | 21%'));
-    expect(texts(tester), contains('REMAINING | €158.00'));
+    expect(texts(tester), contains('Dining | 42 of 200 | 21%'));
+    expect(texts(tester), contains('€158 left'));
 
     await edit(tester);
-    expect(texts(tester), contains('Dining | €50.00  /  €200.00 | €50.00 | 25%'));
-    expect(texts(tester), contains('REMAINING | €150.00'));
+    expect(texts(tester), contains('Dining | 50 of 200 | 25%'));
+    expect(texts(tester), contains('€150 left'));
 
     await delete(tester);
-    expect(texts(tester), contains('Dining | €0.00  /  €200.00'));
-    expect(texts(tester), contains('REMAINING | €200.00'));
+    expect(texts(tester), contains('Dining | 0 of 200 | 0%'));
+    expect(texts(tester), contains('€200 left'));
     await unmount(tester);
   });
 }

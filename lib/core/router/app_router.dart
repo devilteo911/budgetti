@@ -9,9 +9,12 @@ import 'package:budgetti/features/home/scaffold_with_nav_bar.dart';
 import 'package:budgetti/features/home/widgets/branch_animation_wrapper.dart';
 import 'package:budgetti/features/transactions/transactions_screen.dart';
 import 'package:budgetti/features/transactions/email_inbox_screen.dart';
+import 'package:budgetti/features/transactions/to_receive_screen.dart';
 import 'package:budgetti/features/stats/stats_screen.dart';
 import 'package:budgetti/features/budget/budget_screen.dart';
 import 'package:budgetti/features/installments/installments_screen.dart';
+import 'package:budgetti/features/piva/piva_deadlines_screen.dart';
+import 'package:budgetti/features/piva/piva_deadlines_tab.dart' show pivaAllDeadlinesPath;
 import 'package:budgetti/features/piva/piva_screen.dart';
 import 'package:budgetti/features/settings/settings_screen.dart';
 import 'package:budgetti/features/settings/appearance_screen.dart';
@@ -39,12 +42,15 @@ void openReviewInbox(GoRouter router) {
 }
 
 /// Opens the Partita IVA screen on its deadlines from a reminder's tap. Already
-/// on `/piva` it is replaced rather than stacked — and rebuilt, so it scrolls to
-/// the deadlines again even if the user had moved away from them. `matchedLocation`
-/// is the path without the query, so `/piva?section=deadlines` still matches.
+/// on `/piva` it is replaced rather than stacked — and rebuilt, so it is back on
+/// *Scadenze* even if the user had moved to another tab. `matchedLocation` is the
+/// path without the query, so `/piva?section=deadlines` still matches.
 void openPivaDeadlines(GoRouter router) {
   final top = router.routerDelegate.currentConfiguration.matches.lastOrNull;
-  if (top?.matchedLocation == '/piva') {
+  // *Tutte le scadenze* is replaced too: the tap says "the deadlines", and the
+  // Scadenze tab is where they are
+  if (top?.matchedLocation == '/piva' ||
+      top?.matchedLocation == '/piva/deadlines') {
     router.pushReplacement(pivaDeadlinesLocation);
   } else {
     router.push(pivaDeadlinesLocation);
@@ -78,10 +84,50 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const InstallmentsScreen(),
       ),
       GoRoute(
+        path: '/to-receive',
+        builder: (context, state) => const ToReceiveScreen(),
+      ),
+      // Opened from Impostazioni but drawn without the bar, as the boards have it
+      // (Aspetto, Profilo, Preferenze, Categorie, Tag, Conti).
+      GoRoute(
+        path: '/settings/appearance',
+        builder: (context, state) => const AppearanceScreen(),
+      ),
+      GoRoute(
+        path: '/settings/profile',
+        builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: '/settings/preferences',
+        builder: (context, state) => const PreferencesScreen(),
+      ),
+      GoRoute(
+        path: '/settings/integrations',
+        builder: (context, state) => const IntegrationsScreen(),
+      ),
+      GoRoute(
+        path: '/settings/categories',
+        builder: (context, state) => const CategoriesScreen(),
+      ),
+      GoRoute(
+        path: '/settings/tags',
+        builder: (context, state) => const TagsScreen(),
+      ),
+      GoRoute(
+        path: '/settings/wallets',
+        builder: (context, state) => const WalletsScreen(),
+      ),
+      GoRoute(
         path: '/piva',
-        builder: (context, state) => PivaScreen(
-          openDeadlines: state.uri.queryParameters['section'] == 'deadlines',
-        ),
+        // `?section=deadlines` (a reminder's tap) names where it goes: the screen
+        // opens on *Scadenze* anyway
+        builder: (context, state) => const PivaScreen(),
+      ),
+      // *Tutte le scadenze*, opened from the Scadenze tab: a screen of its own
+      // over the bar, like the page it comes from.
+      GoRoute(
+        path: pivaAllDeadlinesPath,
+        builder: (context, state) => const PivaDeadlinesScreen(),
       ),
       GoRoute(
         path: reviewInboxPath,
@@ -136,36 +182,6 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/settings',
                 builder: (context, state) => const SettingsScreen(),
-                routes: [
-                  GoRoute(
-                    path: 'profile',
-                    builder: (context, state) => const ProfileScreen(),
-                  ),
-                  GoRoute(
-                    path: 'categories',
-                    builder: (context, state) => const CategoriesScreen(),
-                  ),
-                  GoRoute(
-                    path: 'tags',
-                    builder: (context, state) => const TagsScreen(),
-                  ),
-                  GoRoute(
-                    path: 'wallets',
-                    builder: (context, state) => const WalletsScreen(),
-                  ),
-                  GoRoute(
-                    path: 'appearance',
-                    builder: (context, state) => const AppearanceScreen(),
-                  ),
-                  GoRoute(
-                    path: 'preferences',
-                    builder: (context, state) => const PreferencesScreen(),
-                  ),
-                  GoRoute(
-                    path: 'integrations',
-                    builder: (context, state) => const IntegrationsScreen(),
-                  ),
-                ],
               ),
             ],
           ),

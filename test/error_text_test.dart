@@ -14,6 +14,8 @@ void main() {
 
   test('PocketBase status 0 means unreachable, not a server answer', () {
     expect(classifyError(ClientException(statusCode: 0)), ErrorKind.network);
+    expect(classifyError(ClientException(statusCode: 502)), ErrorKind.network);
+    expect(classifyError(ClientException(statusCode: 504)), ErrorKind.network);
     expect(classifyError(ClientException(statusCode: 403)), ErrorKind.server);
     expect(classifyError(ClientException(statusCode: 500)), ErrorKind.server);
   });

@@ -19,7 +19,7 @@ void main() {
 
     expect(en.notifEmailExpense, 'Payment to review');
     expect(en.notifEmailIncome, 'Credit to review');
-    expect(en.notifEmailReview, 'Transfer to review');
+    expect(en.notifEmailReview, 'Bank transfer to review');
   });
 
   // A busy morning of captures should collapse into one stack in the shade, not
@@ -59,27 +59,12 @@ void main() {
     });
 
     test('is titled without a count, in both languages', () {
-      expect(AppLocalizationsIt().notifBankDraftsSummary, 'Transazioni da rivedere');
+      expect(AppLocalizationsIt().notifBankDraftsSummary, 'Movimenti da rivedere');
       expect(AppLocalizationsEn().notifBankDraftsSummary, 'Transactions to review');
     });
   });
 
-  // The History banner counts unreadable Revolut pushes as well as Widiba emails.
   group('unrecognized items are messages, not emails', () {
-    test('the banner count (it)', () {
-      final it = AppLocalizationsIt();
-
-      expect(it.txUnrecognizedCount(1), '1 messaggio non riconosciuto');
-      expect(it.txUnrecognizedCount(3), '3 messaggi non riconosciuti');
-    });
-
-    test('the banner count (en)', () {
-      final en = AppLocalizationsEn();
-
-      expect(en.txUnrecognizedCount(1), '1 unrecognized message');
-      expect(en.txUnrecognizedCount(3), '3 unrecognized messages');
-    });
-
     // The compare sheet labels the draft's side for every source, Revolut too.
     test('the compare sheet names the draft side neutrally', () {
       expect(AppLocalizationsIt().txFromEmail, 'Dal messaggio');

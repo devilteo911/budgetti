@@ -5,6 +5,7 @@ import 'package:budgetti/core/database/database.dart'
     hide Category, Tag, Account, Transaction, Budget, Installment;
 import 'package:budgetti/core/database/database.dart' as db show Transaction;
 import 'package:budgetti/core/services/finance_service.dart';
+import 'package:budgetti/core/services/fx_rates.dart' show euroEstimate;
 import 'package:budgetti/models/account.dart';
 import 'package:budgetti/models/category.dart';
 import 'package:budgetti/models/transaction.dart';
@@ -17,13 +18,12 @@ import 'package:budgetti/models/tag.dart';
 import 'package:budgetti/models/budget.dart';
 import 'package:budgetti/models/installment.dart';
 import 'package:budgetti/models/period.dart' show defaultFilterRange;
-import 'package:budgetti/models/piva.dart' show PivaPaymentData, PivaProfileData;
+import 'package:budgetti/models/piva.dart' show PivaDeadline, PivaPaymentData, PivaProfileData, deadlines;
 import 'package:budgetti/features/piva/piva_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:budgetti/core/services/persistence_service.dart';
-import 'package:budgetti/core/theme/app_theme.dart';
-import 'package:budgetti/core/theme/ledger_style.dart';
+import 'package:budgetti/core/constants/category_icons.dart' show categoryIcon;
 
 import 'package:budgetti/core/services/backup_service.dart';
 import 'package:budgetti/core/services/notification_logic.dart';
@@ -260,6 +260,50 @@ final reviewInboxCountProvider = Provider<int>((ref) {
   return ref.watch(pendingTransactionsCountProvider) + skipped;
 });
 
+/// The euro value of a foreign-currency draft, an estimate at the ECB's daily
+/// rate (null when offline). A provider so the review inbox can be tested without
+/// the network.
+final euroEstimatorProvider =
+    Provider<Future<double?> Function(double amount, String currency)>(
+      (ref) =>
+          (amount, currency) => euroEstimate(amount, currency),
+    );
+
+/// What the owner did in the review inbox today: how many drafts went into the
+/// ledger and how many were dropped. Counted here, in memory, because a draft keeps
+/// no moment of its decision; it starts again at midnight and when the app does
+/// (ponytail: a `decidedAt` column would make it last, for a sentence on an empty
+/// screen).
+typedef ReviewTally = ({DateTime day, int booked, int ignored});
+
+class ReviewTallyNotifier extends Notifier<ReviewTally> {
+  @override
+  ReviewTally build() => (day: _today(), booked: 0, ignored: 0);
+
+  static DateTime _today() {
+    final n = DateTime.now();
+    return DateTime(n.year, n.month, n.day);
+  }
+
+  /// The tally of today: a new day starts from nothing.
+  ReviewTally get today => state.day == _today()
+      ? state
+      : (day: _today(), booked: 0, ignored: 0);
+
+  void add({int booked = 0, int ignored = 0}) {
+    final t = today;
+    state = (
+      day: t.day,
+      booked: (t.booked + booked).clamp(0, 1 << 30),
+      ignored: (t.ignored + ignored).clamp(0, 1 << 30),
+    );
+  }
+}
+
+final reviewTallyProvider = NotifierProvider<ReviewTallyNotifier, ReviewTally>(
+  ReviewTallyNotifier.new,
+);
+
 /// The existing transaction a flagged draft may duplicate, for the compare UI.
 final duplicateSourceTxProvider =
     FutureProvider.family<db.Transaction?, String>((ref, txId) {
@@ -279,8 +323,8 @@ final accountsProvider = StreamProvider<List<Account>>((ref) {
 /// Rolling 12-month window — the unbounded full-table watch fed six
 /// aggregators, and every emission re-mapped every row on the UI isolate.
 /// Everything these aggregators compute looks at the last 12 months at most;
-/// the stats year picker and the installment screens have their own scoped
-/// variants ([periodTransactionsProvider], [installmentTransactionsProvider]).
+/// the installment screens have their own scoped variant
+/// ([installmentTransactionsProvider]), the stats `statsRowsProvider`.
 final transactionsProvider = StreamProvider.family<List<Transaction>, String?>((
   ref,
   accountId,
@@ -292,18 +336,6 @@ final transactionsProvider = StreamProvider.family<List<Transaction>, String?>((
     startDate: DateTime(now.year, now.month - 11, 1),
   );
 });
-
-/// Stats periods can reach further back than the rolling window — this
-/// family scopes the watch to exactly the selected year (month filtering
-/// happens client-side, as before).
-final periodTransactionsProvider =
-    StreamProvider.family<List<Transaction>, StatsPeriod>((ref, period) {
-      final service = ref.watch(financeServiceProvider);
-      return service.watchTransactions(
-        startDate: DateTime(period.year, 1, 1),
-        endDate: DateTime(period.year, 12, 31, 23, 59, 59, 999),
-      );
-    });
 
 /// Linked payments + attach-a-payment candidates for the installment screens,
 /// without watching (and re-mapping) the whole ledger.
@@ -397,6 +429,17 @@ final pivaTransactionsProvider = StreamProvider<List<Transaction>>((ref) {
   return ref.watch(financeServiceProvider).watchPivaIncome();
 });
 
+/// The Partita IVA calendar around today (paid rows included), for the Home's
+/// lamp, key and "In arrivo"; empty without a profile or while a source loads.
+/// The clock is read once per derivation, like [pivaViewProvider].
+final pivaDeadlinesProvider = Provider<List<PivaDeadline>>((ref) {
+  final profile = ref.watch(pivaProfileProvider).value;
+  final payments = ref.watch(pivaPaymentsProvider).value;
+  final txns = ref.watch(pivaTransactionsProvider).value;
+  if (profile == null || payments == null || txns == null) return const [];
+  return deadlines(profile, txns, payments, DateTime.now());
+});
+
 /// The date of the first live transaction of any type; `null` = empty ledger.
 /// What `askDeclaredIncome` and `ledgerCovers` take (the income rows alone
 /// would put the start too late).
@@ -481,49 +524,17 @@ final currencyProvider = Provider<NumberFormat>((ref) {
   );
 });
 
-class BalanceVisibility extends Notifier<bool> {
-  @override
-  bool build() {
-    final persistenceService = ref.read(persistenceServiceProvider);
-    return persistenceService.getBalanceVisibility();
-  }
-
-  void toggle() async {
-    final newValue = !state;
-    state = newValue;
-    final persistenceService = ref.read(persistenceServiceProvider);
-    await persistenceService.setBalanceVisibility(newValue);
-  }
-}
-
-final balanceVisibilityProvider = NotifierProvider<BalanceVisibility, bool>(
-  BalanceVisibility.new,
-);
-
+/// The appearance a phone can choose: light, dark or the system's, and whether
+/// the dark body is pure black. (Palettes, Monet and the glass skin are gone: a
+/// phone that had stored one just never reads it.)
 class ThemeSettings {
-  final AppPalette palette;
   final ThemeMode mode;
   final bool amoled;
-  final bool glass;
 
-  const ThemeSettings({
-    required this.palette,
-    required this.mode,
-    required this.amoled,
-    required this.glass,
-  });
+  const ThemeSettings({required this.mode, required this.amoled});
 
-  ThemeSettings copyWith({
-    AppPalette? palette,
-    ThemeMode? mode,
-    bool? amoled,
-    bool? glass,
-  }) => ThemeSettings(
-    palette: palette ?? this.palette,
-    mode: mode ?? this.mode,
-    amoled: amoled ?? this.amoled,
-    glass: glass ?? this.glass,
-  );
+  ThemeSettings copyWith({ThemeMode? mode, bool? amoled}) =>
+      ThemeSettings(mode: mode ?? this.mode, amoled: amoled ?? this.amoled);
 }
 
 class ThemeSettingsNotifier extends Notifier<ThemeSettings> {
@@ -531,23 +542,13 @@ class ThemeSettingsNotifier extends Notifier<ThemeSettings> {
   ThemeSettings build() {
     final p = ref.read(persistenceServiceProvider);
     return ThemeSettings(
-      palette: AppPalette.values.firstWhere(
-        (e) => e.name == p.getThemePalette(),
-        orElse: () => AppPalette.mint,
-      ),
       mode: switch (p.getThemeBrightness()) {
         'light' => ThemeMode.light,
         'system' => ThemeMode.system,
         _ => ThemeMode.dark,
       },
       amoled: p.getThemeAmoled(),
-      glass: p.getThemeGlass(),
     );
-  }
-
-  Future<void> setPalette(AppPalette v) async {
-    state = state.copyWith(palette: v);
-    await ref.read(persistenceServiceProvider).setThemePalette(v.name);
   }
 
   Future<void> setMode(ThemeMode v) async {
@@ -563,11 +564,6 @@ class ThemeSettingsNotifier extends Notifier<ThemeSettings> {
   Future<void> setAmoled(bool v) async {
     state = state.copyWith(amoled: v);
     await ref.read(persistenceServiceProvider).setThemeAmoled(v);
-  }
-
-  Future<void> setGlass(bool v) async {
-    state = state.copyWith(glass: v);
-    await ref.read(persistenceServiceProvider).setThemeGlass(v);
   }
 }
 
@@ -611,8 +607,6 @@ class TransactionFilterState {
     this.categories = const [],
     this.tags = const [],
   });
-
-  bool get isEmpty => dateRange == null && categories.isEmpty && tags.isEmpty;
 
   TransactionFilterState copyWith({
     DateTimeRange? Function()? dateRange,
@@ -697,8 +691,10 @@ class TransactionFiltersNotifier extends Notifier<TransactionFilterState> {
     state = state.copyWith(tags: tags);
   }
 
-  void reset() {
-    state = TransactionFilterState();
+  /// Back to what Movimenti opens on: the current month, no category, no tag.
+  void reset([DateTime? now]) {
+    _defaultFor = now ?? DateTime.now();
+    state = TransactionFilterState(dateRange: _defaultRange(_defaultFor));
   }
 }
 
@@ -707,13 +703,33 @@ final transactionFiltersProvider =
       TransactionFiltersNotifier.new,
     );
 
+/// The Movimenti rows that are selected, by id. Here and not in the screen
+/// because the bar at the bottom of the shell steps aside while there is one.
+class TransactionSelectionNotifier extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const {};
+
+  void toggle(String id) =>
+      state = state.contains(id) ? ({...state}..remove(id)) : {...state, id};
+
+  void selectAll(Iterable<String> ids) => state = {...ids};
+
+  void clear() {
+    if (state.isNotEmpty) state = const {};
+  }
+}
+
+final transactionSelectionProvider =
+    NotifierProvider<TransactionSelectionNotifier, Set<String>>(
+      TransactionSelectionNotifier.new,
+    );
+
 /// The ledger's search box: null = closed, '' = open and empty. One source of
 /// truth, so the field in the app bar and the list it filters can't disagree.
 class TransactionSearchNotifier extends Notifier<String?> {
   @override
   String? build() => null;
 
-  void open() => state ??= '';
   void set(String query) => state = query;
   void close() => state = null;
 }
@@ -723,78 +739,50 @@ final transactionSearchProvider =
       TransactionSearchNotifier.new,
     );
 
+/// Movimenti has something Back ends before it leaves the tab: a selection or
+/// a search. The screen's own `PopScope` does the ending; the shell reads this
+/// to tell the app a route holds Back (see `ScaffoldWithNavBar`).
+final movimentiHoldsBackProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(transactionSelectionProvider).isNotEmpty ||
+      (ref.watch(transactionSearchProvider) ?? '').isNotEmpty,
+);
+
 final paginatedTransactionsProvider =
     NotifierProvider<PaginatedTransactionsNotifier, PaginatedTransactionsState>(
       PaginatedTransactionsNotifier.new,
     );
-
-class GroupedTransactions {
-  final List<dynamic> flatList;
-  final Map<int, DateTime> dateIndices;
-  final List<DateTime> sortedDates;
-
-  GroupedTransactions({
-    required this.flatList,
-    required this.dateIndices,
-    required this.sortedDates,
-  });
-}
-
-final groupedTransactionsProvider = Provider<GroupedTransactions>((ref) {
-  final transactions = ref.watch(paginatedTransactionsProvider).transactions;
-
-  if (transactions.isEmpty) {
-    return GroupedTransactions(flatList: [], dateIndices: {}, sortedDates: []);
-  }
-
-  // 1. Group by month
-  final grouped = <DateTime, List<Transaction>>{};
-  for (var t in transactions) {
-    // Ensure stable keys using UTC for year/month
-    final monthKey = DateTime.utc(t.date.year, t.date.month);
-    grouped.putIfAbsent(monthKey, () => []).add(t);
-  }
-
-  // 2. Sort months
-  final sortedDates = grouped.keys.toList()..sort((a, b) => b.compareTo(a));
-
-  // 3. Create flat list with headers
-  final flatList = <dynamic>[];
-  final dateIndices = <int, DateTime>{};
-
-  for (var date in sortedDates) {
-    dateIndices[flatList.length] = date;
-    flatList.add(date); // We'll use the date itself as a header indicator
-    for (var t in grouped[date]!) {
-      dateIndices[flatList.length] = date;
-      flatList.add(t);
-    }
-  }
-
-  return GroupedTransactions(
-    flatList: flatList,
-    dateIndices: dateIndices,
-    sortedDates: sortedDates,
-  );
-});
 
 class FilteredTotals {
   final double income;
   final double expense;
   final int count;
 
+  /// The expenses among the [count] rows: what [averageSpend] divides by.
+  final int expenseCount;
+
   const FilteredTotals({
     required this.income,
     required this.expense,
     required this.count,
+    required this.expenseCount,
   });
 
-  double get net => income - expense;
+  /// To the cent, and never -0.0 (it would read "-0,00").
+  double get net {
+    final cents = ((income - expense) * 100).round() / 100;
+    return cents == 0 ? 0.0 : cents;
+  }
 
-  static const empty = FilteredTotals(income: 0, expense: 0, count: 0);
+  /// What one expense of these rows cost on average (the owner's share); 0 when
+  /// there is none.
+  double get averageSpend => expenseCount == 0 ? 0 : expense / expenseCount;
+
+  static const empty =
+      FilteredTotals(income: 0, expense: 0, count: 0, expenseCount: 0);
 }
 
-/// SQL aggregate over the same filter as the ledger page query — the hero
+/// SQL aggregate over the same filter as the ledger page query — the display's
 /// totals used to re-filter the full 12-month watch in memory on every
 /// emission. (income, expense, count) with the model's classifier: non-transfer
 /// by sign, transfers excluded.
@@ -814,7 +802,14 @@ final filteredTotalsProvider = StreamProvider<FilteredTotals>((ref) {
         tags: filters.tags,
         search: search,
       )
-      .map((t) => FilteredTotals(income: t.$1, expense: t.$2, count: t.$3));
+      .map(
+        (t) => FilteredTotals(
+          income: t.$1,
+          expense: t.$2,
+          count: t.$3,
+          expenseCount: t.$4,
+        ),
+      );
 });
 
 final categoryMapProvider = Provider<Map<String, Category>>((ref) {
@@ -832,18 +827,9 @@ final accountMapProvider = Provider<Map<String, Account>>((ref) {
   return {for (var a in accounts) a.id: a};
 });
 
-// Cache providers for colors and icons to avoid per-frame allocations.
-// Both resolve through core/theme/ledger_style.dart rather than the stored
-// colorHex/iconCode — see that file for why.
-final categoryColorCacheProvider =
-    Provider.family<Map<String, Color>, Brightness>((ref, brightness) {
-      final categories = ref.watch(categoriesProvider).value ?? [];
-      return buildCategoryColors([
-        for (final c in categories)
-          (id: c.id, name: c.name, type: c.type, slot: c.colorSlot),
-      ], brightness);
-    });
-
+// Cache of the glyph each category shows, to avoid per-frame allocations.
+// It resolves through categoryIcon (constants/category_icons.dart), not the
+// stored iconCode alone: see there for why.
 final categoryIconCacheProvider = Provider<Map<String, IconData>>((ref) {
   final categories = ref.watch(categoriesProvider).value ?? [];
   return {
@@ -854,11 +840,6 @@ final categoryIconCacheProvider = Provider<Map<String, IconData>>((ref) {
         isIncome: c.type == 'income',
       ),
   };
-});
-
-final tagColorCacheProvider = Provider<Map<String, Color>>((ref) {
-  final tags = ref.watch(tagsProvider).value ?? [];
-  return {for (var t in tags) t.name: Color(t.colorHex)};
 });
 
 final dashboardStatsProvider = Provider<AsyncValue<DashboardStats>>((ref) {
@@ -876,11 +857,6 @@ final dashboardStatsProvider = Provider<AsyncValue<DashboardStats>>((ref) {
   );
 });
 
-final monthlyNetFlowHistoryProvider = Provider<List<double>>((ref) {
-  final transactions = ref.watch(transactionsProvider(null)).value ?? [];
-  return monthlyNetFlow(ownView(transactions));
-});
-
 final budgetMapProvider = Provider<Map<String, Budget>>((ref) {
   final budgets = ref.watch(budgetsProvider).value ?? [];
   return {for (var b in budgets) b.category: b};
@@ -890,35 +866,6 @@ final budgetStatsProvider = Provider<AsyncValue<Map<String, double>>>((ref) {
   return ref
       .watch(transactionsProvider(null))
       .whenData((txs) => categorySpendForMonth(ownView(txs)));
-});
-
-final statsDataProvider = Provider.family<AsyncValue<StatsData>, StatsPeriod>((
-  ref,
-  period,
-) {
-  return ref
-      .watch(periodTransactionsProvider(period))
-      .whenData((txs) => statsForPeriod(ownView(txs), period));
-});
-
-class ChartGranularityNotifier extends Notifier<ChartGranularity> {
-  @override
-  ChartGranularity build() => ChartGranularity.daily;
-
-  void set(ChartGranularity value) => state = value;
-}
-
-final chartGranularityProvider =
-    NotifierProvider<ChartGranularityNotifier, ChartGranularity>(
-      ChartGranularityNotifier.new,
-    );
-
-final chartsDataProvider = Provider<AsyncValue<ChartSeries>>((ref) {
-  final granularity = ref.watch(chartGranularityProvider);
-  final period = ref.watch(selectedStatsPeriodProvider);
-  return ref
-      .watch(periodTransactionsProvider(period))
-      .whenData((txs) => chartSeries(ownView(txs), period, granularity));
 });
 
 class PaginatedTransactionsState {
@@ -1070,31 +1017,8 @@ class SelectedStatsPeriodNotifier extends Notifier<StatsPeriod> {
   StatsPeriod build() =>
       StatsPeriod(year: DateTime.now().year, month: DateTime.now().month);
 
-  void setYear(int year) {
-    final now = DateTime.now();
-    var month = state.month;
-    if (year == now.year && month != null && month > now.month) {
-      month = now.month;
-    }
-    state = StatsPeriod(year: year, month: month);
-  }
-
-  void setMonth(int? month) {
-    final now = DateTime.now();
-    var clamped = month;
-    if (clamped != null && state.year == now.year && clamped > now.month) {
-      clamped = now.month;
-    }
-    state = StatsPeriod(year: state.year, month: clamped);
-  }
-
-  void toggleMode() {
-    if (state.month == null) {
-      state = StatsPeriod(year: state.year, month: DateTime.now().month);
-    } else {
-      state = StatsPeriod(year: state.year, month: null);
-    }
-  }
+  /// Statistiche's ruler and segments work in its own `now`, so it hands over the period whole.
+  void set(StatsPeriod period) => state = period;
 }
 
 final selectedStatsPeriodProvider =
@@ -1114,6 +1038,36 @@ class StatsScopeNotifier extends Notifier<StatsScope> {
 final statsScopeProvider = NotifierProvider<StatsScopeNotifier, StatsScope>(
   StatsScopeNotifier.new,
 );
+
+/// The account Statistiche reads, null = all of them. Its own, not Movimenti's:
+/// choosing one there must not change what the figures here are.
+class StatsAccountNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void set(String? id) => state = id;
+}
+
+final statsAccountProvider = NotifierProvider<StatsAccountNotifier, String?>(
+  StatsAccountNotifier.new,
+);
+
+/// The raw rows Statistiche reads between [start] and [end] (`statsWindow` /
+/// `categoryWindow` in `stats_rules.dart`), of one account or of all. The
+/// screens apply `ownView` once on them.
+final statsRowsProvider =
+    StreamProvider.family<
+      List<Transaction>,
+      ({DateTime start, DateTime end, String? accountId})
+    >((ref, w) {
+      return ref
+          .watch(financeServiceProvider)
+          .watchTransactions(
+            accountId: w.accountId,
+            startDate: w.start,
+            endDate: w.end,
+          );
+    });
 
 final selectedWalletIdProvider = NotifierProvider<SelectedWalletId, String?>(
   SelectedWalletId.new,

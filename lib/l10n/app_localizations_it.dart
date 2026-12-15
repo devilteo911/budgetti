@@ -30,13 +30,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get commonRetry => 'Riprova';
 
   @override
-  String get commonError => 'Errore';
-
-  @override
   String get commonNone => 'Nessuno';
-
-  @override
-  String get commonAll => 'Tutti';
 
   @override
   String get commonIncome => 'Entrata';
@@ -45,7 +39,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get commonExpense => 'Spesa';
 
   @override
-  String get commonTransfer => 'Trasferimento';
+  String get commonTransfer => 'Giroconto';
 
   @override
   String get commonDate => 'Data';
@@ -54,37 +48,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get commonCategory => 'Categoria';
 
   @override
-  String get commonWallet => 'Portafoglio';
+  String get commonWallet => 'Conto';
 
   @override
   String get commonTags => 'Tag';
 
   @override
-  String get commonNoData => 'Nessun dato';
-
-  @override
   String get commonSystem => 'Sistema';
 
   @override
-  String get authConnectionError => 'Errore di connessione';
-
-  @override
-  String get authProfileMissing => 'Profilo mancante (errore)';
-
-  @override
-  String authDetailedError(String error) {
-    return 'Errore dettagliato: $error';
-  }
-
-  @override
   String get authLoginFailed => 'Accesso non riuscito';
-
-  @override
-  String get authCannotReachServer =>
-      'Impossibile raggiungere il server. Controlla l\'URL in Impostazioni > Integrazioni.';
-
-  @override
-  String get authLoginTagline => 'Gestisci le tue finanze da professionista';
 
   @override
   String get authEmail => 'Email';
@@ -99,52 +72,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get authSetServer => 'Imposta server';
 
   @override
-  String get authWhoAreYou => 'Chi sei?';
-
-  @override
-  String get authChooseUsername => 'Scegli un nome utente';
-
-  @override
-  String get authUsernameHint => 'Dicci come chiamarti nell\'app.';
-
-  @override
-  String get authUsername => 'Nome utente';
-
-  @override
-  String authUsernameMinLength(int min) {
-    return 'Il nome utente deve avere almeno $min caratteri';
+  String authNameMinLength(int min) {
+    return 'Il nome deve avere almeno $min caratteri';
   }
 
   @override
-  String get authGetStarted => 'Inizia';
+  String get authCheckingServer => 'Controllo il server…';
 
   @override
-  String get authSyncSetupTitle => 'Configura la sincronizzazione';
-
-  @override
-  String get authSyncSetupSubtitle =>
-      'Come devono allinearsi questo dispositivo e il server?';
-
-  @override
-  String get authCheckingServer => 'Controllo del server…';
-
-  @override
-  String get authServerUnreachable => 'Impossibile raggiungere il server.';
-
-  @override
-  String authServerHasData(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count transazioni',
-      one: '1 transazione',
-    );
-    return 'Il server ha già dati per questo account ($_temp0).';
-  }
-
-  @override
-  String get authServerNoData =>
-      'Il server non ha ancora dati per questo account.';
+  String get authServerUnreachable => 'Il server non risponde.';
 
   @override
   String get authRetrySubtitle => 'Controlla di nuovo la connessione al server';
@@ -154,42 +90,50 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String authUseServerDataSubtitle(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count transazioni',
-      one: '1 transazione',
+      other: '$countString movimenti',
+      one: '1 movimento',
     );
-    return 'Scarica tutto su questo dispositivo ($_temp0)';
+    return 'Scarica $_temp0 su questo telefono';
   }
 
   @override
-  String get authUploadDeviceData => 'Carica i dati di questo dispositivo';
+  String get authUploadDeviceData => 'Carica quelli del telefono';
 
   @override
   String authUploadDeviceDataSubtitle(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count transazioni',
-      one: '1 transazione',
+      other: '$countString movimenti',
+      one: '1 movimento',
     );
-    return 'Invia tutti i dati locali al server ($_temp0)';
+    return 'Invia $_temp0 al server';
   }
 
   @override
-  String get authRestoreBackup => 'Ripristina un file di backup';
+  String get authRestoreBackup => 'Ripristina un backup';
 
   @override
   String get authRestoreBackupSubtitle =>
-      'Importa un backup JSON di Budgetti, poi caricalo sul server';
+      'Da un file JSON, poi lo carica sul server';
 
   @override
-  String get authContinueWithoutSync => 'Continua senza sincronizzare';
+  String get authContinueWithoutSync => 'Più tardi';
 
   @override
   String get authContinueWithoutSyncSubtitle =>
-      'Mantieni per ora i dati locali e del server così come sono';
+      'Lascia telefono e server come sono';
 
   @override
   String get authActionDownload => 'Download';
@@ -226,7 +170,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get authNavDashboard => 'Dashboard';
 
   @override
-  String get authNavHistory => 'Storico';
+  String get authNavHistory => 'Movimenti';
 
   @override
   String get authNavStats => 'Statistiche';
@@ -235,69 +179,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get authNavSettings => 'Impostazioni';
 
   @override
-  String get dashConnectivityIssue => 'Problema di connessione';
-
-  @override
-  String get dashConnectivityMessage =>
-      'Impossibile raggiungere il server. Controlla la connessione.';
-
-  @override
-  String get dashSyncFailed => 'Sincronizzazione non riuscita';
-
-  @override
   String get dashNoAccounts => 'Nessun conto trovato';
-
-  @override
-  String get dashErrorCalculatingStats =>
-      'Errore nel calcolo delle statistiche';
 
   @override
   String get dashSetUpBudgets => 'Imposta i budget';
 
   @override
-  String get dashSetUpBudgetsSubtitle =>
-      'Traccia le spese per categoria ogni mese';
-
-  @override
-  String get dashMonthlyBudgetLabel => 'Budget mensile';
-
-  @override
-  String get dashCategoriesLabel => 'Categorie';
-
-  @override
-  String get dashNoSpendYet => 'Ancora nessuna spesa';
-
-  @override
-  String get dashTotalBalance => 'Saldo totale';
-
-  @override
-  String get dashTrend30d => '30g';
-
-  @override
-  String get dashWalletsLabel => 'Portafogli';
-
-  @override
-  String get dashWalletsLoadError => 'Impossibile caricare i portafogli';
-
-  @override
-  String get dashNoWallets => 'Ancora nessun portafoglio';
-
-  @override
-  String dashWalletsMore(int count) {
-    return 'altri $count';
-  }
-
-  @override
-  String get dashStatIn => 'Entrate';
-
-  @override
-  String get dashStatOut => 'Uscite';
-
-  @override
-  String get dashStatNet => 'Netto';
-
-  @override
-  String get dashStillOwedLabel => 'Ancora da pagare';
+  String get dashWalletsLabel => 'Conti';
 
   @override
   String dashPerMonth(String amount) {
@@ -305,89 +193,23 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get dashPlansLabel => 'Piani';
-
-  @override
-  String dashMorePlans(int count) {
-    return '+$count altri';
-  }
-
-  @override
-  String dashNextDue(String date) {
-    return 'Prossima $date';
-  }
-
-  @override
-  String get dashRecentLabel => 'Recenti';
-
-  @override
-  String dashLastCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Ultimi $count',
-      one: 'Ultima',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get dashAllLabel => 'Tutte';
-
-  @override
-  String get dashNoTransactions => 'Ancora nessuna transazione';
-
-  @override
-  String get dashYesterdayShort => 'IERI';
-
-  @override
-  String dashDaysAgoShort(int days) {
-    return '${days}G';
-  }
-
-  @override
   String get dashToReceive => 'Da ricevere';
-
-  @override
-  String dashOwedReceived(String owed, String received) {
-    return '$owed dovuti · $received ricevuti';
-  }
-
-  @override
-  String dashOpenToReceive(String title, String amount) {
-    return 'Apri $title, $amount da ricevere';
-  }
 
   @override
   String get budgetScreenTitle => 'Budget';
 
   @override
-  String get budgetSortUtilization => 'Utilizzo';
+  String get budgetTracked => 'Tracciati';
 
   @override
-  String get budgetSortAlphabetical => 'Alfabetico';
+  String get budgetUntracked => 'Senza limite';
 
   @override
-  String get budgetSortLimitHighLow => 'Limite: dal più alto';
-
-  @override
-  String get budgetSortLimitLowHigh => 'Limite: dal più basso';
-
-  @override
-  String get budgetTracked => 'TRACCIATI';
-
-  @override
-  String get budgetSectionUnset => 'SENZA LIMITE';
-
-  @override
-  String get budgetNoCategories => 'NESSUNA CATEGORIA';
+  String get budgetNoCategories => 'Nessuna categoria di spesa';
 
   @override
   String get budgetEmptyHint =>
       'Aggiungi prima le categorie di spesa per iniziare a tracciare i budget.';
-
-  @override
-  String get budgetErrorLabel => 'ERRORE';
 
   @override
   String get budgetUpdated => 'Budget aggiornato';
@@ -398,16 +220,10 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get budgetMonthlyLimit => 'LIMITE MENSILE';
-
-  @override
-  String get budgetAmountHint => '0,00';
+  String get budgetMonthlyLimit => 'Limite mensile';
 
   @override
   String get budgetEnterLimit => 'Inserisci un limite';
-
-  @override
-  String get budgetInvalid => 'Non valido';
 
   @override
   String get budgetMustBePositive => 'Deve essere positivo';
@@ -422,52 +238,85 @@ class AppLocalizationsIt extends AppLocalizations {
   String get budgetCleared => 'Budget rimosso';
 
   @override
-  String budgetUtilizationOf(String month) {
-    return 'UTILIZZO  ·  $month';
+  String budgetUsage(String month) {
+    return 'Utilizzo, $month';
   }
 
   @override
-  String budgetNoBudgetsSet(String month) {
-    return 'NESSUN BUDGET  ·  $month';
+  String budgetSpentOf(String spent, String limit) {
+    return '$spent di $limit';
   }
 
   @override
-  String get budgetTapToSet =>
-      'Tocca una categoria qui sotto per impostare un limite.';
+  String budgetPaceAhead(String amount) {
+    return '$amount oltre il ritmo.';
+  }
 
   @override
-  String get budgetSpent => 'SPESO';
+  String get budgetPaceUnder => 'Sotto il ritmo.';
 
   @override
-  String get budgetBudgeted => 'BUDGET';
+  String budgetOverDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Hai finito il budget con $days giorni ancora davanti.',
+      one: 'Hai finito il budget con 1 giorno ancora davanti.',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get budgetRemaining => 'RIMANENTE';
+  String get budgetOverLastDay =>
+      'Hai finito il budget, e oggi è l\'ultimo giorno del mese.';
 
   @override
-  String get budgetOver => 'OLTRE';
+  String get budgetInstallments => 'Pagamenti a rate';
 
   @override
-  String get budgetNoLimit => 'NESSUN LIMITE · TOCCA PER IMPOSTARE';
+  String get budgetSortByName => 'Ordina per nome';
 
   @override
-  String get budgetSet => 'IMPOSTA';
+  String get budgetSortByUse => 'Ordina per utilizzo';
 
   @override
-  String get instScreenTitle => 'Pagamenti a rate';
+  String get budgetNoLimits => 'Nessun limite impostato';
 
   @override
-  String get instActive => 'ATTIVI';
+  String get budgetNoLimitsHint =>
+      'Dai un limite mensile a una categoria e qui ne segui la spesa.';
 
   @override
-  String get instSettled => 'ESTINTI';
+  String budgetSpentThisMonth(String amount, String month) {
+    return 'A $month ne hai già spesi $amount.';
+  }
 
   @override
-  String get instStillOwed => 'ANCORA DA PAGARE';
+  String budgetNothingSpent(String month) {
+    return 'A $month non hai ancora speso niente.';
+  }
+
+  @override
+  String get instScreenTitle => 'Rate';
+
+  @override
+  String get instActive => 'Attivi';
+
+  @override
+  String get instSettled => 'Estinti';
+
+  @override
+  String get instStillOwed => 'Ancora da pagare';
 
   @override
   String instMonthlyActive(String amount, int count) {
-    return '$amount / mese · $count attivi';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count piani attivi',
+      one: '1 piano attivo',
+    );
+    return '$amount al mese, $_temp0.';
   }
 
   @override
@@ -475,40 +324,19 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String instDeletePlanBody(String name) {
-    return '\"$name\" verrà rimosso.';
+    return '«$name» verrà rimosso. I movimenti collegati restano nel registro.';
   }
 
   @override
   String instPerMo(String amount) {
-    return '$amount/mese';
-  }
-
-  @override
-  String instPaidOf(int paid, int total) {
-    return '$paid/$total pagate';
-  }
-
-  @override
-  String instLinkedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '· $count collegati',
-      one: '· 1 collegato',
-    );
-    return '$_temp0';
+    return '$amount al mese';
   }
 
   @override
   String get instSettledLabel => 'Estinto';
 
   @override
-  String instRemainingNext(String amount, String date) {
-    return '$amount rimanenti · prossima $date';
-  }
-
-  @override
-  String get instNoPlans => 'NESSUN PIANO';
+  String get instNoPlans => 'Nessun piano';
 
   @override
   String get instEmptyHint =>
@@ -523,16 +351,13 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get instNewPlan => 'NUOVO PIANO';
+  String get instNewPlan => 'Nuovo piano';
 
   @override
-  String get instEditPlan => 'MODIFICA PIANO';
+  String get instEditPlan => 'Modifica piano';
 
   @override
   String get instWhatFor => 'Per cosa è';
-
-  @override
-  String get instWhatForHint => 'Divano, laptop, vacanza…';
 
   @override
   String get instRequired => 'Obbligatorio';
@@ -550,15 +375,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String get instAtLeast1 => 'Almeno 1';
 
   @override
+  String instAtMost(int max) {
+    return 'Al massimo $max';
+  }
+
+  @override
+  String get instFewer => 'Una rata in meno';
+
+  @override
+  String get instMore => 'Una rata in più';
+
+  @override
   String get instRatesLabel => 'Rate';
 
   @override
   String get instPerRateHint => 'La rata mensile appare qui';
-
-  @override
-  String instPerMonth(String amount) {
-    return '$amount / mese';
-  }
 
   @override
   String get instFirstRateOn => 'Prima rata il';
@@ -567,24 +398,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get instCategoryOptional => 'Categoria (opzionale)';
 
   @override
-  String get instWalletOptional => 'Portafoglio (opzionale)';
+  String get instWalletOptional => 'Conto (opzionale)';
 
   @override
   String get instUpdatePlan => 'Aggiorna piano';
 
   @override
-  String instLinkedPaymentsOf(int linked, int due) {
-    return 'PAGAMENTI COLLEGATI · $linked/$due';
-  }
-
-  @override
   String get instAllAccounted =>
       'Tutte le rate scadute finora sono registrate.';
-
-  @override
-  String instMissingRates(int missing, int due) {
-    return '$missing delle $due rate scadute finora non hanno una transazione collegata.';
-  }
 
   @override
   String get instUnlink => 'Scollega';
@@ -596,71 +417,83 @@ class AppLocalizationsIt extends AppLocalizations {
   String get instAttachPayment => 'Collega un pagamento';
 
   @override
-  String get pivaTitle => 'Partita IVA';
-
-  @override
-  String get pivaSettingsSubtitle =>
-      'Regime forfettario: compensi, imposta e contributi';
-
-  @override
-  String get pivaEmptyKicker => 'NESSUN PROFILO';
-
-  @override
-  String get pivaEmptyHint =>
-      'Imposta la tua partita IVA forfettaria per vedere compensi, stima di imposta e contributi, e scadenze.';
-
-  @override
-  String get pivaProfileLabel => 'PROFILO';
-
-  @override
-  String pivaSince(String year) {
-    return 'dal $year';
+  String instPaidLinked(int paid, int total, int linked) {
+    String _temp0 = intl.Intl.pluralLogic(
+      linked,
+      locale: localeName,
+      other: '$linked collegate',
+      one: '1 collegata',
+    );
+    return '$paid/$total pagate, $_temp0';
   }
 
   @override
-  String get pivaPrevYear => 'Anno precedente';
+  String instRemaining(String amount) {
+    return 'restano $amount';
+  }
 
   @override
-  String get pivaNextYear => 'Anno successivo';
+  String instNextRate(String amount, String date, String elide) {
+    String _temp0 = intl.Intl.selectLogic(elide, {
+      'yes': 'l\'$date',
+      'other': 'il $date',
+    });
+    return '$amount $_temp0';
+  }
 
   @override
-  String get pivaTileAverage => 'Media mensile';
+  String get instMonthlyRate => 'La rata mensile';
 
   @override
-  String pivaTileAverageSub(int count) {
+  String instPreview(int count, String amount, String month) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'su $count mesi',
-      one: 'su 1 mese',
+      other: '$count rate',
+      one: '1 rata',
+    );
+    return '$_temp0 da $amount, l\'ultima a $month.';
+  }
+
+  @override
+  String instRateSuffix(String amount) {
+    return ', da $amount';
+  }
+
+  @override
+  String get instLinkedPayments => 'Pagamenti collegati';
+
+  @override
+  String instLinkedOf(int linked, int due) {
+    return '$linked di $due';
+  }
+
+  @override
+  String instMissing(int missing) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missing,
+      locale: localeName,
+      other: '$missing rate scadute non hanno un movimento.',
+      one: '1 rata scaduta non ha un movimento.',
     );
     return '$_temp0';
   }
 
   @override
-  String get pivaTileFirstMonth => 'primo mese';
+  String get pivaTitle => 'Partita IVA';
 
   @override
-  String get pivaTilePayments => 'Incassi contati';
+  String get pivaEmptyHint =>
+      'Imposta la partita IVA per vedere i compensi, la stima di imposta e contributi, e le scadenze. Servono il codice ATECO, l\'anno di apertura e la cassa.';
 
   @override
-  String pivaTilePaymentsSub(String amount) {
-    return 'in media $amount l\'uno';
-  }
+  String get pivaTileAverage => 'Media al mese';
 
   @override
-  String get pivaNoneYet => 'ancora nessuno';
+  String get pivaTilePayments => 'Incassi';
 
   @override
   String get pivaTileBest => 'Mese migliore';
-
-  @override
-  String pivaVsYear(String year) {
-    return 'sul $year';
-  }
-
-  @override
-  String get pivaNew => 'nuovo';
 
   @override
   String pivaNoIncome(String year) {
@@ -677,43 +510,19 @@ class AppLocalizationsIt extends AppLocalizations {
       'Scegli le categorie di entrata nel profilo e compaiono qui.';
 
   @override
-  String get pivaReconIntegrativo =>
-      'Contributo integrativo incassato · da versare';
+  String get pivaReconIntegrativo => 'Contributo integrativo, da versare';
 
   @override
   String get pivaReconBank => 'Incassi in banca';
 
   @override
-  String pivaEstimateLabel(String year) {
-    return 'STIMA · ANNO D\'IMPOSTA $year';
-  }
-
-  @override
-  String get pivaNet => 'Netto';
-
-  @override
-  String get pivaPassThroughNote =>
-      'partita di giro: non è reddito, non è deducibile';
-
-  @override
   String get pivaEstimateFoot =>
-      'Una stima dalle entrate del tuo registro. Le cifre della commercialista la sostituiscono, scadenza per scadenza.';
+      'Stima dalle entrate del registro. Le cifre della commercialista la sostituiscono.';
 
   @override
   String pivaChartSemantics(String year, String total, String prior) {
     return 'Compensi per mese nel $year, $total in totale, a confronto con il $prior';
   }
-
-  @override
-  String pivaCardNet(String amount) {
-    return 'netto stimato $amount';
-  }
-
-  @override
-  String get pivaCardSetAside => 'Imposta e contributi';
-
-  @override
-  String get pivaProfileNew => 'Imposta la partita IVA';
 
   @override
   String get pivaProfileEdit => 'Modifica profilo';
@@ -738,11 +547,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Nessun gruppo ministeriale per questo codice: inserisci il coefficiente a mano.';
 
   @override
-  String get pivaProfileStartYearLabel => 'Anno di apertura';
+  String get pivaProfileStartYearLabel => 'Aperta nel';
 
   @override
-  String get pivaProfileStartupRate =>
-      'Aliquota startup — ridotta per i primi cinque anni';
+  String get pivaProfileStartupRate => 'Aliquota al 5%';
 
   @override
   String get pivaProfileFundLabel => 'Cassa previdenziale';
@@ -755,11 +563,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get pivaProfileIntegrativoNote =>
-      'Gli incassi sono considerati comprensivi del contributo integrativo: viene scorporato dai ricavi e mostrato come importo da riversare.';
+      'Gli incassi si intendono comprensivi del contributo integrativo, che viene scorporato e mostrato come importo da riversare.';
 
   @override
   String get pivaProfileIncomeCategoriesLabel =>
-      'Categorie di entrata che contano come incassi';
+      'Categorie che contano come incassi';
 
   @override
   String get pivaProfileNoIncomeCategories =>
@@ -814,11 +622,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pivaDlAdd => 'Aggiungi scadenza';
 
   @override
-  String pivaDlDueByDec(int year) {
-    return 'Da versare entro dic $year';
-  }
-
-  @override
   String pivaDlCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -833,26 +636,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pivaDlOverdue => 'In ritardo';
 
   @override
-  String pivaDlOverdueCount(int count) {
-    return '$count in ritardo';
-  }
-
-  @override
-  String get pivaDlNothingOverdue => 'niente in ritardo';
-
-  @override
   String get pivaDlNotRecorded => 'Non registrate';
-
-  @override
-  String pivaDlNotRecordedHint(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count scadenze passate',
-      one: '1 scadenza passata',
-    );
-    return '$_temp0 · segna pagata o imposta l\'importo';
-  }
 
   @override
   String get pivaDlNext => 'Prossima scadenza';
@@ -861,19 +645,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pivaDlNothingUpcoming => 'niente in programma';
 
   @override
-  String get pivaDlGroupUnrecorded => 'PASSATE · NON REGISTRATE';
+  String get pivaDlGroupUnrecorded => 'Passate, non registrate';
 
   @override
-  String get pivaDlGroupPaid => 'PAGATE';
-
-  @override
-  String get pivaDlChipEstimate => 'Stima';
-
-  @override
-  String get pivaDlChipOfficial => 'Ufficiale';
-
-  @override
-  String get pivaDlChipNotRecorded => 'Non registrata';
+  String get pivaDlGroupPaid => 'Pagate';
 
   @override
   String pivaDlPaidOn(String date) {
@@ -891,17 +666,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pivaDlMarkPaid => 'Segna pagata';
 
   @override
-  String get pivaDlUndoPaid => 'Annulla pagamento';
-
-  @override
   String get pivaDlEmpty =>
       'Nessuna scadenza per ora. Compaiono quando il ledger ha entrate nelle categorie del profilo.';
 
   @override
-  String get pivaDlNew => 'NUOVA SCADENZA';
+  String get pivaDlNew => 'Nuova scadenza';
 
   @override
-  String get pivaDlEdit => 'MODIFICA SCADENZA';
+  String get pivaDlEdit => 'Modifica scadenza';
 
   @override
   String get pivaDlKind => 'Tipo';
@@ -913,16 +685,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pivaDlLabelHint => 'Rata rottamazione, bollo…';
 
   @override
-  String get pivaDlAmount => 'Importo';
-
-  @override
   String get pivaDlDueOn => 'Scade il';
 
   @override
   String get pivaDlPickDate => 'Scegli una data';
 
   @override
-  String get pivaDlNote => 'Nota (facoltativa)';
+  String get pivaDlNote => 'Nota';
 
   @override
   String get pivaDlPaid => 'Pagata';
@@ -1010,28 +779,17 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String pivaDeclBannerTitle(String year) {
-    return 'Il tuo registro non copre il $year';
+    return 'Il registro non copre tutto il $year';
   }
 
   @override
   String pivaDeclBannerStart(String date, String year, String next) {
-    return 'Comincia il $date — il saldo $year e gli acconti $next sono stimati su quanto hai incassato nel $year.';
+    return 'Comincia il $date. Il saldo $year e gli acconti $next si basano su quanto hai incassato quell\'anno.';
   }
 
   @override
   String pivaDeclBannerEmpty(String year, String next) {
-    return 'Non ha ancora movimenti — il saldo $year e gli acconti $next sono stimati su quanto hai incassato nel $year.';
-  }
-
-  @override
-  String get pivaDeclEnter => 'Inseriscilo';
-
-  @override
-  String get pivaDeclFromLedger => 'Ricavalo dal registro';
-
-  @override
-  String pivaDeclBannerLedger(String amount) {
-    return '$amount nel registro';
+    return 'Non ha ancora movimenti. Il saldo $year e gli acconti $next si basano su quanto hai incassato quell\'anno.';
   }
 
   @override
@@ -1054,9 +812,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String pivaDeclFieldError(String year) {
     return 'Inserisci quanto hai incassato nel $year come importo, ad esempio 41600.';
   }
-
-  @override
-  String get pivaDeclNoMonths => 'dichiarato · senza mesi';
 
   @override
   String pivaDeclPrior(String year, String amount) {
@@ -1084,11 +839,186 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get importSelectWalletError => 'Seleziona un portafoglio';
+  String get pivaTabEstimate => 'Stima';
+
+  @override
+  String pivaNextLine(String date, String when) {
+    return '$date, $when.';
+  }
+
+  @override
+  String pivaWhen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'fra $count giorni',
+      one: 'domani',
+      zero: 'oggi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pivaRulerToday => 'oggi';
+
+  @override
+  String pivaTileBy(String month) {
+    return 'Entro $month';
+  }
+
+  @override
+  String get pivaDlNone => 'niente';
+
+  @override
+  String pivaDlPastCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count passate',
+      one: '1 passata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pivaThenIn(String year) {
+    return 'Poi, nel $year';
+  }
+
+  @override
+  String pivaItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count voci',
+      one: '1 voce',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pivaKindEstimate => 'stima';
+
+  @override
+  String get pivaKindOfficial => 'ufficiale';
+
+  @override
+  String get pivaAllDeadlines => 'Tutte le scadenze';
+
+  @override
+  String get pivaDlGroupDue => 'Da versare';
+
+  @override
+  String get pivaDlPassThrough => 'partita di giro';
+
+  @override
+  String get pivaDlMarkedPaid => 'Segnata come pagata.';
+
+  @override
+  String pivaPctUp(int percent, String year, String article, String same) {
+    String _temp0 = intl.Intl.selectLogic(article, {
+      'yes': 'L\'',
+      'other': 'Il ',
+    });
+    String _temp1 = intl.Intl.selectLogic(same, {
+      'yes': ', alla stessa data',
+      'other': '',
+    });
+    return '$_temp0$percent% in più del $year$_temp1.';
+  }
+
+  @override
+  String pivaPctDown(int percent, String year, String article, String same) {
+    String _temp0 = intl.Intl.selectLogic(article, {
+      'yes': 'L\'',
+      'other': 'Il ',
+    });
+    String _temp1 = intl.Intl.selectLogic(same, {
+      'yes': ', alla stessa data',
+      'other': '',
+    });
+    return '$_temp0$percent% in meno del $year$_temp1.';
+  }
+
+  @override
+  String pivaPctFlat(String year, String same) {
+    String _temp0 = intl.Intl.selectLogic(same, {
+      'yes': ', alla stessa data',
+      'other': '',
+    });
+    return 'Come il $year$_temp0.';
+  }
+
+  @override
+  String pivaPctNew(String year) {
+    return 'Nuovo: nel $year non c\'erano incassi.';
+  }
+
+  @override
+  String get pivaLimitTitle => 'Limite del forfettario';
+
+  @override
+  String pivaLimitLeft(String amount) {
+    return 'mancano $amount';
+  }
+
+  @override
+  String pivaLimitOver(String amount) {
+    return '$amount oltre il limite';
+  }
+
+  @override
+  String pivaLimitNote(String limit, String exit) {
+    return 'Oltre $limit esci dal regime dall\'anno dopo, oltre $exit subito.';
+  }
+
+  @override
+  String pivaNetEstimated(String year) {
+    return 'Netto stimato $year';
+  }
+
+  @override
+  String pivaNetProvisional(String year) {
+    return 'Netto stimato $year, provvisorio';
+  }
+
+  @override
+  String pivaKeepPct(int percent, String article) {
+    String _temp0 = intl.Intl.selectLogic(article, {
+      'yes': 'L\'',
+      'other': 'Il ',
+    });
+    return '$_temp0$percent% dei compensi resta a te.';
+  }
+
+  @override
+  String get pivaStay => 'Ti resta';
+
+  @override
+  String get pivaStepTitle => 'L\'imposta, passo per passo';
+
+  @override
+  String get pivaDeclBannerLabel => 'Manca un dato';
+
+  @override
+  String pivaDeclWrite(String year) {
+    return 'Scrivi l\'incasso del $year';
+  }
+
+  @override
+  String pivaDeclUseLedger(String amount) {
+    return 'Usa il registro, $amount';
+  }
+
+  @override
+  String get pivaEmptyTitle => 'Sei in regime forfettario?';
+
+  @override
+  String get importSelectWalletError => 'Seleziona un conto';
 
   @override
   String importSuccess(int count) {
-    return 'Transazioni importate: $count';
+    return 'Movimenti importati: $count';
   }
 
   @override
@@ -1097,57 +1027,29 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get importSelectWalletTitle => 'Seleziona portafoglio';
+  String get importSelectWalletTitle => 'Seleziona conto';
 
   @override
   String get importPreviewTitle => 'Anteprima importazione';
 
   @override
-  String get importToWallet => 'Importa nel portafoglio';
-
-  @override
-  String importFound(int count) {
-    return 'Transazioni trovate: $count';
-  }
-
-  @override
-  String importTotal(String amount) {
-    return 'Totale: $amount';
-  }
+  String get importToWallet => 'Importa nel conto';
 
   @override
   String get importConfirm => 'Conferma importazione';
 
   @override
-  String get chartNoDataYear => 'Nessun dato disponibile per quest\'anno';
+  String get importFoundLabel => 'Trovate nel file';
 
   @override
-  String chartWeekOf(String date) {
-    return 'Settimana del $date';
+  String importCaptionQif(String total) {
+    return 'Totale $total. Scorri una riga per toglierla.';
   }
 
   @override
-  String get chartExpenses => 'Spese';
-
-  @override
-  String get chartIncome => 'Entrate';
-
-  @override
-  String chartWeekShort(int week) {
-    return 'S$week';
+  String importCaptionStatement(String total) {
+    return 'Totale $total. Le nuove finiscono in Da rivedere.';
   }
-
-  @override
-  String get uiSelectCategory => 'Seleziona categoria';
-
-  @override
-  String get uiNoCategories => 'Nessuna categoria trovata';
-
-  @override
-  String get uiSelectWallet => 'Seleziona portafoglio';
-
-  @override
-  String get uiAllWallets => 'Tutti i portafogli';
 
   @override
   String get notifBackupDone => 'Backup automatico completato.';
@@ -1199,7 +1101,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get notifEmailIncome => 'Accredito da rivedere';
 
   @override
-  String get notifBankDraftsSummary => 'Transazioni da rivedere';
+  String get notifBankDraftsSummary => 'Movimenti da rivedere';
 
   @override
   String get notifEmailReview => 'Bonifico da rivedere';
@@ -1211,35 +1113,25 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setSettings => 'Impostazioni';
 
   @override
-  String get setAccount => 'Account';
-
-  @override
-  String get setProfile => 'Profilo';
-
-  @override
   String get setAppearance => 'Aspetto';
 
   @override
-  String get setAppearanceSubtitle => 'Tavolozza, tema, effetti';
+  String get setAppearanceSubtitle => 'Tema e lingua';
 
   @override
   String get setPreferences => 'Preferenze';
 
   @override
-  String get setPreferencesSubtitle => 'Valuta, scanner, notifiche';
+  String get setPreferencesSubtitle => 'Valuta, notifiche';
 
   @override
   String get setIntegrationsBackup => 'Integrazioni e backup';
 
   @override
-  String get setIntegrationsBackupSubtitle =>
-      'Drive, Sheets, backup automatico';
+  String get setIntegrationsBackupSubtitle => 'Server, banca, backup';
 
   @override
   String get setData => 'Dati';
-
-  @override
-  String get setAbout => 'Informazioni';
 
   @override
   String get setSourceCode => 'Codice sorgente';
@@ -1248,10 +1140,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setSignOut => 'Esci';
 
   @override
-  String get setImportQuicken => 'Importa Quicken (QIF)';
+  String get setImportQuicken => 'Importa da Quicken';
 
   @override
-  String get setImportQuickenSubtitle => 'Carica transazioni da un file .qif';
+  String get setImportQuickenSubtitle => 'Un file .qif';
 
   @override
   String get setSelectQifFile => 'Seleziona un file .qif';
@@ -1260,10 +1152,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setLanguage => 'Lingua';
 
   @override
-  String get setPalette => 'Tavolozza';
+  String get setBrightness => 'Luminosità';
 
   @override
-  String get setBrightness => 'Luminosità';
+  String get setPreview => 'Anteprima';
+
+  @override
+  String setPreviewFree(String month) {
+    return 'liberi a $month';
+  }
 
   @override
   String get setThemeLight => 'Chiaro';
@@ -1272,20 +1169,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setThemeDark => 'Scuro';
 
   @override
-  String get setEffects => 'Effetti';
-
-  @override
   String get setAmoledBlack => 'Nero AMOLED';
 
   @override
   String get setAmoledBlackSubtitle => 'Sfondo nero puro in modalità scura';
-
-  @override
-  String get setLiquidGlass => 'Vetro liquido';
-
-  @override
-  String get setLiquidGlassSubtitle =>
-      'Sfocatura su barra di navigazione e fogli';
 
   @override
   String get setCategories => 'Categorie';
@@ -1294,7 +1181,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setTags => 'Tag';
 
   @override
-  String get setWallets => 'Portafogli';
+  String get setWallets => 'Conti';
 
   @override
   String get setNoCategories => 'Ancora nessuna categoria';
@@ -1306,7 +1193,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setNoTags => 'Ancora nessun tag';
 
   @override
-  String get setNoWallets => 'Ancora nessun portafoglio';
+  String get setNoWallets => 'Ancora nessun conto';
 
   @override
   String get setExpenses => 'Spese';
@@ -1316,17 +1203,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get setRestoreDefaults => 'Ripristina predefiniti';
-
-  @override
-  String get setRestoreDefaultsTitle => 'Ripristinare i predefiniti?';
-
-  @override
-  String get setRestoreCategoriesBody =>
-      'Riporta le categorie predefinite che hai eliminato. Quelle rinominate e le tue categorie personalizzate restano come sono.';
-
-  @override
-  String get setRestoreTagsBody =>
-      'Riporta i tag predefiniti che hai eliminato. Quelli rinominati e i tuoi tag personalizzati restano come sono.';
 
   @override
   String get setRestore => 'Ripristina';
@@ -1351,10 +1227,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setDeleteCategoryTitle => 'Eliminare la categoria?';
 
   @override
-  String get setDeleteTagTitle => 'Elimina tag';
+  String get setDeleteTagTitle => 'Eliminare il tag?';
 
   @override
-  String get setDeleteWalletTitle => 'Elimina portafoglio';
+  String get setDeleteWalletTitle => 'Eliminare il conto?';
 
   @override
   String setDeleteConfirmBody(String name) {
@@ -1363,12 +1239,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String setDeleteWalletBody(String name) {
-    return 'Eliminare \'$name\'? Le transazioni non verranno eliminate ma potrebbero restare senza portafoglio.';
-  }
-
-  @override
-  String setErrorWithDetails(String error) {
-    return 'Errore: $error';
+    return 'Eliminare \'$name\'? I movimenti non verranno eliminati ma potrebbero restare senza conto.';
   }
 
   @override
@@ -1381,13 +1252,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setFieldName => 'Nome';
 
   @override
-  String get setFieldType => 'Tipo';
-
-  @override
   String get setFieldDescription => 'Descrizione (opzionale)';
-
-  @override
-  String get setFieldSelectIcon => 'Seleziona icona';
 
   @override
   String get setIconGroupCommon => 'Più comuni';
@@ -1417,17 +1282,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setIconGroupTravel => 'Viaggi';
 
   @override
-  String get setCategoryNameHint => 'es. Spese, Affitto...';
-
-  @override
-  String get setCategoryDescriptionHint =>
-      'Aggiungi una breve nota su questa categoria...';
-
-  @override
   String get setSaveCategory => 'Salva categoria';
-
-  @override
-  String get setSelectColor => 'Seleziona colore';
 
   @override
   String get setNewTag => 'Nuovo tag';
@@ -1439,22 +1294,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setTagName => 'Nome tag';
 
   @override
-  String get setColor => 'Colore';
-
-  @override
   String get setCreateTag => 'Crea tag';
 
   @override
   String get setUpdateTag => 'Aggiorna tag';
 
   @override
-  String get setNewWallet => 'Nuovo portafoglio';
+  String get setNewWallet => 'Nuovo conto';
 
   @override
-  String get setEditWallet => 'Modifica portafoglio';
-
-  @override
-  String get setWalletNameHint => 'Nome portafoglio (es. PayPal, Banca)';
+  String get setEditWallet => 'Modifica conto';
 
   @override
   String get setInitialAmount => 'Importo iniziale';
@@ -1463,24 +1312,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setStartingDate => 'Data di inizio';
 
   @override
-  String get setAllTransactions => 'Tutte le transazioni';
+  String get setAllTransactions => 'Tutti i movimenti';
 
   @override
   String get setSetAsDefault => 'Imposta come predefinito';
 
   @override
-  String get setCreateWallet => 'Crea portafoglio';
-
-  @override
-  String get setUpdateWallet => 'Aggiorna portafoglio';
-
-  @override
   String setWalletSince(String date) {
     return 'Dal $date';
   }
-
-  @override
-  String get setGeneral => 'Generali';
 
   @override
   String get setCurrency => 'Valuta';
@@ -1507,7 +1347,35 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setFixPermissions => 'Correggi permessi';
 
   @override
-  String get setFixPermissionsSubtitle => 'Tocca per attivare le notifiche';
+  String get setProfileAccount => 'Account';
+
+  @override
+  String get setChangePicture => 'Cambia foto';
+
+  @override
+  String get setNotifBlockedTitle => 'Il telefono le blocca';
+
+  @override
+  String get setNotifBlockedBody =>
+      'Nessun avviso arriva finché non dai il permesso.';
+
+  @override
+  String get setNotifOnTitle => 'Attive';
+
+  @override
+  String get setNotifOnBody => 'Gli avvisi arrivano sul telefono.';
+
+  @override
+  String get setNotifOffTitle => 'Disattivate';
+
+  @override
+  String get setNotifOffBody => 'Nessun avviso arriva finché non le accendi.';
+
+  @override
+  String get setSourceCodeSubtitle => 'Si apre su GitHub';
+
+  @override
+  String get setPivaNotSet => 'Da impostare';
 
   @override
   String get setPushNotifications => 'Notifiche push';
@@ -1534,9 +1402,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setIntegrations => 'Integrazioni';
 
   @override
-  String get setCloudSync => 'Sincronizzazione cloud';
-
-  @override
   String get setServer => 'Server';
 
   @override
@@ -1549,15 +1414,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setPushEverything => 'Invia tutto';
 
   @override
-  String get setPushEverythingSubtitle =>
-      'Carica tutti i dati locali (categorie, tag, portafogli, transazioni, budget) sul server';
-
-  @override
   String get setPullEverything => 'Scarica tutto';
-
-  @override
-  String get setPullEverythingSubtitle =>
-      'Scarica tutti i dati del server su questo dispositivo';
 
   @override
   String get setConfigureServerFirst => 'Configura prima l\'URL del server';
@@ -1568,16 +1425,10 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get setPbServerTitle => 'Server PocketBase';
-
-  @override
   String get setPbHost => 'Host o IP';
 
   @override
   String get setPbPort => 'Porta';
-
-  @override
-  String get setGoogleDrive => 'Google Drive';
 
   @override
   String get setConnectDrive => 'Connetti Google Drive';
@@ -1587,12 +1438,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get setDriveConnected => 'Drive connesso';
-
-  @override
-  String get setBackupNow => 'Esegui backup ora';
-
-  @override
-  String get setRestoreFromBackup => 'Ripristina da backup';
 
   @override
   String get setGoogleConnected => 'Connesso a Google';
@@ -1631,9 +1476,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get setGoogleSheets => 'Google Sheets';
-
-  @override
   String get setSpreadsheet => 'Foglio di calcolo';
 
   @override
@@ -1653,21 +1495,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get setNeverSynced => 'Mai sincronizzato';
-
-  @override
-  String setLastSync(String date) {
-    return 'Ultima sincronizzazione: $date';
-  }
-
-  @override
-  String get setBankEmailSync => 'Sincronizzazione email banca';
-
-  @override
-  String get setSyncWidibaEmail => 'Sincronizza email Widiba';
-
-  @override
-  String get setSyncWidibaEmailSubtitle =>
-      'Crea bozze dalle email di widiba@widiba.it';
 
   @override
   String get setSearchWindow => 'Finestra di ricerca';
@@ -1697,8 +1524,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count nuove transazioni da rivedere',
-      one: '1 nuova transazione da rivedere',
+      other: '$count nuovi movimenti da rivedere',
+      one: '1 nuovo movimento da rivedere',
     );
     return '$_temp0';
   }
@@ -1715,29 +1542,12 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get setNoNewTransactions => 'Nessuna nuova transazione';
+  String get setNoNewTransactions => 'Nessun nuovo movimento';
 
   @override
   String setEmailSyncFailed(String error) {
     return 'Sincronizzazione email fallita: $error';
   }
-
-  @override
-  String get setBankNotificationSync => 'Sincronizzazione notifiche banca';
-
-  @override
-  String get setSyncRevolutNotifications => 'Sincronizza notifiche Revolut';
-
-  @override
-  String get setSyncRevolutNotificationsSubtitle =>
-      'Crea bozze dalle notifiche push di Revolut';
-
-  @override
-  String get setSyncPayPalNotifications => 'Sincronizza notifiche PayPal';
-
-  @override
-  String get setSyncPayPalNotificationsSubtitle =>
-      'Crea bozze dai soldi ricevuti e inviati con PayPal';
 
   @override
   String get setNotificationAccess => 'Accesso alle notifiche';
@@ -1751,15 +1561,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get setOpenSettings => 'Apri impostazioni';
-
-  @override
-  String get setGranted => 'Concesso';
-
-  @override
-  String get setNotGranted => 'Non concesso — tocca per aprire le impostazioni';
-
-  @override
-  String get setReadNotificationsNow => 'Leggi notifiche ora';
 
   @override
   String setUnreadNotifications(int count) {
@@ -1783,13 +1584,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String setNotificationReadFailed(String error) {
     return 'Lettura notifiche fallita: $error';
   }
-
-  @override
-  String get setImportRevolutStatement => 'Importa estratto conto Revolut';
-
-  @override
-  String get setImportRevolutStatementSubtitle =>
-      'Da CSV — crea bozze da rivedere, salta i doppioni';
 
   @override
   String setCountToReview(int count) {
@@ -1819,7 +1613,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get setNoTransactionsInFile => 'Nessuna transazione trovata nel file';
+  String get setNoTransactionsInFile => 'Nessun movimento trovato nel file';
 
   @override
   String get setReview => 'Rivedi';
@@ -1830,14 +1624,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get setAutoBackup => 'Backup automatico';
-
-  @override
   String get setAutoBackupToggle => 'Backup automatico';
-
-  @override
-  String get setAutoBackupToggleSubtitle =>
-      'Backup locale giornaliero (cloud se connesso)';
 
   @override
   String get setLastBackup => 'Ultimo backup';
@@ -1846,48 +1633,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setNeverBackedUp => 'Nessun backup finora';
 
   @override
-  String get setBackupTime => 'Orario backup';
-
-  @override
-  String get setBackupFolder => 'Cartella backup';
-
-  @override
-  String get setDefaultBackupFolder => 'Predefinita (Interna)';
-
-  @override
-  String get setDataManagement => 'Gestione dati';
-
-  @override
   String get setExportBackup => 'Esporta backup (JSON)';
-
-  @override
-  String get setExportBackupSubtitle => 'File di backup locale';
 
   @override
   String get setImportBackup => 'Importa backup (JSON)';
 
   @override
-  String get setImportBackupSubtitle => 'Ripristina da file locale';
-
-  @override
   String get statsTitle => 'Statistiche';
 
   @override
-  String statsError(String err) {
-    return 'Errore: $err';
-  }
-
-  @override
-  String get statsDistribution => 'Distribuzione';
-
-  @override
   String get statsTrends => 'Andamento';
-
-  @override
-  String get statsBreakdown => 'Dettaglio';
-
-  @override
-  String get statsLedgerMonthly => 'Registro · Mensile';
 
   @override
   String get statsCategories => 'Categorie';
@@ -1896,31 +1651,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get statsNoTagsHint => 'Nessuna spesa con tag in questo periodo.';
 
   @override
-  String get statsNoActivity => 'Nessuna attività';
-
-  @override
-  String statsNothingRecorded(String label) {
-    return 'Niente registrato per $label.';
-  }
-
-  @override
-  String get statsTryAnotherPeriod =>
-      'Prova un altro periodo dai filtri sopra.';
-
-  @override
-  String get statsTrend12Months => 'Tendenza a 12 mesi';
-
-  @override
-  String get statsTransactions => 'Transazioni';
+  String get statsTransactions => 'Movimenti';
 
   @override
   String statsNoTransactionsIn(String label) {
-    return 'Nessuna transazione in $label.';
-  }
-
-  @override
-  String statsNothingRecordedCategory(String label) {
-    return 'Niente registrato per questa categoria in $label.';
+    return 'Nessun movimento in $label.';
   }
 
   @override
@@ -1936,128 +1671,25 @@ class AppLocalizationsIt extends AppLocalizations {
   String get statsYear => 'Anno';
 
   @override
-  String get statsTotalSpent => 'Totale speso';
-
-  @override
-  String get statsTotalEarned => 'Totale guadagnato';
-
-  @override
-  String get statsNetActivity => 'Attività netta';
-
-  @override
-  String get statsDailyAvg => 'Media giornaliera';
-
-  @override
-  String get statsNetFlow => 'Flusso netto';
-
-  @override
   String get statsPredicted => 'Previsto';
-
-  @override
-  String get statsSavings => 'Risparmio';
-
-  @override
-  String get statsMonthlyBudget => 'Budget mensile';
-
-  @override
-  String statsOver(String amount) {
-    return '+$amount oltre';
-  }
-
-  @override
-  String statsLeft(String amount) {
-    return '$amount rimasti';
-  }
-
-  @override
-  String statsMore(int count) {
-    return '+$count altri';
-  }
-
-  @override
-  String get statsMonthlyAvg => 'Media mensile';
-
-  @override
-  String get statsLargest => 'Massimo';
-
-  @override
-  String get statsNoTrendData => 'Nessun dato';
-
-  @override
-  String get statsEarned => 'Guadagnato';
-
-  @override
-  String get statsSpent => 'Speso';
-
-  @override
-  String statsPctOf(String pct) {
-    return '$pct% sul totale';
-  }
-
-  @override
-  String get txActivity => 'Attività';
 
   @override
   String get txAllTime => 'Sempre';
 
   @override
-  String get txAllWallets => 'Tutti i portafogli';
+  String get txAllWallets => 'Tutti i conti';
 
   @override
   String get txAlreadyInAccount => 'Già nel conto';
 
   @override
-  String get txApplyFilters => 'Applica filtri';
-
-  @override
   String get txApprove => 'Approva';
-
-  @override
-  String get txBetweenYourWallets => 'Giro tra i tuoi portafogli';
 
   @override
   String get txCategories => 'Categorie';
 
   @override
-  String get txCredit => 'Accredito';
-
-  @override
-  String get txCustom => 'Personalizzato';
-
-  @override
   String get txDateRange => 'Periodo';
-
-  @override
-  String txDeleteConfirm(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Vuoi eliminare $count elementi?',
-      one: 'Vuoi eliminare 1 elemento?',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get txDeleteTransactionsTitle => 'Eliminare le transazioni?';
-
-  @override
-  String get txDetails => 'Dettagli';
-
-  @override
-  String get txDestinationWallet => 'Portafoglio di destinazione';
-
-  @override
-  String get txEditExpense => 'Modifica spesa';
-
-  @override
-  String get txEditIncome => 'Modifica entrata';
-
-  @override
-  String get txEditTransfer => 'Modifica trasferimento';
-
-  @override
-  String get txEmail => 'Email';
 
   @override
   String get txEnterAmount => 'Inserisci l\'importo';
@@ -2066,36 +1698,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txEnterDescription => 'Inserisci una descrizione';
 
   @override
-  String get txEditAndApprove => 'Modifica e approva';
-
-  @override
   String txError(String error) {
     return 'Errore: $error';
   }
 
   @override
-  String txErrorLoadingAccounts(String error) {
-    return 'Errore nel caricamento dei conti: $error';
-  }
-
-  @override
-  String txErrorLoadingCategories(String error) {
-    return 'Errore nel caricamento delle categorie: $error';
-  }
-
-  @override
-  String txErrorLoadingTags(String error) {
-    return 'Errore nel caricamento dei tag: $error';
-  }
-
-  @override
-  String get txExternalOutflow => 'Uscita verso esterno';
-
-  @override
-  String get txFastCategorization => 'Categorizzazione rapida';
-
-  @override
-  String get txFilterByWallet => 'Filtra per portafoglio';
+  String get txFilterByWallet => 'Filtra per conto';
 
   @override
   String get txFilters => 'Filtri';
@@ -2113,41 +1721,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txInstallment => 'Rata';
 
   @override
-  String txInstallmentOption(String amount, int count, int paid) {
-    return '$amount × $count · $paid pagate finora';
-  }
-
-  @override
-  String get txShared => 'Condivisa';
-
-  @override
-  String get txSharedOthersOwe => 'Condivisa — gli altri devono';
-
-  @override
-  String get txNotShared => 'Non condivisa';
-
-  @override
-  String txOthersOwe(String amount) {
-    return 'gli altri devono $amount';
-  }
-
-  @override
-  String get txSplitIn => 'Dividi in';
-
-  @override
-  String get txOfWhichIOffer => 'Di cui offro';
-
-  @override
-  String get txAllAdvanced => 'Tutto anticipato';
-
-  @override
-  String get txEnterAmountFirst => 'Inserisci prima l\'importo.';
-
-  @override
-  String get txShareInvalid =>
-      'Inserisci quanto devono gli altri come importo, o lascia vuoto.';
-
-  @override
   String get txShareTooMuch =>
       'Gli altri non possono dovere più dell\'intera spesa.';
 
@@ -2161,19 +1734,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txLinkedMissing => 'Collegato a una spesa che non c\'è';
 
   @override
-  String get txReimbursements => 'Rimborsi';
-
-  @override
-  String get txAttachReimbursement => 'Collega un rimborso';
-
-  @override
   String get txAttach => 'Collega';
 
   @override
   String get txUnlink => 'Scollega';
-
-  @override
-  String get txNoUnlinkedIncomes => 'Nessuna entrata da collegare.';
 
   @override
   String txToReceive(String owed) {
@@ -2230,37 +1794,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txPaysBackMissingShort => '← mancante';
 
   @override
-  String get txInvalidAmount => 'Non valido';
-
-  @override
-  String get txIsSameExpense => 'È la stessa spesa?';
-
-  @override
-  String get txLast30Days => 'Ultimi 30 giorni';
-
-  @override
-  String get txLast7Days => 'Ultimi 7 giorni';
-
-  @override
-  String get txLedger => 'Registro';
-
-  @override
   String get txMovements => 'Movimenti';
-
-  @override
-  String get txMovementUndecided => 'Movimento — da decidere';
-
-  @override
-  String get txNewExpense => 'Nuova spesa';
-
-  @override
-  String get txNewIncome => 'Nuova entrata';
-
-  @override
-  String get txNewTransfer => 'Nuovo trasferimento';
-
-  @override
-  String get txNoActivity => 'Nessuna attività';
 
   @override
   String get txNoContent => '(nessun contenuto)';
@@ -2276,29 +1810,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'Prova un\'altra parola, o allarga filtri e periodo';
 
   @override
-  String get txNoTransactionsPeriod => 'Nessuna transazione in questo periodo';
-
-  @override
-  String get txNoTransactionsToReview => 'Nessuna transazione da rivedere';
-
-  @override
-  String get txNoWalletSelected => 'Nessun portafoglio selezionato';
-
-  @override
-  String get txNotARate => 'Non è una rata';
+  String get txNoTransactionsPeriod => 'Nessun movimento in questo periodo';
 
   @override
   String get txNote => 'Nota';
 
   @override
-  String get txNoteHint => 'Per cosa era?';
-
-  @override
-  String get txNotification => 'Notifica';
-
-  @override
   String get txNowLooksDuplicate =>
-      'Sembra un doppione di una transazione già registrata — controlla';
+      'Sembra un doppione di un movimento già registrato — controlla';
 
   @override
   String txOcrError(String error) {
@@ -2306,17 +1825,14 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get txPayment => 'Pagamento';
-
-  @override
   String get txPossiblyAlreadyRecorded => 'Forse già registrata';
 
   @override
   String get txPleaseSelectOtherWallet =>
-      'Seleziona un portafoglio di destinazione diverso';
+      'Seleziona un conto di destinazione diverso';
 
   @override
-  String get txPleaseSelectWallet => 'Seleziona un portafoglio';
+  String get txPleaseSelectWallet => 'Seleziona un conto';
 
   @override
   String get txReceiptScanned => 'Ricevuta scansionata';
@@ -2329,8 +1845,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count transazioni da rivedere',
-      one: '1 transazione da rivedere',
+      other: '$count movimenti da rivedere',
+      one: '1 movimento da rivedere',
     );
     return '$_temp0';
   }
@@ -2345,34 +1861,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txSelect => 'Seleziona';
 
   @override
-  String get txSelectCategory => 'Seleziona categoria';
-
-  @override
-  String get txSelectDestination => 'Seleziona destinazione';
-
-  @override
-  String get txSelectFromAccount => 'Seleziona conto di origine';
-
-  @override
-  String get txSelectFromWallet => 'Seleziona portafoglio di origine';
-
-  @override
-  String get txSelectSource => 'Seleziona origine';
-
-  @override
-  String get txSelectToAccount => 'Seleziona conto di destinazione';
-
-  @override
-  String get txSelectToWallet => 'Seleziona portafoglio di destinazione';
-
-  @override
-  String get txSelectWallet => 'Seleziona portafoglio';
+  String get txSelectWallet => 'Seleziona conto';
 
   @override
   String get txSearch => 'Cerca';
-
-  @override
-  String get txSearchHint => 'Cerca nome o importo';
 
   @override
   String get txSearchClear => 'Cancella';
@@ -2381,88 +1873,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get txClearSelection => 'Annulla selezione';
 
   @override
-  String get txEditSelected => 'Modifica';
-
-  @override
   String get txSelectAll => 'Seleziona tutto';
 
   @override
   String get txDeselectAll => 'Deseleziona tutto';
 
   @override
-  String get txSearchClose => 'Chiudi ricerca';
-
-  @override
-  String txSelected(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count selezionate',
-      one: '1 selezionata',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get txSepaUndecided => 'Bonifico SEPA — da decidere';
-
-  @override
-  String get txSourceWallet => 'Portafoglio di origine';
-
-  @override
-  String get txSwipeNext => 'Scorri per la transazione successiva';
-
-  @override
   String get txTo => 'A';
 
   @override
-  String get txTransferDetails => 'Dettagli trasferimento';
-
-  @override
-  String get txTransactionAdded => 'Transazione aggiunta';
-
-  @override
-  String get txTransactionUpdated => 'Transazione aggiornata';
-
-  @override
-  String txUnrecognizedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count messaggi non riconosciuti',
-      one: '1 messaggio non riconosciuto',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get txUnrecognizedMessages => 'Messaggi non riconosciuti';
-
-  @override
-  String txUnreadableMessage(String kind, String source, String date) {
-    return '$kind $source del $date — non sono riuscito a leggerla';
-  }
-
-  @override
-  String get txTitleLabel => 'Titolo';
-
-  @override
-  String get txUpdate => 'Aggiorna';
-
-  @override
-  String get txWhatKindOfTransfer => 'Che tipo di bonifico è?';
+  String get txTransactionAdded => 'Movimento aggiunto';
 
   @override
   String get txYesSame => 'Sì, è la stessa';
-
-  @override
-  String get txYouReceived => 'Hai ricevuto';
-
-  @override
-  String get txYouSpent => 'Hai speso';
-
-  @override
-  String get txYouTransferred => 'Hai trasferito';
 
   @override
   String get errNetwork =>
@@ -2487,5 +1910,1213 @@ class AppLocalizationsIt extends AppLocalizations {
   String get commonDiscard => 'Scarta';
 
   @override
-  String get commonKeepEditing => 'Continua a modificare';
+  String get commonKeepEditing => 'Continua';
+
+  @override
+  String homeBalanceOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Saldo su $count conti',
+      one: 'Saldo su 1 conto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeBudgetOf(String month) {
+    return 'Budget di $month';
+  }
+
+  @override
+  String homeBudgetFree(String amount) {
+    return '$amount liberi';
+  }
+
+  @override
+  String homeBudgetOver(String amount) {
+    return '$amount oltre il budget';
+  }
+
+  @override
+  String get homeToday => 'oggi';
+
+  @override
+  String homeBudgetAhead(String spent, String limit, String ahead) {
+    return 'Spesi $spent di $limit, $ahead oltre il ritmo.';
+  }
+
+  @override
+  String homeBudgetUnder(String spent, String limit) {
+    return 'Spesi $spent di $limit, sotto il ritmo.';
+  }
+
+  @override
+  String homeKeyNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nuovi',
+      one: '1 nuovo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeNothing => 'niente';
+
+  @override
+  String homeInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'fra $days giorni',
+      one: 'domani',
+      zero: 'oggi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeOverdue => 'scaduta';
+
+  @override
+  String homeRunning(int count) {
+    return '$count in corso';
+  }
+
+  @override
+  String get homeComingUp => 'In arrivo';
+
+  @override
+  String homeRateOf(int n, int total) {
+    return 'Rata $n di $total';
+  }
+
+  @override
+  String homeRateTitle(String name) {
+    return 'Rata $name';
+  }
+
+  @override
+  String get homeKeyRates => 'Rate';
+
+  @override
+  String movNetOf(String month, String income, String expense) {
+    return 'Netto di $month. Entrate $income, uscite $expense.';
+  }
+
+  @override
+  String movNetPeriod(String income, String expense) {
+    return 'Netto del periodo. Entrate $income, uscite $expense.';
+  }
+
+  @override
+  String movNoneIn(String month) {
+    return 'Nessun movimento a $month.';
+  }
+
+  @override
+  String movFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count movimenti trovati.',
+      one: '1 movimento trovato.',
+      zero: 'Nessun movimento trovato.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String movFoundAverage(int count, String average) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count movimenti trovati',
+      one: '1 movimento trovato',
+    );
+    return '$_temp0, in media $average a spesa.';
+  }
+
+  @override
+  String get movEmptyTitle => 'Niente in questo periodo';
+
+  @override
+  String get movEmptyBody =>
+      'Aggiungi un movimento, o allarga il periodo dai filtri.';
+
+  @override
+  String get movEmptyAction => 'Aggiungi un movimento';
+
+  @override
+  String get movToday => 'Oggi';
+
+  @override
+  String get movYesterday => 'Ieri';
+
+  @override
+  String movOwnShare(String amount) {
+    return 'tua parte $amount';
+  }
+
+  @override
+  String get movPresetThisMonth => 'Questo mese';
+
+  @override
+  String get movPresetLast7 => '7 giorni';
+
+  @override
+  String get movPresetLast30 => '30 giorni';
+
+  @override
+  String get movPresetThisYear => 'Quest\'anno';
+
+  @override
+  String get movPresetPick => 'Scegli date';
+
+  @override
+  String movShowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mostra $count movimenti',
+      one: 'Mostra 1 movimento',
+      zero: 'Nessun movimento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String movSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selezionati',
+      one: '1 selezionato',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String movDeleteTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Eliminare $count movimenti?',
+      one: 'Eliminare 1 movimento?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String movDeleteBody(String names, String total) {
+    return '$names, $total in tutto. Non si può annullare.';
+  }
+
+  @override
+  String movNamesJoin(String list, String last) {
+    return '$list e $last';
+  }
+
+  @override
+  String movNamesMore(String list, int count) {
+    return '$list e altri $count';
+  }
+
+  @override
+  String get addDescription => 'Descrizione';
+
+  @override
+  String get addSplit => 'Dividi';
+
+  @override
+  String get addSplitNo => 'No';
+
+  @override
+  String get addBackspace => 'Cancella l\'ultima cifra';
+
+  @override
+  String addTypicalSpend(String name, String amount) {
+    return 'Da $name spendi in media $amount a volta.';
+  }
+
+  @override
+  String get addHowMany => 'In quanti';
+
+  @override
+  String addPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'persone',
+      one: 'persona',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addOffered => 'Di cui offro';
+
+  @override
+  String get addOfferedLess => 'Uno in meno';
+
+  @override
+  String get addOfferedMore => 'Uno in più';
+
+  @override
+  String get addAllAdvanced => 'Ho anticipato tutto';
+
+  @override
+  String get addDone => 'Fatto';
+
+  @override
+  String addSplitIn(int count) {
+    return 'In $count';
+  }
+
+  @override
+  String get addSplitAll => 'Tutto';
+
+  @override
+  String addSplitSentence(String others, String own) {
+    return 'Gli altri ti devono $others. Nei tuoi conti entra solo la tua parte, $own.';
+  }
+
+  @override
+  String addDateMoved(String when) {
+    return 'Spostata a $when. Scorrendo più veloce salta di una settimana.';
+  }
+
+  @override
+  String get addReimburses => 'Restituisce';
+
+  @override
+  String addReimbursesNote(String title) {
+    return 'Non conta come entrata: chiude quello che ti dovevano per $title.';
+  }
+
+  @override
+  String get addReimbursesMissing =>
+      'Non conta come entrata: la spesa che chiude non c\'è più.';
+
+  @override
+  String get detShared => 'Spesa condivisa';
+
+  @override
+  String get detNotIncome => 'Un rimborso non conta come entrata.';
+
+  @override
+  String get detYours => 'Tua parte';
+
+  @override
+  String get detReceived => 'Ricevuti';
+
+  @override
+  String get detMissing => 'Mancano';
+
+  @override
+  String get detBecomes => 'Diventa';
+
+  @override
+  String detBalance(String amount) {
+    return 'saldo $amount';
+  }
+
+  @override
+  String detOthers(String amount) {
+    return 'Altri $amount';
+  }
+
+  @override
+  String get detNotInstallment => 'Non è una rata';
+
+  @override
+  String detPlanTitle(String name) {
+    return 'Piano $name';
+  }
+
+  @override
+  String detPlanFigures(int count, String amount) {
+    return '$count da $amount';
+  }
+
+  @override
+  String detPlanProgress(int paid, int count, int linked) {
+    return '$paid di $count pagate, $linked collegate a un movimento.';
+  }
+
+  @override
+  String get detOpenPlan => 'Apri il piano';
+
+  @override
+  String get detReimbursements => 'Rimborsi';
+
+  @override
+  String get detLinkTitle => 'Collega un rimborso';
+
+  @override
+  String detLinkBody(String amount) {
+    return 'Mancano $amount. Sono le entrate non ancora collegate.';
+  }
+
+  @override
+  String get detLinkNone => 'Nessuna entrata libera da collegare.';
+
+  @override
+  String get detLinked => 'Rimborso collegato';
+
+  @override
+  String get detUnlinked => 'Rimborso scollegato';
+
+  @override
+  String get detUndo => 'Annulla';
+
+  @override
+  String detRepaidOf(String date, String received, String owed) {
+    return '$date, ricevuti $received di $owed';
+  }
+
+  @override
+  String get detTransferNote =>
+      'Un giroconto tra i tuoi conti: non conta né tra le spese né tra le entrate.';
+
+  @override
+  String get detSwap => 'Inverti i conti';
+
+  @override
+  String get detEdit => 'Modifica';
+
+  @override
+  String get detAmount => 'Importo';
+
+  @override
+  String get detNoPlans => 'Nessun piano a rate. Aggiungine uno da Home, Rate.';
+
+  @override
+  String detPosition(int n, int m) {
+    return '$n di $m';
+  }
+
+  @override
+  String detSplitOffer(int count, int offered) {
+    return 'In $count, offri $offered';
+  }
+
+  @override
+  String get detYourShare => 'La tua parte';
+
+  @override
+  String get detLinkBodyDone => 'Sono le entrate non ancora collegate.';
+
+  @override
+  String get revOneByOne => 'Una alla volta';
+
+  @override
+  String get revList => 'Elenco';
+
+  @override
+  String get revShowList => 'Mostra l\'elenco';
+
+  @override
+  String get revShowCards => 'Mostra una alla volta';
+
+  @override
+  String revPosition(int n, int total) {
+    return '$n di $total';
+  }
+
+  @override
+  String revFromToday(String source, String time) {
+    return '$source, oggi alle $time';
+  }
+
+  @override
+  String revFromDay(String source, String day) {
+    return '$source, $day';
+  }
+
+  @override
+  String revRowToday(String source) {
+    return '$source, oggi';
+  }
+
+  @override
+  String revRowYesterday(String source) {
+    return '$source, ieri';
+  }
+
+  @override
+  String get revCategorySuggested => 'Categoria, suggerita';
+
+  @override
+  String get revNoCategory => 'Nessuna';
+
+  @override
+  String get revDuplicateCaption =>
+      'Forse è già nel conto. Il pallino segna cosa è diverso.';
+
+  @override
+  String get revFieldName => 'Nome';
+
+  @override
+  String get revFieldAmount => 'Importo';
+
+  @override
+  String get revSameNote =>
+      '«Sì» scarta la bozza e tiene il movimento che hai già.';
+
+  @override
+  String get revUnreadFigure => 'Non l\'ho capita';
+
+  @override
+  String get revUnreadNotification => 'Notifica senza importo leggibile';
+
+  @override
+  String get revUnreadEmail => 'Email senza importo leggibile';
+
+  @override
+  String get revUnreadCaption =>
+      'Resta qui finché non decidi tu: niente va perso.';
+
+  @override
+  String get revRawText => 'Testo ricevuto';
+
+  @override
+  String get revCopy => 'Copia';
+
+  @override
+  String get revCopied => 'Testo copiato';
+
+  @override
+  String get revFillByHand => 'Compila a mano';
+
+  @override
+  String get revKindCaption =>
+      'Il messaggio non dice se i soldi sono usciti o solo spostati.';
+
+  @override
+  String get revAnExpense => 'Una spesa';
+
+  @override
+  String get revMoneyOut => 'Soldi usciti';
+
+  @override
+  String get revATransfer => 'Un giroconto';
+
+  @override
+  String get revBetweenYours => 'Tra i tuoi conti';
+
+  @override
+  String get revToWhich => 'Verso quale conto';
+
+  @override
+  String get revApproveTransfer => 'Approva giroconto';
+
+  @override
+  String revForeignCaption(String original) {
+    return 'Sono $original al cambio BCE di oggi. Correggi se l’addebito è diverso.';
+  }
+
+  @override
+  String revForeignNoRate(String original) {
+    return 'Scrivi l’importo in euro. L’originale è $original.';
+  }
+
+  @override
+  String get revForeignNeedAmount => 'Serve l’importo in euro.';
+
+  @override
+  String get revRowKind => 'Spesa o giroconto?';
+
+  @override
+  String get revRowForeign => 'Importo in euro da confermare';
+
+  @override
+  String get revRowUnreadable => 'Non sono riuscito a leggerla';
+
+  @override
+  String revRowNotification(String source) {
+    return 'Notifica $source';
+  }
+
+  @override
+  String revRowEmail(String source) {
+    return 'Email $source';
+  }
+
+  @override
+  String revApproveReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Approva le $count pronte',
+      one: 'Approva la pronta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String revApproveRow(String name) {
+    return 'Approva, $name';
+  }
+
+  @override
+  String revBooked(String name) {
+    return '$name registrata';
+  }
+
+  @override
+  String revBookedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registrate',
+      one: '1 registrata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String revIgnored(String name) {
+    return '$name ignorata';
+  }
+
+  @override
+  String get revNothing => 'Niente da rivedere';
+
+  @override
+  String revTally(int booked, int ignored) {
+    String _temp0 = intl.Intl.pluralLogic(
+      booked,
+      locale: localeName,
+      other: '$booked movimenti',
+      one: '1 movimento',
+    );
+    return 'Oggi hai registrato $_temp0 e scartato $ignored.';
+  }
+
+  @override
+  String get revTallyNone => 'Non è rimasto niente in sospeso.';
+
+  @override
+  String get revSources => 'Da dove leggo';
+
+  @override
+  String get revSourceEmail => 'Email di Widiba';
+
+  @override
+  String get revSourceRevolut => 'Notifiche di Revolut';
+
+  @override
+  String get revSourcePayPal => 'Notifiche di PayPal';
+
+  @override
+  String get revOnSingular => 'attiva';
+
+  @override
+  String get revOnPlural => 'attive';
+
+  @override
+  String get revOffSingular => 'spenta';
+
+  @override
+  String get revOffPlural => 'spente';
+
+  @override
+  String get revAllSeen => 'Tutte viste';
+
+  @override
+  String get revBackHome => 'Torna alla home';
+
+  @override
+  String get rcvOwe => 'Ti devono';
+
+  @override
+  String rcvOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Su $count spese condivise.',
+      one: 'Su 1 spesa condivisa.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rcvLine(String date, String owed, String received) {
+    return '$date. $owed dovuti, $received ricevuti.';
+  }
+
+  @override
+  String rcvLineNone(String date, String owed) {
+    return '$date. $owed dovuti, niente ricevuto.';
+  }
+
+  @override
+  String get rcvEmptyTitle => 'Niente da ricevere';
+
+  @override
+  String get rcvEmptyBody =>
+      'Quando dividi una spesa, quello che ti devono compare qui.';
+
+  @override
+  String get statsScopeAll => 'Tutto';
+
+  @override
+  String statsReadingMonth(String flow, String month) {
+    String _temp0 = intl.Intl.selectLogic(flow, {
+      'expenses': 'Speso a $month',
+      'income': 'Entrato a $month',
+      'other': 'Netto di $month',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsReadingDay(String flow, String date, String elide) {
+    String _temp0 = intl.Intl.selectLogic(elide, {
+      'yes': 'all\'$date',
+      'other': 'al $date',
+    });
+    String _temp1 = intl.Intl.selectLogic(elide, {
+      'yes': 'all\'$date',
+      'other': 'al $date',
+    });
+    String _temp2 = intl.Intl.selectLogic(elide, {
+      'yes': 'all\'$date',
+      'other': 'al $date',
+    });
+    String _temp3 = intl.Intl.selectLogic(flow, {
+      'expenses': 'Speso $_temp0',
+      'income': 'Entrato $_temp1',
+      'other': 'Netto $_temp2',
+    });
+    return '$_temp3';
+  }
+
+  @override
+  String statsReadingYear(String flow, String year) {
+    String _temp0 = intl.Intl.selectLogic(flow, {
+      'expenses': 'Speso nel $year',
+      'income': 'Entrato nel $year',
+      'other': 'Netto del $year',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsBudgetLeft(String free, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Restano $free di budget per $days giorni.',
+      one: 'Restano $free di budget per 1 giorno.',
+      zero: 'Restano $free di budget, oggi è l\'ultimo giorno.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsBudgetOver(String amount, String limit) {
+    return '$amount oltre il budget di $limit';
+  }
+
+  @override
+  String statsBudgetUnder(String amount, String limit) {
+    return '$amount sotto il budget di $limit';
+  }
+
+  @override
+  String statsSameDate(String month, String amount) {
+    return 'A $month, alla stessa data, eri a $amount.';
+  }
+
+  @override
+  String get statsCumulative => 'Cumulato';
+
+  @override
+  String get statsPerDay => 'Al giorno';
+
+  @override
+  String statsChartBudget(String amount) {
+    return 'Budget $amount';
+  }
+
+  @override
+  String statsChartForecast(String amount) {
+    return '$amount a fine mese';
+  }
+
+  @override
+  String get statsTodayMark => 'oggi';
+
+  @override
+  String statsTileVs(String month) {
+    return 'Su $month';
+  }
+
+  @override
+  String get statsWhereTo => 'Dove sono andati';
+
+  @override
+  String get statsLegendBudget => 'budget';
+
+  @override
+  String get statsLegendOver => 'oltre il budget';
+
+  @override
+  String statsTagsNote(String amount) {
+    return 'Le percentuali sono sul totale speso. Una spesa può avere più tag, o nessuno: $amount non ne hanno.';
+  }
+
+  @override
+  String get statsLegendIn => 'Entrate, sopra';
+
+  @override
+  String get statsLegendOut => 'Uscite, sotto';
+
+  @override
+  String get statsLegendLoss => 'Mese in perdita';
+
+  @override
+  String statsInOut(String income, String expense) {
+    return 'Entrate $income, uscite $expense.';
+  }
+
+  @override
+  String statsSavedPct(int pct) {
+    return 'Messo da parte il $pct%.';
+  }
+
+  @override
+  String get statsMonthByMonth => 'Mese per mese';
+
+  @override
+  String get statsColExpenses => 'Uscite';
+
+  @override
+  String get statsColNet => 'Netto';
+
+  @override
+  String get statsAverage => 'Media';
+
+  @override
+  String statsEmptyTitle(String month) {
+    return 'Niente a $month';
+  }
+
+  @override
+  String statsEmptyTitleYear(String year) {
+    return 'Niente nel $year';
+  }
+
+  @override
+  String get statsEmptyBody =>
+      'Non ci sono movimenti in questo mese. Scorri la scala qui sopra per cambiare periodo.';
+
+  @override
+  String get statsEmptyBodyYear =>
+      'Non ci sono movimenti quest\'anno. Scorri la scala qui sopra per cambiare periodo.';
+
+  @override
+  String statsCatMonth(String month, int pct) {
+    return 'A $month, $pct% del totale';
+  }
+
+  @override
+  String statsCatYear(String year, int pct) {
+    return 'Nel $year, $pct% del totale';
+  }
+
+  @override
+  String get statsTileAvgMonth => 'Media al mese';
+
+  @override
+  String get statsTileHighest => 'La più alta';
+
+  @override
+  String get statsLastTwelve => 'Ultimi dodici mesi';
+
+  @override
+  String statsAvgChart(String amount) {
+    return 'media $amount';
+  }
+
+  @override
+  String get statsYourShare => 'tua parte';
+
+  @override
+  String get pivaDlOriginOfficial => 'Scadenza ufficiale';
+
+  @override
+  String get pivaDlOriginEstimate => 'Stima';
+
+  @override
+  String get pivaDlPaidNo => 'No';
+
+  @override
+  String get pivaDlUnpaid => 'Non pagata';
+
+  @override
+  String get pivaDlChangeDay => 'Cambia il giorno';
+
+  @override
+  String get pivaProfileTitle => 'Profilo';
+
+  @override
+  String get pivaProfileMinisterial => 'ministeriale';
+
+  @override
+  String pivaProfileStartupUntil(String year) {
+    return 'Fino al $year';
+  }
+
+  @override
+  String get pivaProfileStartupReduced => 'Ridotta per i primi cinque anni';
+
+  @override
+  String get pivaProfileCategories => 'Categorie che contano';
+
+  @override
+  String get pivaProfileNoneChosen => 'Nessuna';
+
+  @override
+  String get pivaDeclEntryTitle => 'L\'anno prima';
+
+  @override
+  String pivaDeclEntryLabel(String year) {
+    return 'Incassato nel $year';
+  }
+
+  @override
+  String pivaDeclEntryGross(String integrativo) {
+    String _temp0 = intl.Intl.selectLogic(integrativo, {
+      'yes': ', contributo integrativo compreso',
+      'other': '',
+    });
+    return 'Lordo, come arrivato in banca$_temp0.';
+  }
+
+  @override
+  String pivaDeclEntryStart(String date, String year, String amount) {
+    return 'Il registro comincia il $date e per quell\'anno segna $amount.';
+  }
+
+  @override
+  String pivaDeclEntryStartOnly(String date) {
+    return 'Il registro comincia il $date.';
+  }
+
+  @override
+  String get pivaDeclEntryEmpty => 'Il registro non ha ancora movimenti.';
+
+  @override
+  String get pivaDeclFromLedger => 'Dal registro';
+
+  @override
+  String get setErrName => 'Scrivi un nome.';
+
+  @override
+  String get setWalletDefault => 'Predefinito';
+
+  @override
+  String setWalletDefaultSince(String date) {
+    return 'Predefinito, dal $date';
+  }
+
+  @override
+  String get setWalletDefaultAll => 'Predefinito, tutti i movimenti';
+
+  @override
+  String get commonYes => 'Sì';
+
+  @override
+  String get commonNo => 'No';
+
+  @override
+  String get setFieldIcon => 'Icona';
+
+  @override
+  String get intTabCloud => 'Cloud';
+
+  @override
+  String get intTabBank => 'Banca';
+
+  @override
+  String get intTabBackup => 'Backup';
+
+  @override
+  String get intLastSync => 'Ultima sincronizzazione';
+
+  @override
+  String intSyncInStep(String day) {
+    return '$day. Telefono e server sono allineati.';
+  }
+
+  @override
+  String intSyncDetail(String day, String detail) {
+    return '$day. $detail';
+  }
+
+  @override
+  String intSyncFailed(String day) {
+    return '$day. Non è andata a buon fine.';
+  }
+
+  @override
+  String get intSyncExpired => 'Sessione scaduta. Accedi di nuovo.';
+
+  @override
+  String get intServerTitle => 'Cambiare server';
+
+  @override
+  String get intDriveBackupNow => 'Esegui backup ora su Drive';
+
+  @override
+  String get intDriveRestore => 'Ripristina da Drive';
+
+  @override
+  String get intSheetUpdate => 'Aggiorna il foglio ora';
+
+  @override
+  String intSheetLast(String when) {
+    return 'Ultima volta $when';
+  }
+
+  @override
+  String get intWidiba => 'Email Widiba';
+
+  @override
+  String get intWidibaSub => 'Bozze da widiba@widiba.it';
+
+  @override
+  String get intReadEmails => 'Leggi le email ora';
+
+  @override
+  String get intRevolut => 'Notifiche Revolut';
+
+  @override
+  String get intRevolutSub => 'Bozze dalle notifiche push';
+
+  @override
+  String get intPayPal => 'Notifiche PayPal';
+
+  @override
+  String get intPayPalSub => 'Soldi ricevuti e inviati';
+
+  @override
+  String get intReadNotifications => 'Leggi le notifiche ora';
+
+  @override
+  String get intStatement => 'Importa estratto Revolut';
+
+  @override
+  String get intStatementSub => 'Da CSV, salta i doppioni';
+
+  @override
+  String get intCaptureLabel => 'Cattura dalle notifiche';
+
+  @override
+  String get intAccessMissing => 'Manca l\'accesso';
+
+  @override
+  String get intAccessMissingBody =>
+      'Senza, le notifiche di Revolut e PayPal non diventano bozze.';
+
+  @override
+  String get intAccessGranted => 'Accesso concesso';
+
+  @override
+  String get intAccessGrantedBody =>
+      'Le notifiche di Revolut e PayPal diventano bozze.';
+
+  @override
+  String get intCaptureOff => 'Cattura spenta';
+
+  @override
+  String get intCaptureOffBody =>
+      'Accendi Revolut o PayPal per leggere le loro notifiche.';
+
+  @override
+  String intBackupWhen(String day) {
+    return '$day, riuscito.';
+  }
+
+  @override
+  String get intAutoBackupSub => 'Ogni giorno, anche su Drive se connesso';
+
+  @override
+  String get intBackupTime => 'Orario';
+
+  @override
+  String get intBackupFolder => 'Cartella';
+
+  @override
+  String get intFolderDefault => 'Predefinita (interna)';
+
+  @override
+  String get intFileGroup => 'File';
+
+  @override
+  String get intExportSub => 'Un file sul telefono';
+
+  @override
+  String get intImportSub => 'Ripristina da un file';
+
+  @override
+  String get intImportTitle => 'Importare il backup?';
+
+  @override
+  String get intImportBody =>
+      'Sostituirà tutti i dati attuali. L\'azione non si può annullare.';
+
+  @override
+  String get intImport => 'Importa';
+
+  @override
+  String get authBalanceOff => 'Saldo';
+
+  @override
+  String get authShow => 'Mostra';
+
+  @override
+  String get authHide => 'Nascondi';
+
+  @override
+  String get authSameCredentials =>
+      'Le stesse credenziali della Ledger sul web';
+
+  @override
+  String get authServerSilent => 'non risponde';
+
+  @override
+  String get authServerDownTitle => 'Il server non risponde';
+
+  @override
+  String get authServerSheet => 'Server';
+
+  @override
+  String get authServerHint =>
+      'Il telefono deve essere sulla stessa rete Wi-Fi del server. L\'indirizzo è quello del PocketBase di casa.';
+
+  @override
+  String get authBack => 'Indietro';
+
+  @override
+  String get authTryAgain => 'Prova di nuovo';
+
+  @override
+  String get authFirstAlignment => 'Primo allineamento';
+
+  @override
+  String get authOnServer => 'Sul server';
+
+  @override
+  String get authOnPhone => 'Sul telefono';
+
+  @override
+  String authTransactionsUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'movimenti',
+      one: 'movimento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get authCaptionPhoneEmpty =>
+      'Il telefono è vuoto: conviene scaricare tutto dal server. Si può rifare in Impostazioni, Integrazioni.';
+
+  @override
+  String get authCaptionServerEmpty =>
+      'Il server è vuoto: conviene caricare i dati del telefono. Si può rifare in Impostazioni, Integrazioni.';
+
+  @override
+  String get authCaptionBoth =>
+      'Telefono e server hanno entrambi dei dati: scegli quale dei due è giusto. Si può rifare in Impostazioni, Integrazioni.';
+
+  @override
+  String get authCaptionNone =>
+      'Non c\'è niente da allineare: puoi iniziare da zero.';
+
+  @override
+  String get authNothingToDownload => 'Non c\'è niente da scaricare';
+
+  @override
+  String get authNothingToUpload => 'Non c\'è niente da caricare';
+
+  @override
+  String get authDownloading => 'Scarico dal server';
+
+  @override
+  String get authUploading => 'Carico sul server';
+
+  @override
+  String get authRestoring => 'Ripristino il backup';
+
+  @override
+  String authOfTotal(String total) {
+    return 'di $total';
+  }
+
+  @override
+  String get authDownloadFirst => 'Prima conti e categorie, poi i movimenti.';
+
+  @override
+  String get authDownloadMore =>
+      'Conti e categorie sono già arrivati. Mancano ancora dei movimenti.';
+
+  @override
+  String get authUploadCaption =>
+      'Invio conti, categorie e movimenti. Ci vuole un attimo.';
+
+  @override
+  String get authRestoreCaption => 'Leggo il file e lo carico sul server.';
+
+  @override
+  String get authNameWhileWaiting => 'Intanto, come ti chiamo?';
+
+  @override
+  String get authNameTitle => 'Come ti chiamo?';
+
+  @override
+  String get authNameHint => 'Il tuo nome';
+
+  @override
+  String get authNameNote =>
+      'Serve solo per salutarti in home. Lo cambi quando vuoi nel profilo.';
+
+  @override
+  String get authStart => 'Inizia';
+
+  @override
+  String get authAllDone => 'Tutto fatto.';
+
+  @override
+  String get authDownloadSetupSubtitle => 'Scarica i dati su questo telefono';
+
+  @override
+  String get errConnection => 'Connessione';
+
+  @override
+  String get errLabel => 'Errore';
+
+  @override
+  String get errServerUnreachable => 'Server irraggiungibile';
+
+  @override
+  String get errServerUnreachableBody =>
+      'Controlla la connessione e riprova. Quello che hai sul telefono resta dov\'è.';
+
+  @override
+  String get errSomething => 'Qualcosa non è andato';
+
+  @override
+  String get errSafe => 'Quello che hai sul telefono resta dov\'è.';
+
+  @override
+  String get errChangeServer => 'Cambia server';
 }

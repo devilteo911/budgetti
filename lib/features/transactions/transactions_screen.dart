@@ -1,31 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/error_text.dart';
 import 'package:budgetti/core/providers/providers.dart';
+import 'package:budgetti/core/theme/strumento.dart';
+import 'package:budgetti/core/widgets/instrument/toast.dart';
+import 'package:budgetti/features/home/scaffold_with_nav_bar.dart'
+    show DockMetrics;
 import 'package:budgetti/models/transaction.dart';
-import 'package:budgetti/features/transactions/add_transaction_modal.dart';
-import 'package:budgetti/features/transactions/transaction_filter_sheet.dart';
-import 'package:budgetti/features/dashboard/widgets/dashboard_skeletons.dart';
-import 'package:budgetti/core/widgets/skeleton.dart';
-import 'package:budgetti/core/widgets/wallet_picker_sheet.dart';
+import 'package:budgetti/features/transactions/add_transaction_screen.dart';
+import 'package:budgetti/core/widgets/instrument/choice_sheet.dart';
 import 'package:budgetti/features/transactions/widgets/transaction_list.dart';
-import 'package:budgetti/features/transactions/widgets/transaction_app_bar.dart';
-import 'package:budgetti/features/transactions/widgets/transactions_hero.dart';
-import 'package:budgetti/features/transactions/widgets/active_filter_chip.dart';
+import 'package:budgetti/features/transactions/widgets/movimenti_header.dart';
+import 'package:budgetti/features/transactions/widgets/movimenti_filter_sheet.dart';
+import 'package:budgetti/features/transactions/widgets/selection_bar.dart';
+import 'package:budgetti/core/movimenti_rules.dart';
+import 'package:budgetti/core/widgets/instrument/confirm_sheet.dart';
 import 'package:budgetti/core/widgets/app_sheet.dart';
 
 class TransactionsScreen extends ConsumerStatefulWidget {
-  const TransactionsScreen({super.key});
+  /// [now] pins "today" for a test; the clock when null.
+  const TransactionsScreen({super.key, this.now});
+
+  final DateTime? now;
 
   @override
   ConsumerState<TransactionsScreen> createState() => _TransactionsScreenState();
 }
 
 class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
-  final Set<String> _selectedIds = {};
   final ScrollController _scrollController = ScrollController();
 
   @override
@@ -47,335 +50,181 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     }
   }
 
-  void _toggleSelection(String id) {
-    setState(() {
-      if (_selectedIds.contains(id)) {
-        _selectedIds.remove(id);
-      } else {
-        _selectedIds.add(id);
-      }
-    });
-  }
+  /// Asks first, naming how many and which, and deletes only once it is
+  /// confirmed. The rows are the selected ones still in the list, in its order.
+  Future<void> _deleteSelected(List<Transaction> transactions) async {
+    final selected = ref.read(transactionSelectionProvider);
+    final rows = [
+      for (final t in transactions)
+        if (selected.contains(t.id)) t,
+    ];
+    if (rows.isEmpty) return;
 
-  Future<void> _deleteSelected() async {
-    final count = _selectedIds.length;
-    if (count == 0) return;
-
-    final scheme = Theme.of(context).colorScheme;
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(context.l10n.txDeleteTransactionsTitle),
-        content: Text(context.l10n.txDeleteConfirm(count)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(context.l10n.commonCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(
-              context.l10n.commonDelete,
-              style: TextStyle(color: scheme.error),
-            ),
-          ),
-        ],
-      ),
-    );
-
-    if (confirm == true) {
-      try {
-        await ref
-            .read(financeServiceProvider)
-            .deleteTransactions(_selectedIds.toList());
-        setState(() {
-          _selectedIds.clear();
-        });
-      } catch (e) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(context.l10n.txError(errorText(context, e))),
-            ),
+    final l10n = context.l10n;
+    final currency = ref.read(currencyProvider);
+    final summary = deleteSummary(rows);
+    final names = summary.shown.length == 1 && summary.more == 0
+        ? summary.shown.single
+        : summary.more > 0
+        ? l10n.movNamesMore(summary.shown.join(', '), summary.more)
+        : l10n.movNamesJoin(
+            summary.shown.take(summary.shown.length - 1).join(', '),
+            summary.shown.last,
           );
-        }
+    final confirm = await showConfirmSheet(
+      context,
+      title: l10n.movDeleteTitle(rows.length),
+      body: l10n.movDeleteBody(
+        names,
+        '${summary.total < 0 ? '−' : ''}${currency.format(summary.total.abs())}',
+      ),
+      cancelLabel: l10n.commonCancel,
+      confirmLabel: l10n.commonDelete,
+    );
+    if (!confirm || !mounted) return;
+
+    try {
+      await ref.read(financeServiceProvider).deleteTransactions([
+        for (final t in rows) t.id,
+      ]);
+      ref.read(transactionSelectionProvider.notifier).clear();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          instrumentToast(
+            context,
+            l10n.txError(errorText(context, e)),
+            clearance: DockMetrics.clearance(context),
+          ),
+        );
       }
     }
-  }
-
-  void _editSelected(List<Transaction> allTransactions) {
-    if (_selectedIds.length != 1) return;
-
-    final transactionToEdit = allTransactions.firstWhere(
-      (t) => _selectedIds.contains(t.id),
-    );
-
-    showAppSheet(
-      context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (context) => AddTransactionModal(transaction: transactionToEdit),
-    ).then((_) {
-      setState(() => _selectedIds.clear());
-    });
   }
 
   void _showFilterSheet() {
     showAppSheet(
       context,
       isScrollControlled: true,
-      showDragHandle: true,
-      builder: (context) => const TransactionFilterSheet(),
+      builder: (context) => MovimentiFilterSheet(now: widget.now),
     );
   }
 
-  void _showWalletFilterSheet() {
-    showAppSheet(
+  Future<void> _showWalletFilterSheet() async {
+    final accounts = ref.read(accountsProvider).value ?? const [];
+    if (accounts.isEmpty) return;
+    final l10n = context.l10n;
+    final currency = ref.read(currencyProvider);
+    final picked = await showChoiceSheet(
       context,
-      builder: (context) => WalletPickerSheet(
-        title: context.l10n.txFilterByWallet,
-        selectedWalletId: ref.watch(selectedWalletIdProvider),
-        showAllWalletsOption: true,
-        onWalletSelected: (account) {
-          ref.read(selectedWalletIdProvider.notifier).set(account?.id);
-        },
-      ),
+      title: l10n.txFilterByWallet,
+      noneLabel: l10n.txAllWallets,
+      selectedId: ref.read(selectedWalletIdProvider),
+      options: [
+        for (final a in accounts)
+          ChoiceOption(
+            id: a.id,
+            title: a.name,
+            amount: currency.format(a.balance),
+          ),
+      ],
     );
+    if (picked == null || !mounted) return;
+    ref.read(selectedWalletIdProvider.notifier).set(picked.id);
+  }
+
+  void _showAdd() => openAddTransaction(context);
+
+  Future<void> _refresh() async {
+    final notifier = ref.read(paginatedTransactionsProvider.notifier);
+    final tasks = <Future>[
+      notifier.refresh(),
+      ref.read(financeServiceProvider).syncSheets(),
+      // The pull is what brings in the other device's rows; the
+      // notifier hears about them through the table listener.
+      performPocketBaseSync(ref),
+    ];
+    final persistence = ref.read(persistenceServiceProvider);
+    if (persistence.getEmailSyncEnabled()) {
+      tasks.add(
+        ref
+            .read(bankSyncServiceProvider)
+            .sync(days: persistence.getEmailSyncWindowDays()),
+      );
+    }
+    if (persistence.notificationSyncEnabled) {
+      tasks.add(ref.read(bankSyncServiceProvider).syncNotifications());
+    }
+    await Future.wait(tasks);
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    // Back closes an open search before it leaves the tab.
-    canPop: ref.watch(transactionSearchProvider) == null,
-    onPopInvokedWithResult: (didPop, _) {
-      if (!didPop) ref.read(transactionSearchProvider.notifier).close();
-    },
-    child: _buildScreen(context),
-  );
-
-  Widget _buildScreen(BuildContext context) {
-    final accountsAsync = ref.watch(accountsProvider);
+  Widget build(BuildContext context) {
     final paginatedState = ref.watch(paginatedTransactionsProvider);
     final transactions = paginatedState.transactions;
     final scheme = Theme.of(context).colorScheme;
+    final selectedIds = ref.watch(transactionSelectionProvider);
+    final selecting = selectedIds.isNotEmpty;
+    final holdsBack = ref.watch(movimentiHoldsBackProvider);
+    final allSelected =
+        transactions.isNotEmpty &&
+        transactions.every((t) => selectedIds.contains(t.id));
 
-    if (paginatedState.isLoading && transactions.isEmpty) {
-      return Scaffold(
-        appBar: TransactionAppBar(
-          selectedIds: _selectedIds,
-          onClearSelection: () => setState(() => _selectedIds.clear()),
-          onDeleteSelected: _deleteSelected,
-          onEditSelected: _editSelected,
-          onSelectAll: () {},
-          onFilterTap: _showFilterSheet,
-          onWalletTap: _showWalletFilterSheet,
-          accounts: accountsAsync.value ?? [],
-        ),
-        body: ShimmerLoading(
-          child: ListView.builder(
-            padding: const EdgeInsets.only(top: 140, bottom: 16),
-            itemCount: 10,
-            itemBuilder: (context, index) =>
-                const TransactionLedgerItemSkeleton(),
-          ),
-        ),
-      );
-    }
-
-    if (paginatedState.error != null && transactions.isEmpty) {
-      return Scaffold(
-        appBar: TransactionAppBar(
-          selectedIds: _selectedIds,
-          onClearSelection: () => setState(() => _selectedIds.clear()),
-          onDeleteSelected: _deleteSelected,
-          onEditSelected: _editSelected,
-          onSelectAll: () {},
-          onFilterTap: _showFilterSheet,
-          onWalletTap: _showWalletFilterSheet,
-          accounts: accountsAsync.value ?? [],
-        ),
-        body: Center(
-          child: Text(
-            context.l10n.txError(paginatedState.error!),
-            style: TextStyle(color: scheme.error),
-          ),
-        ),
-      );
-    }
-
-    return Scaffold(
-      appBar: TransactionAppBar(
-        allTransactions: transactions,
-        selectedIds: _selectedIds,
-        onClearSelection: () => setState(() => _selectedIds.clear()),
-        onDeleteSelected: _deleteSelected,
-        onEditSelected: _editSelected,
-        onSelectAll: () {
-          setState(() {
-            final allIds = transactions.map((t) => t.id).toSet();
-            if (_selectedIds.length == transactions.length &&
-                _selectedIds.containsAll(allIds)) {
-              _selectedIds.clear();
-            } else {
-              _selectedIds.addAll(allIds);
-            }
-          });
-        },
-        onFilterTap: _showFilterSheet,
-        onWalletTap: _showWalletFilterSheet,
-        accounts: accountsAsync.value ?? [],
-      ),
-      body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: () async {
-            final notifier = ref.read(paginatedTransactionsProvider.notifier);
-            final tasks = <Future>[
-              notifier.refresh(),
-              ref.read(financeServiceProvider).syncSheets(),
-              // The pull is what brings in the other device's rows; the
-              // notifier hears about them through the table listener.
-              performPocketBaseSync(ref),
-            ];
-            final persistence = ref.read(persistenceServiceProvider);
-            if (persistence.getEmailSyncEnabled()) {
-              tasks.add(
-                ref
-                    .read(bankSyncServiceProvider)
-                    .sync(days: persistence.getEmailSyncWindowDays()),
-              );
-            }
-            if (persistence.notificationSyncEnabled) {
-              tasks.add(ref.read(bankSyncServiceProvider).syncNotifications());
-            }
-            await Future.wait(tasks);
-          },
+    return PopScope(
+      // Back ends a selection, then clears a search, before it leaves the tab.
+      canPop: !holdsBack,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (selecting) {
+          ref.read(transactionSelectionProvider.notifier).clear();
+        } else {
+          ref.read(transactionSearchProvider.notifier).close();
+        }
+      },
+      child: Scaffold(
+        // the sheet of the list is this surface; the head lays the body over it
+        backgroundColor: StrumentoTokens.of(context).sheet,
+        bottomNavigationBar: selecting
+            ? SelectionBar(
+                allSelected: allSelected,
+                // ponytail: "all" is the rows loaded so far, a page at a time
+                onToggleAll: () {
+                  final notifier = ref.read(
+                    transactionSelectionProvider.notifier,
+                  );
+                  allSelected
+                      ? notifier.clear()
+                      : notifier.selectAll(transactions.map((t) => t.id));
+                },
+                onDelete: () => _deleteSelected(transactions),
+              )
+            : null,
+        body: RefreshIndicator(
+          onRefresh: _refresh,
           color: scheme.primary,
           backgroundColor: scheme.surfaceContainer,
           child: TransactionList(
             transactions: transactions,
             paginatedState: paginatedState,
             scrollController: _scrollController,
-            selectedIds: _selectedIds,
-            onToggleSelection: _toggleSelection,
-            leadingSlivers: [
-              const SliverToBoxAdapter(child: TransactionsHero()),
-              _buildReviewBannerSliver(),
-              _buildFiltersSliver(),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildReviewBannerSliver() {
-    final count = ref.watch(pendingTransactionsCountProvider);
-    final skipped = ref
-        .watch(skippedEmailsProvider)
-        .maybeWhen(data: (s) => s.length, orElse: () => 0);
-    if (count == 0 && skipped == 0) {
-      return const SliverToBoxAdapter(child: SizedBox.shrink());
-    }
-
-    final scheme = Theme.of(context).colorScheme;
-    final parts = [
-      if (count > 0) context.l10n.txReviewBannerCount(count),
-      if (skipped > 0) context.l10n.txUnrecognizedCount(skipped),
-    ];
-    final label = parts.join(' · ');
-
-    return SliverToBoxAdapter(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-        child: Material(
-          color: scheme.primaryContainer,
-          borderRadius: BorderRadius.circular(16),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: () => context.push('/review-inbox'),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.mark_email_unread_outlined,
-                    color: scheme.onPrimaryContainer,
+            selectedIds: selectedIds,
+            onToggleSelection: ref
+                .read(transactionSelectionProvider.notifier)
+                .toggle,
+            onAdd: _showAdd,
+            now: widget.now,
+            header: selecting
+                ? SelectionHeader(
+                    count: selectedIds.length,
+                    onClose: ref
+                        .read(transactionSelectionProvider.notifier)
+                        .clear,
+                  )
+                : MovimentiHeader(
+                    now: widget.now,
+                    onFilter: _showFilterSheet,
+                    onAccount: _showWalletFilterSheet,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: TextStyle(
-                        color: scheme.onPrimaryContainer,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  Icon(Icons.chevron_right, color: scheme.onPrimaryContainer),
-                ],
-              ),
-            ),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFiltersSliver() {
-    final filters = ref.watch(transactionFiltersProvider);
-    if (filters.isEmpty) {
-      return const SliverToBoxAdapter(child: SizedBox.shrink());
-    }
-
-    final chips = <Widget>[];
-    if (filters.dateRange != null) {
-      final start = filters.dateRange!.start;
-      final end = filters.dateRange!.end;
-      final sameDay =
-          start.year == end.year &&
-          start.month == end.month &&
-          start.day == end.day;
-      final label = sameDay
-          ? DateFormat('dd MMM').format(start)
-          : '${DateFormat('dd MMM').format(start)} → ${DateFormat('dd MMM').format(end)}';
-      chips.add(
-        ActiveFilterChip(
-          prefix: context.l10n.commonDate.toUpperCase(),
-          label: label,
-          onDeleted: () =>
-              ref.read(transactionFiltersProvider.notifier).setDateRange(null),
-        ),
-      );
-    }
-    for (final c in filters.categories) {
-      chips.add(
-        ActiveFilterChip(
-          label: c,
-          onDeleted: () =>
-              ref.read(transactionFiltersProvider.notifier).toggleCategory(c),
-        ),
-      );
-    }
-    for (final t in filters.tags) {
-      chips.add(
-        ActiveFilterChip(
-          prefix: '#',
-          label: t,
-          onDeleted: () =>
-              ref.read(transactionFiltersProvider.notifier).toggleTag(t),
-        ),
-      );
-    }
-
-    // No fixed height: the chips carry text, so at a large text scale a
-    // 40px box clipped them. The row sizes to whatever the chips need.
-    return SliverToBoxAdapter(
-      child: Padding(
-        padding: const EdgeInsets.only(top: 4, bottom: 12),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(children: chips),
         ),
       ),
     );

@@ -140,23 +140,11 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get commonRetry;
 
-  /// No description provided for @commonError.
-  ///
-  /// In en, this message translates to:
-  /// **'Error'**
-  String get commonError;
-
   /// No description provided for @commonNone.
   ///
   /// In en, this message translates to:
   /// **'None'**
   String get commonNone;
-
-  /// No description provided for @commonAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get commonAll;
 
   /// No description provided for @commonIncome.
   ///
@@ -191,7 +179,7 @@ abstract class AppLocalizations {
   /// No description provided for @commonWallet.
   ///
   /// In en, this message translates to:
-  /// **'Wallet'**
+  /// **'Account'**
   String get commonWallet;
 
   /// No description provided for @commonTags.
@@ -200,53 +188,17 @@ abstract class AppLocalizations {
   /// **'Tags'**
   String get commonTags;
 
-  /// No description provided for @commonNoData.
-  ///
-  /// In en, this message translates to:
-  /// **'No data'**
-  String get commonNoData;
-
   /// No description provided for @commonSystem.
   ///
   /// In en, this message translates to:
   /// **'System'**
   String get commonSystem;
 
-  /// No description provided for @authConnectionError.
-  ///
-  /// In en, this message translates to:
-  /// **'Connection Error'**
-  String get authConnectionError;
-
-  /// No description provided for @authProfileMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'Profile missing (Error)'**
-  String get authProfileMissing;
-
-  /// No description provided for @authDetailedError.
-  ///
-  /// In en, this message translates to:
-  /// **'Detailed error: {error}'**
-  String authDetailedError(String error);
-
   /// No description provided for @authLoginFailed.
   ///
   /// In en, this message translates to:
   /// **'Login failed'**
   String get authLoginFailed;
-
-  /// No description provided for @authCannotReachServer.
-  ///
-  /// In en, this message translates to:
-  /// **'Cannot reach server. Check the URL in Settings > Integrations.'**
-  String get authCannotReachServer;
-
-  /// No description provided for @authLoginTagline.
-  ///
-  /// In en, this message translates to:
-  /// **'Manage your finances like a pro'**
-  String get authLoginTagline;
 
   /// No description provided for @authEmail.
   ///
@@ -263,7 +215,7 @@ abstract class AppLocalizations {
   /// No description provided for @authLogIn.
   ///
   /// In en, this message translates to:
-  /// **'Log In'**
+  /// **'Sign in'**
   String get authLogIn;
 
   /// No description provided for @authSetServer.
@@ -272,53 +224,11 @@ abstract class AppLocalizations {
   /// **'Set server'**
   String get authSetServer;
 
-  /// No description provided for @authWhoAreYou.
+  /// No description provided for @authNameMinLength.
   ///
   /// In en, this message translates to:
-  /// **'Who are you?'**
-  String get authWhoAreYou;
-
-  /// No description provided for @authChooseUsername.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a Username'**
-  String get authChooseUsername;
-
-  /// No description provided for @authUsernameHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tell us what to call you in the app.'**
-  String get authUsernameHint;
-
-  /// No description provided for @authUsername.
-  ///
-  /// In en, this message translates to:
-  /// **'Username'**
-  String get authUsername;
-
-  /// No description provided for @authUsernameMinLength.
-  ///
-  /// In en, this message translates to:
-  /// **'Username must be at least {min} characters'**
-  String authUsernameMinLength(int min);
-
-  /// No description provided for @authGetStarted.
-  ///
-  /// In en, this message translates to:
-  /// **'Get Started'**
-  String get authGetStarted;
-
-  /// No description provided for @authSyncSetupTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Set up sync'**
-  String get authSyncSetupTitle;
-
-  /// No description provided for @authSyncSetupSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'How should this device and the server line up?'**
-  String get authSyncSetupSubtitle;
+  /// **'The name must be at least {min} characters'**
+  String authNameMinLength(int min);
 
   /// No description provided for @authCheckingServer.
   ///
@@ -329,20 +239,8 @@ abstract class AppLocalizations {
   /// No description provided for @authServerUnreachable.
   ///
   /// In en, this message translates to:
-  /// **'Could not reach the server.'**
+  /// **'The server isn\'t answering.'**
   String get authServerUnreachable;
-
-  /// No description provided for @authServerHasData.
-  ///
-  /// In en, this message translates to:
-  /// **'The server already has data for this account ({count, plural, =1 {1 transaction} other {{count} transactions}}).'**
-  String authServerHasData(int count);
-
-  /// No description provided for @authServerNoData.
-  ///
-  /// In en, this message translates to:
-  /// **'The server has no data for this account yet.'**
-  String get authServerNoData;
 
   /// No description provided for @authRetrySubtitle.
   ///
@@ -359,43 +257,43 @@ abstract class AppLocalizations {
   /// No description provided for @authUseServerDataSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Download everything to this device ({count, plural, =1 {1 transaction} other {{count} transactions}})'**
+  /// **'Downloads {count, plural, =1 {1 transaction} other {{count} transactions}} to this phone'**
   String authUseServerDataSubtitle(int count);
 
   /// No description provided for @authUploadDeviceData.
   ///
   /// In en, this message translates to:
-  /// **'Upload this device\'s data'**
+  /// **'Upload the phone\'s'**
   String get authUploadDeviceData;
 
   /// No description provided for @authUploadDeviceDataSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Push all local data to the server ({count, plural, =1 {1 transaction} other {{count} transactions}})'**
+  /// **'Sends {count, plural, =1 {1 transaction} other {{count} transactions}} to the server'**
   String authUploadDeviceDataSubtitle(int count);
 
   /// No description provided for @authRestoreBackup.
   ///
   /// In en, this message translates to:
-  /// **'Restore a backup file'**
+  /// **'Restore a backup'**
   String get authRestoreBackup;
 
   /// No description provided for @authRestoreBackupSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Import a Budgetti JSON backup, then upload it'**
+  /// **'From a JSON file, then uploads it to the server'**
   String get authRestoreBackupSubtitle;
 
   /// No description provided for @authContinueWithoutSync.
   ///
   /// In en, this message translates to:
-  /// **'Continue without syncing'**
+  /// **'Later'**
   String get authContinueWithoutSync;
 
   /// No description provided for @authContinueWithoutSyncSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Keep local and server data as they are for now'**
+  /// **'Leaves the phone and the server as they are'**
   String get authContinueWithoutSyncSubtitle;
 
   /// No description provided for @authActionDownload.
@@ -449,7 +347,7 @@ abstract class AppLocalizations {
   /// No description provided for @authSignOut.
   ///
   /// In en, this message translates to:
-  /// **'Sign Out'**
+  /// **'Sign out'**
   String get authSignOut;
 
   /// No description provided for @authNavDashboard.
@@ -461,7 +359,7 @@ abstract class AppLocalizations {
   /// No description provided for @authNavHistory.
   ///
   /// In en, this message translates to:
-  /// **'History'**
+  /// **'Transactions'**
   String get authNavHistory;
 
   /// No description provided for @authNavStats.
@@ -476,35 +374,11 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get authNavSettings;
 
-  /// No description provided for @dashConnectivityIssue.
-  ///
-  /// In en, this message translates to:
-  /// **'Connectivity Issue'**
-  String get dashConnectivityIssue;
-
-  /// No description provided for @dashConnectivityMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Unable to reach the server. Please check your connection.'**
-  String get dashConnectivityMessage;
-
-  /// No description provided for @dashSyncFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync Failed'**
-  String get dashSyncFailed;
-
   /// No description provided for @dashNoAccounts.
   ///
   /// In en, this message translates to:
   /// **'No accounts found'**
   String get dashNoAccounts;
-
-  /// No description provided for @dashErrorCalculatingStats.
-  ///
-  /// In en, this message translates to:
-  /// **'Error calculating stats'**
-  String get dashErrorCalculatingStats;
 
   /// No description provided for @dashSetUpBudgets.
   ///
@@ -512,89 +386,11 @@ abstract class AppLocalizations {
   /// **'Set up budgets'**
   String get dashSetUpBudgets;
 
-  /// No description provided for @dashSetUpBudgetsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Track category spending each month'**
-  String get dashSetUpBudgetsSubtitle;
-
-  /// No description provided for @dashMonthlyBudgetLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Monthly budget'**
-  String get dashMonthlyBudgetLabel;
-
-  /// No description provided for @dashCategoriesLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Categories'**
-  String get dashCategoriesLabel;
-
-  /// No description provided for @dashNoSpendYet.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing spent yet'**
-  String get dashNoSpendYet;
-
-  /// No description provided for @dashTotalBalance.
-  ///
-  /// In en, this message translates to:
-  /// **'Total Balance'**
-  String get dashTotalBalance;
-
-  /// No description provided for @dashTrend30d.
-  ///
-  /// In en, this message translates to:
-  /// **'30d'**
-  String get dashTrend30d;
-
   /// No description provided for @dashWalletsLabel.
   ///
   /// In en, this message translates to:
-  /// **'Wallets'**
+  /// **'Accounts'**
   String get dashWalletsLabel;
-
-  /// No description provided for @dashWalletsLoadError.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t load wallets'**
-  String get dashWalletsLoadError;
-
-  /// No description provided for @dashNoWallets.
-  ///
-  /// In en, this message translates to:
-  /// **'No wallets yet'**
-  String get dashNoWallets;
-
-  /// No description provided for @dashWalletsMore.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} more'**
-  String dashWalletsMore(int count);
-
-  /// No description provided for @dashStatIn.
-  ///
-  /// In en, this message translates to:
-  /// **'In'**
-  String get dashStatIn;
-
-  /// No description provided for @dashStatOut.
-  ///
-  /// In en, this message translates to:
-  /// **'Out'**
-  String get dashStatOut;
-
-  /// No description provided for @dashStatNet.
-  ///
-  /// In en, this message translates to:
-  /// **'Net'**
-  String get dashStatNet;
-
-  /// No description provided for @dashStillOwedLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Still owed'**
-  String get dashStillOwedLabel;
 
   /// No description provided for @dashPerMonth.
   ///
@@ -602,124 +398,34 @@ abstract class AppLocalizations {
   /// **'{amount} / month'**
   String dashPerMonth(String amount);
 
-  /// No description provided for @dashPlansLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Plans'**
-  String get dashPlansLabel;
-
-  /// No description provided for @dashMorePlans.
-  ///
-  /// In en, this message translates to:
-  /// **'+{count} more'**
-  String dashMorePlans(int count);
-
-  /// No description provided for @dashNextDue.
-  ///
-  /// In en, this message translates to:
-  /// **'Next {date}'**
-  String dashNextDue(String date);
-
-  /// No description provided for @dashRecentLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Recent'**
-  String get dashRecentLabel;
-
-  /// No description provided for @dashLastCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Last {count}'**
-  String dashLastCount(int count);
-
-  /// No description provided for @dashAllLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get dashAllLabel;
-
-  /// No description provided for @dashNoTransactions.
-  ///
-  /// In en, this message translates to:
-  /// **'No transactions yet'**
-  String get dashNoTransactions;
-
-  /// No description provided for @dashYesterdayShort.
-  ///
-  /// In en, this message translates to:
-  /// **'YDA'**
-  String get dashYesterdayShort;
-
-  /// No description provided for @dashDaysAgoShort.
-  ///
-  /// In en, this message translates to:
-  /// **'{days}D'**
-  String dashDaysAgoShort(int days);
-
   /// No description provided for @dashToReceive.
   ///
   /// In en, this message translates to:
   /// **'To receive'**
   String get dashToReceive;
 
-  /// No description provided for @dashOwedReceived.
-  ///
-  /// In en, this message translates to:
-  /// **'{owed} owed · {received} received'**
-  String dashOwedReceived(String owed, String received);
-
-  /// No description provided for @dashOpenToReceive.
-  ///
-  /// In en, this message translates to:
-  /// **'Open {title}, {amount} to receive'**
-  String dashOpenToReceive(String title, String amount);
-
   /// No description provided for @budgetScreenTitle.
   ///
   /// In en, this message translates to:
-  /// **'Budgets'**
+  /// **'Budget'**
   String get budgetScreenTitle;
-
-  /// No description provided for @budgetSortUtilization.
-  ///
-  /// In en, this message translates to:
-  /// **'Utilization'**
-  String get budgetSortUtilization;
-
-  /// No description provided for @budgetSortAlphabetical.
-  ///
-  /// In en, this message translates to:
-  /// **'Alphabetical'**
-  String get budgetSortAlphabetical;
-
-  /// No description provided for @budgetSortLimitHighLow.
-  ///
-  /// In en, this message translates to:
-  /// **'Limit: High to Low'**
-  String get budgetSortLimitHighLow;
-
-  /// No description provided for @budgetSortLimitLowHigh.
-  ///
-  /// In en, this message translates to:
-  /// **'Limit: Low to High'**
-  String get budgetSortLimitLowHigh;
 
   /// No description provided for @budgetTracked.
   ///
   /// In en, this message translates to:
-  /// **'TRACKED'**
+  /// **'Tracked'**
   String get budgetTracked;
 
-  /// No description provided for @budgetSectionUnset.
+  /// No description provided for @budgetUntracked.
   ///
   /// In en, this message translates to:
-  /// **'UNSET'**
-  String get budgetSectionUnset;
+  /// **'No limit'**
+  String get budgetUntracked;
 
   /// No description provided for @budgetNoCategories.
   ///
   /// In en, this message translates to:
-  /// **'NO CATEGORIES'**
+  /// **'No expense categories'**
   String get budgetNoCategories;
 
   /// No description provided for @budgetEmptyHint.
@@ -727,12 +433,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add expense categories first to start tracking budgets.'**
   String get budgetEmptyHint;
-
-  /// No description provided for @budgetErrorLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'ERROR'**
-  String get budgetErrorLabel;
 
   /// No description provided for @budgetUpdated.
   ///
@@ -749,26 +449,14 @@ abstract class AppLocalizations {
   /// No description provided for @budgetMonthlyLimit.
   ///
   /// In en, this message translates to:
-  /// **'MONTHLY LIMIT'**
+  /// **'Monthly limit'**
   String get budgetMonthlyLimit;
-
-  /// No description provided for @budgetAmountHint.
-  ///
-  /// In en, this message translates to:
-  /// **'0.00'**
-  String get budgetAmountHint;
 
   /// No description provided for @budgetEnterLimit.
   ///
   /// In en, this message translates to:
   /// **'Enter limit'**
   String get budgetEnterLimit;
-
-  /// No description provided for @budgetInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Invalid'**
-  String get budgetInvalid;
 
   /// No description provided for @budgetMustBePositive.
   ///
@@ -794,59 +482,83 @@ abstract class AppLocalizations {
   /// **'Budget cleared'**
   String get budgetCleared;
 
-  /// No description provided for @budgetUtilizationOf.
+  /// No description provided for @budgetUsage.
   ///
   /// In en, this message translates to:
-  /// **'UTILIZATION  ·  {month}'**
-  String budgetUtilizationOf(String month);
+  /// **'Used, {month}'**
+  String budgetUsage(String month);
 
-  /// No description provided for @budgetNoBudgetsSet.
+  /// No description provided for @budgetSpentOf.
   ///
   /// In en, this message translates to:
-  /// **'NO BUDGETS SET  ·  {month}'**
-  String budgetNoBudgetsSet(String month);
+  /// **'{spent} of {limit}'**
+  String budgetSpentOf(String spent, String limit);
 
-  /// No description provided for @budgetTapToSet.
+  /// No description provided for @budgetPaceAhead.
   ///
   /// In en, this message translates to:
-  /// **'Tap a category below to set a limit.'**
-  String get budgetTapToSet;
+  /// **'{amount} ahead of pace.'**
+  String budgetPaceAhead(String amount);
 
-  /// No description provided for @budgetSpent.
+  /// No description provided for @budgetPaceUnder.
   ///
   /// In en, this message translates to:
-  /// **'SPENT'**
-  String get budgetSpent;
+  /// **'Under pace.'**
+  String get budgetPaceUnder;
 
-  /// No description provided for @budgetBudgeted.
+  /// No description provided for @budgetOverDaysLeft.
   ///
   /// In en, this message translates to:
-  /// **'BUDGETED'**
-  String get budgetBudgeted;
+  /// **'{days, plural, =1{You have used up the budget with 1 day still ahead.} other{You have used up the budget with {days} days still ahead.}}'**
+  String budgetOverDaysLeft(int days);
 
-  /// No description provided for @budgetRemaining.
+  /// No description provided for @budgetOverLastDay.
   ///
   /// In en, this message translates to:
-  /// **'REMAINING'**
-  String get budgetRemaining;
+  /// **'You have used up the budget, and today is the last day of the month.'**
+  String get budgetOverLastDay;
 
-  /// No description provided for @budgetOver.
+  /// No description provided for @budgetInstallments.
   ///
   /// In en, this message translates to:
-  /// **'OVER'**
-  String get budgetOver;
+  /// **'Installment payments'**
+  String get budgetInstallments;
 
-  /// No description provided for @budgetNoLimit.
+  /// No description provided for @budgetSortByName.
   ///
   /// In en, this message translates to:
-  /// **'NO LIMIT · TAP TO SET'**
-  String get budgetNoLimit;
+  /// **'Sort by name'**
+  String get budgetSortByName;
 
-  /// No description provided for @budgetSet.
+  /// No description provided for @budgetSortByUse.
   ///
   /// In en, this message translates to:
-  /// **'SET'**
-  String get budgetSet;
+  /// **'Sort by use'**
+  String get budgetSortByUse;
+
+  /// No description provided for @budgetNoLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'No limits yet'**
+  String get budgetNoLimits;
+
+  /// No description provided for @budgetNoLimitsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Give a category a monthly limit and its spending is tracked here.'**
+  String get budgetNoLimitsHint;
+
+  /// No description provided for @budgetSpentThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already spent {amount} in {month}.'**
+  String budgetSpentThisMonth(String amount, String month);
+
+  /// No description provided for @budgetNothingSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not spent anything in {month} yet.'**
+  String budgetNothingSpent(String month);
 
   /// No description provided for @instScreenTitle.
   ///
@@ -857,25 +569,25 @@ abstract class AppLocalizations {
   /// No description provided for @instActive.
   ///
   /// In en, this message translates to:
-  /// **'ACTIVE'**
+  /// **'Active'**
   String get instActive;
 
   /// No description provided for @instSettled.
   ///
   /// In en, this message translates to:
-  /// **'SETTLED'**
+  /// **'Settled'**
   String get instSettled;
 
   /// No description provided for @instStillOwed.
   ///
   /// In en, this message translates to:
-  /// **'STILL OWED'**
+  /// **'Still to pay'**
   String get instStillOwed;
 
   /// No description provided for @instMonthlyActive.
   ///
   /// In en, this message translates to:
-  /// **'{amount} / month · {count} active'**
+  /// **'{amount} a month, {count, plural, =1{1 active plan} other{{count} active plans}}.'**
   String instMonthlyActive(String amount, int count);
 
   /// No description provided for @instDeletePlanTitle.
@@ -887,26 +599,14 @@ abstract class AppLocalizations {
   /// No description provided for @instDeletePlanBody.
   ///
   /// In en, this message translates to:
-  /// **'\"{name}\" will be removed.'**
+  /// **'“{name}” will be removed. Linked transactions stay in the ledger.'**
   String instDeletePlanBody(String name);
 
   /// No description provided for @instPerMo.
   ///
   /// In en, this message translates to:
-  /// **'{amount}/mo'**
+  /// **'{amount} a month'**
   String instPerMo(String amount);
-
-  /// No description provided for @instPaidOf.
-  ///
-  /// In en, this message translates to:
-  /// **'{paid}/{total} paid'**
-  String instPaidOf(int paid, int total);
-
-  /// No description provided for @instLinkedCount.
-  ///
-  /// In en, this message translates to:
-  /// **'· {count} linked'**
-  String instLinkedCount(int count);
 
   /// No description provided for @instSettledLabel.
   ///
@@ -914,22 +614,16 @@ abstract class AppLocalizations {
   /// **'Settled'**
   String get instSettledLabel;
 
-  /// No description provided for @instRemainingNext.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} left · next {date}'**
-  String instRemainingNext(String amount, String date);
-
   /// No description provided for @instNoPlans.
   ///
   /// In en, this message translates to:
-  /// **'NO PLANS'**
+  /// **'No plans yet'**
   String get instNoPlans;
 
   /// No description provided for @instEmptyHint.
   ///
   /// In en, this message translates to:
-  /// **'Add a purchase you are paying in monthly rates and this tracks what you still owe.'**
+  /// **'Add a purchase you are paying in monthly installments and this tracks what you still owe.'**
   String get instEmptyHint;
 
   /// No description provided for @instAddPlan.
@@ -947,13 +641,13 @@ abstract class AppLocalizations {
   /// No description provided for @instNewPlan.
   ///
   /// In en, this message translates to:
-  /// **'NEW PLAN'**
+  /// **'New plan'**
   String get instNewPlan;
 
   /// No description provided for @instEditPlan.
   ///
   /// In en, this message translates to:
-  /// **'EDIT PLAN'**
+  /// **'Edit plan'**
   String get instEditPlan;
 
   /// No description provided for @instWhatFor.
@@ -961,12 +655,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What is it for'**
   String get instWhatFor;
-
-  /// No description provided for @instWhatForHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Sofa, laptop, holiday…'**
-  String get instWhatForHint;
 
   /// No description provided for @instRequired.
   ///
@@ -998,28 +686,40 @@ abstract class AppLocalizations {
   /// **'At least 1'**
   String get instAtLeast1;
 
+  /// No description provided for @instAtMost.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {max}'**
+  String instAtMost(int max);
+
+  /// No description provided for @instFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'One installment fewer'**
+  String get instFewer;
+
+  /// No description provided for @instMore.
+  ///
+  /// In en, this message translates to:
+  /// **'One installment more'**
+  String get instMore;
+
   /// No description provided for @instRatesLabel.
   ///
   /// In en, this message translates to:
-  /// **'Rates'**
+  /// **'Installments'**
   String get instRatesLabel;
 
   /// No description provided for @instPerRateHint.
   ///
   /// In en, this message translates to:
-  /// **'Monthly rate appears here'**
+  /// **'Monthly installment appears here'**
   String get instPerRateHint;
-
-  /// No description provided for @instPerMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} / month'**
-  String instPerMonth(String amount);
 
   /// No description provided for @instFirstRateOn.
   ///
   /// In en, this message translates to:
-  /// **'First rate on'**
+  /// **'First installment on'**
   String get instFirstRateOn;
 
   /// No description provided for @instCategoryOptional.
@@ -1031,7 +731,7 @@ abstract class AppLocalizations {
   /// No description provided for @instWalletOptional.
   ///
   /// In en, this message translates to:
-  /// **'Wallet (optional)'**
+  /// **'Account (optional)'**
   String get instWalletOptional;
 
   /// No description provided for @instUpdatePlan.
@@ -1040,23 +740,11 @@ abstract class AppLocalizations {
   /// **'Update plan'**
   String get instUpdatePlan;
 
-  /// No description provided for @instLinkedPaymentsOf.
-  ///
-  /// In en, this message translates to:
-  /// **'LINKED PAYMENTS · {linked}/{due}'**
-  String instLinkedPaymentsOf(int linked, int due);
-
   /// No description provided for @instAllAccounted.
   ///
   /// In en, this message translates to:
-  /// **'Every rate due so far is accounted for.'**
+  /// **'Every installment due so far is accounted for.'**
   String get instAllAccounted;
-
-  /// No description provided for @instMissingRates.
-  ///
-  /// In en, this message translates to:
-  /// **'{missing} of the {due} rates due so far have no transaction attached.'**
-  String instMissingRates(int missing, int due);
 
   /// No description provided for @instUnlink.
   ///
@@ -1076,107 +764,89 @@ abstract class AppLocalizations {
   /// **'Attach a payment'**
   String get instAttachPayment;
 
+  /// No description provided for @instPaidLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid}/{total} paid, {linked} linked'**
+  String instPaidLinked(int paid, int total, int linked);
+
+  /// No description provided for @instRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String instRemaining(String amount);
+
+  /// No description provided for @instNextRate.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} on {date}'**
+  String instNextRate(String amount, String date, String elide);
+
+  /// No description provided for @instMonthlyRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly installment'**
+  String get instMonthlyRate;
+
+  /// No description provided for @instPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 installment} other{{count} installments}} of {amount}, the last in {month}.'**
+  String instPreview(int count, String amount, String month);
+
+  /// No description provided for @instRateSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **', {amount} each'**
+  String instRateSuffix(String amount);
+
+  /// No description provided for @instLinkedPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked payments'**
+  String get instLinkedPayments;
+
+  /// No description provided for @instLinkedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{linked} of {due}'**
+  String instLinkedOf(int linked, int due);
+
+  /// No description provided for @instMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{missing, plural, =1{1 installment that fell due has no transaction.} other{{missing} installments that fell due have no transaction.}}'**
+  String instMissing(int missing);
+
   /// No description provided for @pivaTitle.
   ///
   /// In en, this message translates to:
   /// **'Partita IVA'**
   String get pivaTitle;
 
-  /// No description provided for @pivaSettingsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Regime forfettario: income, tax and contributions'**
-  String get pivaSettingsSubtitle;
-
-  /// No description provided for @pivaEmptyKicker.
-  ///
-  /// In en, this message translates to:
-  /// **'NO PROFILE'**
-  String get pivaEmptyKicker;
-
   /// No description provided for @pivaEmptyHint.
   ///
   /// In en, this message translates to:
-  /// **'Set up your flat-rate Partita IVA to see your compensi, the estimate of tax and contributions, and your deadlines.'**
+  /// **'Set up your Partita IVA to see your compensi, the estimate of tax and contributions, and your deadlines. You need the ATECO code, the year you opened and the fund.'**
   String get pivaEmptyHint;
-
-  /// No description provided for @pivaProfileLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'PROFILE'**
-  String get pivaProfileLabel;
-
-  /// No description provided for @pivaSince.
-  ///
-  /// In en, this message translates to:
-  /// **'since {year}'**
-  String pivaSince(String year);
-
-  /// No description provided for @pivaPrevYear.
-  ///
-  /// In en, this message translates to:
-  /// **'Previous year'**
-  String get pivaPrevYear;
-
-  /// No description provided for @pivaNextYear.
-  ///
-  /// In en, this message translates to:
-  /// **'Next year'**
-  String get pivaNextYear;
 
   /// No description provided for @pivaTileAverage.
   ///
   /// In en, this message translates to:
-  /// **'Monthly average'**
+  /// **'Average a month'**
   String get pivaTileAverage;
-
-  /// No description provided for @pivaTileAverageSub.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1 {over 1 month} other {over {count} months}}'**
-  String pivaTileAverageSub(int count);
-
-  /// No description provided for @pivaTileFirstMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'first month'**
-  String get pivaTileFirstMonth;
 
   /// No description provided for @pivaTilePayments.
   ///
   /// In en, this message translates to:
-  /// **'Payments counted'**
+  /// **'Receipts'**
   String get pivaTilePayments;
-
-  /// No description provided for @pivaTilePaymentsSub.
-  ///
-  /// In en, this message translates to:
-  /// **'avg {amount} each'**
-  String pivaTilePaymentsSub(String amount);
-
-  /// No description provided for @pivaNoneYet.
-  ///
-  /// In en, this message translates to:
-  /// **'none yet'**
-  String get pivaNoneYet;
 
   /// No description provided for @pivaTileBest.
   ///
   /// In en, this message translates to:
   /// **'Best month'**
   String get pivaTileBest;
-
-  /// No description provided for @pivaVsYear.
-  ///
-  /// In en, this message translates to:
-  /// **'vs {year}'**
-  String pivaVsYear(String year);
-
-  /// No description provided for @pivaNew.
-  ///
-  /// In en, this message translates to:
-  /// **'new'**
-  String get pivaNew;
 
   /// No description provided for @pivaNoIncome.
   ///
@@ -1199,7 +869,7 @@ abstract class AppLocalizations {
   /// No description provided for @pivaReconIntegrativo.
   ///
   /// In en, this message translates to:
-  /// **'Contributo integrativo collected · to remit'**
+  /// **'Contributo integrativo, to remit'**
   String get pivaReconIntegrativo;
 
   /// No description provided for @pivaReconBank.
@@ -1208,28 +878,10 @@ abstract class AppLocalizations {
   /// **'Incassi at the bank'**
   String get pivaReconBank;
 
-  /// No description provided for @pivaEstimateLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'ESTIMATE · TAX YEAR {year}'**
-  String pivaEstimateLabel(String year);
-
-  /// No description provided for @pivaNet.
-  ///
-  /// In en, this message translates to:
-  /// **'Net'**
-  String get pivaNet;
-
-  /// No description provided for @pivaPassThroughNote.
-  ///
-  /// In en, this message translates to:
-  /// **'pass-through: not income, not deductible'**
-  String get pivaPassThroughNote;
-
   /// No description provided for @pivaEstimateFoot.
   ///
   /// In en, this message translates to:
-  /// **'An estimate from the income in your ledger. Your accountant\'s figures replace it, deadline by deadline.'**
+  /// **'An estimate from the income in the ledger. Your accountant\'s figures replace it.'**
   String get pivaEstimateFoot;
 
   /// No description provided for @pivaChartSemantics.
@@ -1237,24 +889,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Compensi by month in {year}, {total} in total, against {prior}'**
   String pivaChartSemantics(String year, String total, String prior);
-
-  /// No description provided for @pivaCardNet.
-  ///
-  /// In en, this message translates to:
-  /// **'estimated net {amount}'**
-  String pivaCardNet(String amount);
-
-  /// No description provided for @pivaCardSetAside.
-  ///
-  /// In en, this message translates to:
-  /// **'Tax and contributions'**
-  String get pivaCardSetAside;
-
-  /// No description provided for @pivaProfileNew.
-  ///
-  /// In en, this message translates to:
-  /// **'Set up your partita IVA'**
-  String get pivaProfileNew;
 
   /// No description provided for @pivaProfileEdit.
   ///
@@ -1301,7 +935,7 @@ abstract class AppLocalizations {
   /// No description provided for @pivaProfileStartupRate.
   ///
   /// In en, this message translates to:
-  /// **'Aliquota startup — reduced rate for the first five years'**
+  /// **'5% rate'**
   String get pivaProfileStartupRate;
 
   /// No description provided for @pivaProfileFundLabel.
@@ -1325,13 +959,13 @@ abstract class AppLocalizations {
   /// No description provided for @pivaProfileIntegrativoNote.
   ///
   /// In en, this message translates to:
-  /// **'Your incassi are treated as including the contributo integrativo: it is carved out of revenue and shown as an amount to remit.'**
+  /// **'Incassi are taken to include the contributo integrativo, which is carved out and shown as an amount to remit.'**
   String get pivaProfileIntegrativoNote;
 
   /// No description provided for @pivaProfileIncomeCategoriesLabel.
   ///
   /// In en, this message translates to:
-  /// **'Income categories that count as incassi'**
+  /// **'Categories that count as incassi'**
   String get pivaProfileIncomeCategoriesLabel;
 
   /// No description provided for @pivaProfileNoIncomeCategories.
@@ -1418,12 +1052,6 @@ abstract class AppLocalizations {
   /// **'Add deadline'**
   String get pivaDlAdd;
 
-  /// No description provided for @pivaDlDueByDec.
-  ///
-  /// In en, this message translates to:
-  /// **'Due by Dec {year}'**
-  String pivaDlDueByDec(int year);
-
   /// No description provided for @pivaDlCount.
   ///
   /// In en, this message translates to:
@@ -1436,29 +1064,11 @@ abstract class AppLocalizations {
   /// **'Overdue'**
   String get pivaDlOverdue;
 
-  /// No description provided for @pivaDlOverdueCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} overdue'**
-  String pivaDlOverdueCount(int count);
-
-  /// No description provided for @pivaDlNothingOverdue.
-  ///
-  /// In en, this message translates to:
-  /// **'nothing overdue'**
-  String get pivaDlNothingOverdue;
-
   /// No description provided for @pivaDlNotRecorded.
   ///
   /// In en, this message translates to:
   /// **'Not recorded'**
   String get pivaDlNotRecorded;
-
-  /// No description provided for @pivaDlNotRecordedHint.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1 {1 past deadline} other {{count} past deadlines}} · mark paid or set the amount'**
-  String pivaDlNotRecordedHint(int count);
 
   /// No description provided for @pivaDlNext.
   ///
@@ -1475,37 +1085,19 @@ abstract class AppLocalizations {
   /// No description provided for @pivaDlGroupUnrecorded.
   ///
   /// In en, this message translates to:
-  /// **'PAST · NOT RECORDED'**
+  /// **'Past, not recorded'**
   String get pivaDlGroupUnrecorded;
 
   /// No description provided for @pivaDlGroupPaid.
   ///
   /// In en, this message translates to:
-  /// **'PAID'**
+  /// **'Paid'**
   String get pivaDlGroupPaid;
-
-  /// No description provided for @pivaDlChipEstimate.
-  ///
-  /// In en, this message translates to:
-  /// **'Estimate'**
-  String get pivaDlChipEstimate;
-
-  /// No description provided for @pivaDlChipOfficial.
-  ///
-  /// In en, this message translates to:
-  /// **'Official'**
-  String get pivaDlChipOfficial;
-
-  /// No description provided for @pivaDlChipNotRecorded.
-  ///
-  /// In en, this message translates to:
-  /// **'Not recorded'**
-  String get pivaDlChipNotRecorded;
 
   /// No description provided for @pivaDlPaidOn.
   ///
   /// In en, this message translates to:
-  /// **'Paid {date}'**
+  /// **'Paid on {date}'**
   String pivaDlPaidOn(String date);
 
   /// No description provided for @pivaDlNoDate.
@@ -1526,12 +1118,6 @@ abstract class AppLocalizations {
   /// **'Mark paid'**
   String get pivaDlMarkPaid;
 
-  /// No description provided for @pivaDlUndoPaid.
-  ///
-  /// In en, this message translates to:
-  /// **'Undo'**
-  String get pivaDlUndoPaid;
-
   /// No description provided for @pivaDlEmpty.
   ///
   /// In en, this message translates to:
@@ -1541,13 +1127,13 @@ abstract class AppLocalizations {
   /// No description provided for @pivaDlNew.
   ///
   /// In en, this message translates to:
-  /// **'NEW DEADLINE'**
+  /// **'New deadline'**
   String get pivaDlNew;
 
   /// No description provided for @pivaDlEdit.
   ///
   /// In en, this message translates to:
-  /// **'EDIT DEADLINE'**
+  /// **'Edit deadline'**
   String get pivaDlEdit;
 
   /// No description provided for @pivaDlKind.
@@ -1568,12 +1154,6 @@ abstract class AppLocalizations {
   /// **'Rata rottamazione, bollo…'**
   String get pivaDlLabelHint;
 
-  /// No description provided for @pivaDlAmount.
-  ///
-  /// In en, this message translates to:
-  /// **'Amount'**
-  String get pivaDlAmount;
-
   /// No description provided for @pivaDlDueOn.
   ///
   /// In en, this message translates to:
@@ -1589,7 +1169,7 @@ abstract class AppLocalizations {
   /// No description provided for @pivaDlNote.
   ///
   /// In en, this message translates to:
-  /// **'Note (optional)'**
+  /// **'Note'**
   String get pivaDlNote;
 
   /// No description provided for @pivaDlPaid.
@@ -1733,38 +1313,20 @@ abstract class AppLocalizations {
   /// No description provided for @pivaDeclBannerTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your ledger doesn\'t cover {year}'**
+  /// **'The ledger doesn\'t cover all of {year}'**
   String pivaDeclBannerTitle(String year);
 
   /// No description provided for @pivaDeclBannerStart.
   ///
   /// In en, this message translates to:
-  /// **'It starts on {date} — the saldo {year} and the acconti {next} are estimated on what you collected in {year}.'**
+  /// **'It starts on {date}. The saldo {year} and the acconti {next} rest on what you collected that year.'**
   String pivaDeclBannerStart(String date, String year, String next);
 
   /// No description provided for @pivaDeclBannerEmpty.
   ///
   /// In en, this message translates to:
-  /// **'It has no transactions yet — the saldo {year} and the acconti {next} are estimated on what you collected in {year}.'**
+  /// **'It has no transactions yet. The saldo {year} and the acconti {next} rest on what you collected that year.'**
   String pivaDeclBannerEmpty(String year, String next);
-
-  /// No description provided for @pivaDeclEnter.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter it'**
-  String get pivaDeclEnter;
-
-  /// No description provided for @pivaDeclFromLedger.
-  ///
-  /// In en, this message translates to:
-  /// **'Derive it from the ledger'**
-  String get pivaDeclFromLedger;
-
-  /// No description provided for @pivaDeclBannerLedger.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} in the ledger'**
-  String pivaDeclBannerLedger(String amount);
 
   /// No description provided for @pivaDeclared.
   ///
@@ -1796,12 +1358,6 @@ abstract class AppLocalizations {
   /// **'Enter what you collected in {year} as an amount, like 41600.'**
   String pivaDeclFieldError(String year);
 
-  /// No description provided for @pivaDeclNoMonths.
-  ///
-  /// In en, this message translates to:
-  /// **'declared · no months'**
-  String get pivaDeclNoMonths;
-
   /// No description provided for @pivaDeclPrior.
   ///
   /// In en, this message translates to:
@@ -1832,10 +1388,202 @@ abstract class AppLocalizations {
   /// **'Compensi {year} from the figure you declared. Your accountant\'s figures replace the estimate, deadline by deadline.'**
   String pivaDeclEstimateFoot(String year);
 
+  /// No description provided for @pivaTabEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate'**
+  String get pivaTabEstimate;
+
+  /// No description provided for @pivaNextLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, {when}.'**
+  String pivaNextLine(String date, String when);
+
+  /// No description provided for @pivaWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{today} =1{tomorrow} other{in {count} days}}'**
+  String pivaWhen(int count);
+
+  /// No description provided for @pivaRulerToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get pivaRulerToday;
+
+  /// No description provided for @pivaTileBy.
+  ///
+  /// In en, this message translates to:
+  /// **'By {month}'**
+  String pivaTileBy(String month);
+
+  /// No description provided for @pivaDlNone.
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get pivaDlNone;
+
+  /// No description provided for @pivaDlPastCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} past'**
+  String pivaDlPastCount(int count);
+
+  /// No description provided for @pivaThenIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Then, in {year}'**
+  String pivaThenIn(String year);
+
+  /// No description provided for @pivaItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String pivaItems(int count);
+
+  /// No description provided for @pivaKindEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'estimate'**
+  String get pivaKindEstimate;
+
+  /// No description provided for @pivaKindOfficial.
+  ///
+  /// In en, this message translates to:
+  /// **'official'**
+  String get pivaKindOfficial;
+
+  /// No description provided for @pivaAllDeadlines.
+  ///
+  /// In en, this message translates to:
+  /// **'All deadlines'**
+  String get pivaAllDeadlines;
+
+  /// No description provided for @pivaDlGroupDue.
+  ///
+  /// In en, this message translates to:
+  /// **'To pay'**
+  String get pivaDlGroupDue;
+
+  /// No description provided for @pivaDlPassThrough.
+  ///
+  /// In en, this message translates to:
+  /// **'pass-through'**
+  String get pivaDlPassThrough;
+
+  /// No description provided for @pivaDlMarkedPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as paid.'**
+  String get pivaDlMarkedPaid;
+
+  /// No description provided for @pivaPctUp.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% more than {year}{same, select, yes{, at the same date} other{}}.'**
+  String pivaPctUp(int percent, String year, String article, String same);
+
+  /// No description provided for @pivaPctDown.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% less than {year}{same, select, yes{, at the same date} other{}}.'**
+  String pivaPctDown(int percent, String year, String article, String same);
+
+  /// No description provided for @pivaPctFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'The same as {year}{same, select, yes{, at the same date} other{}}.'**
+  String pivaPctFlat(String year, String same);
+
+  /// No description provided for @pivaPctNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New: nothing was collected in {year}.'**
+  String pivaPctNew(String year);
+
+  /// No description provided for @pivaLimitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat-rate limit'**
+  String get pivaLimitTitle;
+
+  /// No description provided for @pivaLimitLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String pivaLimitLeft(String amount);
+
+  /// No description provided for @pivaLimitOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over the limit'**
+  String pivaLimitOver(String amount);
+
+  /// No description provided for @pivaLimitNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Over {limit} you leave the regime the year after, over {exit} at once.'**
+  String pivaLimitNote(String limit, String exit);
+
+  /// No description provided for @pivaNetEstimated.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated net {year}'**
+  String pivaNetEstimated(String year);
+
+  /// No description provided for @pivaNetProvisional.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated net {year}, provisional'**
+  String pivaNetProvisional(String year);
+
+  /// No description provided for @pivaKeepPct.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of your compensi stays with you.'**
+  String pivaKeepPct(int percent, String article);
+
+  /// No description provided for @pivaStay.
+  ///
+  /// In en, this message translates to:
+  /// **'You keep'**
+  String get pivaStay;
+
+  /// No description provided for @pivaStepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The tax, step by step'**
+  String get pivaStepTitle;
+
+  /// No description provided for @pivaDeclBannerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing a figure'**
+  String get pivaDeclBannerLabel;
+
+  /// No description provided for @pivaDeclWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write what you collected in {year}'**
+  String pivaDeclWrite(String year);
+
+  /// No description provided for @pivaDeclUseLedger.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the ledger, {amount}'**
+  String pivaDeclUseLedger(String amount);
+
+  /// No description provided for @pivaEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you in the flat-rate regime?'**
+  String get pivaEmptyTitle;
+
   /// No description provided for @importSelectWalletError.
   ///
   /// In en, this message translates to:
-  /// **'Please select a wallet'**
+  /// **'Please select an account'**
   String get importSelectWalletError;
 
   /// No description provided for @importSuccess.
@@ -1853,92 +1601,44 @@ abstract class AppLocalizations {
   /// No description provided for @importSelectWalletTitle.
   ///
   /// In en, this message translates to:
-  /// **'Select Wallet'**
+  /// **'Select Account'**
   String get importSelectWalletTitle;
 
   /// No description provided for @importPreviewTitle.
   ///
   /// In en, this message translates to:
-  /// **'Import Preview'**
+  /// **'Import preview'**
   String get importPreviewTitle;
 
   /// No description provided for @importToWallet.
   ///
   /// In en, this message translates to:
-  /// **'Import to Wallet'**
+  /// **'Import to account'**
   String get importToWallet;
-
-  /// No description provided for @importFound.
-  ///
-  /// In en, this message translates to:
-  /// **'Transactions found: {count}'**
-  String importFound(int count);
-
-  /// No description provided for @importTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'Total: {amount}'**
-  String importTotal(String amount);
 
   /// No description provided for @importConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Confirm Import'**
+  /// **'Confirm import'**
   String get importConfirm;
 
-  /// No description provided for @chartNoDataYear.
+  /// No description provided for @importFoundLabel.
   ///
   /// In en, this message translates to:
-  /// **'No data available for this year'**
-  String get chartNoDataYear;
+  /// **'Found in the file'**
+  String get importFoundLabel;
 
-  /// No description provided for @chartWeekOf.
+  /// No description provided for @importCaptionQif.
   ///
   /// In en, this message translates to:
-  /// **'Week of {date}'**
-  String chartWeekOf(String date);
+  /// **'Total {total}. Swipe a row to take it off.'**
+  String importCaptionQif(String total);
 
-  /// No description provided for @chartExpenses.
+  /// No description provided for @importCaptionStatement.
   ///
   /// In en, this message translates to:
-  /// **'Expenses'**
-  String get chartExpenses;
-
-  /// No description provided for @chartIncome.
-  ///
-  /// In en, this message translates to:
-  /// **'Income'**
-  String get chartIncome;
-
-  /// No description provided for @chartWeekShort.
-  ///
-  /// In en, this message translates to:
-  /// **'W{week}'**
-  String chartWeekShort(int week);
-
-  /// No description provided for @uiSelectCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Category'**
-  String get uiSelectCategory;
-
-  /// No description provided for @uiNoCategories.
-  ///
-  /// In en, this message translates to:
-  /// **'No categories found'**
-  String get uiNoCategories;
-
-  /// No description provided for @uiSelectWallet.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Wallet'**
-  String get uiSelectWallet;
-
-  /// No description provided for @uiAllWallets.
-  ///
-  /// In en, this message translates to:
-  /// **'All Wallets'**
-  String get uiAllWallets;
+  /// **'Total {total}. The new ones land in To review.'**
+  String importCaptionStatement(String total);
 
   /// No description provided for @notifBackupDone.
   ///
@@ -2033,7 +1733,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifEmailReview.
   ///
   /// In en, this message translates to:
-  /// **'Transfer to review'**
+  /// **'Bank transfer to review'**
   String get notifEmailReview;
 
   /// No description provided for @notifEmailExpense.
@@ -2048,18 +1748,6 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get setSettings;
 
-  /// No description provided for @setAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Account'**
-  String get setAccount;
-
-  /// No description provided for @setProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'Profile'**
-  String get setProfile;
-
   /// No description provided for @setAppearance.
   ///
   /// In en, this message translates to:
@@ -2069,7 +1757,7 @@ abstract class AppLocalizations {
   /// No description provided for @setAppearanceSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Palette, theme, effects'**
+  /// **'Theme and language'**
   String get setAppearanceSubtitle;
 
   /// No description provided for @setPreferences.
@@ -2081,7 +1769,7 @@ abstract class AppLocalizations {
   /// No description provided for @setPreferencesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Currency, scanner, notifications'**
+  /// **'Currency, notifications'**
   String get setPreferencesSubtitle;
 
   /// No description provided for @setIntegrationsBackup.
@@ -2093,7 +1781,7 @@ abstract class AppLocalizations {
   /// No description provided for @setIntegrationsBackupSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Drive, Sheets, auto backup'**
+  /// **'Server, bank, backup'**
   String get setIntegrationsBackupSubtitle;
 
   /// No description provided for @setData.
@@ -2101,12 +1789,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Data'**
   String get setData;
-
-  /// No description provided for @setAbout.
-  ///
-  /// In en, this message translates to:
-  /// **'About'**
-  String get setAbout;
 
   /// No description provided for @setSourceCode.
   ///
@@ -2123,13 +1805,13 @@ abstract class AppLocalizations {
   /// No description provided for @setImportQuicken.
   ///
   /// In en, this message translates to:
-  /// **'Import Quicken (QIF)'**
+  /// **'Import from Quicken'**
   String get setImportQuicken;
 
   /// No description provided for @setImportQuickenSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Load transactions from a .qif file'**
+  /// **'A .qif file'**
   String get setImportQuickenSubtitle;
 
   /// No description provided for @setSelectQifFile.
@@ -2144,17 +1826,23 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get setLanguage;
 
-  /// No description provided for @setPalette.
-  ///
-  /// In en, this message translates to:
-  /// **'Palette'**
-  String get setPalette;
-
   /// No description provided for @setBrightness.
   ///
   /// In en, this message translates to:
   /// **'Brightness'**
   String get setBrightness;
+
+  /// No description provided for @setPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get setPreview;
+
+  /// No description provided for @setPreviewFree.
+  ///
+  /// In en, this message translates to:
+  /// **'free in {month}'**
+  String setPreviewFree(String month);
 
   /// No description provided for @setThemeLight.
   ///
@@ -2168,12 +1856,6 @@ abstract class AppLocalizations {
   /// **'Dark'**
   String get setThemeDark;
 
-  /// No description provided for @setEffects.
-  ///
-  /// In en, this message translates to:
-  /// **'Effects'**
-  String get setEffects;
-
   /// No description provided for @setAmoledBlack.
   ///
   /// In en, this message translates to:
@@ -2185,18 +1867,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pure black background in dark mode'**
   String get setAmoledBlackSubtitle;
-
-  /// No description provided for @setLiquidGlass.
-  ///
-  /// In en, this message translates to:
-  /// **'Liquid glass'**
-  String get setLiquidGlass;
-
-  /// No description provided for @setLiquidGlassSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Frosted blur on nav bar and sheets'**
-  String get setLiquidGlassSubtitle;
 
   /// No description provided for @setCategories.
   ///
@@ -2213,7 +1883,7 @@ abstract class AppLocalizations {
   /// No description provided for @setWallets.
   ///
   /// In en, this message translates to:
-  /// **'Wallets'**
+  /// **'Accounts'**
   String get setWallets;
 
   /// No description provided for @setNoCategories.
@@ -2237,7 +1907,7 @@ abstract class AppLocalizations {
   /// No description provided for @setNoWallets.
   ///
   /// In en, this message translates to:
-  /// **'No wallets yet'**
+  /// **'No accounts yet'**
   String get setNoWallets;
 
   /// No description provided for @setExpenses.
@@ -2255,26 +1925,8 @@ abstract class AppLocalizations {
   /// No description provided for @setRestoreDefaults.
   ///
   /// In en, this message translates to:
-  /// **'Restore Defaults'**
+  /// **'Restore defaults'**
   String get setRestoreDefaults;
-
-  /// No description provided for @setRestoreDefaultsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore Defaults?'**
-  String get setRestoreDefaultsTitle;
-
-  /// No description provided for @setRestoreCategoriesBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This brings back default categories you deleted. Ones you renamed, and your own categories, are left as they are.'**
-  String get setRestoreCategoriesBody;
-
-  /// No description provided for @setRestoreTagsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This brings back default tags you deleted. Ones you renamed, and your own tags, are left as they are.'**
-  String get setRestoreTagsBody;
 
   /// No description provided for @setRestore.
   ///
@@ -2315,19 +1967,19 @@ abstract class AppLocalizations {
   /// No description provided for @setDeleteCategoryTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delete Category?'**
+  /// **'Delete category?'**
   String get setDeleteCategoryTitle;
 
   /// No description provided for @setDeleteTagTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delete Tag'**
+  /// **'Delete tag?'**
   String get setDeleteTagTitle;
 
   /// No description provided for @setDeleteWalletTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delete Account'**
+  /// **'Delete account?'**
   String get setDeleteWalletTitle;
 
   /// No description provided for @setDeleteConfirmBody.
@@ -2342,22 +1994,16 @@ abstract class AppLocalizations {
   /// **'Delete \'{name}\'? This won\'t delete transactions but they might become unassigned.'**
   String setDeleteWalletBody(String name);
 
-  /// No description provided for @setErrorWithDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {error}'**
-  String setErrorWithDetails(String error);
-
   /// No description provided for @setNewCategory.
   ///
   /// In en, this message translates to:
-  /// **'New Category'**
+  /// **'New category'**
   String get setNewCategory;
 
   /// No description provided for @setEditCategory.
   ///
   /// In en, this message translates to:
-  /// **'Edit Category'**
+  /// **'Edit category'**
   String get setEditCategory;
 
   /// No description provided for @setFieldName.
@@ -2366,23 +2012,11 @@ abstract class AppLocalizations {
   /// **'Name'**
   String get setFieldName;
 
-  /// No description provided for @setFieldType.
-  ///
-  /// In en, this message translates to:
-  /// **'Type'**
-  String get setFieldType;
-
   /// No description provided for @setFieldDescription.
   ///
   /// In en, this message translates to:
   /// **'Description (optional)'**
   String get setFieldDescription;
-
-  /// No description provided for @setFieldSelectIcon.
-  ///
-  /// In en, this message translates to:
-  /// **'Select icon'**
-  String get setFieldSelectIcon;
 
   /// No description provided for @setIconGroupCommon.
   ///
@@ -2438,94 +2072,64 @@ abstract class AppLocalizations {
   /// **'Travel'**
   String get setIconGroupTravel;
 
-  /// No description provided for @setCategoryNameHint.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g. Shopping, Rent...'**
-  String get setCategoryNameHint;
-
-  /// No description provided for @setCategoryDescriptionHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a short note about this category...'**
-  String get setCategoryDescriptionHint;
-
   /// No description provided for @setSaveCategory.
   ///
   /// In en, this message translates to:
-  /// **'Save Category'**
+  /// **'Save category'**
   String get setSaveCategory;
-
-  /// No description provided for @setSelectColor.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Color'**
-  String get setSelectColor;
 
   /// No description provided for @setNewTag.
   ///
   /// In en, this message translates to:
-  /// **'New Tag'**
+  /// **'New tag'**
   String get setNewTag;
 
   /// No description provided for @setEditTag.
   ///
   /// In en, this message translates to:
-  /// **'Edit Tag'**
+  /// **'Edit tag'**
   String get setEditTag;
 
   /// No description provided for @setTagName.
   ///
   /// In en, this message translates to:
-  /// **'Tag Name'**
+  /// **'Tag name'**
   String get setTagName;
-
-  /// No description provided for @setColor.
-  ///
-  /// In en, this message translates to:
-  /// **'Color'**
-  String get setColor;
 
   /// No description provided for @setCreateTag.
   ///
   /// In en, this message translates to:
-  /// **'Create Tag'**
+  /// **'Create tag'**
   String get setCreateTag;
 
   /// No description provided for @setUpdateTag.
   ///
   /// In en, this message translates to:
-  /// **'Update Tag'**
+  /// **'Update tag'**
   String get setUpdateTag;
 
   /// No description provided for @setNewWallet.
   ///
   /// In en, this message translates to:
-  /// **'New Account'**
+  /// **'New account'**
   String get setNewWallet;
 
   /// No description provided for @setEditWallet.
   ///
   /// In en, this message translates to:
-  /// **'Edit Account'**
+  /// **'Edit account'**
   String get setEditWallet;
-
-  /// No description provided for @setWalletNameHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Account Name (e.g. PayPal, Bank)'**
-  String get setWalletNameHint;
 
   /// No description provided for @setInitialAmount.
   ///
   /// In en, this message translates to:
-  /// **'Initial Amount'**
+  /// **'Initial amount'**
   String get setInitialAmount;
 
   /// No description provided for @setStartingDate.
   ///
   /// In en, this message translates to:
-  /// **'Starting Date'**
+  /// **'Starting date'**
   String get setStartingDate;
 
   /// No description provided for @setAllTransactions.
@@ -2540,29 +2144,11 @@ abstract class AppLocalizations {
   /// **'Set as default'**
   String get setSetAsDefault;
 
-  /// No description provided for @setCreateWallet.
-  ///
-  /// In en, this message translates to:
-  /// **'Create Account'**
-  String get setCreateWallet;
-
-  /// No description provided for @setUpdateWallet.
-  ///
-  /// In en, this message translates to:
-  /// **'Update Account'**
-  String get setUpdateWallet;
-
   /// No description provided for @setWalletSince.
   ///
   /// In en, this message translates to:
   /// **'From {date}'**
   String setWalletSince(String date);
-
-  /// No description provided for @setGeneral.
-  ///
-  /// In en, this message translates to:
-  /// **'General'**
-  String get setGeneral;
 
   /// No description provided for @setCurrency.
   ///
@@ -2573,7 +2159,7 @@ abstract class AppLocalizations {
   /// No description provided for @setSelectCurrency.
   ///
   /// In en, this message translates to:
-  /// **'Select Currency'**
+  /// **'Select currency'**
   String get setSelectCurrency;
 
   /// No description provided for @setCurrencyEur.
@@ -2609,19 +2195,73 @@ abstract class AppLocalizations {
   /// No description provided for @setFixPermissions.
   ///
   /// In en, this message translates to:
-  /// **'Fix Permissions'**
+  /// **'Fix permissions'**
   String get setFixPermissions;
 
-  /// No description provided for @setFixPermissionsSubtitle.
+  /// No description provided for @setProfileAccount.
   ///
   /// In en, this message translates to:
-  /// **'Tap to enable notifications'**
-  String get setFixPermissionsSubtitle;
+  /// **'Sign-in'**
+  String get setProfileAccount;
+
+  /// No description provided for @setChangePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Change picture'**
+  String get setChangePicture;
+
+  /// No description provided for @setNotifBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone is blocking them'**
+  String get setNotifBlockedTitle;
+
+  /// No description provided for @setNotifBlockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No alert arrives until you give permission.'**
+  String get setNotifBlockedBody;
+
+  /// No description provided for @setNotifOnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get setNotifOnTitle;
+
+  /// No description provided for @setNotifOnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts reach this phone.'**
+  String get setNotifOnBody;
+
+  /// No description provided for @setNotifOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get setNotifOffTitle;
+
+  /// No description provided for @setNotifOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No alert arrives until you turn them on.'**
+  String get setNotifOffBody;
+
+  /// No description provided for @setSourceCodeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens on GitHub'**
+  String get setSourceCodeSubtitle;
+
+  /// No description provided for @setPivaNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set up'**
+  String get setPivaNotSet;
 
   /// No description provided for @setPushNotifications.
   ///
   /// In en, this message translates to:
-  /// **'Push Notifications'**
+  /// **'Push notifications'**
   String get setPushNotifications;
 
   /// No description provided for @setPushNotificationsSubtitle.
@@ -2633,7 +2273,7 @@ abstract class AppLocalizations {
   /// No description provided for @setBudgetAlerts.
   ///
   /// In en, this message translates to:
-  /// **'Budget Alerts'**
+  /// **'Budget alerts'**
   String get setBudgetAlerts;
 
   /// No description provided for @setBudgetAlertsSubtitle.
@@ -2645,7 +2285,7 @@ abstract class AppLocalizations {
   /// No description provided for @setDailyReminder.
   ///
   /// In en, this message translates to:
-  /// **'Daily Reminder'**
+  /// **'Daily reminder'**
   String get setDailyReminder;
 
   /// No description provided for @setDailyReminderSubtitle.
@@ -2657,7 +2297,7 @@ abstract class AppLocalizations {
   /// No description provided for @setReminderTime.
   ///
   /// In en, this message translates to:
-  /// **'Reminder Time'**
+  /// **'Reminder time'**
   String get setReminderTime;
 
   /// No description provided for @setIntegrations.
@@ -2665,12 +2305,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Integrations'**
   String get setIntegrations;
-
-  /// No description provided for @setCloudSync.
-  ///
-  /// In en, this message translates to:
-  /// **'Cloud sync'**
-  String get setCloudSync;
 
   /// No description provided for @setServer.
   ///
@@ -2696,23 +2330,11 @@ abstract class AppLocalizations {
   /// **'Push everything'**
   String get setPushEverything;
 
-  /// No description provided for @setPushEverythingSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Upload all local data (categories, tags, wallets, transactions, budgets) to the server'**
-  String get setPushEverythingSubtitle;
-
   /// No description provided for @setPullEverything.
   ///
   /// In en, this message translates to:
   /// **'Pull everything'**
   String get setPullEverything;
-
-  /// No description provided for @setPullEverythingSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Download all server data to this device'**
-  String get setPullEverythingSubtitle;
 
   /// No description provided for @setConfigureServerFirst.
   ///
@@ -2726,12 +2348,6 @@ abstract class AppLocalizations {
   /// **'Sync failed: {error}'**
   String setSyncFailed(String error);
 
-  /// No description provided for @setPbServerTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'PocketBase server'**
-  String get setPbServerTitle;
-
   /// No description provided for @setPbHost.
   ///
   /// In en, this message translates to:
@@ -2743,12 +2359,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Port'**
   String get setPbPort;
-
-  /// No description provided for @setGoogleDrive.
-  ///
-  /// In en, this message translates to:
-  /// **'Google Drive'**
-  String get setGoogleDrive;
 
   /// No description provided for @setConnectDrive.
   ///
@@ -2767,18 +2377,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drive Connected'**
   String get setDriveConnected;
-
-  /// No description provided for @setBackupNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Backup now'**
-  String get setBackupNow;
-
-  /// No description provided for @setRestoreFromBackup.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore from backup'**
-  String get setRestoreFromBackup;
 
   /// No description provided for @setGoogleConnected.
   ///
@@ -2840,12 +2438,6 @@ abstract class AppLocalizations {
   /// **'Restore failed: {error}'**
   String setRestoreFailed(String error);
 
-  /// No description provided for @setGoogleSheets.
-  ///
-  /// In en, this message translates to:
-  /// **'Google Sheets'**
-  String get setGoogleSheets;
-
   /// No description provided for @setSpreadsheet.
   ///
   /// In en, this message translates to:
@@ -2887,30 +2479,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Never synced'**
   String get setNeverSynced;
-
-  /// No description provided for @setLastSync.
-  ///
-  /// In en, this message translates to:
-  /// **'Last sync: {date}'**
-  String setLastSync(String date);
-
-  /// No description provided for @setBankEmailSync.
-  ///
-  /// In en, this message translates to:
-  /// **'Bank email sync'**
-  String get setBankEmailSync;
-
-  /// No description provided for @setSyncWidibaEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync Widiba emails'**
-  String get setSyncWidibaEmail;
-
-  /// No description provided for @setSyncWidibaEmailSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Create drafts from widiba@widiba.it emails'**
-  String get setSyncWidibaEmailSubtitle;
 
   /// No description provided for @setSearchWindow.
   ///
@@ -2966,36 +2534,6 @@ abstract class AppLocalizations {
   /// **'Email sync failed: {error}'**
   String setEmailSyncFailed(String error);
 
-  /// No description provided for @setBankNotificationSync.
-  ///
-  /// In en, this message translates to:
-  /// **'Bank notification sync'**
-  String get setBankNotificationSync;
-
-  /// No description provided for @setSyncRevolutNotifications.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync Revolut notifications'**
-  String get setSyncRevolutNotifications;
-
-  /// No description provided for @setSyncRevolutNotificationsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Create drafts from Revolut push notifications'**
-  String get setSyncRevolutNotificationsSubtitle;
-
-  /// No description provided for @setSyncPayPalNotifications.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync PayPal notifications'**
-  String get setSyncPayPalNotifications;
-
-  /// No description provided for @setSyncPayPalNotificationsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Creates drafts from money received and sent with PayPal'**
-  String get setSyncPayPalNotificationsSubtitle;
-
   /// No description provided for @setNotificationAccess.
   ///
   /// In en, this message translates to:
@@ -3020,24 +2558,6 @@ abstract class AppLocalizations {
   /// **'Open settings'**
   String get setOpenSettings;
 
-  /// No description provided for @setGranted.
-  ///
-  /// In en, this message translates to:
-  /// **'Granted'**
-  String get setGranted;
-
-  /// No description provided for @setNotGranted.
-  ///
-  /// In en, this message translates to:
-  /// **'Not granted — tap to open settings'**
-  String get setNotGranted;
-
-  /// No description provided for @setReadNotificationsNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Read notifications now'**
-  String get setReadNotificationsNow;
-
   /// No description provided for @setUnreadNotifications.
   ///
   /// In en, this message translates to:
@@ -3061,18 +2581,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reading notifications failed: {error}'**
   String setNotificationReadFailed(String error);
-
-  /// No description provided for @setImportRevolutStatement.
-  ///
-  /// In en, this message translates to:
-  /// **'Import Revolut statement'**
-  String get setImportRevolutStatement;
-
-  /// No description provided for @setImportRevolutStatementSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'From CSV — creates drafts to review, skips duplicates'**
-  String get setImportRevolutStatementSubtitle;
 
   /// No description provided for @setCountToReview.
   ///
@@ -3110,23 +2618,11 @@ abstract class AppLocalizations {
   /// **'Statement import failed: {error}'**
   String setStatementImportFailed(String error);
 
-  /// No description provided for @setAutoBackup.
-  ///
-  /// In en, this message translates to:
-  /// **'Auto Backup'**
-  String get setAutoBackup;
-
   /// No description provided for @setAutoBackupToggle.
   ///
   /// In en, this message translates to:
   /// **'Automatic backup'**
   String get setAutoBackupToggle;
-
-  /// No description provided for @setAutoBackupToggleSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Daily local backup (cloud if connected)'**
-  String get setAutoBackupToggleSubtitle;
 
   /// No description provided for @setLastBackup.
   ///
@@ -3140,41 +2636,11 @@ abstract class AppLocalizations {
   /// **'No backup yet'**
   String get setNeverBackedUp;
 
-  /// No description provided for @setBackupTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Backup time'**
-  String get setBackupTime;
-
-  /// No description provided for @setBackupFolder.
-  ///
-  /// In en, this message translates to:
-  /// **'Backup folder'**
-  String get setBackupFolder;
-
-  /// No description provided for @setDefaultBackupFolder.
-  ///
-  /// In en, this message translates to:
-  /// **'Default (Internal)'**
-  String get setDefaultBackupFolder;
-
-  /// No description provided for @setDataManagement.
-  ///
-  /// In en, this message translates to:
-  /// **'Data Management'**
-  String get setDataManagement;
-
   /// No description provided for @setExportBackup.
   ///
   /// In en, this message translates to:
   /// **'Export backup (JSON)'**
   String get setExportBackup;
-
-  /// No description provided for @setExportBackupSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Local backup file'**
-  String get setExportBackupSubtitle;
 
   /// No description provided for @setImportBackup.
   ///
@@ -3182,47 +2648,17 @@ abstract class AppLocalizations {
   /// **'Import backup (JSON)'**
   String get setImportBackup;
 
-  /// No description provided for @setImportBackupSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore from local file'**
-  String get setImportBackupSubtitle;
-
   /// No description provided for @statsTitle.
   ///
   /// In en, this message translates to:
   /// **'Stats'**
   String get statsTitle;
 
-  /// No description provided for @statsError.
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {err}'**
-  String statsError(String err);
-
-  /// No description provided for @statsDistribution.
-  ///
-  /// In en, this message translates to:
-  /// **'Distribution'**
-  String get statsDistribution;
-
   /// No description provided for @statsTrends.
   ///
   /// In en, this message translates to:
   /// **'Trends'**
   String get statsTrends;
-
-  /// No description provided for @statsBreakdown.
-  ///
-  /// In en, this message translates to:
-  /// **'Breakdown'**
-  String get statsBreakdown;
-
-  /// No description provided for @statsLedgerMonthly.
-  ///
-  /// In en, this message translates to:
-  /// **'Ledger · Monthly'**
-  String get statsLedgerMonthly;
 
   /// No description provided for @statsCategories.
   ///
@@ -3236,30 +2672,6 @@ abstract class AppLocalizations {
   /// **'No tagged expenses in this period.'**
   String get statsNoTagsHint;
 
-  /// No description provided for @statsNoActivity.
-  ///
-  /// In en, this message translates to:
-  /// **'No activity'**
-  String get statsNoActivity;
-
-  /// No description provided for @statsNothingRecorded.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing recorded for {label}.'**
-  String statsNothingRecorded(String label);
-
-  /// No description provided for @statsTryAnotherPeriod.
-  ///
-  /// In en, this message translates to:
-  /// **'Try another period from the filters above.'**
-  String get statsTryAnotherPeriod;
-
-  /// No description provided for @statsTrend12Months.
-  ///
-  /// In en, this message translates to:
-  /// **'12-month trend'**
-  String get statsTrend12Months;
-
   /// No description provided for @statsTransactions.
   ///
   /// In en, this message translates to:
@@ -3271,12 +2683,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No transactions in {label}.'**
   String statsNoTransactionsIn(String label);
-
-  /// No description provided for @statsNothingRecordedCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing recorded for this category in {label}.'**
-  String statsNothingRecordedCategory(String label);
 
   /// No description provided for @statsScopeExpenses.
   ///
@@ -3302,124 +2708,22 @@ abstract class AppLocalizations {
   /// **'Year'**
   String get statsYear;
 
-  /// No description provided for @statsTotalSpent.
-  ///
-  /// In en, this message translates to:
-  /// **'Total spent'**
-  String get statsTotalSpent;
-
-  /// No description provided for @statsTotalEarned.
-  ///
-  /// In en, this message translates to:
-  /// **'Total earned'**
-  String get statsTotalEarned;
-
-  /// No description provided for @statsNetActivity.
-  ///
-  /// In en, this message translates to:
-  /// **'Net activity'**
-  String get statsNetActivity;
-
-  /// No description provided for @statsDailyAvg.
-  ///
-  /// In en, this message translates to:
-  /// **'Daily avg'**
-  String get statsDailyAvg;
-
-  /// No description provided for @statsNetFlow.
-  ///
-  /// In en, this message translates to:
-  /// **'Net flow'**
-  String get statsNetFlow;
-
   /// No description provided for @statsPredicted.
   ///
   /// In en, this message translates to:
   /// **'Predicted'**
   String get statsPredicted;
 
-  /// No description provided for @statsSavings.
-  ///
-  /// In en, this message translates to:
-  /// **'Savings'**
-  String get statsSavings;
-
-  /// No description provided for @statsMonthlyBudget.
-  ///
-  /// In en, this message translates to:
-  /// **'Monthly budget'**
-  String get statsMonthlyBudget;
-
-  /// No description provided for @statsOver.
-  ///
-  /// In en, this message translates to:
-  /// **'+{amount} over'**
-  String statsOver(String amount);
-
-  /// No description provided for @statsLeft.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} left'**
-  String statsLeft(String amount);
-
-  /// No description provided for @statsMore.
-  ///
-  /// In en, this message translates to:
-  /// **'+{count} more'**
-  String statsMore(int count);
-
-  /// No description provided for @statsMonthlyAvg.
-  ///
-  /// In en, this message translates to:
-  /// **'Monthly avg'**
-  String get statsMonthlyAvg;
-
-  /// No description provided for @statsLargest.
-  ///
-  /// In en, this message translates to:
-  /// **'Largest'**
-  String get statsLargest;
-
-  /// No description provided for @statsNoTrendData.
-  ///
-  /// In en, this message translates to:
-  /// **'No trend data'**
-  String get statsNoTrendData;
-
-  /// No description provided for @statsEarned.
-  ///
-  /// In en, this message translates to:
-  /// **'Earned'**
-  String get statsEarned;
-
-  /// No description provided for @statsSpent.
-  ///
-  /// In en, this message translates to:
-  /// **'Spent'**
-  String get statsSpent;
-
-  /// No description provided for @statsPctOf.
-  ///
-  /// In en, this message translates to:
-  /// **'{pct}% of total'**
-  String statsPctOf(String pct);
-
-  /// No description provided for @txActivity.
-  ///
-  /// In en, this message translates to:
-  /// **'Activity'**
-  String get txActivity;
-
   /// No description provided for @txAllTime.
   ///
   /// In en, this message translates to:
-  /// **'All Time'**
+  /// **'All time'**
   String get txAllTime;
 
   /// No description provided for @txAllWallets.
   ///
   /// In en, this message translates to:
-  /// **'All Wallets'**
+  /// **'All Accounts'**
   String get txAllWallets;
 
   /// No description provided for @txAlreadyInAccount.
@@ -3428,23 +2732,11 @@ abstract class AppLocalizations {
   /// **'Already in the account'**
   String get txAlreadyInAccount;
 
-  /// No description provided for @txApplyFilters.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply Filters'**
-  String get txApplyFilters;
-
   /// No description provided for @txApprove.
   ///
   /// In en, this message translates to:
   /// **'Approve'**
   String get txApprove;
-
-  /// No description provided for @txBetweenYourWallets.
-  ///
-  /// In en, this message translates to:
-  /// **'Between your wallets'**
-  String get txBetweenYourWallets;
 
   /// No description provided for @txCategories.
   ///
@@ -3452,71 +2744,11 @@ abstract class AppLocalizations {
   /// **'Categories'**
   String get txCategories;
 
-  /// No description provided for @txCredit.
-  ///
-  /// In en, this message translates to:
-  /// **'Credit'**
-  String get txCredit;
-
-  /// No description provided for @txCustom.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom'**
-  String get txCustom;
-
   /// No description provided for @txDateRange.
   ///
   /// In en, this message translates to:
   /// **'Date range'**
   String get txDateRange;
-
-  /// No description provided for @txDeleteConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1 {Are you sure you want to delete 1 item?} other {Are you sure you want to delete {count} items?}}'**
-  String txDeleteConfirm(int count);
-
-  /// No description provided for @txDeleteTransactionsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete Transactions?'**
-  String get txDeleteTransactionsTitle;
-
-  /// No description provided for @txDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'Details'**
-  String get txDetails;
-
-  /// No description provided for @txDestinationWallet.
-  ///
-  /// In en, this message translates to:
-  /// **'Destination wallet'**
-  String get txDestinationWallet;
-
-  /// No description provided for @txEditExpense.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit expense'**
-  String get txEditExpense;
-
-  /// No description provided for @txEditIncome.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit income'**
-  String get txEditIncome;
-
-  /// No description provided for @txEditTransfer.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit transfer'**
-  String get txEditTransfer;
-
-  /// No description provided for @txEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Email'**
-  String get txEmail;
 
   /// No description provided for @txEnterAmount.
   ///
@@ -3530,52 +2762,16 @@ abstract class AppLocalizations {
   /// **'Enter description'**
   String get txEnterDescription;
 
-  /// No description provided for @txEditAndApprove.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit and approve'**
-  String get txEditAndApprove;
-
   /// No description provided for @txError.
   ///
   /// In en, this message translates to:
   /// **'Error: {error}'**
   String txError(String error);
 
-  /// No description provided for @txErrorLoadingAccounts.
-  ///
-  /// In en, this message translates to:
-  /// **'Error loading accounts: {error}'**
-  String txErrorLoadingAccounts(String error);
-
-  /// No description provided for @txErrorLoadingCategories.
-  ///
-  /// In en, this message translates to:
-  /// **'Error loading categories: {error}'**
-  String txErrorLoadingCategories(String error);
-
-  /// No description provided for @txErrorLoadingTags.
-  ///
-  /// In en, this message translates to:
-  /// **'Error loading tags: {error}'**
-  String txErrorLoadingTags(String error);
-
-  /// No description provided for @txExternalOutflow.
-  ///
-  /// In en, this message translates to:
-  /// **'Money going out'**
-  String get txExternalOutflow;
-
-  /// No description provided for @txFastCategorization.
-  ///
-  /// In en, this message translates to:
-  /// **'Fast Categorization'**
-  String get txFastCategorization;
-
   /// No description provided for @txFilterByWallet.
   ///
   /// In en, this message translates to:
-  /// **'Filter by Wallet'**
+  /// **'Filter by Account'**
   String get txFilterByWallet;
 
   /// No description provided for @txFilters.
@@ -3608,66 +2804,6 @@ abstract class AppLocalizations {
   /// **'Installment'**
   String get txInstallment;
 
-  /// No description provided for @txInstallmentOption.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} × {count} · {paid} due so far'**
-  String txInstallmentOption(String amount, int count, int paid);
-
-  /// No description provided for @txShared.
-  ///
-  /// In en, this message translates to:
-  /// **'Shared'**
-  String get txShared;
-
-  /// No description provided for @txSharedOthersOwe.
-  ///
-  /// In en, this message translates to:
-  /// **'Shared — others owe'**
-  String get txSharedOthersOwe;
-
-  /// No description provided for @txNotShared.
-  ///
-  /// In en, this message translates to:
-  /// **'Not shared'**
-  String get txNotShared;
-
-  /// No description provided for @txOthersOwe.
-  ///
-  /// In en, this message translates to:
-  /// **'others owe {amount}'**
-  String txOthersOwe(String amount);
-
-  /// No description provided for @txSplitIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Split in'**
-  String get txSplitIn;
-
-  /// No description provided for @txOfWhichIOffer.
-  ///
-  /// In en, this message translates to:
-  /// **'I offer'**
-  String get txOfWhichIOffer;
-
-  /// No description provided for @txAllAdvanced.
-  ///
-  /// In en, this message translates to:
-  /// **'All advanced'**
-  String get txAllAdvanced;
-
-  /// No description provided for @txEnterAmountFirst.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter the amount first.'**
-  String get txEnterAmountFirst;
-
-  /// No description provided for @txShareInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter what the others owe as an amount, or leave it empty.'**
-  String get txShareInvalid;
-
   /// No description provided for @txShareTooMuch.
   ///
   /// In en, this message translates to:
@@ -3692,18 +2828,6 @@ abstract class AppLocalizations {
   /// **'Linked to an expense that is not there'**
   String get txLinkedMissing;
 
-  /// No description provided for @txReimbursements.
-  ///
-  /// In en, this message translates to:
-  /// **'Reimbursements'**
-  String get txReimbursements;
-
-  /// No description provided for @txAttachReimbursement.
-  ///
-  /// In en, this message translates to:
-  /// **'Attach a reimbursement'**
-  String get txAttachReimbursement;
-
   /// No description provided for @txAttach.
   ///
   /// In en, this message translates to:
@@ -3715,12 +2839,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlink'**
   String get txUnlink;
-
-  /// No description provided for @txNoUnlinkedIncomes.
-  ///
-  /// In en, this message translates to:
-  /// **'No unlinked incomes to attach.'**
-  String get txNoUnlinkedIncomes;
 
   /// No description provided for @txToReceive.
   ///
@@ -3806,71 +2924,11 @@ abstract class AppLocalizations {
   /// **'← missing'**
   String get txPaysBackMissingShort;
 
-  /// No description provided for @txInvalidAmount.
-  ///
-  /// In en, this message translates to:
-  /// **'Invalid'**
-  String get txInvalidAmount;
-
-  /// No description provided for @txIsSameExpense.
-  ///
-  /// In en, this message translates to:
-  /// **'Is this the same expense?'**
-  String get txIsSameExpense;
-
-  /// No description provided for @txLast30Days.
-  ///
-  /// In en, this message translates to:
-  /// **'Last 30 Days'**
-  String get txLast30Days;
-
-  /// No description provided for @txLast7Days.
-  ///
-  /// In en, this message translates to:
-  /// **'Last 7 Days'**
-  String get txLast7Days;
-
-  /// No description provided for @txLedger.
-  ///
-  /// In en, this message translates to:
-  /// **'Ledger'**
-  String get txLedger;
-
   /// No description provided for @txMovements.
   ///
   /// In en, this message translates to:
-  /// **'Movements'**
+  /// **'Transactions'**
   String get txMovements;
-
-  /// No description provided for @txMovementUndecided.
-  ///
-  /// In en, this message translates to:
-  /// **'Movement — to decide'**
-  String get txMovementUndecided;
-
-  /// No description provided for @txNewExpense.
-  ///
-  /// In en, this message translates to:
-  /// **'New expense'**
-  String get txNewExpense;
-
-  /// No description provided for @txNewIncome.
-  ///
-  /// In en, this message translates to:
-  /// **'New income'**
-  String get txNewIncome;
-
-  /// No description provided for @txNewTransfer.
-  ///
-  /// In en, this message translates to:
-  /// **'New transfer'**
-  String get txNewTransfer;
-
-  /// No description provided for @txNoActivity.
-  ///
-  /// In en, this message translates to:
-  /// **'No activity'**
-  String get txNoActivity;
 
   /// No description provided for @txNoContent.
   ///
@@ -3902,41 +2960,11 @@ abstract class AppLocalizations {
   /// **'No transactions in this period'**
   String get txNoTransactionsPeriod;
 
-  /// No description provided for @txNoTransactionsToReview.
-  ///
-  /// In en, this message translates to:
-  /// **'No transactions to review'**
-  String get txNoTransactionsToReview;
-
-  /// No description provided for @txNoWalletSelected.
-  ///
-  /// In en, this message translates to:
-  /// **'No wallet selected'**
-  String get txNoWalletSelected;
-
-  /// No description provided for @txNotARate.
-  ///
-  /// In en, this message translates to:
-  /// **'Not a rate'**
-  String get txNotARate;
-
   /// No description provided for @txNote.
   ///
   /// In en, this message translates to:
   /// **'Note'**
   String get txNote;
-
-  /// No description provided for @txNoteHint.
-  ///
-  /// In en, this message translates to:
-  /// **'What was this for?'**
-  String get txNoteHint;
-
-  /// No description provided for @txNotification.
-  ///
-  /// In en, this message translates to:
-  /// **'Notification'**
-  String get txNotification;
 
   /// No description provided for @txNowLooksDuplicate.
   ///
@@ -3950,12 +2978,6 @@ abstract class AppLocalizations {
   /// **'OCR Error: {error}'**
   String txOcrError(String error);
 
-  /// No description provided for @txPayment.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment'**
-  String get txPayment;
-
   /// No description provided for @txPossiblyAlreadyRecorded.
   ///
   /// In en, this message translates to:
@@ -3965,13 +2987,13 @@ abstract class AppLocalizations {
   /// No description provided for @txPleaseSelectOtherWallet.
   ///
   /// In en, this message translates to:
-  /// **'Please select a different destination wallet'**
+  /// **'Please select a different destination account'**
   String get txPleaseSelectOtherWallet;
 
   /// No description provided for @txPleaseSelectWallet.
   ///
   /// In en, this message translates to:
-  /// **'Please select a wallet'**
+  /// **'Please select an account'**
   String get txPleaseSelectWallet;
 
   /// No description provided for @txReceiptScanned.
@@ -4010,52 +3032,10 @@ abstract class AppLocalizations {
   /// **'Select'**
   String get txSelect;
 
-  /// No description provided for @txSelectCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Category'**
-  String get txSelectCategory;
-
-  /// No description provided for @txSelectDestination.
-  ///
-  /// In en, this message translates to:
-  /// **'Select destination'**
-  String get txSelectDestination;
-
-  /// No description provided for @txSelectFromAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Select From Account'**
-  String get txSelectFromAccount;
-
-  /// No description provided for @txSelectFromWallet.
-  ///
-  /// In en, this message translates to:
-  /// **'Select From Wallet'**
-  String get txSelectFromWallet;
-
-  /// No description provided for @txSelectSource.
-  ///
-  /// In en, this message translates to:
-  /// **'Select source'**
-  String get txSelectSource;
-
-  /// No description provided for @txSelectToAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Select To Account'**
-  String get txSelectToAccount;
-
-  /// No description provided for @txSelectToWallet.
-  ///
-  /// In en, this message translates to:
-  /// **'Select To Wallet'**
-  String get txSelectToWallet;
-
   /// No description provided for @txSelectWallet.
   ///
   /// In en, this message translates to:
-  /// **'Select wallet'**
+  /// **'Select account'**
   String get txSelectWallet;
 
   /// No description provided for @txSearch.
@@ -4063,12 +3043,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search'**
   String get txSearch;
-
-  /// No description provided for @txSearchHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Search name or amount'**
-  String get txSearchHint;
 
   /// No description provided for @txSearchClear.
   ///
@@ -4082,12 +3056,6 @@ abstract class AppLocalizations {
   /// **'Clear selection'**
   String get txClearSelection;
 
-  /// No description provided for @txEditSelected.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit'**
-  String get txEditSelected;
-
   /// No description provided for @txSelectAll.
   ///
   /// In en, this message translates to:
@@ -4100,47 +3068,11 @@ abstract class AppLocalizations {
   /// **'Deselect all'**
   String get txDeselectAll;
 
-  /// No description provided for @txSearchClose.
-  ///
-  /// In en, this message translates to:
-  /// **'Close search'**
-  String get txSearchClose;
-
-  /// No description provided for @txSelected.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1 {1 selected} other {{count} selected}}'**
-  String txSelected(int count);
-
-  /// No description provided for @txSepaUndecided.
-  ///
-  /// In en, this message translates to:
-  /// **'SEPA transfer — to decide'**
-  String get txSepaUndecided;
-
-  /// No description provided for @txSourceWallet.
-  ///
-  /// In en, this message translates to:
-  /// **'Source wallet'**
-  String get txSourceWallet;
-
-  /// No description provided for @txSwipeNext.
-  ///
-  /// In en, this message translates to:
-  /// **'Swipe for next transaction'**
-  String get txSwipeNext;
-
   /// No description provided for @txTo.
   ///
   /// In en, this message translates to:
   /// **'To'**
   String get txTo;
-
-  /// No description provided for @txTransferDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'Transfer Details'**
-  String get txTransferDetails;
 
   /// No description provided for @txTransactionAdded.
   ///
@@ -4148,71 +3080,11 @@ abstract class AppLocalizations {
   /// **'Transaction added'**
   String get txTransactionAdded;
 
-  /// No description provided for @txTransactionUpdated.
-  ///
-  /// In en, this message translates to:
-  /// **'Transaction updated'**
-  String get txTransactionUpdated;
-
-  /// No description provided for @txUnrecognizedCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1 {1 unrecognized message} other {{count} unrecognized messages}}'**
-  String txUnrecognizedCount(int count);
-
-  /// No description provided for @txUnrecognizedMessages.
-  ///
-  /// In en, this message translates to:
-  /// **'Unrecognized messages'**
-  String get txUnrecognizedMessages;
-
-  /// No description provided for @txUnreadableMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'{kind} from {source} on {date} — couldn\'t read it'**
-  String txUnreadableMessage(String kind, String source, String date);
-
-  /// No description provided for @txTitleLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Title'**
-  String get txTitleLabel;
-
-  /// No description provided for @txUpdate.
-  ///
-  /// In en, this message translates to:
-  /// **'Update'**
-  String get txUpdate;
-
-  /// No description provided for @txWhatKindOfTransfer.
-  ///
-  /// In en, this message translates to:
-  /// **'What kind of transfer is this?'**
-  String get txWhatKindOfTransfer;
-
   /// No description provided for @txYesSame.
   ///
   /// In en, this message translates to:
   /// **'Yes, it\'s the same'**
   String get txYesSame;
-
-  /// No description provided for @txYouReceived.
-  ///
-  /// In en, this message translates to:
-  /// **'You received'**
-  String get txYouReceived;
-
-  /// No description provided for @txYouSpent.
-  ///
-  /// In en, this message translates to:
-  /// **'You spent'**
-  String get txYouSpent;
-
-  /// No description provided for @txYouTransferred.
-  ///
-  /// In en, this message translates to:
-  /// **'You transferred'**
-  String get txYouTransferred;
 
   /// No description provided for @errNetwork.
   ///
@@ -4255,6 +3127,1776 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep editing'**
   String get commonKeepEditing;
+
+  /// No description provided for @homeBalanceOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {Balance on 1 account} other {Balance across {count} accounts}}'**
+  String homeBalanceOn(int count);
+
+  /// No description provided for @homeBudgetOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} budget'**
+  String homeBudgetOf(String month);
+
+  /// No description provided for @homeBudgetFree.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String homeBudgetFree(String amount);
+
+  /// No description provided for @homeBudgetOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over budget'**
+  String homeBudgetOver(String amount);
+
+  /// No description provided for @homeToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get homeToday;
+
+  /// No description provided for @homeBudgetAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent {spent} of {limit}, {ahead} ahead of pace.'**
+  String homeBudgetAhead(String spent, String limit, String ahead);
+
+  /// No description provided for @homeBudgetUnder.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent {spent} of {limit}, under pace.'**
+  String homeBudgetUnder(String spent, String limit);
+
+  /// No description provided for @homeKeyNew.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} new'**
+  String homeKeyNew(int count);
+
+  /// No description provided for @homeNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'nothing'**
+  String get homeNothing;
+
+  /// No description provided for @homeInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0 {today} =1 {tomorrow} other {in {days} days}}'**
+  String homeInDays(int days);
+
+  /// No description provided for @homeOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'overdue'**
+  String get homeOverdue;
+
+  /// No description provided for @homeRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} running'**
+  String homeRunning(int count);
+
+  /// No description provided for @homeComingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get homeComingUp;
+
+  /// No description provided for @homeRateOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Installment {n} of {total}'**
+  String homeRateOf(int n, int total);
+
+  /// No description provided for @homeRateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}'**
+  String homeRateTitle(String name);
+
+  /// No description provided for @homeKeyRates.
+  ///
+  /// In en, this message translates to:
+  /// **'Installments'**
+  String get homeKeyRates;
+
+  /// No description provided for @movNetOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Net for {month}. Income {income}, expenses {expense}.'**
+  String movNetOf(String month, String income, String expense);
+
+  /// No description provided for @movNetPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Net for the period. Income {income}, expenses {expense}.'**
+  String movNetPeriod(String income, String expense);
+
+  /// No description provided for @movNoneIn.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions in {month}.'**
+  String movNoneIn(String month);
+
+  /// No description provided for @movFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0 {No transactions found.} =1 {1 transaction found.} other {{count} transactions found.}}'**
+  String movFound(int count);
+
+  /// No description provided for @movFoundAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 transaction found} other {{count} transactions found}}, {average} per expense on average.'**
+  String movFoundAverage(int count, String average);
+
+  /// No description provided for @movEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this period'**
+  String get movEmptyTitle;
+
+  /// No description provided for @movEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a transaction, or widen the period from the filters.'**
+  String get movEmptyBody;
+
+  /// No description provided for @movEmptyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a transaction'**
+  String get movEmptyAction;
+
+  /// No description provided for @movToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get movToday;
+
+  /// No description provided for @movYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get movYesterday;
+
+  /// No description provided for @movOwnShare.
+  ///
+  /// In en, this message translates to:
+  /// **'your share {amount}'**
+  String movOwnShare(String amount);
+
+  /// No description provided for @movPresetThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get movPresetThisMonth;
+
+  /// No description provided for @movPresetLast7.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get movPresetLast7;
+
+  /// No description provided for @movPresetLast30.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get movPresetLast30;
+
+  /// No description provided for @movPresetThisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'This year'**
+  String get movPresetThisYear;
+
+  /// No description provided for @movPresetPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick dates'**
+  String get movPresetPick;
+
+  /// No description provided for @movShowCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing to show} =1{Show 1 transaction} other{Show {count} transactions}}'**
+  String movShowCount(int count);
+
+  /// No description provided for @movSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 selected} other{{count} selected}}'**
+  String movSelected(int count);
+
+  /// No description provided for @movDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete 1 transaction?} other{Delete {count} transactions?}}'**
+  String movDeleteTitle(int count);
+
+  /// No description provided for @movDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{names}, {total} in all. This cannot be undone.'**
+  String movDeleteBody(String names, String total);
+
+  /// No description provided for @movNamesJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'{list} and {last}'**
+  String movNamesJoin(String list, String last);
+
+  /// No description provided for @movNamesMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{list} and {count} more'**
+  String movNamesMore(String list, int count);
+
+  /// No description provided for @addDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get addDescription;
+
+  /// No description provided for @addSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get addSplit;
+
+  /// No description provided for @addSplitNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get addSplitNo;
+
+  /// No description provided for @addBackspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the last digit'**
+  String get addBackspace;
+
+  /// No description provided for @addTypicalSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'At {name} you spend {amount} on average.'**
+  String addTypicalSpend(String name, String amount);
+
+  /// No description provided for @addHowMany.
+  ///
+  /// In en, this message translates to:
+  /// **'How many'**
+  String get addHowMany;
+
+  /// No description provided for @addPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{person} other{people}}'**
+  String addPeople(int count);
+
+  /// No description provided for @addOffered.
+  ///
+  /// In en, this message translates to:
+  /// **'Of which I offer'**
+  String get addOffered;
+
+  /// No description provided for @addOfferedLess.
+  ///
+  /// In en, this message translates to:
+  /// **'One fewer'**
+  String get addOfferedLess;
+
+  /// No description provided for @addOfferedMore.
+  ///
+  /// In en, this message translates to:
+  /// **'One more'**
+  String get addOfferedMore;
+
+  /// No description provided for @addAllAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'I advanced it all'**
+  String get addAllAdvanced;
+
+  /// No description provided for @addDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get addDone;
+
+  /// No description provided for @addSplitIn.
+  ///
+  /// In en, this message translates to:
+  /// **'In {count}'**
+  String addSplitIn(int count);
+
+  /// No description provided for @addSplitAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get addSplitAll;
+
+  /// No description provided for @addSplitSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'The others owe you {others}. Only your share, {own}, counts.'**
+  String addSplitSentence(String others, String own);
+
+  /// No description provided for @addDateMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to {when}. Turning faster jumps a week.'**
+  String addDateMoved(String when);
+
+  /// No description provided for @addReimburses.
+  ///
+  /// In en, this message translates to:
+  /// **'Pays back'**
+  String get addReimburses;
+
+  /// No description provided for @addReimbursesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn\'t count as income: it closes what was owed for {title}.'**
+  String addReimbursesNote(String title);
+
+  /// No description provided for @addReimbursesMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn\'t count as income: the expense it closes is no longer there.'**
+  String get addReimbursesMissing;
+
+  /// No description provided for @detShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared expense'**
+  String get detShared;
+
+  /// No description provided for @detNotIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'A reimbursement does not count as income.'**
+  String get detNotIncome;
+
+  /// No description provided for @detYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your share'**
+  String get detYours;
+
+  /// No description provided for @detReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get detReceived;
+
+  /// No description provided for @detMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing'**
+  String get detMissing;
+
+  /// No description provided for @detBecomes.
+  ///
+  /// In en, this message translates to:
+  /// **'Becomes'**
+  String get detBecomes;
+
+  /// No description provided for @detBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'balance {amount}'**
+  String detBalance(String amount);
+
+  /// No description provided for @detOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Others {amount}'**
+  String detOthers(String amount);
+
+  /// No description provided for @detNotInstallment.
+  ///
+  /// In en, this message translates to:
+  /// **'Not an installment'**
+  String get detNotInstallment;
+
+  /// No description provided for @detPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} plan'**
+  String detPlanTitle(String name);
+
+  /// No description provided for @detPlanFigures.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} × {amount}'**
+  String detPlanFigures(int count, String amount);
+
+  /// No description provided for @detPlanProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} of {count} paid, {linked} linked to a transaction.'**
+  String detPlanProgress(int paid, int count, int linked);
+
+  /// No description provided for @detOpenPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the plan'**
+  String get detOpenPlan;
+
+  /// No description provided for @detReimbursements.
+  ///
+  /// In en, this message translates to:
+  /// **'Reimbursements'**
+  String get detReimbursements;
+
+  /// No description provided for @detLinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link a reimbursement'**
+  String get detLinkTitle;
+
+  /// No description provided for @detLinkBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} still to come back. These are the incomes not yet linked.'**
+  String detLinkBody(String amount);
+
+  /// No description provided for @detLinkNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No free income to link.'**
+  String get detLinkNone;
+
+  /// No description provided for @detLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Reimbursement linked'**
+  String get detLinked;
+
+  /// No description provided for @detUnlinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Reimbursement unlinked'**
+  String get detUnlinked;
+
+  /// No description provided for @detUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get detUndo;
+
+  /// No description provided for @detRepaidOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, received {received} of {owed}'**
+  String detRepaidOf(String date, String received, String owed);
+
+  /// No description provided for @detTransferNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A transfer between your accounts: it counts as neither an expense nor an income.'**
+  String get detTransferNote;
+
+  /// No description provided for @detSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap the accounts'**
+  String get detSwap;
+
+  /// No description provided for @detEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get detEdit;
+
+  /// No description provided for @detAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get detAmount;
+
+  /// No description provided for @detNoPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'No installment plans yet. Add one from Home, Installments.'**
+  String get detNoPlans;
+
+  /// No description provided for @detPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {m}'**
+  String detPosition(int n, int m);
+
+  /// No description provided for @detSplitOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'In {count}, I offer {offered}'**
+  String detSplitOffer(int count, int offered);
+
+  /// No description provided for @detYourShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Your share'**
+  String get detYourShare;
+
+  /// No description provided for @detLinkBodyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'These are the incomes not yet linked.'**
+  String get detLinkBodyDone;
+
+  /// No description provided for @revOneByOne.
+  ///
+  /// In en, this message translates to:
+  /// **'One at a time'**
+  String get revOneByOne;
+
+  /// No description provided for @revList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get revList;
+
+  /// No description provided for @revShowList.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the list'**
+  String get revShowList;
+
+  /// No description provided for @revShowCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Show one at a time'**
+  String get revShowCards;
+
+  /// No description provided for @revPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {total}'**
+  String revPosition(int n, int total);
+
+  /// No description provided for @revFromToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{source}, today at {time}'**
+  String revFromToday(String source, String time);
+
+  /// No description provided for @revFromDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{source}, {day}'**
+  String revFromDay(String source, String day);
+
+  /// No description provided for @revRowToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{source}, today'**
+  String revRowToday(String source);
+
+  /// No description provided for @revRowYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'{source}, yesterday'**
+  String revRowYesterday(String source);
+
+  /// No description provided for @revCategorySuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Category, suggested'**
+  String get revCategorySuggested;
+
+  /// No description provided for @revNoCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get revNoCategory;
+
+  /// No description provided for @revDuplicateCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'It may already be in the account. The dot marks what differs.'**
+  String get revDuplicateCaption;
+
+  /// No description provided for @revFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get revFieldName;
+
+  /// No description provided for @revFieldAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get revFieldAmount;
+
+  /// No description provided for @revSameNote.
+  ///
+  /// In en, this message translates to:
+  /// **'“Yes” drops the draft and keeps the transaction you already have.'**
+  String get revSameNote;
+
+  /// No description provided for @revUnreadFigure.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t read it'**
+  String get revUnreadFigure;
+
+  /// No description provided for @revUnreadNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification with no readable amount'**
+  String get revUnreadNotification;
+
+  /// No description provided for @revUnreadEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email with no readable amount'**
+  String get revUnreadEmail;
+
+  /// No description provided for @revUnreadCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'It stays here until you decide: nothing is lost.'**
+  String get revUnreadCaption;
+
+  /// No description provided for @revRawText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text received'**
+  String get revRawText;
+
+  /// No description provided for @revCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get revCopy;
+
+  /// No description provided for @revCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Text copied'**
+  String get revCopied;
+
+  /// No description provided for @revFillByHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in by hand'**
+  String get revFillByHand;
+
+  /// No description provided for @revKindCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'The message doesn\'t say whether the money left or was only moved.'**
+  String get revKindCaption;
+
+  /// No description provided for @revAnExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'An expense'**
+  String get revAnExpense;
+
+  /// No description provided for @revMoneyOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Money out'**
+  String get revMoneyOut;
+
+  /// No description provided for @revATransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'A transfer'**
+  String get revATransfer;
+
+  /// No description provided for @revBetweenYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Between your accounts'**
+  String get revBetweenYours;
+
+  /// No description provided for @revToWhich.
+  ///
+  /// In en, this message translates to:
+  /// **'To which account'**
+  String get revToWhich;
+
+  /// No description provided for @revApproveTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve transfer'**
+  String get revApproveTransfer;
+
+  /// No description provided for @revForeignCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'That is {original} at today’s ECB rate. Correct it if the charge differs.'**
+  String revForeignCaption(String original);
+
+  /// No description provided for @revForeignNoRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the amount in euros. The original is {original}.'**
+  String revForeignNoRate(String original);
+
+  /// No description provided for @revForeignNeedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount in euros is needed.'**
+  String get revForeignNeedAmount;
+
+  /// No description provided for @revRowKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense or transfer?'**
+  String get revRowKind;
+
+  /// No description provided for @revRowForeign.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount in euros to confirm'**
+  String get revRowForeign;
+
+  /// No description provided for @revRowUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t read it'**
+  String get revRowUnreadable;
+
+  /// No description provided for @revRowNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'{source} notification'**
+  String revRowNotification(String source);
+
+  /// No description provided for @revRowEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'{source} email'**
+  String revRowEmail(String source);
+
+  /// No description provided for @revApproveReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Approve the ready one} other{Approve the {count} ready ones}}'**
+  String revApproveReady(int count);
+
+  /// No description provided for @revApproveRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve, {name}'**
+  String revApproveRow(String name);
+
+  /// No description provided for @revBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} booked'**
+  String revBooked(String name);
+
+  /// No description provided for @revBookedMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 booked} other{{count} booked}}'**
+  String revBookedMany(int count);
+
+  /// No description provided for @revIgnored.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ignored'**
+  String revIgnored(String name);
+
+  /// No description provided for @revNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to review'**
+  String get revNothing;
+
+  /// No description provided for @revTally.
+  ///
+  /// In en, this message translates to:
+  /// **'Today you booked {booked, plural, =1{1 transaction} other{{booked} transactions}} and ignored {ignored}.'**
+  String revTally(int booked, int ignored);
+
+  /// No description provided for @revTallyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is left waiting.'**
+  String get revTallyNone;
+
+  /// No description provided for @revSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Where I read from'**
+  String get revSources;
+
+  /// No description provided for @revSourceEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Widiba emails'**
+  String get revSourceEmail;
+
+  /// No description provided for @revSourceRevolut.
+  ///
+  /// In en, this message translates to:
+  /// **'Revolut notifications'**
+  String get revSourceRevolut;
+
+  /// No description provided for @revSourcePayPal.
+  ///
+  /// In en, this message translates to:
+  /// **'PayPal notifications'**
+  String get revSourcePayPal;
+
+  /// No description provided for @revOnSingular.
+  ///
+  /// In en, this message translates to:
+  /// **'on'**
+  String get revOnSingular;
+
+  /// No description provided for @revOnPlural.
+  ///
+  /// In en, this message translates to:
+  /// **'on'**
+  String get revOnPlural;
+
+  /// No description provided for @revOffSingular.
+  ///
+  /// In en, this message translates to:
+  /// **'off'**
+  String get revOffSingular;
+
+  /// No description provided for @revOffPlural.
+  ///
+  /// In en, this message translates to:
+  /// **'off'**
+  String get revOffPlural;
+
+  /// No description provided for @revAllSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'All seen'**
+  String get revAllSeen;
+
+  /// No description provided for @revBackHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to home'**
+  String get revBackHome;
+
+  /// No description provided for @rcvOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You are owed'**
+  String get rcvOwe;
+
+  /// No description provided for @rcvOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{On 1 shared expense.} other{On {count} shared expenses.}}'**
+  String rcvOn(int count);
+
+  /// No description provided for @rcvLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}. {owed} owed, {received} received.'**
+  String rcvLine(String date, String owed, String received);
+
+  /// No description provided for @rcvLineNone.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}. {owed} owed, nothing received.'**
+  String rcvLineNone(String date, String owed);
+
+  /// No description provided for @rcvEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to receive'**
+  String get rcvEmptyTitle;
+
+  /// No description provided for @rcvEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When you split an expense, what you are owed appears here.'**
+  String get rcvEmptyBody;
+
+  /// No description provided for @statsScopeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get statsScopeAll;
+
+  /// No description provided for @statsReadingMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{flow, select, expenses{Spent in {month}} income{Earned in {month}} other{Net for {month}}}'**
+  String statsReadingMonth(String flow, String month);
+
+  /// No description provided for @statsReadingDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{flow, select, expenses{Spent by {date}} income{Earned by {date}} other{Net by {date}}}'**
+  String statsReadingDay(String flow, String date, String elide);
+
+  /// No description provided for @statsReadingYear.
+  ///
+  /// In en, this message translates to:
+  /// **'{flow, select, expenses{Spent in {year}} income{Earned in {year}} other{Net for {year}}}'**
+  String statsReadingYear(String flow, String year);
+
+  /// No description provided for @statsBudgetLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{{free} of budget left, today is the last day.} =1{{free} of budget left for 1 day.} other{{free} of budget left for {days} days.}}'**
+  String statsBudgetLeft(String free, int days);
+
+  /// No description provided for @statsBudgetOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over the {limit} budget'**
+  String statsBudgetOver(String amount, String limit);
+
+  /// No description provided for @statsBudgetUnder.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} under the {limit} budget'**
+  String statsBudgetUnder(String amount, String limit);
+
+  /// No description provided for @statsSameDate.
+  ///
+  /// In en, this message translates to:
+  /// **'In {month}, on the same date, you were at {amount}.'**
+  String statsSameDate(String month, String amount);
+
+  /// No description provided for @statsCumulative.
+  ///
+  /// In en, this message translates to:
+  /// **'Cumulative'**
+  String get statsCumulative;
+
+  /// No description provided for @statsPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Per day'**
+  String get statsPerDay;
+
+  /// No description provided for @statsChartBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget {amount}'**
+  String statsChartBudget(String amount);
+
+  /// No description provided for @statsChartForecast.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} by month end'**
+  String statsChartForecast(String amount);
+
+  /// No description provided for @statsTodayMark.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get statsTodayMark;
+
+  /// No description provided for @statsTileVs.
+  ///
+  /// In en, this message translates to:
+  /// **'vs {month}'**
+  String statsTileVs(String month);
+
+  /// No description provided for @statsWhereTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it went'**
+  String get statsWhereTo;
+
+  /// No description provided for @statsLegendBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'budget'**
+  String get statsLegendBudget;
+
+  /// No description provided for @statsLegendOver.
+  ///
+  /// In en, this message translates to:
+  /// **'over budget'**
+  String get statsLegendOver;
+
+  /// No description provided for @statsTagsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Percentages are of the total spent. An expense can have several tags, or none: {amount} of it has none.'**
+  String statsTagsNote(String amount);
+
+  /// No description provided for @statsLegendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Income, above'**
+  String get statsLegendIn;
+
+  /// No description provided for @statsLegendOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses, below'**
+  String get statsLegendOut;
+
+  /// No description provided for @statsLegendLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Month at a loss'**
+  String get statsLegendLoss;
+
+  /// No description provided for @statsInOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Income {income}, expenses {expense}.'**
+  String statsInOut(String income, String expense);
+
+  /// No description provided for @statsSavedPct.
+  ///
+  /// In en, this message translates to:
+  /// **'Put aside {pct}%.'**
+  String statsSavedPct(int pct);
+
+  /// No description provided for @statsMonthByMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month by month'**
+  String get statsMonthByMonth;
+
+  /// No description provided for @statsColExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get statsColExpenses;
+
+  /// No description provided for @statsColNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Net'**
+  String get statsColNet;
+
+  /// No description provided for @statsAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get statsAverage;
+
+  /// No description provided for @statsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in {month}'**
+  String statsEmptyTitle(String month);
+
+  /// No description provided for @statsEmptyTitleYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in {year}'**
+  String statsEmptyTitleYear(String year);
+
+  /// No description provided for @statsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no transactions this month. Scroll the scale above to change the period.'**
+  String get statsEmptyBody;
+
+  /// No description provided for @statsEmptyBodyYear.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no transactions this year. Scroll the scale above to change the period.'**
+  String get statsEmptyBodyYear;
+
+  /// No description provided for @statsCatMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'In {month}, {pct}% of the total'**
+  String statsCatMonth(String month, int pct);
+
+  /// No description provided for @statsCatYear.
+  ///
+  /// In en, this message translates to:
+  /// **'In {year}, {pct}% of the total'**
+  String statsCatYear(String year, int pct);
+
+  /// No description provided for @statsTileAvgMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly average'**
+  String get statsTileAvgMonth;
+
+  /// No description provided for @statsTileHighest.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest'**
+  String get statsTileHighest;
+
+  /// No description provided for @statsLastTwelve.
+  ///
+  /// In en, this message translates to:
+  /// **'Last twelve months'**
+  String get statsLastTwelve;
+
+  /// No description provided for @statsAvgChart.
+  ///
+  /// In en, this message translates to:
+  /// **'average {amount}'**
+  String statsAvgChart(String amount);
+
+  /// No description provided for @statsYourShare.
+  ///
+  /// In en, this message translates to:
+  /// **'your share'**
+  String get statsYourShare;
+
+  /// No description provided for @pivaDlOriginOfficial.
+  ///
+  /// In en, this message translates to:
+  /// **'Official deadline'**
+  String get pivaDlOriginOfficial;
+
+  /// No description provided for @pivaDlOriginEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate'**
+  String get pivaDlOriginEstimate;
+
+  /// No description provided for @pivaDlPaidNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get pivaDlPaidNo;
+
+  /// No description provided for @pivaDlUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paid'**
+  String get pivaDlUnpaid;
+
+  /// No description provided for @pivaDlChangeDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the day'**
+  String get pivaDlChangeDay;
+
+  /// No description provided for @pivaProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get pivaProfileTitle;
+
+  /// No description provided for @pivaProfileMinisterial.
+  ///
+  /// In en, this message translates to:
+  /// **'ministerial'**
+  String get pivaProfileMinisterial;
+
+  /// No description provided for @pivaProfileStartupUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {year}'**
+  String pivaProfileStartupUntil(String year);
+
+  /// No description provided for @pivaProfileStartupReduced.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduced for the first five years'**
+  String get pivaProfileStartupReduced;
+
+  /// No description provided for @pivaProfileCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories that count'**
+  String get pivaProfileCategories;
+
+  /// No description provided for @pivaProfileNoneChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'None chosen'**
+  String get pivaProfileNoneChosen;
+
+  /// No description provided for @pivaDeclEntryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Last year'**
+  String get pivaDeclEntryTitle;
+
+  /// No description provided for @pivaDeclEntryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected in {year}'**
+  String pivaDeclEntryLabel(String year);
+
+  /// No description provided for @pivaDeclEntryGross.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross, as banked{integrativo, select, yes{, contributo integrativo included} other{}}.'**
+  String pivaDeclEntryGross(String integrativo);
+
+  /// No description provided for @pivaDeclEntryStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The ledger starts on {date} and for {year} it says {amount}.'**
+  String pivaDeclEntryStart(String date, String year, String amount);
+
+  /// No description provided for @pivaDeclEntryStartOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'The ledger starts on {date}.'**
+  String pivaDeclEntryStartOnly(String date);
+
+  /// No description provided for @pivaDeclEntryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The ledger has no transactions yet.'**
+  String get pivaDeclEntryEmpty;
+
+  /// No description provided for @pivaDeclFromLedger.
+  ///
+  /// In en, this message translates to:
+  /// **'From the ledger'**
+  String get pivaDeclFromLedger;
+
+  /// No description provided for @setErrName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name.'**
+  String get setErrName;
+
+  /// No description provided for @setWalletDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get setWalletDefault;
+
+  /// No description provided for @setWalletDefaultSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Default, from {date}'**
+  String setWalletDefaultSince(String date);
+
+  /// No description provided for @setWalletDefaultAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Default, all transactions'**
+  String get setWalletDefaultAll;
+
+  /// No description provided for @commonYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get commonYes;
+
+  /// No description provided for @commonNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get commonNo;
+
+  /// No description provided for @setFieldIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get setFieldIcon;
+
+  /// No description provided for @intTabCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud'**
+  String get intTabCloud;
+
+  /// No description provided for @intTabBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank'**
+  String get intTabBank;
+
+  /// No description provided for @intTabBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get intTabBackup;
+
+  /// No description provided for @intLastSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sync'**
+  String get intLastSync;
+
+  /// No description provided for @intSyncInStep.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}. Phone and server are in step.'**
+  String intSyncInStep(String day);
+
+  /// No description provided for @intSyncDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}. {detail}'**
+  String intSyncDetail(String day, String detail);
+
+  /// No description provided for @intSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}. It did not go through.'**
+  String intSyncFailed(String day);
+
+  /// No description provided for @intSyncExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Session expired. Sign in again.'**
+  String get intSyncExpired;
+
+  /// No description provided for @intServerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change server'**
+  String get intServerTitle;
+
+  /// No description provided for @intDriveBackupNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up to Drive now'**
+  String get intDriveBackupNow;
+
+  /// No description provided for @intDriveRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from Drive'**
+  String get intDriveRestore;
+
+  /// No description provided for @intSheetUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the sheet now'**
+  String get intSheetUpdate;
+
+  /// No description provided for @intSheetLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last time {when}'**
+  String intSheetLast(String when);
+
+  /// No description provided for @intWidiba.
+  ///
+  /// In en, this message translates to:
+  /// **'Widiba emails'**
+  String get intWidiba;
+
+  /// No description provided for @intWidibaSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts from widiba@widiba.it'**
+  String get intWidibaSub;
+
+  /// No description provided for @intReadEmails.
+  ///
+  /// In en, this message translates to:
+  /// **'Read emails now'**
+  String get intReadEmails;
+
+  /// No description provided for @intRevolut.
+  ///
+  /// In en, this message translates to:
+  /// **'Revolut notifications'**
+  String get intRevolut;
+
+  /// No description provided for @intRevolutSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts from push notifications'**
+  String get intRevolutSub;
+
+  /// No description provided for @intPayPal.
+  ///
+  /// In en, this message translates to:
+  /// **'PayPal notifications'**
+  String get intPayPal;
+
+  /// No description provided for @intPayPalSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Money received and sent'**
+  String get intPayPalSub;
+
+  /// No description provided for @intReadNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Read notifications now'**
+  String get intReadNotifications;
+
+  /// No description provided for @intStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Revolut statement'**
+  String get intStatement;
+
+  /// No description provided for @intStatementSub.
+  ///
+  /// In en, this message translates to:
+  /// **'From CSV, skips duplicates'**
+  String get intStatementSub;
+
+  /// No description provided for @intCaptureLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture from notifications'**
+  String get intCaptureLabel;
+
+  /// No description provided for @intAccessMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Access is missing'**
+  String get intAccessMissing;
+
+  /// No description provided for @intAccessMissingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Without it, Revolut and PayPal notifications do not become drafts.'**
+  String get intAccessMissingBody;
+
+  /// No description provided for @intAccessGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Access granted'**
+  String get intAccessGranted;
+
+  /// No description provided for @intAccessGrantedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Revolut and PayPal notifications become drafts.'**
+  String get intAccessGrantedBody;
+
+  /// No description provided for @intCaptureOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture is off'**
+  String get intCaptureOff;
+
+  /// No description provided for @intCaptureOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Revolut or PayPal to read their notifications.'**
+  String get intCaptureOffBody;
+
+  /// No description provided for @intBackupWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, succeeded.'**
+  String intBackupWhen(String day);
+
+  /// No description provided for @intAutoBackupSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day, on Drive too if connected'**
+  String get intAutoBackupSub;
+
+  /// No description provided for @intBackupTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get intBackupTime;
+
+  /// No description provided for @intBackupFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get intBackupFolder;
+
+  /// No description provided for @intFolderDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default (internal)'**
+  String get intFolderDefault;
+
+  /// No description provided for @intFileGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get intFileGroup;
+
+  /// No description provided for @intExportSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A file on the phone'**
+  String get intExportSub;
+
+  /// No description provided for @intImportSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from a file'**
+  String get intImportSub;
+
+  /// No description provided for @intImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import the backup?'**
+  String get intImportTitle;
+
+  /// No description provided for @intImportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It replaces all current data. This cannot be undone.'**
+  String get intImportBody;
+
+  /// No description provided for @intImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get intImport;
+
+  /// No description provided for @authBalanceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get authBalanceOff;
+
+  /// No description provided for @authShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get authShow;
+
+  /// No description provided for @authHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get authHide;
+
+  /// No description provided for @authSameCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'The same credentials as the Ledger on the web'**
+  String get authSameCredentials;
+
+  /// No description provided for @authServerSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'not answering'**
+  String get authServerSilent;
+
+  /// No description provided for @authServerDownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The server isn\'t answering'**
+  String get authServerDownTitle;
+
+  /// No description provided for @authServerSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get authServerSheet;
+
+  /// No description provided for @authServerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone has to be on the same Wi-Fi network as the server. The address is your home PocketBase\'s.'**
+  String get authServerHint;
+
+  /// No description provided for @authBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get authBack;
+
+  /// No description provided for @authTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get authTryAgain;
+
+  /// No description provided for @authFirstAlignment.
+  ///
+  /// In en, this message translates to:
+  /// **'First alignment'**
+  String get authFirstAlignment;
+
+  /// No description provided for @authOnServer.
+  ///
+  /// In en, this message translates to:
+  /// **'On the server'**
+  String get authOnServer;
+
+  /// No description provided for @authOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'On the phone'**
+  String get authOnPhone;
+
+  /// No description provided for @authTransactionsUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {transaction} other {transactions}}'**
+  String authTransactionsUnit(int count);
+
+  /// No description provided for @authCaptionPhoneEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone is empty: it is best to download everything from the server. You can redo it in Settings, Integrations.'**
+  String get authCaptionPhoneEmpty;
+
+  /// No description provided for @authCaptionServerEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The server is empty: it is best to upload the phone\'s data. You can redo it in Settings, Integrations.'**
+  String get authCaptionServerEmpty;
+
+  /// No description provided for @authCaptionBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone and the server both hold data: choose which of the two is right. You can redo it in Settings, Integrations.'**
+  String get authCaptionBoth;
+
+  /// No description provided for @authCaptionNone.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to line up: you can start from scratch.'**
+  String get authCaptionNone;
+
+  /// No description provided for @authNothingToDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to download'**
+  String get authNothingToDownload;
+
+  /// No description provided for @authNothingToUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to upload'**
+  String get authNothingToUpload;
+
+  /// No description provided for @authDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading from the server'**
+  String get authDownloading;
+
+  /// No description provided for @authUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading to the server'**
+  String get authUploading;
+
+  /// No description provided for @authRestoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring the backup'**
+  String get authRestoring;
+
+  /// No description provided for @authOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'of {total}'**
+  String authOfTotal(String total);
+
+  /// No description provided for @authDownloadFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts and categories first, then the transactions.'**
+  String get authDownloadFirst;
+
+  /// No description provided for @authDownloadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts and categories are already here. Some transactions are still to come.'**
+  String get authDownloadMore;
+
+  /// No description provided for @authUploadCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending accounts, categories and transactions. It takes a moment.'**
+  String get authUploadCaption;
+
+  /// No description provided for @authRestoreCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the file and uploading it to the server.'**
+  String get authRestoreCaption;
+
+  /// No description provided for @authNameWhileWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Meanwhile, what should I call you?'**
+  String get authNameWhileWaiting;
+
+  /// No description provided for @authNameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What should I call you?'**
+  String get authNameTitle;
+
+  /// No description provided for @authNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get authNameHint;
+
+  /// No description provided for @authNameNote.
+  ///
+  /// In en, this message translates to:
+  /// **'It is only used to greet you on the home. You can change it any time in the profile.'**
+  String get authNameNote;
+
+  /// No description provided for @authStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get authStart;
+
+  /// No description provided for @authAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All done.'**
+  String get authAllDone;
+
+  /// No description provided for @authDownloadSetupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads the data to this phone'**
+  String get authDownloadSetupSubtitle;
+
+  /// No description provided for @errConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get errConnection;
+
+  /// No description provided for @errLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get errLabel;
+
+  /// No description provided for @errServerUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Server unreachable'**
+  String get errServerUnreachable;
+
+  /// No description provided for @errServerUnreachableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the connection and try again. What you have on the phone stays where it is.'**
+  String get errServerUnreachableBody;
+
+  /// No description provided for @errSomething.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get errSomething;
+
+  /// No description provided for @errSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'What you have on the phone stays where it is.'**
+  String get errSafe;
+
+  /// No description provided for @errChangeServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Change server'**
+  String get errChangeServer;
 }
 
 class _AppLocalizationsDelegate

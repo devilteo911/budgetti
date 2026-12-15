@@ -1,14 +1,27 @@
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/l10n/app_localizations.dart';
 import 'package:budgetti/core/providers/providers.dart';
-import 'package:budgetti/core/theme/glass.dart';
-import 'package:budgetti/features/transactions/add_transaction_modal.dart';
+import 'package:budgetti/core/theme/strumento.dart';
+import 'package:budgetti/core/widgets/instrument/lamp.dart';
+import 'package:budgetti/core/widgets/instrument/round_key.dart';
+import 'package:budgetti/features/transactions/add_transaction_screen.dart';
 import 'package:budgetti/core/services/motion_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:budgetti/core/widgets/app_sheet.dart';
+
+/// The branch of Movimenti in the shell.
+const kMovimentiBranch = 1;
+
+/// Whether the bottom bar is on screen. It steps aside for the keyboard, and
+/// for Movimenti's own bar while rows are selected there: a selection left over
+/// must not hide the bar on another tab, where it would be the only way out.
+bool bottomBarShown({
+  required bool keyboardOpen,
+  required int branch,
+  required bool selecting,
+}) => !keyboardOpen && !(selecting && branch == kMovimentiBranch);
 
 class ScaffoldWithNavBar extends ConsumerStatefulWidget {
   const ScaffoldWithNavBar({required this.navigationShell, super.key});
@@ -61,12 +74,7 @@ class _ScaffoldWithNavBarState extends ConsumerState<ScaffoldWithNavBar>
   }
 
   void _onAddTransaction({bool triggerScan = false}) {
-    showAppSheet(
-      context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (context) => AddTransactionModal(triggerScan: triggerScan),
-    );
+    openAddTransaction(context, triggerScan: triggerScan);
   }
 
   void _goBranch(int index) {
@@ -79,28 +87,42 @@ class _ScaffoldWithNavBarState extends ConsumerState<ScaffoldWithNavBar>
   @override
   Widget build(BuildContext context) {
     final currentIndex = widget.navigationShell.currentIndex;
-    final bottomInset = MediaQuery.of(context).viewPadding.bottom;
-    // The body resizes for the keyboard, which would carry the pill up with it
+    // The body resizes for the keyboard, which would carry the bar up with it
     // and park it over whatever the user is typing against (the ledger search).
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final selecting = ref.watch(
+      transactionSelectionProvider.select((s) => s.isNotEmpty),
+    );
+    final holdsBack =
+        currentIndex == kMovimentiBranch &&
+        ref.watch(movimentiHoldsBackProvider);
 
-    return DockSnackBarTheme(
-      child: Scaffold(
-        extendBody: true,
-        body: Stack(
-          children: [
-            // Body fills edge-to-edge behind the floating nav so glass has
-            // real content to blur. Screens that want their last scroll item
-            // fully visible above the pill should add ~120px bottom padding
-            // to their own scrollable (ListView/CustomScrollView).
-            Positioned.fill(child: widget.navigationShell),
-            if (!keyboardOpen)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: bottomInset + DockMetrics.bottomGap,
-                child: Center(
-                  child: FloatingPillNav(
+    // The screen's own PopScope ends the selection or the search, but it sits
+    // in the tab's navigator. Closing a sheet over it makes the app's root
+    // navigator report "nothing to pop", and the last report wins: Back then
+    // left the app. A PopScope on this route, the root's, keeps the report true
+    // for as long as Movimenti holds Back. It never fires: the tab's goes first.
+    return PopScope(
+      canPop: !holdsBack,
+      child: DockSnackBarTheme(
+        child: Scaffold(
+          extendBody: true,
+          body: Stack(
+            children: [
+              // The body runs to the bottom edge, under the bar. Screens that want
+              // their last scroll item fully visible above it end their scrollable
+              // with DockMetrics.clearance.
+              Positioned.fill(child: widget.navigationShell),
+              if (bottomBarShown(
+                keyboardOpen: keyboardOpen,
+                branch: currentIndex,
+                selecting: selecting,
+              ))
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: BottomBar(
                     slots: buildNavSlots(
                       context.l10n,
                       reviewCount: ref.watch(reviewInboxCountProvider),
@@ -113,20 +135,20 @@ class _ScaffoldWithNavBarState extends ConsumerState<ScaffoldWithNavBar>
                     onBranchSelected: _goBranch,
                   ),
                 ),
+              // Live backend-sync indicator, top-right, above all screens.
+              Positioned(
+                top: MediaQuery.of(context).viewPadding.top + 12,
+                right: 16,
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: ref
+                      .watch(pocketBaseSyncServiceProvider)
+                      .syncing,
+                  builder: (context, syncing, _) =>
+                      syncing ? const _SyncSpinner() : const SizedBox.shrink(),
+                ),
               ),
-            // Live backend-sync indicator, top-right, above all screens.
-            Positioned(
-              top: MediaQuery.of(context).viewPadding.top + 12,
-              right: 16,
-              child: ValueListenableBuilder<bool>(
-                valueListenable: ref
-                    .watch(pocketBaseSyncServiceProvider)
-                    .syncing,
-                builder: (context, syncing, _) =>
-                    syncing ? const _SyncSpinner() : const SizedBox.shrink(),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -218,24 +240,20 @@ class NavSlot {
   bool get isAction => onAction != null;
 }
 
-/// Where the floating dock sits, for every screen that scrolls underneath it.
+/// Where the bar sits, for every screen that scrolls underneath it.
 abstract final class DockMetrics {
-  /// Space between the pill and the bottom edge (above the gesture-bar inset).
-  static const double bottomGap = 16;
-
-  /// The pill's height: its items plus the glass container's vertical padding.
-  /// Must equal [FloatingPillNav]'s rendered height (asserted in
-  /// test/dock_clearance_test.dart).
+  /// The bar's height above the gesture-bar inset. Must equal [BottomBar]'s
+  /// rendered height without an inset (asserted in test/dock_clearance_test.dart).
   static const double height = 64;
 
-  /// How much of a screen's bottom the dock covers, plus a little air. Every
+  /// How much of a screen's bottom the bar covers, plus a little air. Every
   /// scrollable in the shell ends with this much padding, so its last row can be
-  /// scrolled clear of the pill instead of ending underneath it.
+  /// scrolled clear of the bar instead of ending underneath it.
   static double clearance(BuildContext context) =>
-      MediaQuery.viewPaddingOf(context).bottom + bottomGap + height + 16;
+      MediaQuery.viewPaddingOf(context).bottom + height + 16;
 }
 
-/// Makes the snackbars of the scaffold below float above the dock instead of
+/// Makes the snackbars of the scaffold below float above the bar instead of
 /// across it. Screens inside the shell have nested scaffolds, and the messenger
 /// shows a snackbar in the outermost one — ScaffoldWithNavBar's — which has no
 /// bottom bar of its own to lift it, so the lift is the theme's inset.
@@ -252,13 +270,13 @@ class DockSnackBarTheme extends StatelessWidget {
         snackBarTheme: theme.snackBarTheme.copyWith(
           behavior: SnackBarBehavior.floating,
           // The scaffold already keeps a floating snackbar out of the gesture
-          // inset, so only the dock itself is left to clear: its gap, its height,
-          // and 8 dp of air above the pill.
+          // inset, so only the bar itself is left to clear: its height, and 8 dp
+          // of air above it.
           insetPadding: const EdgeInsets.fromLTRB(
             16,
             0,
             16,
-            DockMetrics.bottomGap + DockMetrics.height + 8,
+            DockMetrics.height + 8,
           ),
         ),
       ),
@@ -267,137 +285,105 @@ class DockSnackBarTheme extends StatelessWidget {
   }
 }
 
-/// GitHub-Store-inspired floating pill bottom nav.
-/// Glass capsule with an animated gradient indicator that slides behind
-/// the selected branch. Action slots (e.g. '+') don't move the indicator.
+/// The bar at the bottom of the four main screens: a strip across the screen on
+/// the sheet colour, with a hairline above it. The screen you are on is the
+/// filled icon in ink, the others thin and soft; the add key is the round amber
+/// one. A lamp on a place means something waits there.
 @visibleForTesting
-class FloatingPillNav extends StatelessWidget {
+class BottomBar extends StatelessWidget {
   final List<NavSlot> slots;
   final int currentBranchIndex;
   final ValueChanged<int> onBranchSelected;
 
-  const FloatingPillNav({
+  const BottomBar({
     super.key,
     required this.slots,
     required this.currentBranchIndex,
     required this.onBranchSelected,
   });
 
-  static const double _itemWidth = 62;
-  static const double _itemHeight = 56;
-  static const double _hPad = 6;
-
-  /// The slot's Semantics label already carries the count in words; the badge's
-  /// own "3" would be read a second time.
-  ///
-  /// Badge is a Stack that aligns its child top-start, so handed the cell's tight
-  /// constraints it parked the glyph in the cell's corner. The Center gives it
-  /// loose ones: the Badge shrinks to the glyph, which stays where an unbadged
-  /// one sits, and the count only overlays its corner.
-  static Widget _badged(int count, Widget icon) => count > 0
-      ? Center(
-          child: ExcludeSemantics(
-            child: Badge.count(count: count, child: icon),
+  @override
+  Widget build(BuildContext context) {
+    final t = StrumentoTokens.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: t.sheet,
+        border: Border(top: BorderSide(color: t.soft.withValues(alpha: 0.2))),
+      ),
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewPaddingOf(context).bottom,
+        ),
+        child: SizedBox(
+          height: DockMetrics.height,
+          child: Row(
+            children: [
+              for (final s in slots)
+                Expanded(
+                  child: s.isAction
+                      ? Center(
+                          child: RoundKey(
+                            icon: s.icon,
+                            label: s.label,
+                            tone: RoundKeyTone.amber,
+                            size: 52,
+                            onPressed: s.onAction,
+                          ),
+                        )
+                      : _Place(
+                          slot: s,
+                          selected: s.branchIndex == currentBranchIndex,
+                          onTap: () => onBranchSelected(s.branchIndex!),
+                        ),
+                ),
+            ],
           ),
-        )
-      : icon;
-
-  int? _slotIndexForBranch(int branchIndex) {
-    for (var i = 0; i < slots.length; i++) {
-      if (slots[i].branchIndex == branchIndex) return i;
-    }
-    return null;
+        ),
+      ),
+    );
   }
+}
+
+class _Place extends StatelessWidget {
+  const _Place({
+    required this.slot,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final NavSlot slot;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final totalWidth = slots.length * _itemWidth + _hPad * 2;
-    final activeSlotIndex = _slotIndexForBranch(currentBranchIndex) ?? 0;
-
-    return GlassContainer(
-      borderRadius: BorderRadius.circular(_itemHeight),
-      tint: scheme.surfaceContainer,
-      padding: const EdgeInsets.symmetric(horizontal: _hPad, vertical: 4),
-      child: SizedBox(
-        width: totalWidth,
-        height: _itemHeight,
-        child: Stack(
-          children: [
-            AnimatedPositioned(
-              duration: const Duration(milliseconds: 320),
-              curve: Curves.easeOutCubic,
-              left: activeSlotIndex * _itemWidth,
-              top: 2,
-              width: _itemWidth,
-              height: _itemHeight - 4,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      scheme.primary.withValues(alpha: 0.28),
-                      scheme.primary.withValues(alpha: 0.12),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular((_itemHeight - 4) / 2),
-                  border: Border.all(
-                    color: scheme.primary.withValues(alpha: 0.35),
-                    width: 1,
-                  ),
-                ),
+    final t = StrumentoTokens.of(context);
+    // The bar has no words, so what a screen reader says comes from here, with
+    // the count a lamp would only hint at.
+    return Semantics(
+      label: slot.badge > 0 && slot.badgeLabel != null
+          ? '${slot.label}, ${slot.badgeLabel}'
+          : slot.label,
+      button: true,
+      selected: selected,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Center(
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Icon(
+                selected ? slot.activeIcon : slot.icon,
+                size: 26,
+                color: selected ? t.ink : t.soft,
               ),
-            ),
-            Row(
-              children: List.generate(slots.length, (i) {
-                final s = slots[i];
-                final selected =
-                    !s.isAction && s.branchIndex == currentBranchIndex;
-                return SizedBox(
-                  width: _itemWidth,
-                  height: _itemHeight,
-                  child: Material(
-                    color: Colors.transparent,
-                    // The pill is icon-only, so the label a screen reader
-                    // announces has to come from here.
-                    child: Semantics(
-                      label: s.badge > 0 && s.badgeLabel != null
-                          ? '${s.label}, ${s.badgeLabel}'
-                          : s.label,
-                      button: true,
-                      selected: selected,
-                      child: InkWell(
-                        onTap: () {
-                          if (s.isAction) {
-                            s.onAction!();
-                          } else {
-                            onBranchSelected(s.branchIndex!);
-                          }
-                        },
-                        borderRadius: BorderRadius.circular(_itemHeight / 2),
-                        child: AnimatedScale(
-                          scale: selected ? 1.15 : 1.0,
-                          duration: const Duration(milliseconds: 220),
-                          curve: Curves.easeOutCubic,
-                          child: _badged(
-                            s.badge,
-                            Icon(
-                              selected ? s.activeIcon : s.icon,
-                              color: selected
-                                  ? scheme.primary
-                                  : scheme.onSurfaceVariant,
-                              size: 24,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              }),
-            ),
-          ],
+              if (slot.badge > 0)
+                const Positioned(top: -2, right: -4, child: Lamp(on: true)),
+            ],
+          ),
         ),
       ),
     );
@@ -414,31 +400,21 @@ List<NavSlot> buildNavSlots(
   required int reviewCount,
   required VoidCallback onAdd,
 }) => [
+  NavSlot.branch(0, Icons.home_outlined, Icons.home, l10n.authNavDashboard),
   NavSlot.branch(
-    0,
-    Icons.dashboard_outlined,
-    Icons.dashboard,
-    l10n.authNavDashboard,
-  ),
-  NavSlot.branch(
-    1,
-    Icons.receipt_long_outlined,
-    Icons.receipt_long,
+    kMovimentiBranch,
+    Icons.sort,
+    Icons.sort,
     l10n.authNavHistory,
     badge: reviewCount,
     badgeLabel: l10n.txReviewBannerCount(reviewCount),
   ),
   NavSlot.action(Icons.add, l10n.commonAdd, onAdd),
-  NavSlot.branch(
-    2,
-    Icons.pie_chart_outline,
-    Icons.pie_chart,
-    l10n.authNavStats,
-  ),
+  NavSlot.branch(2, Icons.bar_chart, Icons.bar_chart, l10n.authNavStats),
   NavSlot.branch(
     3,
-    Icons.settings_outlined,
-    Icons.settings,
+    Icons.wb_sunny_outlined,
+    Icons.wb_sunny_outlined,
     l10n.authNavSettings,
   ),
 ];

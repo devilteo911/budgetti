@@ -72,7 +72,7 @@ void main() {
       expect((await row('exp')).othersShare, 75);
     });
 
-    test('the same row re-saved as an income (the quick edit) loses it',
+    test('the same row re-saved as an income (Modifica) loses it',
         () async {
       await service.addTransaction(expense(othersShare: 75));
       final saved = expense(othersShare: 75);

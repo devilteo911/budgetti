@@ -36,6 +36,16 @@ void main() {
     expect(await db.select(db.accounts).get(), hasLength(1));
   });
 
+  // GLOSSARY.md: the place where money sits is an account, never a wallet.
+  test('the account a new install starts with is not called a wallet', () async {
+    final db = AppDatabase.forExecutor(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    final accounts = await FinanceService(db, 'user-a').getAccounts();
+
+    expect(accounts.single.name, 'Main Account');
+  });
+
   // The tag-pagination bug: the filter ran in memory *after* SQL LIMIT/OFFSET,
   // so a tag-filtered page came back short, hasMore flipped false, and rows
   // past the first page went missing. The filter must run in SQL.
@@ -202,7 +212,7 @@ void _migrationTests() {
       reimbursesId: 't7',
     ));
 
-    Future<(double, double, int)> totals() async {
+    Future<(double, double, int, int)> totals() async {
       final list = await service
           .watchTotals(
             startDate: DateTime(2026, 1, 1),
@@ -214,30 +224,30 @@ void _migrationTests() {
       return list;
     }
 
-    final (income, expense, count) = await totals();
-    // Only t2, t6, t7 and t8 match (in-range, category, tag); the transfer never
-    // counts. t7 is 25 of spending, t8 a reimbursement: no income, still a row.
+    final (income, expense, count, _) = await totals();
+    // Only t2, t6, t7 and t8 match (in-range, category, tag). t7 is 25 of
+    // spending, t8 a reimbursement: no income, still a row.
     expect(income, 0.0);
     expect(expense, 85.0);
     expect(count, 4);
 
     // Unfiltered totals: t1+t2+t3+t6+t7+t8 count, t5 is out of range, transfer
-    // t4 excluded from income/expense but… transfers are skipped entirely by the
-    // old in-memory loop, so count must skip them too.
-    final (allIncome, allExpense, allCount) =
+    // t4 is neither income nor expense but is a row the list shows, so it counts.
+    final (allIncome, allExpense, allCount, _) =
         await service.watchTotals(startDate: DateTime(2026, 1, 1)).first;
     expect(allIncome, 100.0);
     expect(allExpense, 145.0);
-    expect(allCount, 6);
+    expect(allCount, 7);
 
     // The same figures from the model: `ownView` + isIncome/isExpense over the
-    // very rows the list shows (the count is a count of those raw rows).
+    // very rows the list shows (the count is a count of those raw rows, a
+    // transfer included).
     (double, double, int) fromModel(List<model.Transaction> listed) {
       final view = ownView(listed);
       return (
         view.where((t) => t.isIncome).fold(0.0, (s, t) => s + t.amount),
         view.where((t) => t.isExpense).fold(0.0, (s, t) => s - t.amount),
-        listed.where((t) => t.type != 'transfer').length,
+        listed.length,
       );
     }
 

@@ -66,6 +66,8 @@ void main() {
       databaseProvider.overrideWithValue(db),
       financeServiceProvider.overrideWithValue(service),
     ]);
+    // the fixtures are dated whenever; the list opens on the current month
+    container.read(transactionFiltersProvider.notifier).setDateRange(null);
   });
 
   tearDown(() async {

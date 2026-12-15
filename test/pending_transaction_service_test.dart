@@ -371,6 +371,82 @@ void main() {
     });
   });
 
+  // The toast after a decision keeps "Annulla" for a few seconds: the draft is
+  // back where it was, and what it booked is out of the ledger.
+  group('taking a decision back', () {
+    test('an ignored draft is pending again', () async {
+      final (db, service) = _setup();
+      await _insertDraft(db);
+      await service.reject('pending_x');
+
+      expect(await service.restore('pending_x', 'pending'), isTrue);
+
+      expect((await _draft(db)).status, 'pending');
+    });
+
+    test('an ignored unreadable message is skipped again, not pending',
+        () async {
+      final (db, service) = _setup();
+      await _insertDraft(db, status: 'skipped');
+      await service.reject('pending_x');
+
+      await service.restore('pending_x', 'skipped');
+
+      expect((await _draft(db)).status, 'skipped');
+    });
+
+    test('only an ignored draft is restored: a booked one is not touched',
+        () async {
+      final (db, service) = _setup();
+      await _insertDraft(db);
+      await service.approveWith('pending_x', _edited());
+
+      expect(await service.restore('pending_x', 'pending'), isFalse);
+
+      expect((await _draft(db)).status, 'approved');
+    });
+
+    test('a booked draft leaves the ledger and is pending again', () async {
+      final (db, service) = _setup();
+      await _insertDraft(db);
+      final booked = _edited();
+      await service.approveWith('pending_x', booked);
+
+      expect(await service.undoApproval('pending_x', booked), isTrue);
+
+      expect((await _draft(db)).status, 'pending');
+      final live =
+          (await db.select(db.transactions).get()).where((t) => !t.isDeleted);
+      expect(live, isEmpty);
+    });
+
+    test('taken back twice, it does nothing the second time', () async {
+      final (db, service) = _setup();
+      await _insertDraft(db);
+      final booked = _edited();
+      await service.approveWith('pending_x', booked);
+      await service.undoApproval('pending_x', booked);
+
+      expect(await service.undoApproval('pending_x', booked), isFalse);
+    });
+
+    test('a transfer is never taken back: it may have replaced an income',
+        () async {
+      final (db, service) = _setup();
+      await _insertDraft(db);
+      final booked =
+          _edited(type: 'transfer', toAccountId: 'other', amount: 10);
+      await service.approveWith('pending_x', booked);
+
+      expect(await service.undoApproval('pending_x', booked), isFalse);
+
+      expect((await _draft(db)).status, 'approved');
+      final live =
+          (await db.select(db.transactions).get()).where((t) => !t.isDeleted);
+      expect(live, hasLength(1));
+    });
+  });
+
   // B2: "modifica e approva" — the owner finishes a draft by hand (or a raw
   // unrecognised message) and the result is booked in one step.
   group('approveWith (edit and approve)', () {
@@ -993,6 +1069,75 @@ void main() {
       expect((await db.select(db.transactions).getSingle()).accountId, 'rev');
       expect(prefs.getSourceWalletId('revolut'), isNull);
     });
+    // The inbox card has the four tiles of Aggiungi: the day and the split are
+    // corrected there and book through the same door as the plain approval.
+    test('the day the owner turned the wheel to is the day it books', () async {
+      final (db, service) = _setup();
+      await _insertAccount(db, 'wallet', 'Widiba');
+      await _insertDraft(db);
+
+      final a = await service.tryApprove(await _draft(db),
+          date: DateTime(2026, 6, 20));
+
+      expect(a.status, ApprovalStatus.booked);
+      final booked = await db.select(db.transactions).getSingle();
+      expect(booked.date, DateTime(2026, 6, 20));
+    });
+
+    test('a share the others owe is booked on an expense', () async {
+      final (db, service) = _setup();
+      await _insertAccount(db, 'wallet', 'Widiba');
+      await _insertDraft(db, amount: -60);
+
+      await service.tryApprove(await _draft(db), othersShare: 20);
+
+      expect((await db.select(db.transactions).getSingle()).othersShare, 20);
+    });
+
+    test('a share on an income is dropped: only an expense can be shared',
+        () async {
+      final (db, service) = _setup();
+      await _insertAccount(db, 'wallet', 'Widiba');
+      await _insertDraft(db, amount: 60, type: 'income');
+
+      await service.tryApprove(await _draft(db), othersShare: 20);
+
+      expect((await db.select(db.transactions).getSingle()).othersShare, 0);
+    });
+
+    test('a foreign draft books the euro amount the owner confirmed', () async {
+      final (db, service) = _setup();
+      await _insertAccount(db, 'wallet', 'Widiba');
+      await _insertDraft(
+          db, amount: -12.5, description: 'Steam · 12,50 USD');
+
+      final asked = await service.tryApprove(await _draft(db));
+      expect(asked.status, ApprovalStatus.needsEuroAmount);
+
+      final a = await service.tryApprove(await _draft(db), euroAmount: 11.43);
+
+      expect(a.status, ApprovalStatus.booked);
+      final booked = await db.select(db.transactions).getSingle();
+      expect(booked.amount, -11.43);
+      // The original figure stays in the note, as the push gave it.
+      expect(booked.description, 'Steam · 12,50 USD');
+      expect((await _draft(db)).status, 'approved');
+    });
+
+    test('a foreign draft is not rechecked against its foreign figure', () async {
+      final (db, service) = _setup();
+      await _insertAccount(db, 'wallet', 'Widiba');
+      await _insertDraft(
+          db, amount: -12.5, description: 'Steam · 12,50 USD');
+      // The ledger has a 12,50 euro row of the same words and day: not a twin,
+      // the draft's 12,50 is dollars.
+      await _insertTx(db, amount: -12.5, description: 'Steam · 12,50 USD');
+
+      final a = await service.tryApprove(await _draft(db), euroAmount: 11.43);
+
+      expect(a.status, ApprovalStatus.booked);
+    });
+
     test('a transfer into its own wallet is refused: it moves nothing', () async {
       final (db, service) = _setup();
       await _insertAccount(db, 'wallet', 'Widiba');

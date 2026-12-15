@@ -7,49 +7,32 @@
   "commonClose": "Chiudi",
   "commonOk": "OK",
   "commonRetry": "Riprova",
-  "commonError": "Errore",
   "commonNone": "Nessuno",
-  "commonAll": "Tutti",
   "commonIncome": "Entrata",
   "commonExpense": "Spesa",
-  "commonTransfer": "Trasferimento",
+  "commonTransfer": "Giroconto",
   "commonDate": "Data",
   "commonCategory": "Categoria",
-  "commonWallet": "Portafoglio",
+  "commonWallet": "Conto",
   "commonTags": "Tag",
-  "commonNoData": "Nessun dato",
   "commonSystem": "Sistema",
-  "authConnectionError": "Errore di connessione",
-  "authProfileMissing": "Profilo mancante (errore)",
-  "authDetailedError": "Errore dettagliato: {error}",
   "authLoginFailed": "Accesso non riuscito",
-  "authCannotReachServer": "Impossibile raggiungere il server. Controlla l'URL in Impostazioni > Integrazioni.",
-  "authLoginTagline": "Gestisci le tue finanze da professionista",
   "authEmail": "Email",
   "authPassword": "Password",
   "authLogIn": "Accedi",
   "authSetServer": "Imposta server",
-  "authWhoAreYou": "Chi sei?",
-  "authChooseUsername": "Scegli un nome utente",
-  "authUsernameHint": "Dicci come chiamarti nell'app.",
-  "authUsername": "Nome utente",
-  "authUsernameMinLength": "Il nome utente deve avere almeno {min} caratteri",
-  "authGetStarted": "Inizia",
-  "authSyncSetupTitle": "Configura la sincronizzazione",
-  "authSyncSetupSubtitle": "Come devono allinearsi questo dispositivo e il server?",
-  "authCheckingServer": "Controllo del server…",
-  "authServerUnreachable": "Impossibile raggiungere il server.",
-  "authServerHasData": "Il server ha già dati per questo account ({count, plural, =1 {1 transazione} other {{count} transazioni}}).",
-  "authServerNoData": "Il server non ha ancora dati per questo account.",
+  "authNameMinLength": "Il nome deve avere almeno {min} caratteri",
+  "authCheckingServer": "Controllo il server…",
+  "authServerUnreachable": "Il server non risponde.",
   "authRetrySubtitle": "Controlla di nuovo la connessione al server",
   "authUseServerData": "Usa i dati del server",
-  "authUseServerDataSubtitle": "Scarica tutto su questo dispositivo ({count, plural, =1 {1 transazione} other {{count} transazioni}})",
-  "authUploadDeviceData": "Carica i dati di questo dispositivo",
-  "authUploadDeviceDataSubtitle": "Invia tutti i dati locali al server ({count, plural, =1 {1 transazione} other {{count} transazioni}})",
-  "authRestoreBackup": "Ripristina un file di backup",
-  "authRestoreBackupSubtitle": "Importa un backup JSON di Budgetti, poi caricalo sul server",
-  "authContinueWithoutSync": "Continua senza sincronizzare",
-  "authContinueWithoutSyncSubtitle": "Mantieni per ora i dati locali e del server così come sono",
+  "authUseServerDataSubtitle": "Scarica {count, plural, =1 {1 movimento} other {{count} movimenti}} su questo telefono",
+  "authUploadDeviceData": "Carica quelli del telefono",
+  "authUploadDeviceDataSubtitle": "Invia {count, plural, =1 {1 movimento} other {{count} movimenti}} al server",
+  "authRestoreBackup": "Ripristina un backup",
+  "authRestoreBackupSubtitle": "Da un file JSON, poi lo carica sul server",
+  "authContinueWithoutSync": "Più tardi",
+  "authContinueWithoutSyncSubtitle": "Lascia telefono e server come sono",
   "authActionDownload": "Download",
   "authActionUpload": "Caricamento",
   "authActionRestore": "Ripristino",
@@ -60,152 +43,233 @@
   "authAvatarSaveError": "Errore nel salvataggio dell'immagine: {error}",
   "authSignOut": "Esci",
   "authNavDashboard": "Dashboard",
-  "authNavHistory": "Storico",
+  "authNavHistory": "Movimenti",
   "authNavStats": "Statistiche",
   "authNavSettings": "Impostazioni",
-  "dashConnectivityIssue": "Problema di connessione",
-  "dashConnectivityMessage": "Impossibile raggiungere il server. Controlla la connessione.",
-  "dashSyncFailed": "Sincronizzazione non riuscita",
   "dashNoAccounts": "Nessun conto trovato",
-  "dashErrorCalculatingStats": "Errore nel calcolo delle statistiche",
   "dashSetUpBudgets": "Imposta i budget",
-  "dashSetUpBudgetsSubtitle": "Traccia le spese per categoria ogni mese",
-  "dashMonthlyBudgetLabel": "Budget mensile",
-  "dashCategoriesLabel": "Categorie",
-  "dashNoSpendYet": "Ancora nessuna spesa",
-  "dashTotalBalance": "Saldo totale",
-  "dashTrend30d": "30g",
-  "dashWalletsLabel": "Portafogli",
-  "dashWalletsLoadError": "Impossibile caricare i portafogli",
-  "dashNoWallets": "Ancora nessun portafoglio",
-  "dashWalletsMore": "altri {count}",
-  "dashStatIn": "Entrate",
-  "dashStatOut": "Uscite",
-  "dashStatNet": "Netto",
-  "dashStillOwedLabel": "Ancora da pagare",
+  "dashWalletsLabel": "Conti",
   "dashPerMonth": "{amount} al mese",
-  "dashPlansLabel": "Piani",
-  "dashMorePlans": "+{count} altri",
-  "dashNextDue": "Prossima {date}",
-  "dashRecentLabel": "Recenti",
-  "dashLastCount": "{count, plural, =1 {Ultima} other {Ultimi {count}}}",
-  "dashAllLabel": "Tutte",
-  "dashNoTransactions": "Ancora nessuna transazione",
-  "dashYesterdayShort": "IERI",
-  "dashDaysAgoShort": "{days}G",
   "dashToReceive": "Da ricevere",
-  "dashOwedReceived": "{owed} dovuti · {received} ricevuti",
-  "dashOpenToReceive": "Apri {title}, {amount} da ricevere",
   "budgetScreenTitle": "Budget",
-  "budgetSortUtilization": "Utilizzo",
-  "budgetSortAlphabetical": "Alfabetico",
-  "budgetSortLimitHighLow": "Limite: dal più alto",
-  "budgetSortLimitLowHigh": "Limite: dal più basso",
-  "budgetTracked": "TRACCIATI",
-  "budgetSectionUnset": "SENZA LIMITE",
-  "budgetNoCategories": "NESSUNA CATEGORIA",
+  "budgetTracked": "Tracciati",
+  "budgetUntracked": "Senza limite",
+  "budgetNoCategories": "Nessuna categoria di spesa",
   "budgetEmptyHint": "Aggiungi prima le categorie di spesa per iniziare a tracciare i budget.",
-  "budgetErrorLabel": "ERRORE",
   "budgetUpdated": "Budget aggiornato",
   "budgetSaveError": "Errore nel salvataggio del budget: {error}",
-  "budgetMonthlyLimit": "LIMITE MENSILE",
-  "budgetAmountHint": "0,00",
+  "budgetMonthlyLimit": "Limite mensile",
   "budgetEnterLimit": "Inserisci un limite",
-  "budgetInvalid": "Non valido",
   "budgetMustBePositive": "Deve essere positivo",
   "budgetClear": "Rimuovi",
   "budgetUpdate": "Aggiorna",
   "budgetCleared": "Budget rimosso",
-  "budgetUtilizationOf": "UTILIZZO  ·  {month}",
-  "budgetNoBudgetsSet": "NESSUN BUDGET  ·  {month}",
-  "budgetTapToSet": "Tocca una categoria qui sotto per impostare un limite.",
-  "budgetSpent": "SPESO",
-  "budgetBudgeted": "BUDGET",
-  "budgetRemaining": "RIMANENTE",
-  "budgetOver": "OLTRE",
-  "budgetNoLimit": "NESSUN LIMITE · TOCCA PER IMPOSTARE",
-  "budgetSet": "IMPOSTA",
-  "instScreenTitle": "Pagamenti a rate",
-  "instActive": "ATTIVI",
-  "instSettled": "ESTINTI",
-  "instStillOwed": "ANCORA DA PAGARE",
-  "instMonthlyActive": "{amount} / mese · {count} attivi",
+  "budgetUsage": "Utilizzo, {month}",
+  "@budgetUsage": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetSpentOf": "{spent} di {limit}",
+  "@budgetSpentOf": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetPaceAhead": "{amount} oltre il ritmo.",
+  "@budgetPaceAhead": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetPaceUnder": "Sotto il ritmo.",
+  "budgetOverDaysLeft": "{days, plural, =1{Hai finito il budget con 1 giorno ancora davanti.} other{Hai finito il budget con {days} giorni ancora davanti.}}",
+  "@budgetOverDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetOverLastDay": "Hai finito il budget, e oggi è l'ultimo giorno del mese.",
+  "budgetInstallments": "Pagamenti a rate",
+  "budgetSortByName": "Ordina per nome",
+  "budgetSortByUse": "Ordina per utilizzo",
+  "budgetNoLimits": "Nessun limite impostato",
+  "budgetNoLimitsHint": "Dai un limite mensile a una categoria e qui ne segui la spesa.",
+  "budgetSpentThisMonth": "A {month} ne hai già spesi {amount}.",
+  "@budgetSpentThisMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetNothingSpent": "A {month} non hai ancora speso niente.",
+  "@budgetNothingSpent": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "instScreenTitle": "Rate",
+  "instActive": "Attivi",
+  "instSettled": "Estinti",
+  "instStillOwed": "Ancora da pagare",
+  "instMonthlyActive": "{amount} al mese, {count, plural, =1{1 piano attivo} other{{count} piani attivi}}.",
   "instDeletePlanTitle": "Eliminare il piano?",
-  "instDeletePlanBody": "\"{name}\" verrà rimosso.",
-  "instPerMo": "{amount}/mese",
-  "instPaidOf": "{paid}/{total} pagate",
-  "instLinkedCount": "{count, plural, =1 {· 1 collegato} other {· {count} collegati}}",
+  "instDeletePlanBody": "«{name}» verrà rimosso. I movimenti collegati restano nel registro.",
+  "instPerMo": "{amount} al mese",
   "instSettledLabel": "Estinto",
-  "instRemainingNext": "{amount} rimanenti · prossima {date}",
-  "instNoPlans": "NESSUN PIANO",
+  "instNoPlans": "Nessun piano",
   "instEmptyHint": "Aggiungi un acquisto che stai pagando a rate mensili e qui vedi quanto ti resta da pagare.",
   "instAddPlan": "Aggiungi un piano",
   "instSaveError": "Errore nel salvataggio del piano: {error}",
-  "instNewPlan": "NUOVO PIANO",
-  "instEditPlan": "MODIFICA PIANO",
+  "instNewPlan": "Nuovo piano",
+  "instEditPlan": "Modifica piano",
   "instWhatFor": "Per cosa è",
-  "instWhatForHint": "Divano, laptop, vacanza…",
   "instRequired": "Obbligatorio",
   "instTotal": "Totale",
   "instInvalid": "Non valido",
   "instMustBePositive": "Deve essere positivo",
   "instAtLeast1": "Almeno 1",
+  "instAtMost": "Al massimo {max}",
+  "@instAtMost": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "instFewer": "Una rata in meno",
+  "instMore": "Una rata in più",
   "instRatesLabel": "Rate",
   "instPerRateHint": "La rata mensile appare qui",
-  "instPerMonth": "{amount} / mese",
   "instFirstRateOn": "Prima rata il",
   "instCategoryOptional": "Categoria (opzionale)",
-  "instWalletOptional": "Portafoglio (opzionale)",
+  "instWalletOptional": "Conto (opzionale)",
   "instUpdatePlan": "Aggiorna piano",
-  "instLinkedPaymentsOf": "PAGAMENTI COLLEGATI · {linked}/{due}",
   "instAllAccounted": "Tutte le rate scadute finora sono registrate.",
-  "instMissingRates": "{missing} delle {due} rate scadute finora non hanno una transazione collegata.",
   "instUnlink": "Scollega",
   "instNoCandidates": "Nessuna spesa da collegare.",
   "instAttachPayment": "Collega un pagamento",
+  "instPaidLinked": "{paid}/{total} pagate, {linked, plural, =1{1 collegata} other{{linked} collegate}}",
+  "@instPaidLinked": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "linked": {
+        "type": "int"
+      }
+    }
+  },
+  "instRemaining": "restano {amount}",
+  "@instRemaining": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "instNextRate": "{amount} {elide, select, yes{l'{date}} other{il {date}}}",
+  "@instNextRate": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "elide": {
+        "type": "String"
+      }
+    }
+  },
+  "instMonthlyRate": "La rata mensile",
+  "instPreview": "{count, plural, =1{1 rata} other{{count} rate}} da {amount}, l'ultima a {month}.",
+  "@instPreview": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "instRateSuffix": ", da {amount}",
+  "@instRateSuffix": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "instLinkedPayments": "Pagamenti collegati",
+  "instLinkedOf": "{linked} di {due}",
+  "@instLinkedOf": {
+    "placeholders": {
+      "linked": {
+        "type": "int"
+      },
+      "due": {
+        "type": "int"
+      }
+    }
+  },
+  "instMissing": "{missing, plural, =1{1 rata scaduta non ha un movimento.} other{{missing} rate scadute non hanno un movimento.}}",
+  "@instMissing": {
+    "placeholders": {
+      "missing": {
+        "type": "int"
+      }
+    }
+  },
   "pivaTitle": "Partita IVA",
-  "pivaSettingsSubtitle": "Regime forfettario: compensi, imposta e contributi",
-  "pivaEmptyKicker": "NESSUN PROFILO",
-  "pivaEmptyHint": "Imposta la tua partita IVA forfettaria per vedere compensi, stima di imposta e contributi, e scadenze.",
-  "pivaProfileLabel": "PROFILO",
-  "pivaSince": "dal {year}",
-  "pivaPrevYear": "Anno precedente",
-  "pivaNextYear": "Anno successivo",
-  "pivaTileAverage": "Media mensile",
-  "pivaTileAverageSub": "{count, plural, =1 {su 1 mese} other {su {count} mesi}}",
-  "pivaTileFirstMonth": "primo mese",
-  "pivaTilePayments": "Incassi contati",
-  "pivaTilePaymentsSub": "in media {amount} l'uno",
-  "pivaNoneYet": "ancora nessuno",
+  "pivaEmptyHint": "Imposta la partita IVA per vedere i compensi, la stima di imposta e contributi, e le scadenze. Servono il codice ATECO, l'anno di apertura e la cassa.",
+  "pivaTileAverage": "Media al mese",
+  "pivaTilePayments": "Incassi",
   "pivaTileBest": "Mese migliore",
-  "pivaVsYear": "sul {year}",
-  "pivaNew": "nuovo",
   "pivaNoIncome": "Nessun incasso nel {year}.",
   "pivaNoIncomeHint": "Le entrate registrate in {categories} compaiono qui.",
   "pivaNoIncomeNoCategories": "Scegli le categorie di entrata nel profilo e compaiono qui.",
-  "pivaReconIntegrativo": "Contributo integrativo incassato · da versare",
+  "pivaReconIntegrativo": "Contributo integrativo, da versare",
   "pivaReconBank": "Incassi in banca",
-  "pivaEstimateLabel": "STIMA · ANNO D'IMPOSTA {year}",
-  "pivaNet": "Netto",
-  "pivaPassThroughNote": "partita di giro: non è reddito, non è deducibile",
-  "pivaEstimateFoot": "Una stima dalle entrate del tuo registro. Le cifre della commercialista la sostituiscono, scadenza per scadenza.",
+  "pivaEstimateFoot": "Stima dalle entrate del registro. Le cifre della commercialista la sostituiscono.",
   "pivaChartSemantics": "Compensi per mese nel {year}, {total} in totale, a confronto con il {prior}",
-  "pivaCardNet": "netto stimato {amount}",
-  "pivaCardSetAside": "Imposta e contributi",
-  "pivaProfileNew": "Imposta la partita IVA",
   "pivaProfileEdit": "Modifica profilo",
   "pivaProfileAtecoLabel": "Codice ATECO",
   "pivaProfileAtecoNote": "Il codice è letto come ATECO 2007. Il coefficiente resta modificabile.",
   "pivaProfileMinisterialGroup": "Gruppo ministeriale: {pct}%",
   "pivaProfileUseIt": "Usalo",
   "pivaProfileNoGroup": "Nessun gruppo ministeriale per questo codice: inserisci il coefficiente a mano.",
-  "pivaProfileStartYearLabel": "Anno di apertura",
-  "pivaProfileStartupRate": "Aliquota startup — ridotta per i primi cinque anni",
+  "pivaProfileStartYearLabel": "Aperta nel",
+  "pivaProfileStartupRate": "Aliquota al 5%",
   "pivaProfileFundLabel": "Cassa previdenziale",
   "pivaProfileFundNameLabel": "Nome della cassa",
   "pivaProfileOptional": "Facoltativo",
-  "pivaProfileIntegrativoNote": "Gli incassi sono considerati comprensivi del contributo integrativo: viene scorporato dai ricavi e mostrato come importo da riversare.",
-  "pivaProfileIncomeCategoriesLabel": "Categorie di entrata che contano come incassi",
+  "pivaProfileIntegrativoNote": "Gli incassi si intendono comprensivi del contributo integrativo, che viene scorporato e mostrato come importo da riversare.",
+  "pivaProfileIncomeCategoriesLabel": "Categorie che contano come incassi",
   "pivaProfileNoIncomeCategories": "Nessuna categoria di entrata: aggiungine una in Impostazioni.",
   "pivaProfileSave": "Salva profilo",
   "pivaProfileSaveError": "Errore nel salvataggio del profilo: {error}",
@@ -220,35 +284,26 @@
   "pivaProfileErrCategories": "Scegli almeno una categoria di entrata.",
   "pivaDlTitle": "Scadenze",
   "pivaDlAdd": "Aggiungi scadenza",
-  "pivaDlDueByDec": "Da versare entro dic {year}",
   "pivaDlCount": "{count, plural, =1 {1 scadenza} other {{count} scadenze}}",
   "pivaDlOverdue": "In ritardo",
-  "pivaDlOverdueCount": "{count} in ritardo",
-  "pivaDlNothingOverdue": "niente in ritardo",
   "pivaDlNotRecorded": "Non registrate",
-  "pivaDlNotRecordedHint": "{count, plural, =1 {1 scadenza passata} other {{count} scadenze passate}} · segna pagata o imposta l'importo",
   "pivaDlNext": "Prossima scadenza",
   "pivaDlNothingUpcoming": "niente in programma",
-  "pivaDlGroupUnrecorded": "PASSATE · NON REGISTRATE",
-  "pivaDlGroupPaid": "PAGATE",
-  "pivaDlChipEstimate": "Stima",
-  "pivaDlChipOfficial": "Ufficiale",
-  "pivaDlChipNotRecorded": "Non registrata",
+  "pivaDlGroupUnrecorded": "Passate, non registrate",
+  "pivaDlGroupPaid": "Pagate",
   "pivaDlPaidOn": "Pagata il {date}",
   "pivaDlNoDate": "Senza data",
   "pivaDlTypePassThrough": "Integrativo · partita di giro, non deducibile",
   "pivaDlMarkPaid": "Segna pagata",
-  "pivaDlUndoPaid": "Annulla pagamento",
   "pivaDlEmpty": "Nessuna scadenza per ora. Compaiono quando il ledger ha entrate nelle categorie del profilo.",
-  "pivaDlNew": "NUOVA SCADENZA",
-  "pivaDlEdit": "MODIFICA SCADENZA",
+  "pivaDlNew": "Nuova scadenza",
+  "pivaDlEdit": "Modifica scadenza",
   "pivaDlKind": "Tipo",
   "pivaDlLabel": "Descrizione",
   "pivaDlLabelHint": "Rata rottamazione, bollo…",
-  "pivaDlAmount": "Importo",
   "pivaDlDueOn": "Scade il",
   "pivaDlPickDate": "Scegli una data",
-  "pivaDlNote": "Nota (facoltativa)",
+  "pivaDlNote": "Nota",
   "pivaDlPaid": "Pagata",
   "pivaDlPaidOnLabel": "Pagata il",
   "pivaDlErrAmount": "Inserisci un importo, zero o più.",
@@ -272,41 +327,61 @@
   "pivaRemNoProfile": "Imposta prima il profilo partita IVA",
   "pivaRemMasterOff": "Attiva prima le notifiche push",
   "pivaRemBlocked": "Notifiche bloccate dal sistema",
-  "pivaDeclBannerTitle": "Il tuo registro non copre il {year}",
-  "pivaDeclBannerStart": "Comincia il {date} — il saldo {year} e gli acconti {next} sono stimati su quanto hai incassato nel {year}.",
-  "pivaDeclBannerEmpty": "Non ha ancora movimenti — il saldo {year} e gli acconti {next} sono stimati su quanto hai incassato nel {year}.",
-  "pivaDeclEnter": "Inseriscilo",
-  "pivaDeclFromLedger": "Ricavalo dal registro",
-  "pivaDeclBannerLedger": "{amount} nel registro",
+  "pivaDeclBannerTitle": "Il registro non copre tutto il {year}",
+  "pivaDeclBannerStart": "Comincia il {date}. Il saldo {year} e gli acconti {next} si basano su quanto hai incassato quell'anno.",
+  "pivaDeclBannerEmpty": "Non ha ancora movimenti. Il saldo {year} e gli acconti {next} si basano su quanto hai incassato quell'anno.",
   "pivaDeclared": "dichiarato",
   "pivaDeclFieldLabel": "Incassato nel {year} (€)",
   "pivaDeclFieldNote": "Lordo, come incassato in banca. Vuoto: si legge dal registro.",
   "pivaDeclFieldNoteCassa": "Lordo, come incassato in banca, contributo integrativo compreso. Vuoto: si legge dal registro.",
   "pivaDeclFieldError": "Inserisci quanto hai incassato nel {year} come importo, ad esempio 41600.",
-  "pivaDeclNoMonths": "dichiarato · senza mesi",
   "pivaDeclPrior": "{year} dichiarato: {amount}",
   "pivaDeclChartNote": "Il {year} è stato dichiarato come un unico importo annuo — {gross} incassati, {total} di compensi. Non ci sono mesi da disegnare.",
   "pivaDeclChartPriorNote": "{year}: dichiarato come totale annuo, nessun mese da confrontare",
   "pivaDeclChartSemantics": "Compensi per mese nel {year}, {total} in totale",
   "pivaDeclEstimateFoot": "I compensi {year} vengono dalla cifra che hai dichiarato. Le cifre della commercialista sostituiscono la stima, scadenza per scadenza.",
-  "importSelectWalletError": "Seleziona un portafoglio",
-  "importSuccess": "Transazioni importate: {count}",
+  "pivaTabEstimate": "Stima",
+  "pivaNextLine": "{date}, {when}.",
+  "pivaWhen": "{count, plural, =0{oggi} =1{domani} other{fra {count} giorni}}",
+  "pivaRulerToday": "oggi",
+  "pivaTileBy": "Entro {month}",
+  "pivaDlNone": "niente",
+  "pivaDlPastCount": "{count, plural, =1{1 passata} other{{count} passate}}",
+  "pivaThenIn": "Poi, nel {year}",
+  "pivaItems": "{count, plural, =1{1 voce} other{{count} voci}}",
+  "pivaKindEstimate": "stima",
+  "pivaKindOfficial": "ufficiale",
+  "pivaAllDeadlines": "Tutte le scadenze",
+  "pivaDlGroupDue": "Da versare",
+  "pivaDlPassThrough": "partita di giro",
+  "pivaDlMarkedPaid": "Segnata come pagata.",
+  "pivaPctUp": "{article, select, yes{L'} other{Il }}{percent}% in più del {year}{same, select, yes{, alla stessa data} other{}}.",
+  "pivaPctDown": "{article, select, yes{L'} other{Il }}{percent}% in meno del {year}{same, select, yes{, alla stessa data} other{}}.",
+  "pivaPctFlat": "Come il {year}{same, select, yes{, alla stessa data} other{}}.",
+  "pivaPctNew": "Nuovo: nel {year} non c'erano incassi.",
+  "pivaLimitTitle": "Limite del forfettario",
+  "pivaLimitLeft": "mancano {amount}",
+  "pivaLimitOver": "{amount} oltre il limite",
+  "pivaLimitNote": "Oltre {limit} esci dal regime dall'anno dopo, oltre {exit} subito.",
+  "pivaNetEstimated": "Netto stimato {year}",
+  "pivaNetProvisional": "Netto stimato {year}, provvisorio",
+  "pivaKeepPct": "{article, select, yes{L'} other{Il }}{percent}% dei compensi resta a te.",
+  "pivaStay": "Ti resta",
+  "pivaStepTitle": "L'imposta, passo per passo",
+  "pivaDeclBannerLabel": "Manca un dato",
+  "pivaDeclWrite": "Scrivi l'incasso del {year}",
+  "pivaDeclUseLedger": "Usa il registro, {amount}",
+  "pivaEmptyTitle": "Sei in regime forfettario?",
+  "importSelectWalletError": "Seleziona un conto",
+  "importSuccess": "Movimenti importati: {count}",
   "importError": "Errore durante l'importazione: {error}",
-  "importSelectWalletTitle": "Seleziona portafoglio",
+  "importSelectWalletTitle": "Seleziona conto",
   "importPreviewTitle": "Anteprima importazione",
-  "importToWallet": "Importa nel portafoglio",
-  "importFound": "Transazioni trovate: {count}",
-  "importTotal": "Totale: {amount}",
+  "importToWallet": "Importa nel conto",
   "importConfirm": "Conferma importazione",
-  "chartNoDataYear": "Nessun dato disponibile per quest'anno",
-  "chartWeekOf": "Settimana del {date}",
-  "chartExpenses": "Spese",
-  "chartIncome": "Entrate",
-  "chartWeekShort": "S{week}",
-  "uiSelectCategory": "Seleziona categoria",
-  "uiNoCategories": "Nessuna categoria trovata",
-  "uiSelectWallet": "Seleziona portafoglio",
-  "uiAllWallets": "Tutti i portafogli",
+  "importFoundLabel": "Trovate nel file",
+  "importCaptionQif": "Totale {total}. Scorri una riga per toglierla.",
+  "importCaptionStatement": "Totale {total}. Le nuove finiscono in Da rivedere.",
   "notifBackupDone": "Backup automatico completato.",
   "notifBackupFailed": "Backup automatico non riuscito. Controlla le impostazioni.",
   "notifBudgetAlertTitle": "Avviso budget",
@@ -321,48 +396,40 @@
   "notifBackupSuccessBody": "I tuoi dati sono stati salvati.",
   "notifBackupErrorBody": "Si è verificato un errore durante il backup.",
   "notifEmailIncome": "Accredito da rivedere",
-  "notifBankDraftsSummary": "Transazioni da rivedere",
+  "notifBankDraftsSummary": "Movimenti da rivedere",
   "notifEmailReview": "Bonifico da rivedere",
   "notifEmailExpense": "Pagamento da rivedere",
   "setSettings": "Impostazioni",
-  "setAccount": "Account",
-  "setProfile": "Profilo",
   "setAppearance": "Aspetto",
-  "setAppearanceSubtitle": "Tavolozza, tema, effetti",
+  "setAppearanceSubtitle": "Tema e lingua",
   "setPreferences": "Preferenze",
-  "setPreferencesSubtitle": "Valuta, scanner, notifiche",
+  "setPreferencesSubtitle": "Valuta, notifiche",
   "setIntegrationsBackup": "Integrazioni e backup",
-  "setIntegrationsBackupSubtitle": "Drive, Sheets, backup automatico",
+  "setIntegrationsBackupSubtitle": "Server, banca, backup",
   "setData": "Dati",
-  "setAbout": "Informazioni",
   "setSourceCode": "Codice sorgente",
   "setSignOut": "Esci",
-  "setImportQuicken": "Importa Quicken (QIF)",
-  "setImportQuickenSubtitle": "Carica transazioni da un file .qif",
+  "setImportQuicken": "Importa da Quicken",
+  "setImportQuickenSubtitle": "Un file .qif",
   "setSelectQifFile": "Seleziona un file .qif",
   "setLanguage": "Lingua",
-  "setPalette": "Tavolozza",
   "setBrightness": "Luminosità",
+  "setPreview": "Anteprima",
+  "setPreviewFree": "liberi a {month}",
   "setThemeLight": "Chiaro",
   "setThemeDark": "Scuro",
-  "setEffects": "Effetti",
   "setAmoledBlack": "Nero AMOLED",
   "setAmoledBlackSubtitle": "Sfondo nero puro in modalità scura",
-  "setLiquidGlass": "Vetro liquido",
-  "setLiquidGlassSubtitle": "Sfocatura su barra di navigazione e fogli",
   "setCategories": "Categorie",
   "setTags": "Tag",
-  "setWallets": "Portafogli",
+  "setWallets": "Conti",
   "setNoCategories": "Ancora nessuna categoria",
   "setCreateFirstCategory": "Crea la tua prima categoria",
   "setNoTags": "Ancora nessun tag",
-  "setNoWallets": "Ancora nessun portafoglio",
+  "setNoWallets": "Ancora nessun conto",
   "setExpenses": "Spese",
   "setIncome": "Entrate",
   "setRestoreDefaults": "Ripristina predefiniti",
-  "setRestoreDefaultsTitle": "Ripristinare i predefiniti?",
-  "setRestoreCategoriesBody": "Riporta le categorie predefinite che hai eliminato. Quelle rinominate e le tue categorie personalizzate restano come sono.",
-  "setRestoreTagsBody": "Riporta i tag predefiniti che hai eliminato. Quelli rinominati e i tuoi tag personalizzati restano come sono.",
   "setRestore": "Ripristina",
   "setRestoreConfirmTitle": "Sostituire i dati del telefono?",
   "setRestoreConfirmBody": "Il backup sostituisce tutto ciò che è salvato su questo telefono. Non si può annullare.",
@@ -370,17 +437,14 @@
   "setTagsRestored": "Tag predefiniti ripristinati",
   "setNothingToRestore": "Niente da ripristinare",
   "setDeleteCategoryTitle": "Eliminare la categoria?",
-  "setDeleteTagTitle": "Elimina tag",
-  "setDeleteWalletTitle": "Elimina portafoglio",
+  "setDeleteTagTitle": "Eliminare il tag?",
+  "setDeleteWalletTitle": "Eliminare il conto?",
   "setDeleteConfirmBody": "Eliminare '{name}'?",
-  "setDeleteWalletBody": "Eliminare '{name}'? Le transazioni non verranno eliminate ma potrebbero restare senza portafoglio.",
-  "setErrorWithDetails": "Errore: {error}",
+  "setDeleteWalletBody": "Eliminare '{name}'? I movimenti non verranno eliminati ma potrebbero restare senza conto.",
   "setNewCategory": "Nuova categoria",
   "setEditCategory": "Modifica categoria",
   "setFieldName": "Nome",
-  "setFieldType": "Tipo",
   "setFieldDescription": "Descrizione (opzionale)",
-  "setFieldSelectIcon": "Seleziona icona",
   "setIconGroupCommon": "Più comuni",
   "setIconGroupFoodDrink": "Cibo e bevande",
   "setIconGroupTransport": "Trasporti",
@@ -390,27 +454,19 @@
   "setIconGroupHomeUtilities": "Casa e utenze",
   "setIconGroupWorkFinance": "Lavoro e finanza",
   "setIconGroupTravel": "Viaggi",
-  "setCategoryNameHint": "es. Spese, Affitto...",
-  "setCategoryDescriptionHint": "Aggiungi una breve nota su questa categoria...",
   "setSaveCategory": "Salva categoria",
-  "setSelectColor": "Seleziona colore",
   "setNewTag": "Nuovo tag",
   "setEditTag": "Modifica tag",
   "setTagName": "Nome tag",
-  "setColor": "Colore",
   "setCreateTag": "Crea tag",
   "setUpdateTag": "Aggiorna tag",
-  "setNewWallet": "Nuovo portafoglio",
-  "setEditWallet": "Modifica portafoglio",
-  "setWalletNameHint": "Nome portafoglio (es. PayPal, Banca)",
+  "setNewWallet": "Nuovo conto",
+  "setEditWallet": "Modifica conto",
   "setInitialAmount": "Importo iniziale",
   "setStartingDate": "Data di inizio",
-  "setAllTransactions": "Tutte le transazioni",
+  "setAllTransactions": "Tutti i movimenti",
   "setSetAsDefault": "Imposta come predefinito",
-  "setCreateWallet": "Crea portafoglio",
-  "setUpdateWallet": "Aggiorna portafoglio",
   "setWalletSince": "Dal {date}",
-  "setGeneral": "Generali",
   "setCurrency": "Valuta",
   "setSelectCurrency": "Seleziona valuta",
   "setCurrencyEur": "Euro",
@@ -419,7 +475,16 @@
   "setCurrencyJpy": "Yen giapponese",
   "setNotifications": "Notifiche",
   "setFixPermissions": "Correggi permessi",
-  "setFixPermissionsSubtitle": "Tocca per attivare le notifiche",
+  "setProfileAccount": "Account",
+  "setChangePicture": "Cambia foto",
+  "setNotifBlockedTitle": "Il telefono le blocca",
+  "setNotifBlockedBody": "Nessun avviso arriva finché non dai il permesso.",
+  "setNotifOnTitle": "Attive",
+  "setNotifOnBody": "Gli avvisi arrivano sul telefono.",
+  "setNotifOffTitle": "Disattivate",
+  "setNotifOffBody": "Nessun avviso arriva finché non le accendi.",
+  "setSourceCodeSubtitle": "Si apre su GitHub",
+  "setPivaNotSet": "Da impostare",
   "setPushNotifications": "Notifiche push",
   "setPushNotificationsSubtitle": "Avvisi principali di sistema",
   "setBudgetAlerts": "Avvisi budget",
@@ -428,25 +493,18 @@
   "setDailyReminderSubtitle": "Registrazione manuale",
   "setReminderTime": "Orario promemoria",
   "setIntegrations": "Integrazioni",
-  "setCloudSync": "Sincronizzazione cloud",
   "setServer": "Server",
   "setNotConfigured": "Non configurato",
   "setSyncNow": "Sincronizza ora",
   "setPushEverything": "Invia tutto",
-  "setPushEverythingSubtitle": "Carica tutti i dati locali (categorie, tag, portafogli, transazioni, budget) sul server",
   "setPullEverything": "Scarica tutto",
-  "setPullEverythingSubtitle": "Scarica tutti i dati del server su questo dispositivo",
   "setConfigureServerFirst": "Configura prima l'URL del server",
   "setSyncFailed": "Sincronizzazione non riuscita: {error}",
-  "setPbServerTitle": "Server PocketBase",
   "setPbHost": "Host o IP",
   "setPbPort": "Porta",
-  "setGoogleDrive": "Google Drive",
   "setConnectDrive": "Connetti Google Drive",
   "setConnectDriveSubtitle": "Backup e ripristino dal cloud",
   "setDriveConnected": "Drive connesso",
-  "setBackupNow": "Esegui backup ora",
-  "setRestoreFromBackup": "Ripristina da backup",
   "setGoogleConnected": "Connesso a Google",
   "setSignInFailed": "Accesso non riuscito: {error}",
   "setSignInCancelled": "Accesso annullato",
@@ -457,7 +515,6 @@
   "setUnknown": "Sconosciuto",
   "setRestoreDone": "Ripristino riuscito",
   "setRestoreFailed": "Ripristino non riuscito: {error}",
-  "setGoogleSheets": "Google Sheets",
   "setSpreadsheet": "Foglio di calcolo",
   "setSheetsConfig": "Configurazione Google Sheets",
   "setSpreadsheetId": "ID foglio di calcolo",
@@ -465,145 +522,66 @@
   "setSheetName": "Nome del foglio",
   "setSheetNameHint": "es. Spese",
   "setNeverSynced": "Mai sincronizzato",
-  "setLastSync": "Ultima sincronizzazione: {date}",
-  "setBankEmailSync": "Sincronizzazione email banca",
-  "setSyncWidibaEmail": "Sincronizza email Widiba",
-  "setSyncWidibaEmailSubtitle": "Crea bozze dalle email di widiba@widiba.it",
   "setSearchWindow": "Finestra di ricerca",
   "setDaysCount": "{count, plural, =1 {1 giorno} other {{count} giorni}}",
   "setCustom": "Personalizzato…",
   "setDaysToScan": "Giorni da scansionare",
   "setDaysUnit": "giorni",
-  "setNewDrafts": "{count, plural, =1 {1 nuova transazione da rivedere} other {{count} nuove transazioni da rivedere}}",
+  "setNewDrafts": "{count, plural, =1 {1 nuovo movimento da rivedere} other {{count} nuovi movimenti da rivedere}}",
   "setUnreadEmails": "{count, plural, =1 {1 email non riconosciuta} other {{count} email non riconosciute}}",
-  "setNoNewTransactions": "Nessuna nuova transazione",
+  "setNoNewTransactions": "Nessun nuovo movimento",
   "setEmailSyncFailed": "Sincronizzazione email fallita: {error}",
-  "setBankNotificationSync": "Sincronizzazione notifiche banca",
-  "setSyncRevolutNotifications": "Sincronizza notifiche Revolut",
-  "setSyncRevolutNotificationsSubtitle": "Crea bozze dalle notifiche push di Revolut",
-  "setSyncPayPalNotifications": "Sincronizza notifiche PayPal",
-  "setSyncPayPalNotificationsSubtitle": "Crea bozze dai soldi ricevuti e inviati con PayPal",
   "setNotificationAccess": "Accesso alle notifiche",
   "setNotificationAccessBody": "Per leggere le notifiche di Revolut e PayPal, Budgetti ha bisogno dell'accesso alle notifiche di sistema. Aprire le impostazioni?",
   "setLater": "Più tardi",
   "setOpenSettings": "Apri impostazioni",
-  "setGranted": "Concesso",
-  "setNotGranted": "Non concesso — tocca per aprire le impostazioni",
-  "setReadNotificationsNow": "Leggi notifiche ora",
   "setUnreadNotifications": "{count, plural, =1 {1 notifica non riconosciuta} other {{count} notifiche non riconosciute}}",
   "setNoNewNotifications": "Nessuna nuova notifica",
   "setNotificationAccessMissing": "Accesso alle notifiche non concesso",
   "setNotificationReadFailed": "Lettura notifiche fallita: {error}",
-  "setImportRevolutStatement": "Importa estratto conto Revolut",
-  "setImportRevolutStatementSubtitle": "Da CSV — crea bozze da rivedere, salta i doppioni",
   "setCountToReview": "{count} da rivedere",
   "setCountAlreadyPresent": "{count, plural, =1 {1 già presente} other {{count} già presenti}}",
   "setCountUnreadableRows": "{count, plural, =1 {1 riga illeggibile} other {{count} righe illeggibili}}",
-  "setNoTransactionsInFile": "Nessuna transazione trovata nel file",
+  "setNoTransactionsInFile": "Nessun movimento trovato nel file",
   "setReview": "Rivedi",
   "setStatementImportFailed": "Import estratto conto fallito: {error}",
-  "setAutoBackup": "Backup automatico",
   "setAutoBackupToggle": "Backup automatico",
-  "setAutoBackupToggleSubtitle": "Backup locale giornaliero (cloud se connesso)",
   "setLastBackup": "Ultimo backup",
   "setNeverBackedUp": "Nessun backup finora",
-  "setBackupTime": "Orario backup",
-  "setBackupFolder": "Cartella backup",
-  "setDefaultBackupFolder": "Predefinita (Interna)",
-  "setDataManagement": "Gestione dati",
   "setExportBackup": "Esporta backup (JSON)",
-  "setExportBackupSubtitle": "File di backup locale",
   "setImportBackup": "Importa backup (JSON)",
-  "setImportBackupSubtitle": "Ripristina da file locale",
   "statsTitle": "Statistiche",
-  "statsError": "Errore: {err}",
-  "statsDistribution": "Distribuzione",
   "statsTrends": "Andamento",
-  "statsBreakdown": "Dettaglio",
-  "statsLedgerMonthly": "Registro · Mensile",
   "statsCategories": "Categorie",
   "statsNoTagsHint": "Nessuna spesa con tag in questo periodo.",
-  "statsNoActivity": "Nessuna attività",
-  "statsNothingRecorded": "Niente registrato per {label}.",
-  "statsTryAnotherPeriod": "Prova un altro periodo dai filtri sopra.",
-  "statsTrend12Months": "Tendenza a 12 mesi",
-  "statsTransactions": "Transazioni",
-  "statsNoTransactionsIn": "Nessuna transazione in {label}.",
-  "statsNothingRecordedCategory": "Niente registrato per questa categoria in {label}.",
+  "statsTransactions": "Movimenti",
+  "statsNoTransactionsIn": "Nessun movimento in {label}.",
   "statsScopeExpenses": "Spese",
   "statsScopeIncome": "Entrate",
   "statsMonth": "Mese",
   "statsYear": "Anno",
-  "statsTotalSpent": "Totale speso",
-  "statsTotalEarned": "Totale guadagnato",
-  "statsNetActivity": "Attività netta",
-  "statsDailyAvg": "Media giornaliera",
-  "statsNetFlow": "Flusso netto",
   "statsPredicted": "Previsto",
-  "statsSavings": "Risparmio",
-  "statsMonthlyBudget": "Budget mensile",
-  "statsOver": "+{amount} oltre",
-  "statsLeft": "{amount} rimasti",
-  "statsMore": "+{count} altri",
-  "statsMonthlyAvg": "Media mensile",
-  "statsLargest": "Massimo",
-  "statsNoTrendData": "Nessun dato",
-  "statsEarned": "Guadagnato",
-  "statsSpent": "Speso",
-  "statsPctOf": "{pct}% sul totale",
-  "txActivity": "Attività",
   "txAllTime": "Sempre",
-  "txAllWallets": "Tutti i portafogli",
+  "txAllWallets": "Tutti i conti",
   "txAlreadyInAccount": "Già nel conto",
-  "txApplyFilters": "Applica filtri",
   "txApprove": "Approva",
-  "txBetweenYourWallets": "Giro tra i tuoi portafogli",
   "txCategories": "Categorie",
-  "txCredit": "Accredito",
-  "txCustom": "Personalizzato",
   "txDateRange": "Periodo",
-  "txDeleteConfirm": "{count, plural, =1 {Vuoi eliminare 1 elemento?} other {Vuoi eliminare {count} elementi?}}",
-  "txDeleteTransactionsTitle": "Eliminare le transazioni?",
-  "txDetails": "Dettagli",
-  "txDestinationWallet": "Portafoglio di destinazione",
-  "txEditExpense": "Modifica spesa",
-  "txEditIncome": "Modifica entrata",
-  "txEditTransfer": "Modifica trasferimento",
-  "txEmail": "Email",
   "txEnterAmount": "Inserisci l'importo",
   "txEnterDescription": "Inserisci una descrizione",
-  "txEditAndApprove": "Modifica e approva",
   "txError": "Errore: {error}",
-  "txErrorLoadingAccounts": "Errore nel caricamento dei conti: {error}",
-  "txErrorLoadingCategories": "Errore nel caricamento delle categorie: {error}",
-  "txErrorLoadingTags": "Errore nel caricamento dei tag: {error}",
-  "txExternalOutflow": "Uscita verso esterno",
-  "txFastCategorization": "Categorizzazione rapida",
-  "txFilterByWallet": "Filtra per portafoglio",
+  "txFilterByWallet": "Filtra per conto",
   "txFilters": "Filtri",
   "txFrom": "Da",
   "txFromEmail": "Dal messaggio",
   "txIgnore": "Ignora",
   "txInstallment": "Rata",
-  "txInstallmentOption": "{amount} × {count} · {paid} pagate finora",
-  "txShared": "Condivisa",
-  "txSharedOthersOwe": "Condivisa — gli altri devono",
-  "txNotShared": "Non condivisa",
-  "txOthersOwe": "gli altri devono {amount}",
-  "txSplitIn": "Dividi in",
-  "txOfWhichIOffer": "Di cui offro",
-  "txAllAdvanced": "Tutto anticipato",
-  "txEnterAmountFirst": "Inserisci prima l'importo.",
-  "txShareInvalid": "Inserisci quanto devono gli altri come importo, o lascia vuoto.",
   "txShareTooMuch": "Gli altri non possono dovere più dell'intera spesa.",
   "txPaysBack": "Rimborsa",
   "txNotAReimbursement": "Non è un rimborso",
   "txLinkedMissing": "Collegato a una spesa che non c'è",
-  "txReimbursements": "Rimborsi",
-  "txAttachReimbursement": "Collega un rimborso",
   "txAttach": "Collega",
   "txUnlink": "Scollega",
-  "txNoUnlinkedIncomes": "Nessuna entrata da collegare.",
   "txToReceive": "{owed} da ricevere",
   "txToReceiveReceived": "{owed} dovuti · {received} ricevuti",
   "txSettled": "saldata",
@@ -618,91 +596,36 @@
   "txMoreShort": "+{amount} in eccesso",
   "txPaysBackShort": "← rimborso",
   "txPaysBackMissingShort": "← mancante",
-  "txInvalidAmount": "Non valido",
-  "txIsSameExpense": "È la stessa spesa?",
-  "txLast30Days": "Ultimi 30 giorni",
-  "txLast7Days": "Ultimi 7 giorni",
-  "txLedger": "Registro",
   "txMovements": "Movimenti",
-  "txMovementUndecided": "Movimento — da decidere",
-  "txNewExpense": "Nuova spesa",
-  "txNewIncome": "Nuova entrata",
-  "txNewTransfer": "Nuovo trasferimento",
-  "txNoActivity": "Nessuna attività",
   "txNoContent": "(nessun contenuto)",
   "txNoDifferent": "No, è diversa",
   "txNoResults": "Nessun risultato",
   "txNoResultsHint": "Prova un'altra parola, o allarga filtri e periodo",
-  "txNoTransactionsPeriod": "Nessuna transazione in questo periodo",
-  "txNoTransactionsToReview": "Nessuna transazione da rivedere",
-  "txNoWalletSelected": "Nessun portafoglio selezionato",
-  "txNotARate": "Non è una rata",
+  "txNoTransactionsPeriod": "Nessun movimento in questo periodo",
   "txNote": "Nota",
-  "txNoteHint": "Per cosa era?",
-  "txNotification": "Notifica",
-  "txNowLooksDuplicate": "Sembra un doppione di una transazione già registrata — controlla",
+  "txNowLooksDuplicate": "Sembra un doppione di un movimento già registrato — controlla",
   "txOcrError": "Errore OCR: {error}",
-  "txPayment": "Pagamento",
   "txPossiblyAlreadyRecorded": "Forse già registrata",
-  "txPleaseSelectOtherWallet": "Seleziona un portafoglio di destinazione diverso",
-  "txPleaseSelectWallet": "Seleziona un portafoglio",
+  "txPleaseSelectOtherWallet": "Seleziona un conto di destinazione diverso",
+  "txPleaseSelectWallet": "Seleziona un conto",
   "txReceiptScanned": "Ricevuta scansionata",
   "txResetAll": "Azzera tutto",
-  "txReviewBannerCount": "{count, plural, =1 {1 transazione da rivedere} other {{count} transazioni da rivedere}}",
+  "txReviewBannerCount": "{count, plural, =1 {1 movimento da rivedere} other {{count} movimenti da rivedere}}",
   "txReviewInbox": "Da rivedere",
   "txScan": "Scansiona",
   "txSelect": "Seleziona",
-  "txSelectCategory": "Seleziona categoria",
-  "txSelectDestination": "Seleziona destinazione",
-  "txSelectFromAccount": "Seleziona conto di origine",
-  "txSelectFromWallet": "Seleziona portafoglio di origine",
-  "txSelectSource": "Seleziona origine",
-  "txSelectToAccount": "Seleziona conto di destinazione",
-  "txSelectToWallet": "Seleziona portafoglio di destinazione",
-  "txSelectWallet": "Seleziona portafoglio",
+  "txSelectWallet": "Seleziona conto",
   "txSearch": "Cerca",
-  "txSearchHint": "Cerca nome o importo",
   "txSearchClear": "Cancella",
   "txClearSelection": "Annulla selezione",
-  "txEditSelected": "Modifica",
   "txSelectAll": "Seleziona tutto",
   "txDeselectAll": "Deseleziona tutto",
-  "txSearchClose": "Chiudi ricerca",
-  "txSelected": "{count, plural, =1 {1 selezionata} other {{count} selezionate}}",
-  "txSepaUndecided": "Bonifico SEPA — da decidere",
-  "txSourceWallet": "Portafoglio di origine",
-  "txSwipeNext": "Scorri per la transazione successiva",
   "txTo": "A",
-  "txTransferDetails": "Dettagli trasferimento",
-  "txTransactionAdded": "Transazione aggiunta",
-  "txTransactionUpdated": "Transazione aggiornata",
-  "txUnrecognizedCount": "{count, plural, =1 {1 messaggio non riconosciuto} other {{count} messaggi non riconosciuti}}",
-  "txUnrecognizedMessages": "Messaggi non riconosciuti",
-  "txUnreadableMessage": "{kind} {source} del {date} — non sono riuscito a leggerla",
-  "txTitleLabel": "Titolo",
-  "txUpdate": "Aggiorna",
-  "txWhatKindOfTransfer": "Che tipo di bonifico è?",
+  "txTransactionAdded": "Movimento aggiunto",
   "txYesSame": "Sì, è la stessa",
-  "txYouReceived": "Hai ricevuto",
-  "txYouSpent": "Hai speso",
-  "txYouTransferred": "Hai trasferito",
-  "@authDetailedError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@authUsernameMinLength": {
+  "@authNameMinLength": {
     "placeholders": {
       "min": {
-        "type": "int"
-      }
-    }
-  },
-  "@authServerHasData": {
-    "placeholders": {
-      "count": {
         "type": "int"
       }
     }
@@ -710,14 +633,16 @@
   "@authUseServerDataSubtitle": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
   "@authUploadDeviceDataSubtitle": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -738,63 +663,8 @@
       }
     }
   },
-  "@dashWalletsMore": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@dashPerMonth": {
     "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "@dashMorePlans": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@dashNextDue": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "@dashLastCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@dashDaysAgoShort": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "@dashOwedReceived": {
-    "placeholders": {
-      "owed": {
-        "type": "String"
-      },
-      "received": {
-        "type": "String"
-      }
-    }
-  },
-  "@dashOpenToReceive": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
       "amount": {
         "type": "String"
       }
@@ -803,20 +673,6 @@
   "@budgetSaveError": {
     "placeholders": {
       "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@budgetUtilizationOf": {
-    "placeholders": {
-      "month": {
-        "type": "String"
-      }
-    }
-  },
-  "@budgetNoBudgetsSet": {
-    "placeholders": {
-      "month": {
         "type": "String"
       }
     }
@@ -845,91 +701,9 @@
       }
     }
   },
-  "@instPaidOf": {
-    "placeholders": {
-      "paid": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "@instLinkedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@instRemainingNext": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "@instSaveError": {
     "placeholders": {
       "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@instPerMonth": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "@instLinkedPaymentsOf": {
-    "placeholders": {
-      "linked": {
-        "type": "int"
-      },
-      "due": {
-        "type": "int"
-      }
-    }
-  },
-  "@instMissingRates": {
-    "placeholders": {
-      "missing": {
-        "type": "int"
-      },
-      "due": {
-        "type": "int"
-      }
-    }
-  },
-  "@pivaSince": {
-    "placeholders": {
-      "year": {
-        "type": "String"
-      }
-    }
-  },
-  "@pivaTileAverageSub": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@pivaTilePaymentsSub": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "@pivaVsYear": {
-    "placeholders": {
-      "year": {
         "type": "String"
       }
     }
@@ -948,13 +722,6 @@
       }
     }
   },
-  "@pivaEstimateLabel": {
-    "placeholders": {
-      "year": {
-        "type": "String"
-      }
-    }
-  },
   "@pivaChartSemantics": {
     "placeholders": {
       "year": {
@@ -964,13 +731,6 @@
         "type": "String"
       },
       "prior": {
-        "type": "String"
-      }
-    }
-  },
-  "@pivaCardNet": {
-    "placeholders": {
-      "amount": {
         "type": "String"
       }
     }
@@ -1003,34 +763,6 @@
       }
     }
   },
-  "@importFound": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@importTotal": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "@chartWeekOf": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "@chartWeekShort": {
-    "placeholders": {
-      "week": {
-        "type": "int"
-      }
-    }
-  },
   "@notifBudgetReached": {
     "placeholders": {
       "category": {
@@ -1058,13 +790,6 @@
   "@setDeleteWalletBody": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "@setErrorWithDetails": {
-    "placeholders": {
-      "error": {
         "type": "String"
       }
     }
@@ -1100,13 +825,6 @@
   "@setRestoreFailed": {
     "placeholders": {
       "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@setLastSync": {
-    "placeholders": {
-      "date": {
         "type": "String"
       }
     }
@@ -1181,20 +899,6 @@
       }
     }
   },
-  "@statsError": {
-    "placeholders": {
-      "err": {
-        "type": "String"
-      }
-    }
-  },
-  "@statsNothingRecorded": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
   "@statsNoTransactionsIn": {
     "placeholders": {
       "label": {
@@ -1202,92 +906,9 @@
       }
     }
   },
-  "@statsNothingRecordedCategory": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
-  "@statsOver": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "@statsLeft": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "@statsMore": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@statsPctOf": {
-    "placeholders": {
-      "pct": {
-        "type": "String"
-      }
-    }
-  },
-  "@txDeleteConfirm": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@txError": {
     "placeholders": {
       "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@txErrorLoadingAccounts": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@txErrorLoadingCategories": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@txErrorLoadingTags": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@txInstallmentOption": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      },
-      "paid": {
-        "type": "int"
-      }
-    }
-  },
-  "@txOthersOwe": {
-    "placeholders": {
-      "amount": {
         "type": "String"
       }
     }
@@ -1354,38 +975,1045 @@
       }
     }
   },
-  "@txSelected": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@txUnrecognizedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@txUnreadableMessage": {
-    "placeholders": {
-      "kind": {
-        "type": "String"
-      },
-      "source": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "errNetwork": "Server irraggiungibile. Controlla la connessione e riprova.",
   "errServer": "Il server ha rifiutato la richiesta (codice {code}).",
   "errUnexpected": "Qualcosa è andato storto. Riprova.",
   "commonDiscardTitle": "Scartare le modifiche?",
   "commonDiscardBody": "Quello che hai scritto qui non è stato salvato.",
   "commonDiscard": "Scarta",
-  "commonKeepEditing": "Continua a modificare"
+  "commonKeepEditing": "Continua",
+  "homeBalanceOn": "{count, plural, =1 {Saldo su 1 conto} other {Saldo su {count} conti}}",
+  "@homeBalanceOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeBudgetOf": "Budget di {month}",
+  "@homeBudgetOf": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBudgetFree": "{amount} liberi",
+  "@homeBudgetFree": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBudgetOver": "{amount} oltre il budget",
+  "@homeBudgetOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeToday": "oggi",
+  "homeBudgetAhead": "Spesi {spent} di {limit}, {ahead} oltre il ritmo.",
+  "@homeBudgetAhead": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      },
+      "ahead": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBudgetUnder": "Spesi {spent} di {limit}, sotto il ritmo.",
+  "@homeBudgetUnder": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "homeKeyNew": "{count, plural, =1 {1 nuovo} other {{count} nuovi}}",
+  "@homeKeyNew": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNothing": "niente",
+  "homeInDays": "{days, plural, =0 {oggi} =1 {domani} other {fra {days} giorni}}",
+  "@homeInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homeOverdue": "scaduta",
+  "homeRunning": "{count} in corso",
+  "@homeRunning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeComingUp": "In arrivo",
+  "homeRateOf": "Rata {n} di {total}",
+  "@homeRateOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeRateTitle": "Rata {name}",
+  "homeKeyRates": "Rate",
+  "movNetOf": "Netto di {month}. Entrate {income}, uscite {expense}.",
+  "@movNetOf": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "income": {
+        "type": "String"
+      },
+      "expense": {
+        "type": "String"
+      }
+    }
+  },
+  "movNetPeriod": "Netto del periodo. Entrate {income}, uscite {expense}.",
+  "@movNetPeriod": {
+    "placeholders": {
+      "income": {
+        "type": "String"
+      },
+      "expense": {
+        "type": "String"
+      }
+    }
+  },
+  "movNoneIn": "Nessun movimento a {month}.",
+  "@movNoneIn": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "movFound": "{count, plural, =0 {Nessun movimento trovato.} =1 {1 movimento trovato.} other {{count} movimenti trovati.}}",
+  "@movFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "movFoundAverage": "{count, plural, =1 {1 movimento trovato} other {{count} movimenti trovati}}, in media {average} a spesa.",
+  "@movFoundAverage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "average": {
+        "type": "String"
+      }
+    }
+  },
+  "movEmptyTitle": "Niente in questo periodo",
+  "movEmptyBody": "Aggiungi un movimento, o allarga il periodo dai filtri.",
+  "movEmptyAction": "Aggiungi un movimento",
+  "movToday": "Oggi",
+  "movYesterday": "Ieri",
+  "movOwnShare": "tua parte {amount}",
+  "@movOwnShare": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "movPresetThisMonth": "Questo mese",
+  "movPresetLast7": "7 giorni",
+  "movPresetLast30": "30 giorni",
+  "movPresetThisYear": "Quest'anno",
+  "movPresetPick": "Scegli date",
+  "movShowCount": "{count, plural, =0{Nessun movimento} =1{Mostra 1 movimento} other{Mostra {count} movimenti}}",
+  "@movShowCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "movSelected": "{count, plural, =1{1 selezionato} other{{count} selezionati}}",
+  "@movSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "movDeleteTitle": "{count, plural, =1{Eliminare 1 movimento?} other{Eliminare {count} movimenti?}}",
+  "@movDeleteTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "movDeleteBody": "{names}, {total} in tutto. Non si può annullare.",
+  "@movDeleteBody": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "movNamesJoin": "{list} e {last}",
+  "@movNamesJoin": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "movNamesMore": "{list} e altri {count}",
+  "@movNamesMore": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addDescription": "Descrizione",
+  "addSplit": "Dividi",
+  "addSplitNo": "No",
+  "addBackspace": "Cancella l'ultima cifra",
+  "addTypicalSpend": "Da {name} spendi in media {amount} a volta.",
+  "@addTypicalSpend": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "addHowMany": "In quanti",
+  "addPeople": "{count, plural, =1{persona} other{persone}}",
+  "@addPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addOffered": "Di cui offro",
+  "addOfferedLess": "Uno in meno",
+  "addOfferedMore": "Uno in più",
+  "addAllAdvanced": "Ho anticipato tutto",
+  "addDone": "Fatto",
+  "addSplitIn": "In {count}",
+  "@addSplitIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addSplitAll": "Tutto",
+  "addSplitSentence": "Gli altri ti devono {others}. Nei tuoi conti entra solo la tua parte, {own}.",
+  "@addSplitSentence": {
+    "placeholders": {
+      "others": {
+        "type": "String"
+      },
+      "own": {
+        "type": "String"
+      }
+    }
+  },
+  "addDateMoved": "Spostata a {when}. Scorrendo più veloce salta di una settimana.",
+  "@addDateMoved": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "addReimburses": "Restituisce",
+  "addReimbursesNote": "Non conta come entrata: chiude quello che ti dovevano per {title}.",
+  "@addReimbursesNote": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "addReimbursesMissing": "Non conta come entrata: la spesa che chiude non c'è più.",
+  "detShared": "Spesa condivisa",
+  "detNotIncome": "Un rimborso non conta come entrata.",
+  "detYours": "Tua parte",
+  "detReceived": "Ricevuti",
+  "detMissing": "Mancano",
+  "detBecomes": "Diventa",
+  "detBalance": "saldo {amount}",
+  "@detBalance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "detOthers": "Altri {amount}",
+  "@detOthers": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "detNotInstallment": "Non è una rata",
+  "detPlanTitle": "Piano {name}",
+  "@detPlanTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detPlanFigures": "{count} da {amount}",
+  "@detPlanFigures": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "detPlanProgress": "{paid} di {count} pagate, {linked} collegate a un movimento.",
+  "@detPlanProgress": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "linked": {
+        "type": "int"
+      }
+    }
+  },
+  "detOpenPlan": "Apri il piano",
+  "detReimbursements": "Rimborsi",
+  "detLinkTitle": "Collega un rimborso",
+  "detLinkBody": "Mancano {amount}. Sono le entrate non ancora collegate.",
+  "@detLinkBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "detLinkNone": "Nessuna entrata libera da collegare.",
+  "detLinked": "Rimborso collegato",
+  "detUnlinked": "Rimborso scollegato",
+  "detUndo": "Annulla",
+  "detRepaidOf": "{date}, ricevuti {received} di {owed}",
+  "@detRepaidOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "received": {
+        "type": "String"
+      },
+      "owed": {
+        "type": "String"
+      }
+    }
+  },
+  "detTransferNote": "Un giroconto tra i tuoi conti: non conta né tra le spese né tra le entrate.",
+  "detSwap": "Inverti i conti",
+  "detEdit": "Modifica",
+  "detAmount": "Importo",
+  "detNoPlans": "Nessun piano a rate. Aggiungine uno da Home, Rate.",
+  "detPosition": "{n} di {m}",
+  "@detPosition": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "detSplitOffer": "In {count}, offri {offered}",
+  "@detSplitOffer": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "offered": {
+        "type": "int"
+      }
+    }
+  },
+  "detYourShare": "La tua parte",
+  "detLinkBodyDone": "Sono le entrate non ancora collegate.",
+  "revOneByOne": "Una alla volta",
+  "revList": "Elenco",
+  "revShowList": "Mostra l'elenco",
+  "revShowCards": "Mostra una alla volta",
+  "revPosition": "{n} di {total}",
+  "@revPosition": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "revFromToday": "{source}, oggi alle {time}",
+  "@revFromToday": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "revFromDay": "{source}, {day}",
+  "@revFromDay": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "revRowToday": "{source}, oggi",
+  "@revRowToday": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "revRowYesterday": "{source}, ieri",
+  "@revRowYesterday": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "revCategorySuggested": "Categoria, suggerita",
+  "revNoCategory": "Nessuna",
+  "revDuplicateCaption": "Forse è già nel conto. Il pallino segna cosa è diverso.",
+  "revFieldName": "Nome",
+  "revFieldAmount": "Importo",
+  "revSameNote": "«Sì» scarta la bozza e tiene il movimento che hai già.",
+  "revUnreadFigure": "Non l'ho capita",
+  "revUnreadNotification": "Notifica senza importo leggibile",
+  "revUnreadEmail": "Email senza importo leggibile",
+  "revUnreadCaption": "Resta qui finché non decidi tu: niente va perso.",
+  "revRawText": "Testo ricevuto",
+  "revCopy": "Copia",
+  "revCopied": "Testo copiato",
+  "revFillByHand": "Compila a mano",
+  "revKindCaption": "Il messaggio non dice se i soldi sono usciti o solo spostati.",
+  "revAnExpense": "Una spesa",
+  "revMoneyOut": "Soldi usciti",
+  "revATransfer": "Un giroconto",
+  "revBetweenYours": "Tra i tuoi conti",
+  "revToWhich": "Verso quale conto",
+  "revApproveTransfer": "Approva giroconto",
+  "revForeignCaption": "Sono {original} al cambio BCE di oggi. Correggi se l’addebito è diverso.",
+  "@revForeignCaption": {
+    "placeholders": {
+      "original": {
+        "type": "String"
+      }
+    }
+  },
+  "revForeignNoRate": "Scrivi l’importo in euro. L’originale è {original}.",
+  "@revForeignNoRate": {
+    "placeholders": {
+      "original": {
+        "type": "String"
+      }
+    }
+  },
+  "revForeignNeedAmount": "Serve l’importo in euro.",
+  "revRowKind": "Spesa o giroconto?",
+  "revRowForeign": "Importo in euro da confermare",
+  "revRowUnreadable": "Non sono riuscito a leggerla",
+  "revRowNotification": "Notifica {source}",
+  "@revRowNotification": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "revRowEmail": "Email {source}",
+  "@revRowEmail": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "revApproveReady": "{count, plural, =1{Approva la pronta} other{Approva le {count} pronte}}",
+  "@revApproveReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "revApproveRow": "Approva, {name}",
+  "@revApproveRow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "revBooked": "{name} registrata",
+  "@revBooked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "revBookedMany": "{count, plural, =1{1 registrata} other{{count} registrate}}",
+  "@revBookedMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "revIgnored": "{name} ignorata",
+  "@revIgnored": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "revNothing": "Niente da rivedere",
+  "revTally": "Oggi hai registrato {booked, plural, =1{1 movimento} other{{booked} movimenti}} e scartato {ignored}.",
+  "@revTally": {
+    "placeholders": {
+      "booked": {
+        "type": "int"
+      },
+      "ignored": {
+        "type": "int"
+      }
+    }
+  },
+  "revTallyNone": "Non è rimasto niente in sospeso.",
+  "revSources": "Da dove leggo",
+  "revSourceEmail": "Email di Widiba",
+  "revSourceRevolut": "Notifiche di Revolut",
+  "revSourcePayPal": "Notifiche di PayPal",
+  "revOnSingular": "attiva",
+  "revOnPlural": "attive",
+  "revOffSingular": "spenta",
+  "revOffPlural": "spente",
+  "revAllSeen": "Tutte viste",
+  "revBackHome": "Torna alla home",
+  "rcvOwe": "Ti devono",
+  "rcvOn": "{count, plural, =1{Su 1 spesa condivisa.} other{Su {count} spese condivise.}}",
+  "@rcvOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rcvLine": "{date}. {owed} dovuti, {received} ricevuti.",
+  "@rcvLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "owed": {
+        "type": "String"
+      },
+      "received": {
+        "type": "String"
+      }
+    }
+  },
+  "rcvLineNone": "{date}. {owed} dovuti, niente ricevuto.",
+  "@rcvLineNone": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "owed": {
+        "type": "String"
+      }
+    }
+  },
+  "rcvEmptyTitle": "Niente da ricevere",
+  "rcvEmptyBody": "Quando dividi una spesa, quello che ti devono compare qui.",
+  "statsScopeAll": "Tutto",
+  "statsReadingMonth": "{flow, select, expenses{Speso a {month}} income{Entrato a {month}} other{Netto di {month}}}",
+  "@statsReadingMonth": {
+    "placeholders": {
+      "flow": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statsReadingDay": "{flow, select, expenses{Speso {elide, select, yes{all'{date}} other{al {date}}}} income{Entrato {elide, select, yes{all'{date}} other{al {date}}}} other{Netto {elide, select, yes{all'{date}} other{al {date}}}}}",
+  "@statsReadingDay": {
+    "placeholders": {
+      "flow": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "elide": {
+        "type": "String"
+      }
+    }
+  },
+  "statsReadingYear": "{flow, select, expenses{Speso nel {year}} income{Entrato nel {year}} other{Netto del {year}}}",
+  "@statsReadingYear": {
+    "placeholders": {
+      "flow": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "statsBudgetLeft": "{days, plural, =0{Restano {free} di budget, oggi è l'ultimo giorno.} =1{Restano {free} di budget per 1 giorno.} other{Restano {free} di budget per {days} giorni.}}",
+  "@statsBudgetLeft": {
+    "placeholders": {
+      "free": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "statsBudgetOver": "{amount} oltre il budget di {limit}",
+  "@statsBudgetOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "statsBudgetUnder": "{amount} sotto il budget di {limit}",
+  "@statsBudgetUnder": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "statsSameDate": "A {month}, alla stessa data, eri a {amount}.",
+  "@statsSameDate": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsCumulative": "Cumulato",
+  "statsPerDay": "Al giorno",
+  "statsChartBudget": "Budget {amount}",
+  "@statsChartBudget": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsChartForecast": "{amount} a fine mese",
+  "@statsChartForecast": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsTodayMark": "oggi",
+  "statsTileVs": "Su {month}",
+  "@statsTileVs": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statsWhereTo": "Dove sono andati",
+  "statsLegendBudget": "budget",
+  "statsLegendOver": "oltre il budget",
+  "statsTagsNote": "Le percentuali sono sul totale speso. Una spesa può avere più tag, o nessuno: {amount} non ne hanno.",
+  "@statsTagsNote": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsLegendIn": "Entrate, sopra",
+  "statsLegendOut": "Uscite, sotto",
+  "statsLegendLoss": "Mese in perdita",
+  "statsInOut": "Entrate {income}, uscite {expense}.",
+  "@statsInOut": {
+    "placeholders": {
+      "income": {
+        "type": "String"
+      },
+      "expense": {
+        "type": "String"
+      }
+    }
+  },
+  "statsSavedPct": "Messo da parte il {pct}%.",
+  "@statsSavedPct": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "statsMonthByMonth": "Mese per mese",
+  "statsColExpenses": "Uscite",
+  "statsColNet": "Netto",
+  "statsAverage": "Media",
+  "statsEmptyTitle": "Niente a {month}",
+  "@statsEmptyTitle": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statsEmptyTitleYear": "Niente nel {year}",
+  "@statsEmptyTitleYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "statsEmptyBody": "Non ci sono movimenti in questo mese. Scorri la scala qui sopra per cambiare periodo.",
+  "statsEmptyBodyYear": "Non ci sono movimenti quest'anno. Scorri la scala qui sopra per cambiare periodo.",
+  "statsCatMonth": "A {month}, {pct}% del totale",
+  "@statsCatMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "statsCatYear": "Nel {year}, {pct}% del totale",
+  "@statsCatYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "statsTileAvgMonth": "Media al mese",
+  "statsTileHighest": "La più alta",
+  "statsLastTwelve": "Ultimi dodici mesi",
+  "statsAvgChart": "media {amount}",
+  "@statsAvgChart": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsYourShare": "tua parte",
+  "pivaDlOriginOfficial": "Scadenza ufficiale",
+  "pivaDlOriginEstimate": "Stima",
+  "pivaDlPaidNo": "No",
+  "pivaDlUnpaid": "Non pagata",
+  "pivaDlChangeDay": "Cambia il giorno",
+  "pivaProfileTitle": "Profilo",
+  "pivaProfileMinisterial": "ministeriale",
+  "pivaProfileStartupUntil": "Fino al {year}",
+  "@pivaProfileStartupUntil": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaProfileStartupReduced": "Ridotta per i primi cinque anni",
+  "pivaProfileCategories": "Categorie che contano",
+  "pivaProfileNoneChosen": "Nessuna",
+  "pivaDeclEntryTitle": "L'anno prima",
+  "pivaDeclEntryLabel": "Incassato nel {year}",
+  "@pivaDeclEntryLabel": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaDeclEntryGross": "Lordo, come arrivato in banca{integrativo, select, yes{, contributo integrativo compreso} other{}}.",
+  "@pivaDeclEntryGross": {
+    "placeholders": {
+      "integrativo": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaDeclEntryStart": "Il registro comincia il {date} e per quell'anno segna {amount}.",
+  "@pivaDeclEntryStart": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaDeclEntryStartOnly": "Il registro comincia il {date}.",
+  "@pivaDeclEntryStartOnly": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaDeclEntryEmpty": "Il registro non ha ancora movimenti.",
+  "pivaDeclFromLedger": "Dal registro",
+  "setErrName": "Scrivi un nome.",
+  "setWalletDefault": "Predefinito",
+  "setWalletDefaultSince": "Predefinito, dal {date}",
+  "setWalletDefaultAll": "Predefinito, tutti i movimenti",
+  "commonYes": "Sì",
+  "commonNo": "No",
+  "setFieldIcon": "Icona",
+  "@setWalletDefaultSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "intTabCloud": "Cloud",
+  "intTabBank": "Banca",
+  "intTabBackup": "Backup",
+  "intLastSync": "Ultima sincronizzazione",
+  "intSyncInStep": "{day}. Telefono e server sono allineati.",
+  "intSyncDetail": "{day}. {detail}",
+  "intSyncFailed": "{day}. Non è andata a buon fine.",
+  "intSyncExpired": "Sessione scaduta. Accedi di nuovo.",
+  "intServerTitle": "Cambiare server",
+  "intDriveBackupNow": "Esegui backup ora su Drive",
+  "intDriveRestore": "Ripristina da Drive",
+  "intSheetUpdate": "Aggiorna il foglio ora",
+  "intSheetLast": "Ultima volta {when}",
+  "intWidiba": "Email Widiba",
+  "intWidibaSub": "Bozze da widiba@widiba.it",
+  "intReadEmails": "Leggi le email ora",
+  "intRevolut": "Notifiche Revolut",
+  "intRevolutSub": "Bozze dalle notifiche push",
+  "intPayPal": "Notifiche PayPal",
+  "intPayPalSub": "Soldi ricevuti e inviati",
+  "intReadNotifications": "Leggi le notifiche ora",
+  "intStatement": "Importa estratto Revolut",
+  "intStatementSub": "Da CSV, salta i doppioni",
+  "intCaptureLabel": "Cattura dalle notifiche",
+  "intAccessMissing": "Manca l'accesso",
+  "intAccessMissingBody": "Senza, le notifiche di Revolut e PayPal non diventano bozze.",
+  "intAccessGranted": "Accesso concesso",
+  "intAccessGrantedBody": "Le notifiche di Revolut e PayPal diventano bozze.",
+  "intCaptureOff": "Cattura spenta",
+  "intCaptureOffBody": "Accendi Revolut o PayPal per leggere le loro notifiche.",
+  "intBackupWhen": "{day}, riuscito.",
+  "intAutoBackupSub": "Ogni giorno, anche su Drive se connesso",
+  "intBackupTime": "Orario",
+  "intBackupFolder": "Cartella",
+  "intFolderDefault": "Predefinita (interna)",
+  "intFileGroup": "File",
+  "intExportSub": "Un file sul telefono",
+  "intImportSub": "Ripristina da un file",
+  "intImportTitle": "Importare il backup?",
+  "intImportBody": "Sostituirà tutti i dati attuali. L'azione non si può annullare.",
+  "intImport": "Importa",
+  "@intSyncInStep": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "@intSyncDetail": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@intSyncFailed": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "@intSheetLast": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "@intBackupWhen": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "@importCaptionQif": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@importCaptionStatement": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "authBalanceOff": "Saldo",
+  "authShow": "Mostra",
+  "authHide": "Nascondi",
+  "authSameCredentials": "Le stesse credenziali della Ledger sul web",
+  "authServerSilent": "non risponde",
+  "authServerDownTitle": "Il server non risponde",
+  "authServerSheet": "Server",
+  "authServerHint": "Il telefono deve essere sulla stessa rete Wi-Fi del server. L'indirizzo è quello del PocketBase di casa.",
+  "authBack": "Indietro",
+  "authTryAgain": "Prova di nuovo",
+  "authFirstAlignment": "Primo allineamento",
+  "authOnServer": "Sul server",
+  "authOnPhone": "Sul telefono",
+  "authTransactionsUnit": "{count, plural, =1 {movimento} other {movimenti}}",
+  "authCaptionPhoneEmpty": "Il telefono è vuoto: conviene scaricare tutto dal server. Si può rifare in Impostazioni, Integrazioni.",
+  "authCaptionServerEmpty": "Il server è vuoto: conviene caricare i dati del telefono. Si può rifare in Impostazioni, Integrazioni.",
+  "authCaptionBoth": "Telefono e server hanno entrambi dei dati: scegli quale dei due è giusto. Si può rifare in Impostazioni, Integrazioni.",
+  "authCaptionNone": "Non c'è niente da allineare: puoi iniziare da zero.",
+  "authNothingToDownload": "Non c'è niente da scaricare",
+  "authNothingToUpload": "Non c'è niente da caricare",
+  "authDownloading": "Scarico dal server",
+  "authUploading": "Carico sul server",
+  "authRestoring": "Ripristino il backup",
+  "authOfTotal": "di {total}",
+  "authDownloadFirst": "Prima conti e categorie, poi i movimenti.",
+  "authDownloadMore": "Conti e categorie sono già arrivati. Mancano ancora dei movimenti.",
+  "authUploadCaption": "Invio conti, categorie e movimenti. Ci vuole un attimo.",
+  "authRestoreCaption": "Leggo il file e lo carico sul server.",
+  "authNameWhileWaiting": "Intanto, come ti chiamo?",
+  "authNameTitle": "Come ti chiamo?",
+  "authNameHint": "Il tuo nome",
+  "authNameNote": "Serve solo per salutarti in home. Lo cambi quando vuoi nel profilo.",
+  "authStart": "Inizia",
+  "@authTransactionsUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@authOfTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "authAllDone": "Tutto fatto.",
+  "authDownloadSetupSubtitle": "Scarica i dati su questo telefono",
+  "errConnection": "Connessione",
+  "errLabel": "Errore",
+  "errServerUnreachable": "Server irraggiungibile",
+  "errServerUnreachableBody": "Controlla la connessione e riprova. Quello che hai sul telefono resta dov'è.",
+  "errSomething": "Qualcosa non è andato",
+  "errSafe": "Quello che hai sul telefono resta dov'è.",
+  "errChangeServer": "Cambia server"
 }

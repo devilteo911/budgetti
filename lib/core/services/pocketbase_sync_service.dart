@@ -4,6 +4,7 @@ import 'package:budgetti/core/database/database.dart';
 import 'package:budgetti/core/finance_math.dart' show clampShare;
 import 'package:budgetti/core/services/color_slots.dart';
 import 'package:budgetti/core/services/persistence_service.dart';
+import 'package:budgetti/core/settings_rules.dart' show SyncOutcome;
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pocketbase/pocketbase.dart' as pb;
@@ -48,6 +49,15 @@ class SyncSummary {
   });
 
   bool get hasChanges => pushed + pulled + conflicts + remoteWins > 0;
+
+  /// How it ended (the Cloud tab's display).
+  SyncOutcome get outcome => authExpired
+      ? SyncOutcome.expired
+      : error != null
+      ? SyncOutcome.failed
+      : !hasChanges && skipped == 0 && deadLettered == 0
+      ? SyncOutcome.inSync
+      : SyncOutcome.changed;
 
   @override
   String toString() {
@@ -122,9 +132,11 @@ abstract class SyncClient {
   /// Rows in [collection] whose `updated` (server-stamped autodate) is after
   /// [since]. Driving the pull by the server clock, not by the device-written
   /// `lastUpdated`, is what keeps a fast device clock from permanently
-  /// diverging the pull filter.
+  /// diverging the pull filter. [onPage] hears how many rows have arrived after
+  /// each page, for a screen that shows the download.
   Future<List<Map<String, dynamic>>> listChanges(
-      String collection, DateTime since);
+      String collection, DateTime since,
+      {void Function(int fetched)? onPage});
 
   /// Update [id], or create it (with `id` + `owner`) when missing. Returns
   /// the stored row (server fields included); throws [LwwStaleWrite] when the
@@ -193,12 +205,26 @@ class PocketBaseSyncClient implements SyncClient {
 
   @override
   Future<List<Map<String, dynamic>>> listChanges(
-      String collection, DateTime since) async {
+      String collection, DateTime since,
+      {void Function(int fetched)? onPage}) async {
     try {
-      final rows = await client.collection(collection).getFullList(
-            batch: 500,
-            filter: 'updated > "${pbDateLiteral(since)}"',
-          );
+      // What getFullList does (pages of 500 until one comes short), a page at a
+      // time so the caller can say how far it is.
+      const batch = 500;
+      final rows = <pb.RecordModel>[];
+      for (var page = 1;; page++) {
+        final res = await client.collection(collection).getList(
+              page: page,
+              perPage: batch,
+              skipTotal: true,
+              filter: 'updated > "${pbDateLiteral(since)}"',
+            );
+        rows.addAll(res.items);
+        onPage?.call(rows.length);
+        // the server's own page size decides, as getFullList does: one that
+        // caps perPage below 500 must not look like the last page
+        if (res.items.length != res.perPage) break;
+      }
       return rows.map((r) => {...r.data, 'id': r.id}).toList();
     } on pb.ClientException catch (e) {
       throw _mapClientException(e);
@@ -560,11 +586,15 @@ class PocketBaseSyncService {
   /// `othersShare` / `reimbursesId` must reach rows whose `updated` the server
   /// migration did not touch.
   ///
+  /// [onFetched] hears, per collection, how many rows have arrived so far (the
+  /// first-sync screen's progress); the pull itself is unchanged.
+  ///
   /// A sync with no session at all (the client holds no user) returns at once.
   Future<SyncSummary> sync({
     bool full = false,
     bool pull = true,
     bool push = true,
+    void Function(String collection, int fetched)? onFetched,
   }) async {
     // No session at all (a fresh install before its first login): the probe
     // would 401 and the 401 listener would log out a store that holds nothing,
@@ -618,8 +648,12 @@ class PocketBaseSyncService {
           // --- PULL (server `updated` > pull cursor) ---
           final applied = <String>{};
           if (pull) {
-            final remote = await _client.listChanges(spec.collection,
-                repull ? DateTime.fromMillisecondsSinceEpoch(0) : pullCursor);
+            final remote = await _client.listChanges(
+                spec.collection,
+                repull ? DateTime.fromMillisecondsSinceEpoch(0) : pullCursor,
+                onPage: onFetched == null
+                    ? null
+                    : (n) => onFetched(spec.collection, n));
             if (remote.isNotEmpty) {
               final localMap = await spec.localLastUpdated(
                   _db, remote.map((r) => r['id'] as String).toSet());
@@ -787,7 +821,10 @@ class PocketBaseSyncService {
         firstSkipReason: firstSkipReason,
       );
       if (authExpired) sessionExpired.value = true;
-      await _persistence.setLastSyncSummary(summary.toString());
+      await _persistence.setLastSyncSummary(
+        summary.toString(),
+        outcome: summary.outcome.name,
+      );
       return summary;
     } on SyncAuthExpired {
       // The pre-flight probe found a dead session: nothing ran, both cursors
@@ -796,11 +833,17 @@ class PocketBaseSyncService {
       debugPrint('PB sync: auth expired before any traffic');
       sessionExpired.value = true;
       const summary = SyncSummary(authExpired: true);
-      await _persistence.setLastSyncSummary(summary.toString());
+      await _persistence.setLastSyncSummary(
+        summary.toString(),
+        outcome: summary.outcome.name,
+      );
       return summary;
     } catch (e) {
       debugPrint('PocketBase sync failed: $e');
-      await _persistence.setLastSyncSummary('Sync failed');
+      await _persistence.setLastSyncSummary(
+        'Sync failed',
+        outcome: SyncOutcome.failed.name,
+      );
       return SyncSummary(error: e.toString());
     } finally {
       _isSyncing = false;

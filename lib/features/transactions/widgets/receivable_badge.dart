@@ -1,10 +1,7 @@
-import 'package:budgetti/core/error_text.dart';
-import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/l10n/app_localizations.dart';
 import 'package:budgetti/models/transaction.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 /// Whether money is still to come back. The web compares with a half-cent
@@ -32,83 +29,6 @@ String receivableBadge(
     return l10n.txReimbursementSurplus(currency.format(-r.outstanding));
   }
   return l10n.txSettled;
-}
-
-/// "Give up the rest" (write-off) on [expense], from the editor or the To
-/// receive card: one confirmation naming what is given up, then the others'
-/// share drops to what already came back ([writeOffShare]) as an ordinary
-/// update that syncs LWW. Offer it only while [stillOwed]. Returns the share
-/// written, null when cancelled, failed ([say] gets the error) or while the
-/// shared rows are still loading.
-Future<double?> confirmWriteOff(
-  BuildContext context,
-  WidgetRef ref,
-  Transaction expense,
-  void Function(String) say,
-) async {
-  final l10n = context.l10n;
-  // Not loaded yet: without the reimbursements received the share written
-  // would be 0, giving them up too. Nothing happens; the next tap finds them.
-  final rows = ref.read(shareTransactionsProvider).value;
-  if (rows == null) return null;
-  // The stored row, not the caller's copy: an editor opened before a sync would
-  // write its stale fields back.
-  final current =
-      rows.where((t) => t.id == expense.id).firstOrNull ?? expense;
-  final givenUp = receivable(current, rows).outstanding;
-  final title = current.description.trim().isEmpty
-      ? current.category
-      : current.description.trim();
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(l10n.txGiveUpRestTitle),
-      content: Text(l10n.txGiveUpRestBody(
-          ref.read(currencyProvider).format(givenUp), title)),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, false),
-          child: Text(l10n.commonCancel),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, true),
-          child: Text(l10n.txGiveUp),
-        ),
-      ],
-    ),
-  );
-  if (ok != true || !context.mounted) return null;
-  final share = writeOffShare(current, rows);
-  try {
-    await ref
-        .read(financeServiceProvider)
-        .updateTransaction(current.copyWith(othersShare: share));
-    return share;
-  } catch (e, st) {
-    if (context.mounted) say(l10n.txError(errorText(context, e, st)));
-    return null;
-  }
-}
-
-/// The "Give up the rest" button, on the card and in the editor alike: at the
-/// end of the line, its label flush with the amounts above it (no end padding).
-class GiveUpRestButton extends StatelessWidget {
-  const GiveUpRestButton({super.key, required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => Align(
-        alignment: AlignmentDirectional.centerEnd,
-        child: TextButton.icon(
-          style: TextButton.styleFrom(
-            padding: const EdgeInsetsDirectional.only(start: 12),
-          ),
-          icon: const Icon(Icons.money_off, size: 16),
-          label: Text(context.l10n.txGiveUpRest),
-          onPressed: onPressed,
-        ),
-      );
 }
 
 /// The same three states in a form that always fits a tight line: "€50.00
@@ -170,7 +90,8 @@ ShareTag? shareTag(
   );
 }
 
-/// One caption line: [lead] (the category), then [tag] after a "·" (kept in the
+/// One caption line: [lead] (the category; none, and the line is the tag alone),
+/// then [tag] after a "·" (kept in the
 /// tag's text, so it is the first thing an ellipsis takes). The full text is the
 /// default; when it would not fit the width on offer the short form takes its
 /// place (the web's `sb-short`), and only then does anything ellipsize — each
@@ -208,17 +129,18 @@ class ShareTagLine extends StatelessWidget {
     }
 
     return Semantics(
-      label: '$lead · ${tag.full}',
+      label: lead.isEmpty ? tag.full : '$lead · ${tag.full}',
       excludeSemantics: true,
       child: LayoutBuilder(
         builder: (context, box) {
           final leadWidth = measure(lead);
-          final full = ' · ${tag.full}';
+          final dot = lead.isEmpty ? '' : ' · ';
+          final full = '$dot${tag.full}';
           // 1 px of slack: the shares below are rounded, and a text that fits by
           // a hair must not lose its last letter to an ellipsis.
           final text = leadWidth + measure(full) <= box.maxWidth - 1
               ? full
-              : ' · ${tag.short}';
+              : '$dot${tag.short}';
           // Milli-pixels, so the rounding of a share stays far below that px.
           int flex(double width) {
             final milli = (width * 1000).ceil();

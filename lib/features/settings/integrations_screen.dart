@@ -1,22 +1,64 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:budgetti/core/l10n.dart';
+import 'package:budgetti/core/add_rules.dart' show tileDate;
+import 'package:budgetti/core/database/database.dart' show PendingTransaction;
 import 'package:budgetti/core/error_text.dart';
+import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/providers/providers.dart';
+import 'package:budgetti/core/services/bank_sync_service.dart'
+    show RevolutImportResult;
 import 'package:budgetti/core/services/notification_logic.dart';
+import 'package:budgetti/core/services/persistence_service.dart';
+import 'package:budgetti/core/services/revolut_statement_parser.dart';
+import 'package:budgetti/core/settings_rules.dart';
+import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/confirm_restore.dart';
-import 'package:budgetti/core/widgets/pb_server_dialog.dart';
-import 'package:budgetti/features/settings/widgets/settings_scaffold.dart';
-import 'package:budgetti/features/settings/widgets/settings_section.dart';
-import 'package:budgetti/features/settings/widgets/settings_tile.dart';
+import 'package:budgetti/core/widgets/instrument/bar_button.dart';
+import 'package:budgetti/core/widgets/instrument/choice_sheet.dart';
+import 'package:budgetti/core/widgets/instrument/confirm_sheet.dart';
+import 'package:budgetti/core/widgets/instrument/display.dart';
+import 'package:budgetti/core/widgets/instrument/fields_sheet.dart';
+import 'package:budgetti/core/widgets/instrument/header.dart';
+import 'package:budgetti/core/widgets/instrument/notice.dart';
+import 'package:budgetti/core/widgets/instrument/round_key.dart';
+import 'package:budgetti/core/widgets/instrument/row.dart';
+import 'package:budgetti/core/widgets/instrument/segments.dart';
+import 'package:budgetti/core/widgets/instrument/switch.dart';
+import 'package:budgetti/core/widgets/instrument/toast.dart';
+import 'package:budgetti/core/widgets/pb_server_sheet.dart';
+import 'package:budgetti/features/import/import_preview_screen.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:googleapis/drive/v3.dart' as drive;
+import 'package:intl/intl.dart';
 
+/// What a test finds on the screen by.
+class IntegrationKeys {
+  IntegrationKeys._();
+
+  static const syncNow = Key('int-sync-now');
+  static const pushAll = Key('int-push-all');
+  static const pullAll = Key('int-pull-all');
+  static const server = Key('int-server');
+  static const notice = Key('int-notice');
+  static const revolut = Key('int-revolut');
+  static const paypal = Key('int-paypal');
+  static const readNotifications = Key('int-read-notifications');
+  static const importBackup = Key('int-import-backup');
+  static const driveRestore = Key('int-drive-restore');
+  static const autoBackup = Key('int-auto-backup');
+  static Key tab(int i) => InstrumentSegments.hitKey(i);
+}
+
+/// *Integrazioni* (`KitImpostazioni.png`): Cloud (the sync, the server, Drive and
+/// Sheets), Banca (what captures the bank's own words: Widiba's e-mails,
+/// Revolut's and PayPal's notifications, a statement) and Backup (the automatic
+/// one, a file out, a file in), three tabs in place of a long page. The lamp is
+/// the Banca notice's: lit while a capture the owner switched on cannot read
+/// notifications. Every restore asks first, in a sheet.
 class IntegrationsScreen extends ConsumerStatefulWidget {
   const IntegrationsScreen({super.key});
 
@@ -26,8 +68,11 @@ class IntegrationsScreen extends ConsumerStatefulWidget {
 
 class _IntegrationsScreenState extends ConsumerState<IntegrationsScreen>
     with WidgetsBindingObserver {
+  int _tab = 0;
   bool _isLoading = false;
-  bool _notificationAccess = false;
+
+  /// What the phone answered about notification access; null until it has.
+  bool? _notificationAccess;
   GoogleSignInAccount? _googleUser;
   StreamSubscription<GoogleSignInAccount?>? _googleUserSubscription;
 
@@ -50,11 +95,14 @@ class _IntegrationsScreenState extends ConsumerState<IntegrationsScreen>
     if (state == AppLifecycleState.resumed) _refreshNotificationAccess();
   }
 
+  // ponytail: unknown reads as allowed, so the lamp never lights on a guess in
+  // the frame the phone takes to answer.
+  bool get _accessOk => _notificationAccess ?? true;
+
   void _initializeGoogleDriveState() {
     final authService = ref.read(googleAuthServiceProvider);
     _googleUser = authService.currentUser;
-    _googleUserSubscription =
-        authService.onCurrentUserChanged.listen((user) {
+    _googleUserSubscription = authService.onCurrentUserChanged.listen((user) {
       if (mounted) setState(() => _googleUser = user);
     });
     if (_googleUser == null) {
@@ -69,6 +117,26 @@ class _IntegrationsScreenState extends ConsumerState<IntegrationsScreen>
     super.dispose();
   }
 
+  void _say(
+    String message, {
+    ({String label, VoidCallback onPressed})? action,
+  }) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(instrumentToast(context, message, action: action));
+  }
+
+  /// A long job: the keys that start one wait for it, the others stay.
+  Future<T> _busy<T>(Future<T> Function() job) async {
+    setState(() => _isLoading = true);
+    try {
+      return await job();
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
   // ---------- Google Drive ----------
 
   Future<void> _handleGoogleSignIn() async {
@@ -78,18 +146,14 @@ class _IntegrationsScreenState extends ConsumerState<IntegrationsScreen>
         setState(() {
           _googleUser = ref.read(googleAuthServiceProvider).currentUser;
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.setGoogleConnected)),
-        );
+        _say(context.l10n.setGoogleConnected);
       }
     } catch (e) {
       if (!mounted) return;
-      String msg = context.l10n.setSignInFailed(errorText(context, e));
-      if (e.toString().contains('cancelled')) {
-        msg = context.l10n.setSignInCancelled;
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(msg), backgroundColor: Colors.red),
+      _say(
+        e.toString().contains('cancelled')
+            ? context.l10n.setSignInCancelled
+            : context.l10n.setSignInFailed(errorText(context, e)),
       );
     }
   }
@@ -99,364 +163,255 @@ class _IntegrationsScreenState extends ConsumerState<IntegrationsScreen>
     if (mounted) setState(() => _googleUser = null);
   }
 
-  Future<void> _backupToDrive() async {
-    setState(() => _isLoading = true);
+  Future<void> _backupToDrive() => _busy(() async {
     try {
       await ref.read(backupServiceProvider).backupToDrive();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.setBackupDone)),
-        );
-      }
+      if (mounted) _say(context.l10n.setBackupDone);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.setBackupFailed(errorText(context, e)))),
-        );
+        _say(context.l10n.setBackupFailed(errorText(context, e)));
       }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
     }
-  }
+  });
 
   Future<void> _restoreFromDrive() async {
-    setState(() => _isLoading = true);
+    // Only the reads and the restore are the long jobs: choosing a backup and
+    // the question wait on the owner, with the keys free.
+    final l10n = context.l10n;
     try {
-      final driveService = ref.read(googleDriveServiceProvider);
-      final backups = await driveService.listBackups();
+      final backups = await _busy(
+        () => ref.read(googleDriveServiceProvider).listBackups(),
+      );
       if (!mounted) return;
       if (backups.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.setNoBackups)),
-        );
+        _say(l10n.setNoBackups);
         return;
       }
-      final selected = await showDialog<drive.File>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(ctx.l10n.setSelectBackup),
-          content: SizedBox(
-            width: double.maxFinite,
-            child: ListView.builder(
-              shrinkWrap: true,
-              itemCount: backups.length,
-              itemBuilder: (_, i) {
-                final f = backups[i];
-                return ListTile(
-                  title: Text(f.name ?? ctx.l10n.setUnknown),
-                  subtitle: Text(f.createdTime?.toString() ?? ''),
-                  onTap: () => Navigator.pop(ctx, f),
-                );
-              },
+      final picked = await showChoiceSheet(
+        context,
+        title: l10n.setSelectBackup,
+        options: [
+          for (final f in backups)
+            ChoiceOption(
+              id: f.id ?? '',
+              title: f.name ?? l10n.setUnknown,
+              subtitle: f.createdTime == null
+                  ? null
+                  : _stamp(f.createdTime!.millisecondsSinceEpoch),
             ),
-          ),
-        ),
+        ],
       );
-      if (selected == null || selected.id == null) return;
+      final id = picked?.id;
+      if (id == null || id.isEmpty) return;
       if (!mounted || !await confirmRestore(context)) return;
-      await ref.read(backupServiceProvider).restoreFromDrive(selected.id!);
-      // Restored rows carry the backup's userId/lastUpdated — claim them
-      // for this user and re-arm the sync cursor or they never sync.
-      await ref.read(authServiceProvider).adoptLocalData();
-      // Then upload, the same chaser sync-setup's restore path runs:
-      // without it the restore leaves the server holding whatever it had
-      // while this device believes the backup's state — silent divergence.
-      await performPocketBaseSync(ref, full: true, pull: false);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.setRestoreDone)),
-        );
-      }
+      await _busy(() async {
+        await ref.read(backupServiceProvider).restoreFromDrive(id);
+        // Restored rows carry the backup's userId/lastUpdated — claim them
+        // for this user and re-arm the sync cursor or they never sync.
+        await ref.read(authServiceProvider).adoptLocalData();
+        // Then upload, the same chaser sync-setup's restore path runs:
+        // without it the restore leaves the server holding whatever it had
+        // while this device believes the backup's state — silent divergence.
+        await performPocketBaseSync(ref, full: true, pull: false);
+      });
+      if (mounted) _say(l10n.setRestoreDone);
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.setRestoreFailed(errorText(context, e)))),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) _say(l10n.setRestoreFailed(errorText(context, e)));
     }
   }
 
   // ---------- Google Sheets ----------
 
-  Future<void> _syncSheets() async {
-    setState(() => _isLoading = true);
+  Future<void> _syncSheets() => _busy(() async {
     try {
       final result = await ref.read(financeServiceProvider).syncSheets();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(result.toString())),
-        );
-        setState(() {});
-      }
+      _say(result.toString());
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.setSyncFailed(errorText(context, e))),
-            backgroundColor: Colors.red,
-          ),
-        );
+        _say(context.l10n.setSyncFailed(errorText(context, e)));
       }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
     }
-  }
+  });
 
-  void _showSheetsConfigDialog() {
+  Future<void> _showSheetsConfig() async {
     final persistence = ref.read(persistenceServiceProvider);
-    final idCtrl =
-        TextEditingController(text: persistence.getSheetsSpreadsheetId());
-    final nameCtrl =
-        TextEditingController(text: persistence.getSheetsSheetName());
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(ctx.l10n.setSheetsConfig),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: idCtrl,
-              decoration: InputDecoration(
-                labelText: ctx.l10n.setSpreadsheetId,
-                hintText: ctx.l10n.setSpreadsheetIdHint,
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: nameCtrl,
-              decoration: InputDecoration(
-                labelText: ctx.l10n.setSheetName,
-                hintText: ctx.l10n.setSheetNameHint,
-              ),
-            ),
-          ],
+    final l10n = context.l10n;
+    final typed = await showFieldsSheet(
+      context,
+      title: l10n.setSheetsConfig,
+      confirmLabel: l10n.commonSave,
+      fields: [
+        SheetField(
+          label: l10n.setSpreadsheetId,
+          initial: persistence.getSheetsSpreadsheetId(),
+          hint: l10n.setSpreadsheetIdHint,
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(ctx.l10n.commonCancel),
-          ),
-          FilledButton(
-            onPressed: () async {
-              await persistence
-                  .setSheetsSpreadsheetId(idCtrl.text.trim());
-              await persistence.setSheetsSheetName(nameCtrl.text.trim());
-              if (!mounted) return;
-              if (ctx.mounted) Navigator.pop(ctx);
-              setState(() {});
-            },
-            child: Text(ctx.l10n.commonSave),
-          ),
-        ],
-      ),
+        SheetField(
+          label: l10n.setSheetName,
+          initial: persistence.getSheetsSheetName(),
+          hint: l10n.setSheetNameHint,
+        ),
+      ],
     );
+    if (typed == null) return;
+    await persistence.setSheetsSpreadsheetId(typed[0]);
+    await persistence.setSheetsSheetName(typed[1]);
+    if (mounted) setState(() {});
   }
 
   // ---------- Bank email sync (Widiba) ----------
 
-  Future<void> _syncEmailsNow() async {
-    setState(() => _isLoading = true);
+  Future<void> _syncEmailsNow() => _busy(() async {
     try {
       final persistence = ref.read(persistenceServiceProvider);
       final rows = await ref
           .read(bankSyncServiceProvider)
           .sync(days: persistence.getEmailSyncWindowDays());
-      final drafts = rows.where((r) => r.status == 'pending').length;
-      final skipped = rows.where((r) => r.status == 'skipped').length;
       if (mounted) {
-        final parts = [
-          if (drafts > 0) context.l10n.setNewDrafts(drafts),
-          if (skipped > 0) context.l10n.setUnreadEmails(skipped),
-        ];
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(parts.isEmpty
-                ? context.l10n.setNoNewTransactions
-                : parts.join(' · ')),
-          ),
+        _say(
+          _newRows(rows, context.l10n.setUnreadEmails) ??
+              context.l10n.setNoNewTransactions,
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.setEmailSyncFailed(errorText(context, e))),
-            backgroundColor: Colors.red,
-          ),
-        );
+        _say(context.l10n.setEmailSyncFailed(errorText(context, e)));
       }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
     }
+  });
+
+  /// "2 new drafts · 1 unreadable", or null when the read found nothing new.
+  String? _newRows(
+    List<PendingTransaction> rows,
+    String Function(int) unreadable,
+  ) {
+    final drafts = rows.where((r) => r.status == 'pending').length;
+    final skipped = rows.where((r) => r.status == 'skipped').length;
+    final parts = [
+      if (drafts > 0) context.l10n.setNewDrafts(drafts),
+      if (skipped > 0) unreadable(skipped),
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
   }
+
+  static const _windowChoices = [7, 30, 90, 180, 365];
 
   Future<void> _pickEmailWindow() async {
     final persistence = ref.read(persistenceServiceProvider);
+    final l10n = context.l10n;
     final current = persistence.getEmailSyncWindowDays();
 
-    final selected = await showDialog<int>(
-      context: context,
-      builder: (ctx) => SimpleDialog(
-        title: Text(ctx.l10n.setSearchWindow),
-        children: [
-          for (final d in [7, 30, 90, 180, 365])
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(ctx, d),
-              child: Text(ctx.l10n.setDaysCount(d)),
-            ),
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(ctx, -1),
-            child: Text(ctx.l10n.setCustom),
+    final picked = await showChoiceSheet(
+      context,
+      title: l10n.setSearchWindow,
+      selectedId: '$current',
+      options: [
+        for (final d in _windowChoices)
+          ChoiceOption(id: '$d', title: l10n.setDaysCount(d)),
+        ChoiceOption(id: 'custom', title: l10n.setCustom),
+      ],
+    );
+    final id = picked?.id;
+    if (id == null) return;
+
+    var days = id == 'custom' ? null : int.parse(id);
+    if (id == 'custom') {
+      if (!mounted) return;
+      final typed = await showFieldsSheet(
+        context,
+        title: l10n.setDaysToScan,
+        confirmLabel: l10n.commonOk,
+        fields: [
+          SheetField(
+            label: l10n.setDaysUnit,
+            initial: '$current',
+            keyboardType: TextInputType.number,
           ),
         ],
-      ),
-    );
-    if (selected == null) return;
-
-    var days = selected;
-    if (selected == -1) {
-      if (!mounted) return;
-      final custom = await _promptCustomDays(current);
-      if (custom == null) return;
-      days = custom;
+      );
+      final v = int.tryParse(typed?[0] ?? '');
+      if (v == null || v <= 0) return;
+      days = v;
     }
 
-    await persistence.setEmailSyncWindowDays(days);
+    await persistence.setEmailSyncWindowDays(days!);
     if (mounted) setState(() {});
-  }
-
-  Future<int?> _promptCustomDays(int current) {
-    final ctrl = TextEditingController(text: current.toString());
-    return showDialog<int>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(ctx.l10n.setDaysToScan),
-        content: TextField(
-          controller: ctrl,
-          keyboardType: TextInputType.number,
-          decoration: InputDecoration(suffixText: ctx.l10n.setDaysUnit),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(ctx.l10n.commonCancel),
-          ),
-          FilledButton(
-            onPressed: () {
-              final v = int.tryParse(ctrl.text.trim());
-              Navigator.pop(ctx, (v != null && v > 0) ? v : null);
-            },
-            child: Text(ctx.l10n.commonOk),
-          ),
-        ],
-      ),
-    );
   }
 
   // ---------- Bank notification capture (Revolut, PayPal) ----------
 
   Future<void> _refreshNotificationAccess() async {
-    final granted =
-        await ref.read(notificationListenerProvider).isAccessEnabled();
+    final granted = await ref
+        .read(notificationListenerProvider)
+        .isAccessEnabled();
     if (mounted) setState(() => _notificationAccess = granted);
   }
 
   /// A capture switch (Revolut's, PayPal's: one listener, one access grant, so
   /// one logic) shows whether capture is actually working — switched on AND
-  /// allowed — so it never reads ON while the row below says access is missing.
+  /// allowed — so it never reads ON while the notice says access is missing.
   /// [isOn] / [save] are the source's own pref.
   ///
   /// Turning it on without Android's notification access stores the wish, sends
   /// the user to the system screen that grants it, and leaves the switch off;
   /// [didChangeAppLifecycleState] re-reads the real permission when they come
   /// back and the switch follows. A tap on a switch that shows off but is still
-  /// waiting for access cancels the wait instead of re-arming it (the "not
-  /// granted" row is the way back to the system screen).
-  Future<void> _toggleNotificationSync(
-    bool enabled, {
+  /// waiting for access cancels the wait instead of re-arming it (the notice's
+  /// key is the way back to the system screen).
+  Future<void> _toggleNotificationSync({
     required bool Function() isOn,
     required Future<void> Function(bool) save,
   }) async {
-    final waiting = isOn() && !_notificationAccess;
-    if (waiting) enabled = false;
+    // The stored wish flips: a switch that waits for access has it on, so the
+    // tap cancels the wait.
+    final enabled = !isOn();
     await save(enabled);
     await ref.read(notificationLogicProvider).updateBankSyncSchedule();
     if (mounted) setState(() {});
 
     if (!enabled) return;
     await _refreshNotificationAccess();
-    if (!mounted || _notificationAccess) return;
+    if (!mounted || _accessOk) return;
 
-    final go = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(ctx.l10n.setNotificationAccess),
-        content: Text(
-          ctx.l10n.setNotificationAccessBody,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(ctx.l10n.setLater),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(ctx.l10n.setOpenSettings),
-          ),
-        ],
-      ),
+    final l10n = context.l10n;
+    final go = await showConfirmSheet(
+      context,
+      title: l10n.setNotificationAccess,
+      body: l10n.setNotificationAccessBody,
+      cancelLabel: l10n.setLater,
+      confirmLabel: l10n.setOpenSettings,
+      confirmTone: BarButtonTone.action,
     );
-    if (go == true) {
-      await ref.read(notificationListenerProvider).openSettings();
-    }
+    if (go) await ref.read(notificationListenerProvider).openSettings();
   }
 
   /// Drains every enabled push source (the service reads both prefs itself).
-  Future<void> _syncNotificationsNow() async {
-    setState(() => _isLoading = true);
+  Future<void> _syncNotificationsNow() => _busy(() async {
     try {
       await _refreshNotificationAccess();
-      final rows =
-          await ref.read(bankSyncServiceProvider).syncNotifications();
-      final drafts = rows.where((r) => r.status == 'pending').length;
-      final skipped = rows.where((r) => r.status == 'skipped').length;
+      final rows = await ref.read(bankSyncServiceProvider).syncNotifications();
       if (mounted) {
-        final parts = [
-          if (drafts > 0) context.l10n.setNewDrafts(drafts),
-          if (skipped > 0) context.l10n.setUnreadNotifications(skipped),
-        ];
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(parts.isEmpty
-                ? _notificationAccess
-                    ? context.l10n.setNoNewNotifications
-                    : context.l10n.setNotificationAccessMissing
-                : parts.join(' · ')),
-          ),
+        _say(
+          _newRows(rows, context.l10n.setUnreadNotifications) ??
+              (_accessOk
+                  ? context.l10n.setNoNewNotifications
+                  : context.l10n.setNotificationAccessMissing),
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.setNotificationReadFailed(errorText(context, e))),
-            backgroundColor: Colors.red,
-          ),
-        );
+        _say(context.l10n.setNotificationReadFailed(errorText(context, e)));
       }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
     }
-  }
+  });
 
   /// Revolut's own CSV export, picked from storage. The phone is the only place
   /// that file can be produced, which is why this lives here and not only on the
   /// web dashboard. Rows land in the same review inbox as the notifications —
   /// nothing is written to the ledger until the user approves it.
   Future<void> _importRevolutStatement() async {
+    // The toast's key outlives this screen: it holds the router, not a context.
+    final router = GoRouter.of(context);
     // FileType.any, not a 'csv' extension filter: Android's document picker
     // hands CSVs over as text/comma-separated-values or octet-stream depending
     // on the provider, and the filtered picker then greys the file out.
@@ -464,40 +419,60 @@ class _IntegrationsScreenState extends ConsumerState<IntegrationsScreen>
     final path = result?.files.single.path;
     if (path == null || !mounted) return;
 
-    setState(() => _isLoading = true);
     try {
       final csv = await File(path).readAsString();
-      final r = await ref.read(bankSyncServiceProvider).importStatement(csv);
-      if (!mounted) return;
+      final bank = ref.read(bankSyncServiceProvider);
+      final parsed = const RevolutStatementParser().parse(csv);
+      RevolutImportResult? imported;
+      if (parsed.rows.isEmpty) {
+        // Nothing readable to preview: the notice says what the file held.
+        imported = await _busy(() => bank.importStatement(csv));
+      } else {
+        if (!mounted) return;
+        // Nothing is filed before the preview's key.
+        final confirmed = await Navigator.of(context, rootNavigator: true)
+            .push<bool>(
+              MaterialPageRoute(
+                builder: (_) => ImportPreviewScreen(
+                  rows: [
+                    for (final (i, d) in parsed.rows.indexed)
+                      ImportRow(
+                        id: '$i',
+                        description: d.description,
+                        date: d.date,
+                        amount: d.amount,
+                      ),
+                  ],
+                  fixedAccount: 'Revolut',
+                  onConfirm: (_, _) async =>
+                      imported = await bank.importStatement(csv),
+                ),
+              ),
+            );
+        if (confirmed != true) return;
+      }
+      final r = imported;
+      if (!mounted || r == null) return;
       final parts = [
         if (r.drafts.isNotEmpty) context.l10n.setCountToReview(r.drafts.length),
         if (r.duplicates > 0) context.l10n.setCountAlreadyPresent(r.duplicates),
         if (r.unreadable > 0) context.l10n.setCountUnreadableRows(r.unreadable),
       ];
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(parts.isEmpty
-              ? context.l10n.setNoTransactionsInFile
-              : parts.join(' · ')),
-          action: r.drafts.isEmpty
-              ? null
-              : SnackBarAction(
-                  label: context.l10n.setReview,
-                  onPressed: () => context.push('/review-inbox'),
-                ),
-        ),
+      _say(
+        parts.isEmpty
+            ? context.l10n.setNoTransactionsInFile
+            : parts.join(', '),
+        action: r.drafts.isEmpty
+            ? null
+            : (
+                label: context.l10n.setReview,
+                onPressed: () => router.push('/review-inbox'),
+              ),
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.setStatementImportFailed(errorText(context, e))),
-            backgroundColor: Colors.red,
-          ),
-        );
+        _say(context.l10n.setStatementImportFailed(errorText(context, e)));
       }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -514,12 +489,10 @@ class _IntegrationsScreenState extends ConsumerState<IntegrationsScreen>
       ),
     );
     if (picked != null) {
-      final s =
-          '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
-      await persistence.setAutoBackupTime(s);
-      await ref
-          .read(notificationLogicProvider)
-          .updateAutoBackupSchedule();
+      final hh = picked.hour.toString().padLeft(2, '0');
+      final mm = picked.minute.toString().padLeft(2, '0');
+      await persistence.setAutoBackupTime('$hh:$mm');
+      await ref.read(notificationLogicProvider).updateAutoBackupSchedule();
       if (mounted) setState(() {});
     }
   }
@@ -534,20 +507,15 @@ class _IntegrationsScreenState extends ConsumerState<IntegrationsScreen>
 
   // ---------- Data management ----------
 
-  Future<void> _exportJson() async {
-    setState(() => _isLoading = true);
+  Future<void> _exportJson() => _busy(() async {
     try {
       await ref.read(backupServiceProvider).exportDatabase();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.setBackupFailed(errorText(context, e)))),
-        );
+        _say(context.l10n.setBackupFailed(errorText(context, e)));
       }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
     }
-  }
+  });
 
   Future<void> _importJson() async {
     final result = await FilePicker.platform.pickFiles(
@@ -556,36 +524,35 @@ class _IntegrationsScreenState extends ConsumerState<IntegrationsScreen>
     );
     if (result == null || !mounted) return;
     final file = File(result.files.single.path!);
-    if (await confirmRestore(context)) {
-      setState(() => _isLoading = true);
+    if (!await confirmRestore(context, fromFile: true)) return;
+    await _busy(() async {
       try {
         await ref.read(backupServiceProvider).importDatabase(file);
         // Restored rows carry the backup's userId/lastUpdated — claim them
         // for this user and re-arm the sync cursor or they never sync.
         await ref.read(authServiceProvider).adoptLocalData();
-        ref.invalidate(transactionsProvider);
-        ref.invalidate(categoriesProvider);
-        ref.invalidate(tagsProvider);
-        ref.invalidate(accountsProvider);
-        ref.invalidate(budgetsProvider);
+        _refreshLists();
       } catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.l10n.setRestoreFailed(errorText(context, e)))),
-          );
+          _say(context.l10n.setRestoreFailed(errorText(context, e)));
         }
-      } finally {
-        if (mounted) setState(() => _isLoading = false);
       }
-    }
+    });
   }
-
-  // ---------- Build ----------
 
   // ---------- PocketBase sync ----------
 
-  Future<void> _showPbServerDialog() async {
-    if (!await showPbServerDialog(context, ref)) return;
+  /// What a restore or a pull rewrote under the lists on screen.
+  void _refreshLists() {
+    ref.invalidate(transactionsProvider);
+    ref.invalidate(categoriesProvider);
+    ref.invalidate(tagsProvider);
+    ref.invalidate(accountsProvider);
+    ref.invalidate(budgetsProvider);
+  }
+
+  Future<void> _showPbServerSheet() async {
+    if (!await showPbServerSheet(context, ref)) return;
     await ref.read(notificationLogicProvider).updatePocketBaseSyncSchedule();
     if (mounted) setState(() {});
   }
@@ -594,313 +561,491 @@ class _IntegrationsScreenState extends ConsumerState<IntegrationsScreen>
     bool full = false,
     bool pull = true,
     bool push = true,
-  }) async {
-    setState(() => _isLoading = true);
+  }) => _busy(() async {
     try {
-      final summary =
-          await performPocketBaseSync(ref, full: full, pull: pull, push: push);
+      final summary = await performPocketBaseSync(
+        ref,
+        full: full,
+        pull: pull,
+        push: push,
+      );
       if (!mounted) return;
-      if (summary != null && summary.pulled > 0) {
-        ref.invalidate(transactionsProvider);
-        ref.invalidate(categoriesProvider);
-        ref.invalidate(tagsProvider);
-        ref.invalidate(accountsProvider);
-        ref.invalidate(budgetsProvider);
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            summary == null ? context.l10n.setConfigureServerFirst : summary.toString(),
-          ),
-        ),
+      if (summary != null && summary.pulled > 0) _refreshLists();
+      _say(
+        summary == null
+            ? context.l10n.setConfigureServerFirst
+            : summary.toString(),
       );
     } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.setSyncFailed(errorText(context, e)))));
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) _say(context.l10n.setSyncFailed(errorText(context, e)));
     }
-  }
+  });
+
+  // ---------- Build ----------
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final t = StrumentoTokens.of(context);
+    final l10n = context.l10n;
     final persistence = ref.watch(persistenceServiceProvider);
-    final backupError = persistence.getLastAutoBackupError();
-    final lastBackup = persistence.getLastAutoBackupTimestamp();
 
-    return SettingsScaffold(
-      title: context.l10n.setIntegrations,
-      children: [
-        SettingsSection(
-          title: context.l10n.setCloudSync,
-          children: [
-            SettingsTile(
-              icon: Icons.dns_outlined,
-              title: context.l10n.setServer,
-              subtitle: persistence.getServerUrl().isEmpty
-                  ? context.l10n.setNotConfigured
-                  : persistence.getServerUrl(),
-              onTap: _showPbServerDialog,
+    final (display, rows) = switch (_tab) {
+      0 => (_cloudDisplay(persistence), _cloudRows(persistence)),
+      1 => (_bankNotice(persistence), _bankRows(persistence)),
+      _ => (_backupDisplay(persistence), _backupRows(persistence)),
+    };
+
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: InstrumentHeader(title: l10n.setIntegrations),
             ),
-            SettingsTile(
-              icon: Icons.sync,
-              iconColor: scheme.primary,
-              title: context.l10n.setSyncNow,
-              subtitle: persistence.getLastSyncSummary(),
-              onTap: _isLoading ? null : () => _syncPocketBase(),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+                child: InstrumentSegments<int>(
+                  options: [
+                    (value: 0, label: l10n.intTabCloud),
+                    (value: 1, label: l10n.intTabBank),
+                    (value: 2, label: l10n.intTabBackup),
+                  ],
+                  value: _tab,
+                  onChanged: (v) => setState(() => _tab = v),
+                ),
+              ),
             ),
-            SettingsTile(
-              icon: Icons.cloud_upload_outlined,
-              title: context.l10n.setPushEverything,
-              subtitle: context.l10n.setPushEverythingSubtitle,
-              onTap: _isLoading
-                  ? null
-                  : () => _syncPocketBase(full: true, pull: false),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+                child: display,
+              ),
             ),
-            SettingsTile(
-              icon: Icons.cloud_download_outlined,
-              title: context.l10n.setPullEverything,
-              subtitle: context.l10n.setPullEverythingSubtitle,
-              onTap: _isLoading
-                  ? null
-                  : () => _syncPocketBase(full: true, push: false),
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: t.sheet,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(30),
+                  ),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    24,
+                    6,
+                    24,
+                    MediaQuery.viewPaddingOf(context).bottom + 24,
+                  ),
+                  child: Column(children: _withHairlines(context, rows)),
+                ),
+              ),
             ),
           ],
         ),
-        SettingsSection(
-          title: context.l10n.setGoogleDrive,
-          children: [
-            if (_googleUser == null)
-              SettingsTile(
-                icon: Icons.cloud_off_outlined,
-                title: context.l10n.setConnectDrive,
-                subtitle: context.l10n.setConnectDriveSubtitle,
-                onTap: _handleGoogleSignIn,
-              )
-            else ...[
-              SettingsTile(
-                icon: Icons.cloud_done_outlined,
-                iconColor: scheme.primary,
-                title: context.l10n.setDriveConnected,
-                subtitle: _googleUser!.email,
-                trailing: IconButton(
-                  icon: Icon(Icons.logout, color: scheme.error),
-                  onPressed: _handleGoogleSignOut,
-                ),
-              ),
-              SettingsTile(
-                icon: Icons.upload_outlined,
-                title: context.l10n.setBackupNow,
-                onTap: _isLoading ? null : _backupToDrive,
-              ),
-              SettingsTile(
-                icon: Icons.download_outlined,
-                title: context.l10n.setRestoreFromBackup,
-                onTap: _isLoading ? null : _restoreFromDrive,
-              ),
-            ],
-          ],
-        ),
-        if (_googleUser != null)
-          SettingsSection(
-            title: context.l10n.setGoogleSheets,
-            children: [
-              SettingsTile(
-                icon: Icons.table_chart_outlined,
-                iconColor: Colors.green,
-                title: context.l10n.setSpreadsheet,
-                subtitle: persistence.getSheetsSheetName(),
-                onTap: _showSheetsConfigDialog,
-              ),
-              SettingsTile(
-                icon: Icons.sync,
-                iconColor: scheme.primary,
-                title: context.l10n.setSyncNow,
-                subtitle: _lastSyncLabel(
-                    persistence.getSheetsLastSyncTimestamp()),
-                onTap: _isLoading ? null : _syncSheets,
-              ),
-            ],
-          ),
-        if (_googleUser != null)
-          SettingsSection(
-            title: context.l10n.setBankEmailSync,
-            children: [
-              SettingsTile(
-                icon: Icons.email_outlined,
-                iconColor: scheme.primary,
-                title: context.l10n.setSyncWidibaEmail,
-                subtitle: context.l10n.setSyncWidibaEmailSubtitle,
-                trailing: Switch(
-                  value: persistence.getEmailSyncEnabled(),
-                  onChanged: (v) async {
-                    await persistence.setEmailSyncEnabled(v);
-                    await ref
-                        .read(notificationLogicProvider)
-                        .updateBankSyncSchedule();
-                    if (mounted) setState(() {});
-                  },
-                ),
-              ),
-              if (persistence.getEmailSyncEnabled()) ...[
-                SettingsTile(
-                  icon: Icons.date_range_outlined,
-                  title: context.l10n.setSearchWindow,
-                  subtitle: context.l10n
-                      .setDaysCount(persistence.getEmailSyncWindowDays()),
-                  onTap: _pickEmailWindow,
-                ),
-                SettingsTile(
-                  icon: Icons.sync,
-                  iconColor: scheme.primary,
-                  title: context.l10n.setSyncNow,
-                  onTap: _isLoading ? null : _syncEmailsNow,
-                ),
-              ],
-            ],
-          ),
-        // Outside the Google gate on purpose: reading Revolut's and PayPal's
-        // notifications needs Android notification access, not a Google account.
-        SettingsSection(
-          title: context.l10n.setBankNotificationSync,
-          children: [
-            SettingsTile(
-              icon: Icons.notifications_active_outlined,
-              iconColor: scheme.primary,
-              title: context.l10n.setSyncRevolutNotifications,
-              subtitle: context.l10n.setSyncRevolutNotificationsSubtitle,
-              trailing: Switch(
-                value: persistence.getRevolutSyncEnabled() && _notificationAccess,
-                onChanged: (v) => _toggleNotificationSync(
-                  v,
-                  isOn: persistence.getRevolutSyncEnabled,
-                  save: persistence.setRevolutSyncEnabled,
-                ),
-              ),
-            ),
-            SettingsTile(
-              icon: Icons.notifications_active_outlined,
-              iconColor: scheme.primary,
-              title: context.l10n.setSyncPayPalNotifications,
-              subtitle: context.l10n.setSyncPayPalNotificationsSubtitle,
-              trailing: Switch(
-                value: persistence.getPayPalSyncEnabled() && _notificationAccess,
-                onChanged: (v) => _toggleNotificationSync(
-                  v,
-                  isOn: persistence.getPayPalSyncEnabled,
-                  save: persistence.setPayPalSyncEnabled,
-                ),
-              ),
-            ),
-            if (persistence.notificationSyncEnabled) ...[
-              SettingsTile(
-                icon: _notificationAccess
-                    ? Icons.verified_user_outlined
-                    : Icons.error_outline,
-                iconColor: _notificationAccess ? scheme.primary : scheme.error,
-                title: context.l10n.setNotificationAccess,
-                subtitle: _notificationAccess
-                    ? context.l10n.setGranted
-                    : context.l10n.setNotGranted,
-                onTap: () =>
-                    ref.read(notificationListenerProvider).openSettings(),
-              ),
-              SettingsTile(
-                icon: Icons.sync,
-                iconColor: scheme.primary,
-                title: context.l10n.setReadNotificationsNow,
-                onTap: _isLoading ? null : _syncNotificationsNow,
-              ),
-            ],
-            // Outside the switch: the CSV works with notification capture off,
-            // and it's the only way to get movements from before it was on.
-            SettingsTile(
-              icon: Icons.upload_file_outlined,
-              iconColor: scheme.primary,
-              title: context.l10n.setImportRevolutStatement,
-              subtitle: context.l10n.setImportRevolutStatementSubtitle,
-              onTap: _isLoading ? null : _importRevolutStatement,
-            ),
-          ],
-        ),
-        SettingsSection(
-          title: context.l10n.setAutoBackup,
-          children: [
-            SettingsTile(
-              icon: Icons.schedule,
-              title: context.l10n.setAutoBackupToggle,
-              subtitle: context.l10n.setAutoBackupToggleSubtitle,
-              trailing: Switch(
-                value: persistence.getAutoBackupEnabled(),
-                onChanged: (v) async {
-                  await persistence.setAutoBackupEnabled(v);
-                  await ref
-                      .read(notificationLogicProvider)
-                      .updateAutoBackupSchedule();
-                  if (mounted) setState(() {});
-                },
-              ),
-            ),
-            if (persistence.getAutoBackupEnabled()) ...[
-              SettingsTile(
-                icon: Icons.access_time,
-                title: context.l10n.setBackupTime,
-                subtitle: persistence.getAutoBackupTime(),
-                onTap: _pickAutoBackupTime,
-              ),
-              SettingsTile(
-                icon: Icons.folder_open_outlined,
-                title: context.l10n.setBackupFolder,
-                subtitle: persistence.getCustomBackupPath() ??
-                    context.l10n.setDefaultBackupFolder,
-                onTap: _pickBackupFolder,
-              ),
-              SettingsTile(
-                icon: backupError == null
-                    ? Icons.check_circle_outline
-                    : Icons.error_outline,
-                iconColor: backupError == null ? null : scheme.error,
-                title: context.l10n.setLastBackup,
-                subtitle: backupError != null
-                    ? context.l10n.setBackupFailed(backupError)
-                    : lastBackup == 0
-                        ? context.l10n.setNeverBackedUp
-                        : _stamp(lastBackup),
-              ),
-            ],
-          ],
-        ),
-        SettingsSection(
-          title: context.l10n.setDataManagement,
-          children: [
-            SettingsTile(
-              icon: Icons.ios_share,
-              title: context.l10n.setExportBackup,
-              subtitle: context.l10n.setExportBackupSubtitle,
-              onTap: _isLoading ? null : _exportJson,
-            ),
-            SettingsTile(
-              icon: Icons.settings_backup_restore,
-              title: context.l10n.setImportBackup,
-              subtitle: context.l10n.setImportBackupSubtitle,
-              onTap: _isLoading ? null : _importJson,
-            ),
-          ],
-        ),
-      ],
+      ),
     );
   }
 
-  String _lastSyncLabel(int timestamp) {
-    if (timestamp == 0) return context.l10n.setNeverSynced;
-    return context.l10n.setLastSync(_stamp(timestamp));
+  /// The rows with their hairlines: every one but the last.
+  List<Widget> _withHairlines(BuildContext context, List<_Item> items) => [
+    for (var i = 0; i < items.length; i++)
+      items[i].draw(context, hairline: i < items.length - 1),
+  ];
+
+  // ----- Cloud -----
+
+  /// "Oggi" / "Ieri" / "9 dic" for the moment [millis] fell on.
+  String _day(int millis) => tileDate(
+    DateTime.fromMillisecondsSinceEpoch(millis),
+    DateTime.now(),
+    today: context.l10n.movToday,
+    yesterday: context.l10n.movYesterday,
+    locale: Localizations.localeOf(context).toString(),
+  );
+
+  String _time(int millis) => DateFormat.Hm(
+    Localizations.localeOf(context).toString(),
+  ).format(DateTime.fromMillisecondsSinceEpoch(millis));
+
+  String _stamp(int millis) => '${_day(millis)}, ${_time(millis)}';
+
+  /// "Yesterday, 22:10" inside a sentence: "last time yesterday, 22:10".
+  String _stampInSentence(int millis) {
+    final s = _stamp(millis);
+    return s[0].toLowerCase() + s.substring(1);
   }
 
-  String _stamp(int timestamp) {
-    final d = DateTime.fromMillisecondsSinceEpoch(timestamp);
-    return '${d.day}/${d.month}/${d.year} '
-        '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+  Widget _cloudDisplay(PersistenceService persistence) {
+    final l10n = context.l10n;
+    final ranAt = persistence.getLastSyncRanAt();
+    final outcome = ranAt == 0
+        ? SyncOutcome.never
+        : syncOutcome(persistence.getLastSyncOutcome());
+    final day = ranAt == 0 ? '' : _day(ranAt);
+    final caption = switch (outcome) {
+      SyncOutcome.never => l10n.setNeverSynced,
+      SyncOutcome.inSync => l10n.intSyncInStep(day),
+      SyncOutcome.changed => l10n.intSyncDetail(
+        day,
+        persistence.getLastSyncSummary(),
+      ),
+      SyncOutcome.failed => l10n.intSyncFailed(day),
+      SyncOutcome.expired => l10n.intSyncExpired,
+    };
+    final trouble =
+        outcome == SyncOutcome.failed || outcome == SyncOutcome.expired;
+    return InstrumentDisplay(
+      label: l10n.intLastSync,
+      figure: ranAt == 0 ? null : _time(ranAt),
+      figureStyle: StrumentoText.figureBoard,
+      tightFigure: true,
+      lamp: trouble,
+      caption: caption,
+      captionAlert: trouble,
+      footer: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BarButton(
+            key: IntegrationKeys.syncNow,
+            label: l10n.setSyncNow,
+            wide: true,
+            onPressed: _isLoading ? null : () => _syncPocketBase(),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: BarButton(
+                  key: IntegrationKeys.pushAll,
+                  label: l10n.setPushEverything,
+                  tone: BarButtonTone.secondary,
+                  wide: true,
+                  onPressed: _isLoading
+                      ? null
+                      : () => _syncPocketBase(full: true, pull: false),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: BarButton(
+                  key: IntegrationKeys.pullAll,
+                  label: l10n.setPullEverything,
+                  tone: BarButtonTone.secondary,
+                  wide: true,
+                  onPressed: _isLoading
+                      ? null
+                      : () => _syncPocketBase(full: true, push: false),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
+
+  List<_Item> _cloudRows(PersistenceService persistence) {
+    final l10n = context.l10n;
+    final url = persistence.getServerUrl();
+    final sheetsLast = persistence.getSheetsLastSyncTimestamp();
+    return [
+      _Row(
+        key: IntegrationKeys.server,
+        title: l10n.setServer,
+        subtitle: url.isEmpty ? l10n.setNotConfigured : url,
+        onTap: _showPbServerSheet,
+      ),
+      if (_googleUser == null)
+        _Row(
+          title: l10n.setConnectDrive,
+          subtitle: l10n.setConnectDriveSubtitle,
+          onTap: _handleGoogleSignIn,
+        )
+      else ...[
+        _Row(
+          title: l10n.setDriveConnected,
+          subtitle: _googleUser!.email,
+          trailing: RoundKey(
+            icon: Icons.logout,
+            label: l10n.setSignOut,
+            size: 34,
+            tone: RoundKeyTone.light,
+            onSheet: true,
+            onPressed: _handleGoogleSignOut,
+          ),
+        ),
+        _Row(
+          title: l10n.intDriveBackupNow,
+          onTap: _isLoading ? null : _backupToDrive,
+        ),
+        _Row(
+          key: IntegrationKeys.driveRestore,
+          title: l10n.intDriveRestore,
+          onTap: _isLoading ? null : _restoreFromDrive,
+        ),
+        _Row(
+          title: l10n.setSpreadsheet,
+          subtitle: persistence.getSheetsSheetName(),
+          onTap: _showSheetsConfig,
+        ),
+        _Row(
+          title: l10n.intSheetUpdate,
+          subtitle: sheetsLast == 0
+              ? l10n.setNeverSynced
+              : l10n.intSheetLast(_stampInSentence(sheetsLast)),
+          onTap: _isLoading ? null : _syncSheets,
+        ),
+      ],
+    ];
+  }
+
+  // ----- Banca -----
+
+  Widget _bankNotice(PersistenceService persistence) {
+    final l10n = context.l10n;
+    final access = captureAccess(
+      wanted: persistence.notificationSyncEnabled,
+      granted: _accessOk,
+    );
+    return switch (access) {
+      CaptureAccess.missing => InstrumentNotice(
+        key: IntegrationKeys.notice,
+        label: l10n.intCaptureLabel,
+        lamp: true,
+        title: l10n.intAccessMissing,
+        body: l10n.intAccessMissingBody,
+        primary: l10n.setOpenSettings,
+        onPrimary: () => ref.read(notificationListenerProvider).openSettings(),
+      ),
+      CaptureAccess.granted => InstrumentNotice(
+        key: IntegrationKeys.notice,
+        label: l10n.intCaptureLabel,
+        title: l10n.intAccessGranted,
+        body: l10n.intAccessGrantedBody,
+        secondary: l10n.setOpenSettings,
+        onSecondary: () =>
+            ref.read(notificationListenerProvider).openSettings(),
+      ),
+      CaptureAccess.idle => InstrumentNotice(
+        key: IntegrationKeys.notice,
+        label: l10n.intCaptureLabel,
+        title: l10n.intCaptureOff,
+        body: l10n.intCaptureOffBody,
+      ),
+    };
+  }
+
+  List<_Item> _bankRows(PersistenceService persistence) {
+    final l10n = context.l10n;
+    final signedIn = _googleUser != null;
+    final emailOn = persistence.getEmailSyncEnabled();
+    final revolutOn = persistence.getRevolutSyncEnabled() && _accessOk;
+    final paypalOn = persistence.getPayPalSyncEnabled() && _accessOk;
+    return [
+      // Widiba reads Gmail, so it needs the Google account; Revolut and PayPal
+      // read notifications and need the Android access, not a Google account.
+      if (signedIn)
+        _Row(
+          title: l10n.intWidiba,
+          subtitle: l10n.intWidibaSub,
+          toggled: emailOn,
+          onTap: () async {
+            await persistence.setEmailSyncEnabled(!emailOn);
+            await ref.read(notificationLogicProvider).updateBankSyncSchedule();
+            if (mounted) setState(() {});
+          },
+        ),
+      if (signedIn && emailOn) ...[
+        _Row(
+          title: l10n.setSearchWindow,
+          value: l10n.setDaysCount(persistence.getEmailSyncWindowDays()),
+          onTap: _pickEmailWindow,
+        ),
+        _Row(
+          title: l10n.intReadEmails,
+          onTap: _isLoading ? null : _syncEmailsNow,
+        ),
+      ],
+      _Row(
+        key: IntegrationKeys.revolut,
+        title: l10n.intRevolut,
+        subtitle: l10n.intRevolutSub,
+        toggled: revolutOn,
+        onTap: () => _toggleNotificationSync(
+          isOn: persistence.getRevolutSyncEnabled,
+          save: persistence.setRevolutSyncEnabled,
+        ),
+      ),
+      _Row(
+        key: IntegrationKeys.paypal,
+        title: l10n.intPayPal,
+        subtitle: l10n.intPayPalSub,
+        toggled: paypalOn,
+        onTap: () => _toggleNotificationSync(
+          isOn: persistence.getPayPalSyncEnabled,
+          save: persistence.setPayPalSyncEnabled,
+        ),
+      ),
+      if (persistence.notificationSyncEnabled)
+        _Row(
+          key: IntegrationKeys.readNotifications,
+          title: l10n.intReadNotifications,
+          onTap: _isLoading ? null : _syncNotificationsNow,
+        ),
+      // Outside the switches: the CSV works with notification capture off, and
+      // it's the only way to get movements from before it was on.
+      _Row(
+        title: l10n.intStatement,
+        subtitle: l10n.intStatementSub,
+        onTap: _isLoading ? null : _importRevolutStatement,
+      ),
+    ];
+  }
+
+  // ----- Backup -----
+
+  Widget _backupDisplay(PersistenceService persistence) {
+    final l10n = context.l10n;
+    final error = persistence.getLastAutoBackupError();
+    final last = persistence.getLastAutoBackupTimestamp();
+    final state = backupState(lastMillis: last, error: error);
+    return InstrumentDisplay(
+      label: l10n.setLastBackup,
+      figure: last == 0 ? null : _time(last),
+      figureStyle: StrumentoText.figureBoard,
+      tightFigure: true,
+      lamp: state == BackupState.failed,
+      captionAlert: state == BackupState.failed,
+      caption: switch (state) {
+        BackupState.never => l10n.setNeverBackedUp,
+        BackupState.ok => l10n.intBackupWhen(_day(last)),
+        BackupState.failed => l10n.setBackupFailed(error!),
+      },
+    );
+  }
+
+  List<_Item> _backupRows(PersistenceService persistence) {
+    final l10n = context.l10n;
+    final on = persistence.getAutoBackupEnabled();
+    return [
+      _Row(
+        key: IntegrationKeys.autoBackup,
+        title: l10n.setAutoBackupToggle,
+        subtitle: l10n.intAutoBackupSub,
+        toggled: on,
+        onTap: () async {
+          await persistence.setAutoBackupEnabled(!on);
+          await ref.read(notificationLogicProvider).updateAutoBackupSchedule();
+          if (mounted) setState(() {});
+        },
+      ),
+      if (on) ...[
+        _Row(
+          title: l10n.intBackupTime,
+          value: persistence.getAutoBackupTime(),
+          onTap: _pickAutoBackupTime,
+        ),
+        _Row(
+          title: l10n.intBackupFolder,
+          subtitle: persistence.getCustomBackupPath() ?? l10n.intFolderDefault,
+          onTap: _pickBackupFolder,
+        ),
+      ],
+      _Label(l10n.intFileGroup),
+      _Row(
+        title: l10n.setExportBackup,
+        subtitle: l10n.intExportSub,
+        onTap: _isLoading ? null : _exportJson,
+      ),
+      _Row(
+        key: IntegrationKeys.importBackup,
+        title: l10n.setImportBackup,
+        subtitle: l10n.intImportSub,
+        onTap: _isLoading ? null : _importJson,
+      ),
+    ];
+  }
+}
+
+/// What a tab lists: a [_Row] or a [_Label].
+abstract class _Item {
+  Widget draw(BuildContext context, {required bool hairline});
+}
+
+/// A row of a tab: a title, a line under it and, at the right, a value, a
+/// [trailing] thing, a switch ([toggled]) or the chevron of a row that opens
+/// something.
+class _Row implements _Item {
+  const _Row({
+    this.key,
+    required this.title,
+    this.subtitle,
+    this.value,
+    this.trailing,
+    this.toggled,
+    this.onTap,
+  });
+
+  final Key? key;
+  final String title;
+  final String? subtitle;
+  final String? value;
+  final Widget? trailing;
+  final bool? toggled;
+  final VoidCallback? onTap;
+
+  @override
+  Widget draw(BuildContext context, {required bool hairline}) {
+    final t = StrumentoTokens.of(context);
+    return InstrumentRow(
+      key: key,
+      title: title,
+      subtitle: subtitle,
+      toggled: toggled,
+      trailing:
+          trailing ??
+          (toggled != null
+              ? InstrumentSwitch(value: toggled!, onChanged: null)
+              : value != null
+              ? Text(
+                  value!,
+                  style: StrumentoText.value.copyWith(
+                    color: t.ink,
+                    fontWeight: FontWeight.w600,
+                    height: 1.3,
+                  ),
+                )
+              : onTap != null
+              ? Icon(Icons.chevron_right, size: 22, color: t.soft)
+              : null),
+      onTap: onTap,
+      hairline: hairline,
+      vertical: toggled != null ? 11 : 8,
+    );
+  }
+}
+
+/// The small group name over the rows that follow.
+class _Label implements _Item {
+  const _Label(this.text);
+
+  final String text;
+
+  @override
+  Widget draw(BuildContext context, {required bool hairline}) => Align(
+    alignment: Alignment.centerLeft,
+    child: Padding(
+      padding: const EdgeInsets.only(top: 14, bottom: 2),
+      child: Text(
+        text,
+        style: StrumentoText.label.copyWith(
+          color: StrumentoTokens.of(context).soft,
+          height: 1.3,
+        ),
+      ),
+    ),
+  );
 }

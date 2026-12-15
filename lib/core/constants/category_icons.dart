@@ -148,3 +148,87 @@ const List<CategoryIconGroup> categoryIconGroups = [
     Icons.castle,
   ]),
 ];
+
+/// Codepoints the icon picker actually offers.
+///
+/// A stored `iconCode` is trusted only if it is still on this menu. Legacy rows
+/// carry codepoints from an older Material Icons build that now resolve to
+/// unrelated glyphs — that is why "Shopping" was rendering as a boat — and
+/// there is no way to tell a stale code from a deliberately chosen one except by
+/// asking whether the picker could have produced it. This supersedes
+/// `FinanceService._repairDefaultCategoryIcons`, which only ever covered ten
+/// hardcoded names on ids shaped `${userId}_cat_<Name>`, so every user-created
+/// category (UUID id) stayed broken.
+///
+/// Maps to the picker's own `const IconData` rather than rebuilding one from
+/// the codepoint: `IconData(code)` is opaque to the icon tree-shaker, which
+/// fails the release build outright.
+final Map<int, IconData> _pickableIcons = {
+  for (final group in categoryIconGroups)
+    for (final icon in group.icons) icon.codePoint: icon,
+};
+
+/// Name fragment → glyph, first match wins, most specific first. Italian and
+/// English both, because the user's own categories mix the two.
+const List<(List<String>, IconData)> _keywordIcons = [
+  (['grocer', 'spesa', 'supermerc', 'alimentar'], Icons.local_grocery_store),
+  (
+    ['eating', 'dining', 'restaur', 'ristor', 'pizz', 'food', 'cibo', 'bar', 'caff', 'coffee', 'sushi'],
+    Icons.restaurant
+  ),
+  (
+    ['fuel', 'carburant', 'benzin', 'diesel', 'gasol', 'distributor'],
+    Icons.local_gas_station
+  ),
+  (
+    ['transport', 'trasport', 'car', 'auto', 'train', 'treno', 'bus', 'taxi', 'metro', 'parch', 'parking'],
+    Icons.directions_car
+  ),
+  (['shop', 'negoz', 'abbigl', 'cloth', 'vestit'], Icons.shopping_bag),
+  (
+    ['entertain', 'svago', 'movie', 'cinema', 'game', 'gioch', 'gioco', 'music', 'event', 'concert', 'teatro'],
+    Icons.movie
+  ),
+  (
+    ['health', 'salute', 'medic', 'pharma', 'farmac', 'doctor', 'dentist', 'ospedal'],
+    Icons.local_hospital
+  ),
+  (
+    ['bill', 'bollett', 'utenz', 'rent', 'affitt', 'mutuo', 'mortgage', 'insur', 'assicur', 'tax', 'tass'],
+    Icons.receipt_long
+  ),
+  (['home', 'casa', 'house', 'furnit', 'mobil', 'arred'], Icons.home),
+  (
+    ['travel', 'viaggi', 'vacanz', 'vacation', 'hotel', 'flight', 'volo', 'aere'],
+    Icons.flight
+  ),
+  (['pet', 'animal', 'cane', 'gatto'], Icons.pets),
+  (['gym', 'sport', 'fitness', 'palestr'], Icons.fitness_center),
+  (['school', 'scuola', 'educat', 'universit', 'cors', 'course', 'libr', 'book'], Icons.school),
+  (['gift', 'regal', 'donaz', 'charit'], Icons.card_giftcard),
+  (['subscri', 'abbonament', 'streaming', 'netflix', 'spotify'], Icons.subscriptions),
+  (['phone', 'telefon', 'internet', 'wifi', 'mobile'], Icons.wifi),
+  (['beauty', 'parrucchier', 'barber', 'estetic', 'cura'], Icons.content_cut),
+  (['child', 'bambin', 'figli', 'kid', 'baby'], Icons.child_care),
+  (['salar', 'stipend', 'paycheck', 'busta'], Icons.payments),
+  (['freelance', 'consulen', 'partita'], Icons.laptop_mac),
+  (['invest', 'dividend', 'interess', 'interest', 'azion'], Icons.trending_up),
+  (['saving', 'risparmi'], Icons.savings),
+  (['refund', 'rimbors'], Icons.undo),
+  (['other', 'altro', 'misc', 'varie'], Icons.more_horiz),
+];
+
+/// Glyph for a category. Falls back to the name when the stored code cannot be
+/// trusted, and to a neutral glyph when the name says nothing either — an
+/// honest blank beats a confidently wrong boat.
+IconData categoryIcon(String name, {int? iconCode, bool isIncome = false}) {
+  final picked = iconCode == null ? null : _pickableIcons[iconCode];
+  if (picked != null) return picked;
+  final needle = name.toLowerCase();
+  for (final (fragments, icon) in _keywordIcons) {
+    for (final fragment in fragments) {
+      if (needle.contains(fragment)) return icon;
+    }
+  }
+  return isIncome ? Icons.payments : Icons.category_outlined;
+}

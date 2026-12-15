@@ -1,6 +1,23 @@
 import 'package:budgetti/core/database/database.dart';
-import 'package:budgetti/core/theme/ledger_style.dart' show categorySlot;
 import 'package:drift/drift.dart';
+
+/// The palette slot (0–7) a category's id maps to: FNV-1a over the id's UTF-16
+/// code units, its high half folded into the low one, modulo 8. Stable across
+/// adds, removes and renames, because it reads nothing but the id.
+///
+/// MIRROR of `web/src/finance.ts categorySlot`, with the same test vectors
+/// (`test/color_slots_test.dart`, `web/src/finance.test.ts`) — change one,
+/// change both, or a category is one colour on the phone and another on the
+/// dashboard. Ids are ASCII in practice; both sides hash code units so a
+/// non-ASCII id still agrees.
+int categorySlot(String id) {
+  var h = 0x811c9dc5;
+  for (final unit in id.codeUnits) {
+    h ^= unit;
+    h = (h * 0x01000193) & 0xFFFFFFFF;
+  }
+  return (h ^ (h >> 16)) % 8;
+}
 
 /// How many colours the category palette has.
 const int colorSlotCount = 8;

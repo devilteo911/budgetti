@@ -19,6 +19,7 @@ void main() {
         path: '/piva',
         builder: (_, state) => Text('piva ${state.uri.queryParameters['section']}'),
       ),
+      GoRoute(path: '/piva/deadlines', builder: (_, __) => const Text('all')),
       GoRoute(path: '/other', builder: (_, __) => const Text('other')),
     ]);
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
@@ -107,6 +108,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('home'), findsOneWidget);
     expect(router.canPop(), isFalse);
+  });
+
+  testWidgets('a reminder tap on "Tutte le scadenze" replaces it, not stacks',
+      (tester) async {
+    final router = await pump(tester);
+    router.push('/piva');
+    await tester.pumpAndSettle();
+    router.push('/piva/deadlines');
+    await tester.pumpAndSettle();
+    expect(find.text('all'), findsOneWidget);
+
+    openFromNotification(router, reminderPayload);
+    await tester.pumpAndSettle();
+
+    expect(find.text('piva deadlines'), findsOneWidget);
+    // back from the one /piva reaches the first /piva, then home: no third copy
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.text('piva null'), findsOneWidget);
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.text('home'), findsOneWidget);
   });
 
   testWidgets('a reminder tap from another pushed screen opens /piva on top',

@@ -1,296 +1,297 @@
+import 'package:budgetti/core/widgets/instrument/error_state.dart';
 import 'package:budgetti/core/l10n.dart';
-import 'package:budgetti/core/error_text.dart';
 import 'package:budgetti/core/providers/providers.dart';
-import 'package:budgetti/core/theme/ledger_style.dart';
-import 'package:budgetti/features/stats/widgets/budget_progress.dart';
-import 'package:budgetti/features/stats/widgets/category_hero.dart';
-import 'package:budgetti/features/stats/widgets/category_trend_chart.dart';
-import 'package:budgetti/features/stats/widgets/section_label.dart';
-import 'package:budgetti/features/stats/widgets/stagger.dart';
-import 'package:budgetti/features/stats/widgets/transaction_ledger_row.dart';
-import 'package:budgetti/models/category.dart';
+import 'package:budgetti/core/stats_rules.dart';
+import 'package:budgetti/core/theme/strumento.dart';
+import 'package:budgetti/core/widgets/instrument/figure.dart';
+import 'package:budgetti/core/widgets/instrument/header.dart';
+import 'package:budgetti/features/stats/widgets/stats_charts.dart';
+import 'package:budgetti/features/stats/widgets/stats_parts.dart';
+import 'package:budgetti/features/transactions/widgets/day_label.dart';
 import 'package:budgetti/models/transaction.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
-class CategoryDetailsScreen extends ConsumerStatefulWidget {
-  final Category category;
+/// The keys of the page, for the tests.
+class CategoryKeys {
+  CategoryKeys._();
 
-  const CategoryDetailsScreen({super.key, required this.category});
-
-  @override
-  ConsumerState<CategoryDetailsScreen> createState() =>
-      _CategoryDetailsScreenState();
+  static const error = Key('category-error');
+  static Key row(String id) => ValueKey('category-row-$id');
 }
 
-class _CategoryDetailsScreenState extends ConsumerState<CategoryDetailsScreen>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _entrance;
+/// One category, as its board draws it: what it came to in the period and its
+/// share of everything spent, against its budget when it has one; the mean
+/// month, the highest spend and how many; twelve months of bars with their
+/// mean; and the transactions that make the period up. The figures are the own
+/// share (a shared dinner counts what the owner pays, and says so on its row).
+/// [now] pins "today" for a test; the clock when null.
+class CategoryDetailsScreen extends ConsumerWidget {
+  const CategoryDetailsScreen({super.key, required this.category, this.now});
+
+  final String category;
+  final DateTime? now;
 
   @override
-  void initState() {
-    super.initState();
-    _entrance = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 650),
-    )..forward();
-  }
-
-  @override
-  void dispose() {
-    _entrance.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = StrumentoTokens.of(context);
+    final today = now ?? DateTime.now();
     final period = ref.watch(selectedStatsPeriodProvider);
-    final transactionsAsync = ref.watch(periodTransactionsProvider(period));
-    final currencyFormatter = ref.watch(currencyProvider);
-    final tagMap = ref.watch(tagMapProvider);
-    final budgetMap = ref.watch(budgetMapProvider);
-    final budget = budgetMap[widget.category.name];
+    final accountId = ref.watch(statsAccountProvider);
+    final window = categoryWindow(period, today);
+    final rows = ref.watch(
+      statsRowsProvider((
+        start: window.start,
+        end: window.end,
+        accountId: accountId,
+      )),
+    );
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.category.name,
-          style: GoogleFonts.jetBrainsMono(
-            color: scheme.onSurface,
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.4,
-          ),
+      backgroundColor: t.body,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            InstrumentHeader(title: category),
+            Expanded(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: t.sheet,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(32),
+                  ),
+                ),
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(32),
+                  ),
+                  child: rows.when(
+                    loading: () => const SizedBox.shrink(),
+                    error: (e, st) => Padding(
+                      padding: const EdgeInsets.all(kStatsMargin),
+                      child: ErrorState(
+                        key: CategoryKeys.error,
+                        error: e,
+                        compact: true,
+                        onRetry: () => ref.invalidate(statsRowsProvider),
+                      ),
+                    ),
+                    data: (raw) => _page(context, ref, raw, period, today),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
-      body: transactionsAsync.when(
-        loading: () =>
-            Center(child: CircularProgressIndicator(color: scheme.primary)),
-        error: (e, _) =>
-            Center(child: Text(context.l10n.statsError(errorText(context, e)))),
-        data: (all) {
-          final catColor =
-              ref.watch(
-                categoryColorCacheProvider(scheme.brightness),
-              )[widget.category.name] ??
-              unknownCategoryInk(scheme);
-          final categoryAll = all
-              .where((t) => t.category == widget.category.name && t.amount < 0)
-              .toList();
-
-          final forPeriod = categoryAll.where((t) {
-            if (t.date.year != period.year) return false;
-            if (period.month != null && t.date.month != period.month) {
-              return false;
-            }
-            return true;
-          }).toList()..sort((a, b) => b.date.compareTo(a.date));
-
-          if (forPeriod.isEmpty && categoryAll.isEmpty) {
-            return _EmptyState(period: period, catColor: catColor);
-          }
-
-          // The owner's share for the totals, the trend and the budget; the
-          // raw rows above stay for the section count and the list. Filtered
-          // raw first, so a fully paid-back expense stays here at 0 and the
-          // hero counts what the list shows (`categoryAll` is still raw).
-          final categoryOwn = ownView(categoryAll);
-          final ownForPeriod = categoryOwn
-              .where((t) => period.contains(t.date))
-              .toList();
-
-          final trendMonths = lastMonthKeys(12);
-          final monthlyData = spendByMonth(categoryOwn, trendMonths);
-          final monthlySpentThisMonth = _currentMonthSpent(categoryOwn);
-
-          return CustomScrollView(
-            slivers: [
-              Stagger(
-                controller: _entrance,
-                begin: 0.00,
-                end: 0.55,
-                child: SliverToBoxAdapter(
-                  child: CategoryHero(
-                    category: widget.category,
-                    transactionsForPeriod: ownForPeriod,
-                    period: period,
-                    currencyFormatter: currencyFormatter,
-                  ),
-                ),
-              ),
-              if (budget != null)
-                Stagger(
-                  controller: _entrance,
-                  begin: 0.10,
-                  end: 0.65,
-                  child: SliverToBoxAdapter(
-                    child: BudgetProgress(
-                      spent: monthlySpentThisMonth,
-                      limit: budget.limit,
-                      accent: catColor,
-                      currencyFormatter: currencyFormatter,
-                    ),
-                  ),
-                ),
-              Stagger(
-                controller: _entrance,
-                begin: 0.20,
-                end: 0.75,
-                child: SliverToBoxAdapter(
-                  child: SectionLabel(
-                    text: context.l10n.statsTrend12Months.toUpperCase(),
-                  ),
-                ),
-              ),
-              Stagger(
-                controller: _entrance,
-                begin: 0.25,
-                end: 0.80,
-                child: SliverToBoxAdapter(
-                  child: CategoryTrendChart(
-                    months: trendMonths,
-                    monthlyData: monthlyData,
-                    accent: catColor,
-                    currencyFormatter: currencyFormatter,
-                  ),
-                ),
-              ),
-              Stagger(
-                controller: _entrance,
-                begin: 0.35,
-                end: 0.90,
-                child: SliverToBoxAdapter(
-                  child: SectionLabel(
-                    text: context.l10n.statsTransactions.toUpperCase(),
-                    count: forPeriod.length,
-                  ),
-                ),
-              ),
-              if (forPeriod.isEmpty)
-                Stagger(
-                  controller: _entrance,
-                  begin: 0.40,
-                  end: 0.95,
-                  child: SliverToBoxAdapter(child: _NoTxnHint(period: period)),
-                )
-              else
-                Stagger(
-                  controller: _entrance,
-                  begin: 0.40,
-                  end: 1.0,
-                  child: SliverList(
-                    delegate: SliverChildBuilderDelegate((context, index) {
-                      final txn = forPeriod[index];
-                      final isLast = index == forPeriod.length - 1;
-                      return Column(
-                        children: [
-                          TransactionLedgerRow(
-                            txn: txn,
-                            currencyFormatter: currencyFormatter,
-                            tagMap: tagMap,
-                          ),
-                          if (!isLast)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 20,
-                              ),
-                              child: Container(
-                                height: 1,
-                                color: scheme.outlineVariant.withValues(
-                                  alpha: 0.18,
-                                ),
-                              ),
-                            ),
-                        ],
-                      );
-                    }, childCount: forPeriod.length),
-                  ),
-                ),
-              const SliverToBoxAdapter(child: SizedBox(height: 32)),
-            ],
-          );
-        },
-      ),
     );
   }
 
-  static double _currentMonthSpent(List<Transaction> transactions) {
-    final now = DateTime.now();
-    return transactions
-        .where((t) => t.date.year == now.year && t.date.month == now.month)
-        .fold<double>(0, (s, t) => s + t.amount.abs());
-  }
-}
+  Widget _page(
+    BuildContext context,
+    WidgetRef ref,
+    List<Transaction> raw,
+    StatsPeriod period,
+    DateTime today,
+  ) {
+    final t = StrumentoTokens.of(context);
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toString();
+    final currency = ref.watch(currencyProvider);
+    final limit = ref.watch(budgetMapProvider)[category]?.limit ?? 0;
+    final accounts = ref.watch(accountMapProvider);
 
-class _NoTxnHint extends StatelessWidget {
-  final StatsPeriod period;
-  const _NoTxnHint({required this.period});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final label = period.month != null
-        ? DateFormat('MMMM yyyy').format(DateTime(period.year, period.month!))
-        : '${period.year}';
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-      child: Text(
-        context.l10n.statsNoTransactionsIn(label),
-        style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
-      ),
+    // the own share, once, on the raw rows
+    final own = ownView(raw);
+    final data = statsForPeriod(own, period);
+    final total = data.categoryTotals[category] ?? 0;
+    final month = period.month == null
+        ? null
+        : DateTime(period.year, period.month!);
+    // the rows are the raw ones (an expense paid back in full stays, at 0) and
+    // each is read at the owner's share
+    final ownById = {for (final x in own) x.id: x};
+    final mine =
+        [
+          for (final x in raw)
+            if (x.isExpense &&
+                x.category == category &&
+                period.contains(x.date))
+              ownById[x.id] ?? x,
+        ]..sort((a, b) {
+          final c = b.date.compareTo(a.date);
+          return c != 0 ? c : a.id.compareTo(b.id);
+        });
+    final trend = trendOf(own, category, trendEnd(period, today));
+    final avg = trendAverage(trend);
+    final highest = mine.fold<double>(
+      0,
+      (m, x) => x.amount.abs() > m ? x.amount.abs() : m,
     );
-  }
-}
+    final pct = percentOf(total, data.totalExpenses);
 
-class _EmptyState extends StatelessWidget {
-  final StatsPeriod period;
-  final Color catColor;
-  const _EmptyState({required this.period, required this.catColor});
+    final monthName = month == null
+        ? ''
+        : (month.year == today.year
+                  ? DateFormat.MMMM(locale)
+                  : DateFormat.yMMMM(locale))
+              .format(month);
+    final budget = month == null ? null : budgetLine(total, limit);
 
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final label = period.month != null
-        ? DateFormat('MMMM yyyy').format(DateTime(period.year, period.month!))
-        : '${period.year}';
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(32, 48, 32, 32),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 3,
-            height: 48,
-            decoration: BoxDecoration(
-              color: catColor,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          const SizedBox(height: 20),
-          Text(
-            context.l10n.statsNoActivity.toUpperCase(),
-            style: GoogleFonts.jetBrainsMono(
-              color: scheme.onSurfaceVariant,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.2,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            context.l10n.statsNothingRecordedCategory(label),
-            style: TextStyle(
-              color: scheme.onSurface,
-              fontSize: 17,
-              fontWeight: FontWeight.w500,
-              height: 1.3,
-            ),
+    return ListView(
+      padding: EdgeInsets.fromLTRB(
+        kStatsMargin,
+        22,
+        kStatsMargin,
+        MediaQuery.viewPaddingOf(context).bottom + 24,
+      ),
+      children: [
+        StatsReading(
+          label: month == null
+              ? l10n.statsCatYear('${period.year}', pct)
+              : l10n.statsCatMonth(monthName, pct),
+          figure: bareMoney(currency, total),
+          currency: currency,
+          figureSize: 54,
+        ),
+        if (budget != null && budget.state != BudgetState.none) ...[
+          const SizedBox(height: 7),
+          LampLine(
+            lit: budget.state == BudgetState.over,
+            text: budget.state == BudgetState.over
+                ? l10n.statsBudgetOver(
+                    wholeMoney(currency, budget.amount),
+                    wholeMoney(currency, limit),
+                  )
+                : l10n.statsBudgetUnder(
+                    wholeMoney(currency, budget.amount),
+                    wholeMoney(currency, limit),
+                  ),
           ),
         ],
+        const SizedBox(height: 13),
+        StatTiles(
+          tiles: [
+            StatTile(
+              label: l10n.statsTileAvgMonth,
+              value: wholeMoney(currency, avg),
+            ),
+            StatTile(
+              label: l10n.statsTileHighest,
+              value: wholeMoney(currency, highest),
+            ),
+            StatTile(label: l10n.statsTransactions, value: '${mine.length}'),
+          ],
+        ),
+        const SizedBox(height: 18),
+        Text(l10n.statsLastTwelve, style: statsSectionStyle(t)),
+        const SizedBox(height: 1),
+        BarsChart(
+          values: [for (final e in trend) e.amount],
+          height: 154,
+          highlight: 11,
+          average: avg,
+          averageLabel: l10n.statsAvgChart(bareMoney(currency, avg)),
+          letters: [for (final e in trend) monthLetter(e.month, locale)],
+        ),
+        const SizedBox(height: 16),
+        Text(l10n.statsTransactions, style: statsSectionStyle(t)),
+        const SizedBox(height: 4),
+        if (mine.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              l10n.statsNoTransactionsIn(
+                month == null ? '${period.year}' : monthName,
+              ),
+              style: StrumentoText.detail.copyWith(color: t.soft),
+            ),
+          )
+        else
+          for (final x in mine)
+            _Row(
+              key: CategoryKeys.row(x.id),
+              txn: x,
+              currency: currency,
+              line: [
+                dayShort(context, x.date, today),
+                if (accounts.length > 1 && accounts[x.accountId] != null)
+                  accounts[x.accountId]!.name,
+                if (x.othersShare > 0) l10n.statsYourShare,
+              ].join(', '),
+            ),
+      ],
+    );
+  }
+}
+
+/// A transaction of the period: what it is, the date and where, and what it cost
+/// the owner (a shared expense says "tua parte" and shows the part).
+class _Row extends StatelessWidget {
+  const _Row({
+    super.key,
+    required this.txn,
+    required this.currency,
+    required this.line,
+  });
+
+  final Transaction txn;
+  final NumberFormat currency;
+  final String line;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = StrumentoTokens.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: t.soft.withValues(alpha: 0.15)),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    txn.description.isEmpty ? '—' : txn.description,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: StrumentoText.control.copyWith(
+                      color: t.ink,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    line,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: StrumentoText.label.copyWith(
+                      color: t.soft,
+                      fontSize: 11.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              // a spend paid back in full is a plain 0,00, never "−0,00"
+              '${txn.amount == 0 ? '' : '−'}${plainMoney(currency, txn.amount.abs())}',
+              style: StrumentoText.control.copyWith(
+                color: t.ink,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

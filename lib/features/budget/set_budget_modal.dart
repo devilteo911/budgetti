@@ -1,323 +1,302 @@
+import 'dart:async';
+
+import 'package:budgetti/core/add_rules.dart';
+import 'package:budgetti/core/budget_rules.dart';
 import 'package:budgetti/core/error_text.dart';
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/providers/providers.dart';
+import 'package:budgetti/core/theme/strumento.dart';
+import 'package:budgetti/core/widgets/app_sheet.dart';
+import 'package:budgetti/core/widgets/discard_guard.dart';
+import 'package:budgetti/core/widgets/instrument/figure.dart';
+import 'package:budgetti/core/widgets/instrument/keypad.dart';
+import 'package:budgetti/core/widgets/instrument/sheet_handle.dart';
+import 'package:budgetti/core/widgets/instrument/toast.dart';
+import 'package:budgetti/features/budget/widgets/budget_disc.dart';
 import 'package:budgetti/models/budget.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:budgetti/core/widgets/discard_guard.dart';
-import 'package:budgetti/core/widgets/inline_sheet_message.dart';
+import 'package:intl/intl.dart';
 
+/// What a test finds in the sheet by.
+class LimitKeys {
+  LimitKeys._();
+
+  /// The figure being typed, and the line under it.
+  static const figure = Key('limit-figure');
+  static const caption = Key('limit-caption');
+}
+
+/// *Limite di una categoria* (`KitRate.png`): the monthly limit of one category,
+/// typed on the keypad of Aggiungi. *Aggiorna* (*Salva* for a limit that is not
+/// there yet) saves it, *Rimuovi* (only while there is one) takes it away. The
+/// writes are the old sheet's: `upsertBudget` and `deleteBudget`. A refusal or a
+/// failed write is said where the amount is, in the lamp colour: a toast would
+/// be drawn behind the sheet.
 class SetBudgetModal extends ConsumerStatefulWidget {
-  final String categoryName;
-  final double currentLimit;
-
   const SetBudgetModal({
     super.key,
     required this.categoryName,
     required this.currentLimit,
+    this.now,
   });
+
+  final String categoryName;
+
+  /// 0 = the category has no limit yet.
+  final double currentLimit;
+
+  /// Today, for the tests; the clock otherwise.
+  final DateTime? now;
 
   @override
   ConsumerState<SetBudgetModal> createState() => _SetBudgetModalState();
 }
 
 class _SetBudgetModalState extends ConsumerState<SetBudgetModal> {
-  final _formKey = GlobalKey<FormState>();
-  late TextEditingController _amountController;
-  bool _isLoading = false;
+  /// The amount as the keypad holds it, always with a dot.
+  late String _typed = limitEntryText(widget.currentLimit);
 
-  /// A failed save, shown above the buttons: a SnackBar would be drawn behind
-  /// this sheet.
+  /// What the sheet opened on: the discard guard asks only if it moved.
+  String get _openedWith => limitEntryText(widget.currentLimit);
+
+  bool _busy = false;
+  LimitIssue? _refusal;
+
+  /// A failed write, said where the amount is.
   String? _error;
 
-  /// The form is one field, so the snapshot is that field.
-  late final String _openedWith;
+  bool get _hasLimit => widget.currentLimit > 0;
 
-  @override
-  void initState() {
-    super.initState();
-    _amountController = TextEditingController(
-      text: widget.currentLimit > 0
-          ? widget.currentLimit.toStringAsFixed(2)
-          : '',
+  void _key(String key) => setState(() {
+    _typed = pressAmountKey(_typed, key);
+    _refusal = null;
+    _error = null;
+  });
+
+  /// Closes the sheet and says what was done on the screen under it.
+  void _done(String message) {
+    final messenger = ScaffoldMessenger.of(context);
+    final toast = instrumentToast(context, message);
+    Navigator.of(context).pop();
+    messenger.showSnackBar(toast);
+  }
+
+  Future<void> _write(Future<void> Function() write, String done) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await write();
+      if (mounted) _done(done);
+    } catch (e, st) {
+      if (mounted) {
+        setState(
+          () =>
+              _error = context.l10n.budgetSaveError(errorText(context, e, st)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _save() {
+    final issue = limitIssue(_typed);
+    if (issue != null) {
+      setState(() => _refusal = issue);
+      return Future.value();
+    }
+    return _write(
+      () => ref
+          .read(financeServiceProvider)
+          .upsertBudget(
+            Budget(
+              id: '',
+              userId: '',
+              category: widget.categoryName,
+              limit: amountOf(_typed),
+            ),
+          ),
+      context.l10n.budgetUpdated,
     );
-    _openedWith = _amountController.text;
-    _amountController.addListener(() {
-      if (_error != null) setState(() => _error = null);
-    });
   }
 
-  @override
-  void dispose() {
-    _amountController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _saveBudget() async {
-    if (!_formKey.currentState!.validate()) return;
-
-    setState(() {
-      _error = null;
-      _isLoading = true;
-    });
-    try {
-      final newLimit = double.parse(
-        _amountController.text.replaceAll(',', '.'),
-      );
-      final service = ref.read(financeServiceProvider);
-
-      await service.upsertBudget(Budget(
-        id: '',
-        userId: '',
-        category: widget.categoryName,
-        limit: newLimit,
-      ));
-
-      ref.invalidate(budgetsProvider);
-
-      if (mounted) {
-        context.pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.budgetUpdated)),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _error = context.l10n.budgetSaveError(errorText(context, e)));
-      }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
-  }
-
-  Future<void> _clearBudget() async {
-    setState(() {
-      _error = null;
-      _isLoading = true;
-    });
-    try {
-      // Delete the rows: saving a limit of 0 left a budget that read as set.
-      await ref.read(financeServiceProvider).deleteBudget(widget.categoryName);
-      ref.invalidate(budgetsProvider);
-      if (mounted) {
-        context.pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.budgetCleared)),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _error = context.l10n.budgetSaveError(errorText(context, e)));
-      }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
+  /// Delete the rows: saving a limit of 0 left a budget that read as set.
+  Future<void> _clear() {
+    final finance = ref.read(financeServiceProvider);
+    return _write(
+      () => finance.deleteBudget(widget.categoryName),
+      context.l10n.budgetCleared,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final currencyFormatter = ref.watch(currencyProvider);
-    final currencySymbol = currencyFormatter.currencySymbol;
-    final hasExisting = widget.currentLimit > 0;
+    final t = StrumentoTokens.of(context);
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toString();
+    final currency = ref.watch(currencyProvider);
+    final decimal = NumberFormat.decimalPattern(locale).symbols.DECIMAL_SEP;
+    final today = widget.now ?? DateTime.now();
+    final month = DateFormat('MMMM', locale).format(today);
+    final spent = spentIn(
+      widget.categoryName,
+      ref.watch(budgetStatsProvider).value ?? const {},
+    );
+    final icon =
+        ref.watch(categoryIconCacheProvider)[widget.categoryName] ??
+        Icons.label_outline;
+
+    final soft = StrumentoText.label.copyWith(color: t.soft);
+    final (caption, isError) = switch ((_error, _refusal)) {
+      (final e?, _) => (e, true),
+      (_, LimitIssue.empty) => (l10n.budgetEnterLimit, true),
+      (_, LimitIssue.notPositive) => (l10n.budgetMustBePositive, true),
+      _ => (
+        spent > 0
+            ? l10n.budgetSpentThisMonth(bareMoney(currency, spent), month)
+            : l10n.budgetNothingSpent(month),
+        false,
+      ),
+    };
 
     return DiscardGuard(
-      isDirty: () => _amountController.text != _openedWith,
+      isDirty: () => _typed != _openedWith,
       child: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-          left: 20,
-          right: 20,
-          top: 8,
-        ),
-        child: Form(
-        key: _formKey,
+        padding: EdgeInsets.fromLTRB(14, 0, 14, sheetBottomPadding(context)),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Container(
-                margin: const EdgeInsets.only(top: 4, bottom: 16),
-                height: 4,
-                width: 40,
-                decoration: BoxDecoration(
-                  color: scheme.outlineVariant.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            Text(
-              context.l10n.budgetMonthlyLimit,
-              style: GoogleFonts.jetBrainsMono(
-                color: scheme.onSurfaceVariant,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 1.2,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              widget.categoryName,
-              style: GoogleFonts.jetBrainsMono(
-                color: scheme.onSurface,
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.5,
-              ),
-            ),
-            const SizedBox(height: 24),
-            Container(
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: scheme.outlineVariant.withValues(alpha: 0.5),
-                    width: 1.5,
-                  ),
-                ),
-              ),
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Text(
-                    currencySymbol,
-                    style: GoogleFonts.jetBrainsMono(
-                      color: scheme.onSurfaceVariant,
-                      fontSize: 28,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: TextFormField(
-                      controller: _amountController,
-                      autofocus: true,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      style: GoogleFonts.jetBrainsMono(
-                        fontSize: 40,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -1.4,
-                        color: scheme.onSurface,
-                      ),
-                      textAlign: TextAlign.right,
-                      decoration: InputDecoration(
-                        hintText: context.l10n.budgetAmountHint,
-                        hintStyle: GoogleFonts.jetBrainsMono(
-                          color: scheme.onSurfaceVariant.withValues(alpha: 0.4),
-                          fontSize: 40,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -1.4,
-                        ),
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        contentPadding:
-                            const EdgeInsets.symmetric(vertical: 4),
-                        filled: false,
-                      ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return context.l10n.budgetEnterLimit;
-                        }
-                        final sanitized = value.replaceAll(',', '.');
-                        final parsed = double.tryParse(sanitized);
-                        if (parsed == null) return context.l10n.budgetInvalid;
-                        if (parsed <= 0) {
-                          return context.l10n.budgetMustBePositive;
-                        }
-                        return null;
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            InlineSheetMessage(_error),
-            const SizedBox(height: 24),
+            const SheetHandle(),
+            const SizedBox(height: 20),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (hasExisting) ...[
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: _isLoading
-                          ? null
-                          : () {
-                              HapticFeedback.mediumImpact();
-                              _clearBudget();
-                            },
-                      style: OutlinedButton.styleFrom(
-                        side: BorderSide(
-                          color: scheme.outlineVariant.withValues(alpha: 0.5),
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                      ),
-                      child: Text(
-                        context.l10n.budgetClear,
-                        style: TextStyle(
-                          color: scheme.onSurface,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                ],
+                BudgetDisc(icon: icon),
+                const SizedBox(width: 12),
                 Expanded(
-                  flex: hasExisting ? 1 : 1,
-                  child: ElevatedButton(
-                    onPressed: _isLoading
-                        ? null
-                        : () {
-                            HapticFeedback.mediumImpact();
-                            _saveBudget();
-                          },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: scheme.primary,
-                      foregroundColor: scheme.onPrimary,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.categoryName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: StrumentoText.section.copyWith(
+                          color: t.ink,
+                          height: 1,
+                        ),
                       ),
-                      disabledBackgroundColor:
-                          scheme.primary.withValues(alpha: 0.3),
-                    ),
-                    child: _isLoading
-                        ? SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: scheme.onPrimary,
-                            ),
-                          )
-                        : Text(
-                            hasExisting
-                                ? context.l10n.budgetUpdate
-                                : context.l10n.commonSave,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
+                      const SizedBox(height: 5),
+                      Text(
+                        l10n.budgetMonthlyLimit,
+                        style: soft.copyWith(height: 1),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 24),
+            _Amount(
+              text: _typed.isEmpty ? null : _typed.replaceAll('.', decimal),
+              noFigure: '––$decimal––',
+              unit: currency.currencySymbol,
+            ),
+            const SizedBox(height: 2),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                caption,
+                key: LimitKeys.caption,
+                style: StrumentoText.detail.copyWith(
+                  color: isError ? t.lampText : t.soft,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Keypad(
+              decimal: decimal,
+              onKey: _key,
+              onScan: _busy ? null : _clear,
+              showScan: _hasLimit,
+              scanText: l10n.budgetClear,
+              onSave: _busy ? null : _save,
+              saveLabel: _hasLimit ? l10n.budgetUpdate : l10n.commonSave,
+              scanLabel: l10n.budgetClear,
+              backLabel: l10n.addBackspace,
+            ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The amount being typed: big, with the amber caret after it and the currency
+/// at the far edge. No [text] is dashes, never a zero.
+class _Amount extends StatelessWidget {
+  const _Amount({
+    required this.text,
+    required this.noFigure,
+    required this.unit,
+  });
+
+  final String? text;
+  final String noFigure;
+  final String unit;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = StrumentoTokens.of(context);
+    final style = StrumentoText.figure.copyWith(
+      height: 1,
+      letterSpacing: -6,
+      color: text == null ? t.soft.withValues(alpha: 0.35) : t.ink,
+    );
+    return MergeSemantics(
+      child: Row(
+        key: LimitKeys.figure,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // A long amount shrinks to the room it has.
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Row(
+                children: [
+                  // the tracking also takes 3 off the first glyph's side
+                  const SizedBox(width: 3),
+                  Text(text ?? noFigure, maxLines: 1, style: style),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 7),
+                    child: ColoredBox(
+                      color: t.amber,
+                      child: const SizedBox(width: 2, height: 48),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Padding(
+            // the board sets the sign low, near the digits' baseline
+            padding: const EdgeInsets.only(top: 16),
+            child: Text(
+              unit,
+              style: StrumentoText.name.copyWith(
+                fontSize: 24,
+                color: t.soft,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

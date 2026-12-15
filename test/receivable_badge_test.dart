@@ -1,6 +1,4 @@
 import 'package:budgetti/core/providers/providers.dart';
-import 'package:budgetti/features/dashboard/widgets/recent_transactions_panel.dart';
-import 'package:budgetti/features/stats/widgets/transaction_ledger_row.dart';
 import 'package:budgetti/features/transactions/widgets/receivable_badge.dart';
 import 'package:budgetti/features/transactions/widgets/transaction_ledger_item.dart';
 import 'package:budgetti/l10n/app_localizations.dart';
@@ -10,7 +8,6 @@ import 'package:budgetti/models/transaction.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 /// The one function that says what is owed on a shared expense, in both
@@ -121,8 +118,6 @@ void main() {
   });
 
   group('on a ledger row', () {
-    setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
-
     final dinner = Transaction(
       id: 'dinner',
       accountId: 'w1',
@@ -242,33 +237,6 @@ void main() {
       await pumpRow(tester, income(), {'dinner': r(75, 25, 50)}, width: 320);
       expect(find.byType(ShareTagLine), findsNothing);
       await noOverflowAt64(tester);
-    });
-
-    testWidgets('the dashboard\'s recent rows say it on the caption line',
-        (tester) async {
-      final panel = RecentTransactionsPanel(
-        transactions: [dinner, income(reimbursesId: 'dinner')],
-      );
-      final byId = {'dinner': r(75, 25, 50)};
-      await pumpIn(tester, panel, byId, width: 1000);
-      expect(find.textContaining(full), findsOneWidget);
-      expect(find.textContaining('pays back'), findsOneWidget);
-
-      await pumpIn(tester, panel, byId, width: 320);
-      expect(find.textContaining('€50.00 due'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('a category\'s detail list says it under the description',
-        (tester) async {
-      final row = TransactionLedgerRow(
-        txn: dinner,
-        currencyFormatter: eur,
-        tagMap: const {},
-      );
-      await pumpIn(tester, row, {'dinner': r(75, 25, 50)}, width: 320);
-      expect(find.text(full), findsOneWidget);
-      expect(tester.takeException(), isNull);
     });
   });
 }

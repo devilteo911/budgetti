@@ -1,173 +1,1233 @@
 import 'dart:async' show Completer, StreamController;
-import 'dart:ffi' show DynamicLibrary;
 
-import 'package:budgetti/core/database/database.dart' show AppDatabase;
-import 'package:budgetti/core/providers/providers.dart';
-import 'package:budgetti/core/services/finance_service.dart';
-import 'package:budgetti/features/piva/piva_deadlines_section.dart';
+import 'package:budgetti/core/theme/strumento.dart';
+import 'package:budgetti/core/widgets/instrument/bar_button.dart';
+import 'package:budgetti/core/widgets/instrument/display.dart';
+import 'package:budgetti/core/widgets/instrument/lamp.dart';
+import 'package:budgetti/core/widgets/instrument/segments.dart';
+import 'package:budgetti/core/widgets/instrument/sheet_skeleton.dart';
 import 'package:budgetti/features/piva/piva_format.dart';
-import 'package:budgetti/features/piva/piva_income_section.dart' show PivaLine, PivaTile;
-import 'package:budgetti/features/piva/piva_profile_sheet.dart';
+import 'package:budgetti/features/piva/piva_income_tab.dart';
+import 'package:budgetti/features/piva/piva_parts.dart';
+import 'package:budgetti/features/piva/piva_declared_screen.dart';
+import 'package:budgetti/features/piva/piva_profile_screen.dart';
+import 'package:budgetti/core/widgets/instrument/notice.dart';
 import 'package:budgetti/features/piva/piva_screen.dart';
-import 'package:budgetti/l10n/app_localizations.dart';
+import 'package:budgetti/features/piva/piva_view.dart';
+import 'package:budgetti/features/stats/widgets/stats_charts.dart';
+import 'package:budgetti/features/stats/widgets/stats_parts.dart';
+import 'package:budgetti/features/transactions/widgets/month_ruler.dart';
 import 'package:budgetti/l10n/app_localizations_en.dart';
 import 'package:budgetti/l10n/app_localizations_it.dart';
-import 'package:budgetti/models/category.dart';
+import 'package:budgetti/core/piva_rules.dart' show ReceiptKind;
 import 'package:budgetti/models/piva.dart';
-import 'package:budgetti/models/transaction.dart';
-import 'package:drift/native.dart' show NativeDatabase;
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:sqlite3/open.dart' as sqlite3open;
 
-// See finance_service_seed_test.dart for why the FFI loader is overridden.
-void _ensureSqlite() {
-  try {
-    sqlite3open.open.overrideFor(
-      sqlite3open.OperatingSystem.linux,
-      () => DynamicLibrary.open('/lib/x86_64-linux-gnu/libsqlite3.so.0'),
-    );
-  } catch (_) {
-    // Already overridden or not on Linux — ignore.
-  }
-}
+import 'fixtures/load_geist.dart';
+import 'fixtures/piva_pump.dart';
 
-/// The real service over an in-memory database that only records the profile
-/// writes the banner asks for (it never reaches the table). [fail] makes them
-/// throw, as a full disk would; [gate] holds each one until it completes, so a
-/// write can be in flight while the test acts.
-class _Finance extends FinanceService {
-  _Finance(super.db, super.userId, {this.fail = false, this.gate});
-
-  final bool fail;
-  final Completer<void>? gate;
-  final saved = <PivaProfileInput>[];
-
-  @override
-  Future<void> savePivaProfile(PivaProfileInput input) async {
-    saved.add(input);
-    await gate?.future;
-    if (fail) throw StateError('disk full');
-  }
-}
-
-/// The Partita IVA screen: what it shows for a profile, for none, and for a year
-/// with no income; the stepper's ends; the narrow phone; both languages; the
-/// banner that asks for last year's income when the ledger does not cover it.
-/// Made-up profiles and ledger only. All the income is in the current year, so
-/// the deductible contributions of the estimate are 0 (they come from the year
-/// before) and the figures below are derived by hand: 10,000 of compensi at
-/// coefficient 67 → gross 6,700 → tax 15% = 1,005.00, Gestione Separata 26.07%
-/// = 1,746.69 → net 7,248.31.
+/// The Partita IVA screen: the shell (head, tabs, the question without a
+/// profile), *Compensi* and *Stima* state by state of their board
+/// (`PartitaIVA.png`, `KitPartitaIVA.png`), and the missing-year card. The
+/// figures of the board are drawn from a view made by hand (the engine's own
+/// arithmetic is piva_test.dart's and piva_view_test.dart's), and a few cases run
+/// the real derivation over a made-up ledger and check it to the cent. The
+/// words that decide what to say are rules (piva_rules_test.dart); here is only
+/// that they come out as the board says them.
 void main() {
-  setUpAll(() {
-    _ensureSqlite();
-    GoogleFonts.config.allowRuntimeFetching = false;
+  setUpAll(loadGeist);
+
+  final it = AppLocalizationsIt();
+  final en = AppLocalizationsEn();
+  // The year the real derivation runs on: `pivaViewProvider` reads the clock.
+  final year = DateTime.now().year;
+
+  Future<void> tab(WidgetTester tester, PivaTab t) async {
+    await tester.tap(find.byKey(InstrumentSegments.hitKey(t)));
+    await tester.pumpAndSettle();
+  }
+
+  /// What the 46 figure says, currency included.
+  String figure(WidgetTester tester) => tester
+      .widget<Text>(find.byKey(StatsReading.figureKey))
+      .textSpan!
+      .toPlainText();
+
+  Finder tileOf(String label) =>
+      find.ancestor(of: find.text(label), matching: find.byType(StatTile));
+  Finder inTile(String label, String text) =>
+      find.descendant(of: tileOf(label), matching: find.text(text));
+  Finder inRow(ReceiptKind k, Finder what) =>
+      find.descendant(of: find.byKey(PivaReceipt.rowKey(k)), matching: what);
+
+  group('the shell', () {
+    testWidgets(
+      'a profile: the title, the pencil, the three tabs, Scadenze chosen',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await pumpPiva(tester, view: (_) => boardView());
+
+        expect(find.text('Partita IVA'), findsOneWidget);
+        for (final label in [
+          it.pivaDlTitle,
+          pivaCompensi,
+          it.pivaTabEstimate,
+        ]) {
+          expect(find.text(label), findsWidgets, reason: label);
+        }
+        expect(find.byKey(PivaKeys.edit), findsOneWidget);
+        expect(find.bySemanticsLabel(it.pivaProfileEdit), findsOneWidget);
+        expect(
+          find.text(it.pivaDlNext),
+          findsOneWidget,
+          reason: 'Scadenze is the first tab',
+        );
+        handle.dispose();
+      },
+    );
+
+    testWidgets('the tabs swap the page', (tester) async {
+      await pumpPiva(tester, view: (_) => boardView());
+
+      await tab(tester, PivaTab.income);
+      expect(find.text('Compensi 2026'), findsOneWidget);
+      expect(find.text(it.pivaDlNext), findsNothing);
+
+      await tab(tester, PivaTab.estimate);
+      expect(find.text(it.pivaNetEstimated('2026')), findsOneWidget);
+
+      await tab(tester, PivaTab.deadlines);
+      expect(find.text(it.pivaDlNext), findsOneWidget);
+    });
+
+    testWidgets(
+      'the pencil opens the profile screen on the profile shown, with the screen\'s clock',
+      (tester) async {
+        final p = pivaProfile(startYear: 2024);
+        await pumpPiva(tester, profile: p, view: (_) => boardView());
+
+        await tester.tap(find.byKey(PivaKeys.edit));
+        await tester.pumpAndSettle();
+
+        final open = tester.widget<PivaProfileScreen>(
+          find.byType(PivaProfileScreen),
+        );
+        expect(open.existing, same(p));
+        expect(open.now, pivaToday);
+      },
+    );
+
+    testWidgets(
+      'no profile: the question, the dimmed display and the button; no pencil, no tabs',
+      (tester) async {
+        await pumpPiva(tester, noProfile: true);
+
+        expect(find.text(it.pivaEmptyTitle), findsOneWidget);
+        expect(find.text('Sei in regime forfettario?'), findsOneWidget);
+        expect(find.text(it.pivaEmptyHint), findsOneWidget);
+        expect(find.text(it.pivaDlNext), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(InstrumentDisplay.faceKey),
+            matching: find.text('––,––'),
+          ),
+          findsOneWidget,
+        );
+        final lamp = tester.widget<Lamp>(
+          find.descendant(
+            of: find.byKey(InstrumentDisplay.faceKey),
+            matching: find.byType(Lamp),
+          ),
+        );
+        expect(lamp.on, isFalse);
+        expect(find.byKey(PivaKeys.edit), findsNothing);
+        expect(find.byType(InstrumentSegments<PivaTab>), findsNothing);
+        // the button stands at the foot of the sheet
+        final button = tester.getBottomLeft(find.byKey(PivaKeys.setUp)).dy;
+        expect(button, greaterThan(853 - 120));
+        expect(find.text(it.pivaProfileSetUp), findsOneWidget);
+      },
+    );
+
+    testWidgets('the button opens the profile screen, empty', (tester) async {
+      await pumpPiva(tester, noProfile: true);
+
+      await tester.tap(find.byKey(PivaKeys.setUp));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widget<PivaProfileScreen>(find.byType(PivaProfileScreen))
+            .existing,
+        isNull,
+      );
+    });
+
+    testWidgets('the same question in English', (tester) async {
+      await pumpPiva(tester, noProfile: true, locale: const Locale('en'));
+
+      expect(find.text(en.pivaEmptyTitle), findsOneWidget);
+      expect(find.text(en.pivaProfileSetUp), findsOneWidget);
+      expect(en.pivaEmptyTitle, isNot(it.pivaEmptyTitle));
+    });
+
+    testWidgets('while the data loads the sheet\'s skeleton, never the question', (
+      tester,
+    ) async {
+      // nothing comes from the payments: the screen waits (a skeleton never settles)
+      await pumpPiva(
+        tester,
+        paymentStream: const Stream.empty(),
+        settle: false,
+      );
+      expect(find.byType(SheetSkeleton), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text(it.pivaEmptyTitle), findsNothing);
+    });
   });
 
-  final year = DateTime.now().year;
-  final en = AppLocalizationsEn();
-  final money = NumberFormat.simpleCurrency(locale: 'en_US', name: 'EUR');
+  group('Compensi, the board', () {
+    testWidgets('the figure, the sentence, the legend, the months, the tiles', (
+      tester,
+    ) async {
+      await pumpPiva(tester, view: (_) => boardView());
+      await tab(tester, PivaTab.income);
 
-  PivaProfileData profile({
-    String fundType = 'gestione_separata',
-    int? startYear,
-    double integrativeRate = 0,
-    List<String> categories = const ['Freelance'],
-    Map<String, double?> declaredIncome = const {},
-  }) =>
-      PivaProfileData(
-        atecoCode: '62.01',
-        coefficient: 67.0,
-        startYear: startYear ?? year - 1,
-        startupRate: false,
-        fundType: fundType,
-        fundName: '',
-        subjectiveRate: fundType == 'cassa' ? 10 : 0,
-        integrativeRate: integrativeRate,
-        minSubjective: fundType == 'cassa' ? 100 : 0,
-        minIntegrative: fundType == 'cassa' ? 50 : 0,
-        inpsReduction: false,
-        incomeCategories: categories,
-        declaredIncome: declaredIncome,
+      expect(find.text('Compensi 2026'), findsOneWidget);
+      expect(figure(tester), nb('50.100 €'));
+      expect(
+        find.text('Il 22% in più del 2025, alla stessa data.'),
+        findsOneWidget,
       );
-
-  Transaction income(double amount, {DateTime? date}) => Transaction(
-        id: 'invoice',
-        accountId: 'a',
-        amount: amount,
-        date: date ?? DateTime(year, 6, 15, 12),
-        description: 'Invoice',
-        category: 'Freelance',
-        type: 'income',
+      expect(find.text('2026'), findsWidgets);
+      final chart = tester.widget<BarsChart>(
+        find.byKey(PivaIncomeTab.chartKey),
       );
+      expect(chart.values, hasLength(12));
+      expect(
+        chart.previous,
+        hasLength(12),
+        reason: 'paired with the year before',
+      );
+      expect(chart.letters, [
+        'G',
+        'F',
+        'M',
+        'A',
+        'M',
+        'G',
+        'L',
+        'A',
+        'S',
+        'O',
+        'N',
+        'D',
+      ]);
+      expect(inTile('Media al mese', nb('4.282 €')), findsOneWidget);
+      expect(inTile('Incassi', '12'), findsOneWidget);
+      expect(inTile('Mese migliore', nb('5.900 €')), findsOneWidget);
+    });
 
-  /// Waits for every font asked for so far, then for the frames that follow.
-  Future<void> settle(WidgetTester tester) async {
-    await tester.runAsync(GoogleFonts.pendingFonts);
-    await tester.pumpAndSettle();
-    await tester.runAsync(GoogleFonts.pendingFonts);
-  }
+    testWidgets('the limit: "mancano 34.900 €", a bar at 59 % and the note', (
+      tester,
+    ) async {
+      await pumpPiva(tester, view: (_) => boardView());
+      await tab(tester, PivaTab.income);
+      await tester.ensureVisible(find.byKey(PivaIncomeTab.limitKey));
+      await tester.pumpAndSettle();
 
-  /// Tall by default so the lazy list builds every section; the narrow-phone
-  /// tests pass 320×640 and scroll instead. The ledger starts two years back
-  /// unless [ledgerStart] says otherwise (or [emptyLedger], or [ledger], a stream
-  /// of the test's own), so last year is covered and no case sees the
-  /// declared-income banner by accident. [finance] stands in for the real service.
-  Future<void> pump(
-    WidgetTester tester, {
-    PivaProfileData? profile,
-    List<Transaction> txns = const [],
-    DateTime? ledgerStart,
-    bool emptyLedger = false,
-    Stream<DateTime?>? ledger,
-    FinanceService? finance,
-    Locale locale = const Locale('en'),
-    Size size = const Size(390, 3000),
-    double textScale = 1,
-    bool openDeadlines = false,
-  }) async {
-    tester.view.physicalSize = size;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        if (finance != null) financeServiceProvider.overrideWithValue(finance),
-        pivaProfileProvider.overrideWith((ref) => Stream.value(profile)),
-        pivaPaymentsProvider.overrideWith((ref) => Stream.value(const <PivaPaymentData>[])),
-        pivaTransactionsProvider.overrideWith((ref) => Stream.value(txns)),
-        pivaLedgerStartProvider.overrideWith((ref) =>
-            ledger ?? Stream.value(emptyLedger ? null : ledgerStart ?? DateTime(year - 2, 6, 1, 12))),
-        // What the profile sheet reads when the screen opens it.
-        categoriesProvider.overrideWith((ref) => Stream.value(const <Category>[])),
-        currencyProvider.overrideWithValue(
-            NumberFormat.simpleCurrency(locale: 'en_US', name: 'EUR')),
-      ],
-      child: MaterialApp(
-        locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child!,
+      expect(find.text('Limite del forfettario'), findsOneWidget);
+      expect(find.text(nb('mancano 34.900 €')), findsOneWidget);
+      expect(find.text('0'), findsOneWidget);
+      expect(find.text('85.000'), findsOneWidget);
+      expect(
+        find.text(
+          'Oltre 85.000 esci dal regime dall\'anno dopo, oltre 100.000 subito.',
         ),
-        home: PivaScreen(openDeadlines: openDeadlines),
-      ),
-    ));
-    // The streams emit on the next frames, and the sections are built — and ask
-    // for their fonts — only then. A font request nobody waits for stays pending
-    // in google_fonts' static list, and the next test's wait on it never returns.
-    await tester.pump();
-    await tester.pump();
-    await settle(tester);
-  }
+        findsOneWidget,
+      );
+      final ratio =
+          tester.getSize(find.byKey(PivaLimit.fillKey)).width /
+          tester.getSize(find.byKey(PivaIncomeTab.limitKey)).width;
+      expect(ratio, closeTo(50100 / 85000, 0.002));
+    });
 
-  IconButton arrow(WidgetTester tester, String tooltip) => tester.widget<IconButton>(
-      find.ancestor(of: find.byTooltip(tooltip), matching: find.byType(IconButton)));
+    testWidgets(
+      'past the limit: the excess in the lamp text colour, the bar full',
+      (tester) async {
+        await pumpPiva(
+          tester,
+          view: (_) => boardView(total: 90000.5, gross: 90000.5, pct: 5),
+        );
+        await tab(tester, PivaTab.income);
+        await tester.ensureVisible(find.byKey(PivaIncomeTab.limitKey));
+        await tester.pumpAndSettle();
+
+        final status = tester.widget<Text>(
+          find.text(nb('5.001 € oltre il limite')),
+        );
+        expect(status.style!.color, StrumentoTokens.light.lampText);
+        final ratio =
+            tester.getSize(find.byKey(PivaLimit.fillKey)).width /
+            tester.getSize(find.byKey(PivaIncomeTab.limitKey)).width;
+        expect(ratio, closeTo(1, 0.001));
+      },
+    );
+
+    testWidgets(
+      'a cassa with an integrativo: the receipt of the bank amount, the cents small',
+      (tester) async {
+        await pumpPiva(
+          tester,
+          profile: pivaProfile(fundType: 'cassa', integrativeRate: 4),
+          view: (_) => boardView(
+            total: 48173.08,
+            gross: 50100,
+            toRemit: 1926.92,
+            carved: true,
+          ),
+        );
+        await tab(tester, PivaTab.income);
+
+        expect(figure(tester), nb('48.173,08 €'));
+        expect(
+          inRow(ReceiptKind.bank, find.text('Incassi in banca')),
+          findsOneWidget,
+        );
+        expect(inRow(ReceiptKind.bank, find.text('50.100,00')), findsOneWidget);
+        expect(
+          inRow(
+            ReceiptKind.integrativo,
+            find.text('Contributo integrativo, da versare'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          inRow(ReceiptKind.integrativo, find.text('1.926,92')),
+          findsOneWidget,
+        );
+        expect(inRow(ReceiptKind.integrativo, find.text('−')), findsOneWidget);
+        expect(
+          inRow(ReceiptKind.compensi, find.text('Compensi')),
+          findsOneWidget,
+        );
+        expect(
+          inRow(ReceiptKind.compensi, find.text('48.173,08')),
+          findsOneWidget,
+        );
+        expect(inRow(ReceiptKind.compensi, find.text('=')), findsOneWidget);
+        await tester.ensureVisible(find.byKey(PivaIncomeTab.limitKey));
+        await tester.pumpAndSettle();
+        expect(find.text(nb('mancano 36.827 €')), findsOneWidget);
+      },
+    );
+
+    testWidgets('without that cassa there is no receipt', (tester) async {
+      await pumpPiva(tester, view: (_) => boardView());
+      await tab(tester, PivaTab.income);
+
+      expect(find.byKey(PivaReceipt.rowKey(ReceiptKind.bank)), findsNothing);
+    });
+
+    for (final (pct, line) in <(double?, String)>[
+      (8, 'L\'8% in più del 2025, alla stessa data.'),
+      (-11, 'L\'11% in meno del 2025, alla stessa data.'),
+      (-30, 'Il 30% in meno del 2025, alla stessa data.'),
+      (0.2, 'Come il 2025, alla stessa data.'),
+      (null, 'Nuovo: nel 2025 non c\'erano incassi.'),
+    ]) {
+      testWidgets('the sentence for $pct: $line', (tester) async {
+        await pumpPiva(tester, view: (_) => boardView(pct: pct));
+        await tab(tester, PivaTab.income);
+
+        expect(find.text(line), findsOneWidget);
+      });
+    }
+
+    testWidgets(
+      'a year the ledger does not reach back to says nothing of the year before',
+      (tester) async {
+        await pumpPiva(tester, view: (_) => boardView(pct: null, noPrev: true));
+        await tab(tester, PivaTab.income);
+
+        expect(
+          find.textContaining('2025'),
+          findsWidgets,
+          reason: 'the legend and the ruler',
+        );
+        expect(find.textContaining('in più'), findsNothing);
+        expect(find.textContaining('Nuovo'), findsNothing);
+      },
+    );
+
+    testWidgets('the English board', (tester) async {
+      await pumpPiva(
+        tester,
+        view: (_) => boardView(),
+        locale: const Locale('en'),
+      );
+      await tab(tester, PivaTab.income);
+
+      expect(find.text('Compensi 2026'), findsOneWidget);
+      expect(figure(tester), '€50,100');
+      expect(
+        find.text('22% more than 2025, at the same date.'),
+        findsOneWidget,
+      );
+      expect(inTile(en.pivaTileAverage, '€4,282'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(PivaIncomeTab.limitKey));
+      await tester.pumpAndSettle();
+      expect(find.text('€34,900 left'), findsOneWidget);
+      expect(find.text(en.pivaLimitNote('85,000', '100,000')), findsOneWidget);
+    });
+
+    testWidgets('a screen reader reads the chart as one sentence', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpPiva(
+        tester,
+        view: (_) => boardView(),
+        locale: const Locale('en'),
+      );
+      await tab(tester, PivaTab.income);
+
+      expect(
+        find.bySemanticsLabel(
+          en.pivaChartSemantics('2026', '€50,100.00', '2025'),
+        ),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
+  });
+
+  group('Compensi, a year with nothing and a declared year', () {
+    testWidgets(
+      'no income: dashes, one line, where it would show up, and no chart or tiles',
+      (tester) async {
+        await pumpPiva(tester, view: (_) => boardViewNoData());
+        await tab(tester, PivaTab.income);
+
+        expect(find.text(it.pivaNoIncome('2026')), findsOneWidget);
+        expect(find.text(it.pivaNoIncomeHint('Freelance')), findsOneWidget);
+        expect(find.byType(BarsChart), findsNothing);
+        expect(find.byType(StatTile), findsNothing);
+        expect(find.byKey(PivaIncomeTab.limitKey), findsNothing);
+        expect(figure(tester), nb('––,–– €'));
+      },
+    );
+
+    testWidgets('a profile with no categories asks for them', (tester) async {
+      await pumpPiva(
+        tester,
+        profile: pivaProfile(categories: const []),
+        view: (_) => boardViewNoData(),
+      );
+      await tab(tester, PivaTab.income);
+
+      expect(find.text(it.pivaNoIncomeNoCategories), findsOneWidget);
+    });
+
+    testWidgets(
+      'a declared year: said so, "—" for the months, a note for the chart',
+      (tester) async {
+        await pumpPiva(
+          tester,
+          profile: pivaProfile(fundType: 'cassa', integrativeRate: 4),
+          view: (_) => boardView(
+            total: 40000,
+            gross: 41600,
+            toRemit: 1600,
+            carved: true,
+            declared: true,
+            pct: 3,
+          ),
+        );
+        await tab(tester, PivaTab.income);
+
+        expect(find.text('Compensi 2026 · dichiarato'), findsOneWidget);
+        expect(inTile('Media al mese', '—'), findsOneWidget);
+        expect(inTile('Mese migliore', '—'), findsOneWidget);
+        expect(
+          inTile('Incassi', '12'),
+          findsOneWidget,
+          reason: 'the ledger\'s rows, as the web leaves it',
+        );
+        expect(
+          find.byType(BarsChart),
+          findsNothing,
+          reason: 'no months to draw',
+        );
+        expect(
+          find.text(
+            it.pivaDeclChartNote('2026', nb('41.600,00 €'), nb('40.000,00 €')),
+          ),
+          findsOneWidget,
+        );
+        // the reconciliation: the bank row is the declared gross
+        expect(inRow(ReceiptKind.bank, find.text('41.600,00')), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'the year after a declared one: one series, a note for the other, no delta',
+      (tester) async {
+        await pumpPiva(
+          tester,
+          view: (_) =>
+              boardView(priorDeclared: true, priorTotal: 40000, pct: null),
+        );
+        await tab(tester, PivaTab.income);
+
+        final chart = tester.widget<BarsChart>(
+          find.byKey(PivaIncomeTab.chartKey),
+        );
+        expect(chart.previous, isEmpty, reason: 'ink bars alone');
+        expect(find.text(it.pivaDeclChartPriorNote('2025')), findsOneWidget);
+        expect(
+          find.text(it.pivaDeclPrior('2025', nb('40.000,00 €'))),
+          findsOneWidget,
+        );
+        expect(find.textContaining('in più'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'a year that is not declared keeps its plain label and the year before in the legend',
+      (tester) async {
+        await pumpPiva(tester, view: (_) => boardView());
+        await tab(tester, PivaTab.income);
+
+        expect(find.textContaining('dichiarato'), findsNothing);
+        expect(
+          find.textContaining(it.pivaDeclChartPriorNote('2025')),
+          findsNothing,
+        );
+      },
+    );
+  });
+
+  group('the year ruler', () {
+    testWidgets(
+      'the years from the opening one, the current one chosen; a touch picks another',
+      (tester) async {
+        await pumpPiva(
+          tester,
+          profile: pivaProfile(startYear: 2023),
+          view: (y) => boardView(year: y),
+        );
+        await tab(tester, PivaTab.income);
+
+        for (final y in ['2023', '2024', '2025', '2026']) {
+          expect(
+            find.descendant(
+              of: find.byType(MonthRuler),
+              matching: find.text(y),
+            ),
+            findsOneWidget,
+          );
+        }
+        expect(find.byKey(MonthRuler.tickKey(DateTime(2026))), findsOneWidget);
+        expect(find.text('Compensi 2026'), findsOneWidget);
+
+        await tester.tap(
+          find.descendant(
+            of: find.byType(MonthRuler),
+            matching: find.text('2025'),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Compensi 2025'), findsOneWidget);
+        expect(find.byKey(MonthRuler.tickKey(DateTime(2025))), findsOneWidget);
+        expect(
+          find.text('Il 22% in più del 2024, alla stessa data.'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('the ruler of Stima follows the same year', (tester) async {
+      await pumpPiva(
+        tester,
+        profile: pivaProfile(startYear: 2023),
+        view: (y) => boardView(year: y),
+      );
+      await tab(tester, PivaTab.income);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(MonthRuler),
+          matching: find.text('2024'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tab(tester, PivaTab.estimate);
+
+      expect(find.text(it.pivaNetEstimated('2024')), findsOneWidget);
+    });
+
+    testWidgets('an opening year in the future leaves only the current year', (
+      tester,
+    ) async {
+      await pumpPiva(
+        tester,
+        profile: pivaProfile(startYear: 2030),
+        view: (y) => boardView(year: y),
+      );
+      await tab(tester, PivaTab.income);
+
+      expect(
+        find.descendant(
+          of: find.byType(MonthRuler),
+          matching: find.text('2026'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(MonthRuler),
+          matching: find.text('2025'),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('an opening year that is last year: two names', (tester) async {
+      await pumpPiva(
+        tester,
+        profile: pivaProfile(startYear: 2025),
+        view: (y) => boardView(year: y),
+      );
+      await tab(tester, PivaTab.income);
+
+      final names = [
+        for (final y in ['2023', '2024', '2025', '2026'])
+          find
+              .descendant(of: find.byType(MonthRuler), matching: find.text(y))
+              .evaluate()
+              .length,
+      ];
+      expect(names, [0, 0, 1, 1]);
+    });
+  });
+
+  group('Stima, the board', () {
+    // Gestione Separata: the board's "Contributi, Gestione Separata"
+    final gs = pivaProfile(fundType: 'gestione_separata', startYear: 2023);
+
+    testWidgets('the figure with its cents, the sentence, the bar and its key', (
+      tester,
+    ) async {
+      await pumpPiva(tester, profile: gs, view: (_) => boardView());
+      await tab(tester, PivaTab.estimate);
+
+      expect(find.text('Netto stimato 2026'), findsOneWidget);
+      expect(figure(tester), nb('40.377,26 €'));
+      expect(find.text('L\'81% dei compensi resta a te.'), findsOneWidget);
+      for (final (name, amount) in [
+        ('Ti resta', '40.377,26'),
+        ('Contributi, Gestione Separata INPS', '8.750,92'),
+        ('Imposta sostitutiva', '971,82'),
+      ]) {
+        final row = find.ancestor(
+          of: find.text(name),
+          matching: find.byType(MergeSemantics),
+        );
+        expect(
+          find.descendant(of: row.first, matching: find.text(amount)),
+          findsOneWidget,
+          reason: name,
+        );
+      }
+      // the parts are shares of the compensi: 80.6 %, 17.5 %, 1.9 %
+      final w = [
+        for (var i = 0; i < 3; i++)
+          tester.getSize(find.byKey(PivaStack.partKey(i))).width,
+      ];
+      final all = w.fold<double>(0, (a, b) => a + b) + 4; // the two 2 px gaps
+      expect(w[0] / all, closeTo(40377.26 / 50100, 0.01));
+      expect(w[1] / all, closeTo(8750.92 / 50100, 0.01));
+      expect(w[2] / all, closeTo(971.82 / 50100, 0.01));
+      // and they are seen: a child-less box in a Row would have no height at all
+      for (var i = 0; i < 3; i++) {
+        expect(
+          tester.getSize(find.byKey(PivaStack.partKey(i))).height,
+          14,
+          reason: 'part $i',
+        );
+      }
+    });
+
+    testWidgets(
+      'the tax, step by step: five lines, the total heavier, the footnote',
+      (tester) async {
+        await pumpPiva(tester, profile: gs, view: (_) => boardView());
+        await tab(tester, PivaTab.estimate);
+
+        expect(find.text('L\'imposta, passo per passo'), findsOneWidget);
+        for (final (kind, label, amount, sign) in [
+          (ReceiptKind.compensi, 'Compensi', '50.100,00', ''),
+          (ReceiptKind.gross, '67%, reddito lordo', '33.567,00', '×'),
+          (
+            ReceiptKind.contributions,
+            'Contributi versati nel 2026',
+            '14.130,57',
+            '−',
+          ),
+          (ReceiptKind.taxable, 'Imponibile', '19.436,43', '='),
+          (ReceiptKind.tax, '5%, imposta', '971,82', '×'),
+        ]) {
+          expect(inRow(kind, find.text(label)), findsOneWidget, reason: label);
+          expect(inRow(kind, find.text(amount)), findsOneWidget, reason: label);
+          if (sign.isNotEmpty) {
+            expect(inRow(kind, find.text(sign)), findsOneWidget, reason: label);
+          }
+        }
+        final total = tester.widget<Text>(
+          inRow(ReceiptKind.taxable, find.text('Imponibile')),
+        );
+        expect(total.style!.fontWeight, FontWeight.w700);
+        expect(
+          find.text(
+            'Stima dalle entrate del registro. Le cifre della commercialista la sostituiscono.',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('a net that is a whole number has no cents', (tester) async {
+      final e = PivaYear(
+        year: 2026,
+        revenue: 10000,
+        grossIncome: 6700,
+        contributionsPaid: 0,
+        taxable: 6700,
+        tax: 1005,
+        contributions: 1995,
+        net: 7000,
+      );
+      await pumpPiva(
+        tester,
+        profile: gs,
+        view: (_) => boardView(total: 10000, estimate: e),
+      );
+      await tab(tester, PivaTab.estimate);
+
+      expect(figure(tester), nb('7.000 €'));
+    });
+
+    testWidgets(
+      'a net below nothing: the minus first, the bar all contributions, no sentence',
+      (tester) async {
+        final e = PivaYear(
+          year: 2026,
+          revenue: 1000,
+          grossIncome: 670,
+          contributionsPaid: 0,
+          taxable: 670,
+          tax: 0,
+          contributions: 3000,
+          net: -2000,
+        );
+        await pumpPiva(
+          tester,
+          profile: gs,
+          view: (_) => boardView(total: 1000, estimate: e),
+        );
+        await tab(tester, PivaTab.estimate);
+
+        expect(figure(tester), nb('−2.000 €'));
+        expect(
+          find.byKey(PivaStack.partKey(0)),
+          findsNothing,
+          reason: 'nothing stays',
+        );
+        expect(find.byKey(PivaStack.partKey(1)), findsOneWidget);
+        expect(
+          find.textContaining('resta a te'),
+          findsOneWidget,
+          reason: '0 % stays: "Il 0%"',
+        );
+      },
+    );
+
+    testWidgets('no compensi at all: no bar, no sentence', (tester) async {
+      final e = PivaYear(
+        year: 2026,
+        revenue: 0,
+        grossIncome: 0,
+        contributionsPaid: 0,
+        taxable: 0,
+        tax: 0,
+        contributions: 0,
+        net: 0,
+      );
+      await pumpPiva(
+        tester,
+        profile: gs,
+        view: (_) => boardView(total: 0, estimate: e),
+      );
+      await tab(tester, PivaTab.estimate);
+
+      expect(find.byKey(PivaStack.partKey(0)), findsNothing);
+      expect(find.textContaining('resta a te'), findsNothing);
+      expect(figure(tester), nb('0 €'));
+    });
+
+    testWidgets(
+      'a declared year: "dichiarato" on the first line and its own footnote',
+      (tester) async {
+        await pumpPiva(
+          tester,
+          profile: gs,
+          view: (_) => boardView(declared: true),
+        );
+        await tab(tester, PivaTab.estimate);
+
+        expect(
+          inRow(ReceiptKind.compensi, find.text('Compensi · dichiarato')),
+          findsOneWidget,
+        );
+        expect(find.text(it.pivaDeclEstimateFoot('2026')), findsOneWidget);
+        expect(find.text(it.pivaEstimateFoot), findsNothing);
+      },
+    );
+
+    testWidgets('the English board', (tester) async {
+      await pumpPiva(
+        tester,
+        profile: gs,
+        view: (_) => boardView(),
+        locale: const Locale('en'),
+      );
+      await tab(tester, PivaTab.estimate);
+
+      expect(find.text('Estimated net 2026'), findsOneWidget);
+      expect(figure(tester), '€40,377.26');
+      expect(find.text('81% of your compensi stays with you.'), findsOneWidget);
+      expect(find.text('The tax, step by step'), findsOneWidget);
+      expect(find.text('You keep'), findsOneWidget);
+    });
+
+    testWidgets(
+      'a fund the table does not know has no name after "Contributi"',
+      (tester) async {
+        await pumpPiva(
+          tester,
+          profile: pivaProfile(fundType: 'altro'),
+          view: (_) => boardView(),
+        );
+        await tab(tester, PivaTab.estimate);
+
+        expect(find.text(pivaContributions), findsOneWidget);
+      },
+    );
+  });
+
+  group('Stima, the real derivation, to the cent', () {
+    // All the income is in the current year, so the deductible contributions are 0
+    // (they come from the year before) and the figures are derived by hand: 10,000
+    // of compensi at coefficient 67 → gross 6,700 → tax 15 % = 1,005.00, Gestione
+    // Separata 26.07 % = 1,746.69 → net 7,248.31.
+    final gs = pivaProfile(fundType: 'gestione_separata', startYear: year - 1);
+
+    testWidgets(
+      '10.000 of compensi: gross 6.700, tax 1.005,00, contributions 1.746,69, net 7.248,31',
+      (tester) async {
+        await pumpPiva(
+          tester,
+          profile: gs,
+          txns: [pivaInvoice(10000, DateTime(year, 6, 15, 12))],
+          year: year,
+        );
+        await tab(tester, PivaTab.estimate);
+
+        expect(figure(tester), nb('7.248,31 €'));
+        expect(inRow(ReceiptKind.gross, find.text('6.700,00')), findsOneWidget);
+        expect(
+          inRow(ReceiptKind.taxable, find.text('6.700,00')),
+          findsOneWidget,
+        );
+        expect(
+          inRow(ReceiptKind.tax, find.text('15%, imposta')),
+          findsOneWidget,
+        );
+        expect(inRow(ReceiptKind.tax, find.text('1.005,00')), findsOneWidget);
+        expect(
+          find.text('1.746,69'),
+          findsOneWidget,
+          reason: 'the contributions, in the key of the bar',
+        );
+      },
+    );
+
+    testWidgets(
+      'and Compensi reads the same ledger: the figure, the best month, one payment',
+      (tester) async {
+        await pumpPiva(
+          tester,
+          profile: gs,
+          txns: [pivaInvoice(10000, DateTime(year, 6, 15, 12))],
+          year: year,
+        );
+        await tab(tester, PivaTab.income);
+
+        expect(figure(tester), nb('10.000 €'));
+        expect(inTile('Mese migliore', nb('10.000 €')), findsOneWidget);
+        expect(inTile('Incassi', '1'), findsOneWidget);
+        expect(
+          tester
+              .widget<BarsChart>(find.byKey(PivaIncomeTab.chartKey))
+              .values[5],
+          10000,
+        );
+      },
+    );
+  });
+
+  group('the missing year', () {
+    // The ledger starts on 1 March 2025: 2025 is not covered, so the saldo and the
+    // acconti of 2026 rest on a figure nobody gave. The board's 35.100 is what the
+    // ledger holds for it.
+    final p = pivaProfile(fundType: 'gestione_separata', startYear: 2024);
+    final starts = DateTime(2025, 3, 1, 12);
+    final held = [pivaInvoice(35100, DateTime(2025, 6, 15, 12))];
+
+    Finder write() =>
+        find.widgetWithText(BarButton, 'Scrivi l\'incasso del 2025');
+    Finder useLedger() =>
+        find.widgetWithText(BarButton, nb('Usa il registro, 35.100 €'));
+    bool enabled(WidgetTester tester, Finder f) =>
+        tester.widget<BarButton>(f).onPressed != null;
+
+    Future<void> pumpMissing(
+      WidgetTester tester, {
+      PivaProfileData? profile,
+      PivaFinance? finance,
+      Stream<DateTime?>? ledger,
+      DateTime? start,
+      Locale locale = const Locale('it'),
+    }) async {
+      await pumpPiva(
+        tester,
+        profile: profile ?? p,
+        txns: held,
+        ledgerStart: start ?? starts,
+        ledger: ledger,
+        finance: finance,
+        locale: locale,
+        view: (y) => boardView(year: y),
+      );
+      await tab(tester, PivaTab.estimate);
+    }
+
+    testWidgets(
+      'the card asks, in the words of the board, where the ruler would be',
+      (tester) async {
+        await pumpMissing(tester);
+
+        expect(find.text('Manca un dato'), findsOneWidget);
+        expect(
+          find.text('Il registro non\ncopre tutto il 2025'),
+          findsOneWidget,
+        );
+        expect(
+          find.text(
+            'Comincia il 1° marzo 2025. Il saldo 2025 e gli acconti 2026 si basano su quanto hai incassato quell\'anno.',
+          ),
+          findsOneWidget,
+        );
+        expect(write(), findsOneWidget);
+        expect(useLedger(), findsOneWidget);
+        expect(
+          find.byType(MonthRuler),
+          findsNothing,
+          reason: 'the card takes its place',
+        );
+        // the lamp of the card is lit
+        final lamp = tester.widget<Lamp>(
+          find.descendant(
+            of: find.byType(InstrumentNotice),
+            matching: find.byType(Lamp),
+          ),
+        );
+        expect(lamp.on, isTrue);
+      },
+    );
+
+    testWidgets('the estimate under it is provisional, and drawn grey', (
+      tester,
+    ) async {
+      await pumpMissing(tester);
+
+      expect(find.text('Netto stimato 2026, provvisorio'), findsOneWidget);
+      final figureText = tester.widget<Text>(
+        find.byKey(StatsReading.figureKey),
+      );
+      expect(figureText.textSpan!.style!.color, StrumentoTokens.light.soft);
+      final part = tester.widget<DecoratedBox>(
+        find.byKey(PivaStack.partKey(0)),
+      );
+      expect(
+        (part.decoration as BoxDecoration).color,
+        isNot(StrumentoTokens.light.ink),
+      );
+    });
+
+    testWidgets('only Stima shows it: Scadenze and Compensi are as without', (
+      tester,
+    ) async {
+      await pumpMissing(tester);
+
+      await tab(tester, PivaTab.income);
+      expect(find.text('Manca un dato'), findsNothing);
+      expect(find.byType(MonthRuler), findsOneWidget);
+      await tab(tester, PivaTab.deadlines);
+      expect(find.text('Manca un dato'), findsNothing);
+    });
+
+    testWidgets('an empty ledger asks as well, in its own words', (
+      tester,
+    ) async {
+      await pumpPiva(
+        tester,
+        profile: p,
+        ledger: Stream.value(null),
+        view: (y) => boardView(year: y),
+      );
+      await tab(tester, PivaTab.estimate);
+
+      expect(
+        find.text(
+          'Non ha ancora movimenti. Il saldo 2025 e gli acconti 2026 si basano su quanto hai incassato quell\'anno.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('in English the card speaks English', (tester) async {
+      await pumpMissing(tester, locale: const Locale('en'));
+
+      expect(find.text(en.pivaDeclBannerLabel), findsOneWidget);
+      expect(
+        find.text("The ledger doesn't\ncover all of 2025"),
+        findsOneWidget,
+      );
+      expect(find.text(en.pivaDeclWrite('2025')), findsOneWidget);
+      expect(find.text(en.pivaDeclUseLedger('€35,100')), findsOneWidget);
+      expect(find.text('Estimated net 2026, provisional'), findsOneWidget);
+    });
+
+    group('where it does not ask', () {
+      testWidgets('a ledger that reaches back to last year', (tester) async {
+        await pumpMissing(tester, start: DateTime(2025, 1, 1, 12));
+        expect(find.text('Manca un dato'), findsNothing);
+        expect(find.byType(MonthRuler), findsOneWidget);
+      });
+
+      testWidgets('a partita IVA opened this year', (tester) async {
+        await pumpMissing(
+          tester,
+          profile: pivaProfile(fundType: 'gestione_separata', startYear: 2026),
+        );
+        expect(find.text('Manca un dato'), findsNothing);
+      });
+
+      for (final declared in <Map<String, double?>>[
+        {'2025': 30000.0},
+        {'2025': null},
+      ]) {
+        testWidgets('last year already answered ($declared)', (tester) async {
+          await pumpMissing(
+            tester,
+            profile: pivaProfile(
+              fundType: 'gestione_separata',
+              startYear: 2024,
+              declaredIncome: declared,
+            ),
+          );
+          expect(find.text('Manca un dato'), findsNothing);
+          expect(find.text('Netto stimato 2026'), findsOneWidget);
+        });
+      }
+
+      testWidgets('not until the ledger has answered, then it shows', (
+        tester,
+      ) async {
+        final ledger = StreamController<DateTime?>();
+        addTearDown(ledger.close);
+        await pumpMissing(tester, ledger: ledger.stream);
+
+        expect(find.text('Manca un dato'), findsNothing);
+        expect(
+          find.text('Netto stimato 2026'),
+          findsOneWidget,
+          reason: 'the screen itself is up',
+        );
+
+        ledger.add(starts);
+        await tester.pump();
+        await tester.pumpAndSettle();
+
+        expect(find.text('Manca un dato'), findsOneWidget);
+      });
+
+      testWidgets(
+        'another year than the one that rests on it: the ruler, no card',
+        (tester) async {
+          await pumpPiva(
+            tester,
+            profile: p,
+            ledgerStart: starts,
+            year: 2025,
+            view: (y) => boardView(year: y),
+          );
+          await tab(tester, PivaTab.estimate);
+
+          expect(find.text('Manca un dato'), findsNothing);
+          expect(find.byType(MonthRuler), findsOneWidget);
+          expect(find.text('Netto stimato 2025'), findsOneWidget);
+        },
+      );
+    });
+
+    testWidgets(
+      '"Scrivi l\'incasso" opens the "L\'anno prima" entry for the missing year, over the profile shown',
+      (tester) async {
+        await pumpMissing(tester);
+
+        await tester.tap(write());
+        await tester.pumpAndSettle();
+
+        final entry = tester.widget<PivaDeclaredScreen>(
+          find.byType(PivaDeclaredScreen),
+        );
+        expect(entry.year, 2025);
+        expect(entry.writeTo, same(p));
+        expect(entry.initial, isEmpty, reason: 'the year was never answered');
+        expect(find.byType(PivaProfileScreen), findsNothing);
+      },
+    );
+
+    testWidgets(
+      '"Usa il registro" saves once, with the whole map and every other field as it was',
+      (tester) async {
+        final full = pivaProfile(
+          fundType: 'cassa',
+          integrativeRate: 4,
+          startYear: 2022,
+          declaredIncome: {'2023': 999.0},
+        );
+        final finance = PivaFinance();
+        // a cassa at 4 %: 35.100 banked is 33.750 of compensi, which the button says
+        await pumpMissing(tester, profile: full, finance: finance);
+        expect(find.text(nb('Usa il registro, 33.750 €')), findsOneWidget);
+
+        await tester.tap(find.text(nb('Usa il registro, 33.750 €')));
+        await tester.pump();
+        await tester.pump();
+
+        expect(finance.profiles, hasLength(1));
+        final got = finance.profiles.single;
+        // Not `{2025: null}` alone: a write replaces the whole object on the server.
+        expect(got.declaredIncome, {'2023': 999.0, '2025': null});
+        expect(
+          got.declaredIncome.containsKey('2025'),
+          isTrue,
+          reason: 'null is an answer',
+        );
+        expect(got.atecoCode, full.atecoCode);
+        expect(got.coefficient, full.coefficient);
+        expect(got.startYear, full.startYear);
+        expect(got.startupRate, full.startupRate);
+        expect(got.fundType, full.fundType);
+        expect(got.fundName, full.fundName);
+        expect(got.subjectiveRate, full.subjectiveRate);
+        expect(got.integrativeRate, full.integrativeRate);
+        expect(got.minSubjective, full.minSubjective);
+        expect(got.minIntegrative, full.minIntegrative);
+        expect(got.inpsReduction, full.inpsReduction);
+        expect(got.incomeCategories, full.incomeCategories);
+      },
+    );
+
+    testWidgets(
+      'while the write is in flight both buttons wait, and a second tap writes nothing',
+      (tester) async {
+        final gate = Completer<void>();
+        final finance = PivaFinance(gate: gate);
+        await pumpMissing(tester, finance: finance);
+
+        await tester.tap(useLedger());
+        await tester.pump();
+
+        expect(enabled(tester, write()), isFalse);
+        expect(enabled(tester, useLedger()), isFalse);
+        await tester.tap(useLedger(), warnIfMissed: false);
+        await tester.pump();
+        expect(finance.profiles, hasLength(1));
+
+        // The recorder writes nothing, so the profile does not change and the card
+        // stays: the buttons must come back.
+        gate.complete();
+        await tester.pump();
+        await tester.pump();
+
+        expect(enabled(tester, write()), isTrue);
+        expect(enabled(tester, useLedger()), isTrue);
+        expect(find.text('Manca un dato'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'a failing save says so in a toast, and the card stays with its buttons on',
+      (tester) async {
+        final finance = PivaFinance(fail: true);
+        await pumpMissing(tester, finance: finance);
+
+        await tester.tap(useLedger());
+        await tester.pump();
+        await tester.pump();
+
+        expect(find.byType(SnackBar), findsOneWidget);
+        expect(
+          find.text(it.pivaProfileSaveError(it.errUnexpected)),
+          findsOneWidget,
+        );
+        expect(find.textContaining('disk full'), findsNothing);
+        expect(finance.profiles, hasLength(1));
+        expect(find.text('Manca un dato'), findsOneWidget);
+        expect(enabled(tester, write()), isTrue);
+        expect(enabled(tester, useLedger()), isTrue);
+      },
+    );
+
+    testWidgets(
+      'a screen reader reads the title as a heading, and the buttons are 56 dp',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await pumpMissing(tester);
+
+        expect(
+          tester.getSemantics(
+            find.text('Il registro non\ncopre tutto il 2025'),
+          ),
+          containsSemantics(
+            isHeader: true,
+            label: 'Il registro non\ncopre tutto il 2025',
+          ),
+        );
+        for (final b in [write(), useLedger()]) {
+          expect(tester.getSize(b).height, greaterThanOrEqualTo(56));
+        }
+        handle.dispose();
+      },
+    );
+  });
 
   test('pivaNumber prints the shortest form', () {
     expect(pivaNumber(67.0), '67');
@@ -177,609 +1237,85 @@ void main() {
     expect(pivaNumber(26.07), '26,07');
   });
 
-  testWidgets('no profile: the empty state, and the button that sets it up', (tester) async {
-    await pump(tester);
-
-    expect(find.text('NO PROFILE'), findsOneWidget);
-    expect(find.text(en.pivaEmptyHint), findsOneWidget);
-    expect(en.pivaEmptyHint.split('. ').length, 1, reason: 'one sentence');
-    expect(find.widgetWithText(OutlinedButton, en.pivaProfileSetUp), findsOneWidget);
-    expect(find.byType(BarChart), findsNothing);
-  });
-
-  testWidgets('the setup button opens the profile sheet, empty', (tester) async {
-    await pump(tester);
-
-    await tester.tap(find.text(en.pivaProfileSetUp));
-    await settle(tester);
-
-    expect(find.byType(PivaProfileSheet), findsOneWidget);
-    expect(tester.widget<PivaProfileSheet>(find.byType(PivaProfileSheet)).existing, isNull);
-  });
-
-  testWidgets('the edit action opens the sheet on the profile shown', (tester) async {
-    await pump(tester, profile: profile());
-
-    await tester.tap(find.byTooltip(en.pivaProfileEdit));
-    await settle(tester);
-
-    final sheet = tester.widget<PivaProfileSheet>(find.byType(PivaProfileSheet));
-    expect(sheet.existing?.atecoCode, '62.01');
-    expect(sheet.existing?.coefficient, 67.0);
-  });
-
-  testWidgets('gestione separata: the estimate to the cent, and no integrativo line',
-      (tester) async {
-    await pump(tester, profile: profile(), txns: [income(10000)]);
-
-    // 390 wide: the title does not fit on one line, so it is two lines.
-    expect(find.text('ATECO 62.01'), findsOneWidget);
-    expect(find.text('coefficiente 67%'), findsOneWidget);
-    expect(find.text('Imponibile'), findsOneWidget);
-    expect(find.text('Imposta sostitutiva · 15%'), findsOneWidget);
-    expect(find.text('Contributi · Gestione Separata INPS'), findsOneWidget);
-    expect(find.text('€7,248.31'), findsOneWidget);
-    expect(find.text(en.pivaReconIntegrativo), findsNothing);
-    // The tiles: the year is new (nothing the year before), the best month is June.
-    expect(find.text('${en.pivaNew} ${en.pivaVsYear('${year - 1}')}'), findsOneWidget);
-    expect(find.text(DateFormat('MMMM yyyy').format(DateTime(year, 6))), findsOneWidget);
-    expect(find.byType(BarChart), findsOneWidget);
-  });
-
-  testWidgets('a cassa with an integrativo: the line is there twice, once as '
-      'reconciliation and once in the estimate', (tester) async {
-    await pump(
-      tester,
-      profile: profile(fundType: 'cassa', integrativeRate: 4),
-      txns: [income(10400)],
-    );
-
-    expect(find.text(en.pivaReconIntegrativo), findsNWidgets(2));
-    expect(find.text(en.pivaPassThroughNote), findsOneWidget);
-    expect(find.text(en.pivaReconBank), findsOneWidget);
-    expect(find.text('€10,400.00'), findsOneWidget); // the bank amount
-    // The integrativo to remit. Under PivaLine: the deadlines below can hold an
-    // estimated row of the same amount, depending on the day the test runs.
-    expect(find.descendant(of: find.byType(PivaLine), matching: find.text('€400.00')), findsNWidgets(2));
-  });
-
-  testWidgets('the profile title is one line when it fits', (tester) async {
-    await pump(tester, profile: profile(), size: const Size(1200, 3000));
-
-    expect(find.text('ATECO 62.01 · coefficiente 67%'), findsOneWidget);
-    expect(find.text('ATECO 62.01'), findsNothing);
-  });
-
-  testWidgets('the profile title is two lines without the dot when it does not', (tester) async {
-    await pump(tester, profile: profile(), size: const Size(320, 3000));
-
-    expect(find.text('ATECO 62.01'), findsOneWidget);
-    expect(find.text('coefficiente 67%'), findsOneWidget);
-    expect(find.textContaining('ATECO 62.01 ·'), findsNothing);
-  });
-
-  for (final (locale, l10n) in [
-    (const Locale('it'), AppLocalizationsIt()),
-    (const Locale('en'), AppLocalizationsEn()),
-  ]) {
-    testWidgets('$locale: the row labels of both boxes are in sentence case', (tester) async {
-      await pump(
-        tester,
-        profile: profile(fundType: 'cassa', integrativeRate: 4),
-        txns: [income(10400)],
-        locale: locale,
-      );
-
-      for (final label in [pivaCompensi, l10n.pivaReconIntegrativo, l10n.pivaReconBank]) {
-        expect(label[0], label[0].toUpperCase(), reason: label);
-        expect(find.text(label), findsWidgets, reason: label);
-      }
-      // The note under the pass-through row is a note: it stays lowercase.
-      expect(l10n.pivaPassThroughNote[0], l10n.pivaPassThroughNote[0].toLowerCase());
-    });
-  }
-
-  testWidgets('a year with no income says so, and the tiles stay', (tester) async {
-    await pump(tester, profile: profile());
-
-    expect(find.text(en.pivaNoIncome('$year')), findsOneWidget);
-    expect(find.text(en.pivaNoIncomeHint('Freelance')), findsOneWidget);
-    expect(find.byType(BarChart), findsNothing);
-    expect(find.text('PAYMENTS COUNTED'), findsOneWidget);
-    expect(find.text('Imponibile'), findsOneWidget);
-  });
-
-  testWidgets('a profile with no categories asks for them', (tester) async {
-    await pump(tester, profile: profile(categories: const []));
-
-    expect(find.text(en.pivaNoIncomeNoCategories), findsOneWidget);
-  });
-
-  testWidgets('the year stepper stops at the opening year and at the current one',
-      (tester) async {
-    await pump(tester, profile: profile(startYear: year - 1));
-
-    expect(arrow(tester, en.pivaNextYear).onPressed, isNull);
-    expect(arrow(tester, en.pivaPrevYear).onPressed, isNotNull);
-
-    await tester.tap(find.byTooltip(en.pivaPrevYear));
-    await tester.pumpAndSettle();
-
-    expect(find.text('${year - 1}'), findsOneWidget);
-    expect(arrow(tester, en.pivaPrevYear).onPressed, isNull);
-    expect(arrow(tester, en.pivaNextYear).onPressed, isNotNull);
-  });
-
-  testWidgets('an opening year in the future leaves only the current year',
-      (tester) async {
-    await pump(tester, profile: profile(startYear: year + 2));
-
-    expect(arrow(tester, en.pivaNextYear).onPressed, isNull);
-    expect(arrow(tester, en.pivaPrevYear).onPressed, isNull);
-  });
-
-  testWidgets('a screen reader reads each estimate row as label and amount, and the '
-      'chart as one sentence', (tester) async {
-    final handle = tester.ensureSemantics();
-    await pump(tester, profile: profile(), txns: [income(10000)]);
-
-    final row = tester.getSemantics(find.text('Imponibile')).label;
-    expect(row, contains('Imponibile'));
-    expect(row, contains('€6,700.00'));
-    expect(tester.getSemantics(find.byType(BarChart)).label,
-        en.pivaChartSemantics('$year', '€10,000.00', '${year - 1}'));
-    handle.dispose();
-  });
-
-  for (final scale in [1.0, 1.5, 2.0]) {
-    testWidgets('320 × 640 at text scale $scale: nothing overflows', (tester) async {
-      await pump(
-        tester,
-        profile: profile(fundType: 'cassa', integrativeRate: 4),
-        txns: [income(10400)],
-        // The ledger starts this year: the declared-income banner tops the list.
-        ledgerStart: DateTime(year, 1, 5),
-        size: const Size(320, 640),
-        textScale: scale,
-      );
-      expect(find.text(en.pivaDeclBannerTitle('${year - 1}')), findsOneWidget);
-      // The list is lazy: scroll to the foot so every section has been laid out.
-      await tester.scrollUntilVisible(find.text(en.pivaEstimateFoot), 300);
-      await settle(tester);
-      // ...and the deadlines below it, tiles and rows.
-      await tester.scrollUntilVisible(find.byType(PivaDeadlinesSection), 300);
-      await settle(tester);
-
-      expect(tester.takeException(), isNull);
-    });
-  }
-
-  /// How far the screen's list is scrolled: the first Scrollable under the app bar.
-  double scrolled(WidgetTester tester) =>
-      tester.state<ScrollableState>(find.byType(Scrollable).first).position.pixels;
-
-  // A short phone: the deadlines sit below the prospetto, outside the viewport
-  // (and outside the lazy list's cache), so the scroll has to build them first.
-  const shortPhone = Size(390, 600);
-
-  testWidgets('opened on the deadlines: they are scrolled into view', (tester) async {
-    await pump(
-      tester,
-      profile: profile(),
-      txns: [income(10000)],
-      size: shortPhone,
-      openDeadlines: true,
-    );
-
-    expect(scrolled(tester), greaterThan(0));
-    final top = tester.getTopLeft(find.byType(PivaDeadlinesSection)).dy;
-    expect(top, greaterThanOrEqualTo(0));
-    expect(top, lessThan(shortPhone.height));
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('not asked to open the deadlines: the screen stays at the top', (tester) async {
-    await pump(tester, profile: profile(), txns: [income(10000)], size: shortPhone);
-
-    expect(scrolled(tester), 0);
-    expect(find.byType(PivaDeadlinesSection).hitTestable(), findsNothing);
-  });
-
-  for (final (locale, net) in [(const Locale('it'), 'Netto'), (const Locale('en'), 'Net')]) {
-    testWidgets('$locale: the net is "$net", the fiscal terms do not translate',
-        (tester) async {
-      await pump(tester, profile: profile(), txns: [income(10000)], locale: locale);
-
-      expect(find.text(net), findsOneWidget);
-      // The whole label: the deadlines below name the same tax ("Imposta
-      // sostitutiva · Saldo …").
-      expect(find.text('Imposta sostitutiva · 15%'), findsOneWidget);
-    });
-  }
-
-  // ── the declared-income banner ────────────────────────────────────────────
-  // Whether it shows is `askDeclaredIncome`'s rule (piva_test.dart); what is checked here
-  // is the wiring: the clock, the ledger's start, its words, and the two answers.
-
-  final lastYear = year - 1;
-  // The ledger starts this year: last year is not covered.
-  final startsThisYear = DateTime(year, 1, 5);
-  final bannerTitle = find.text(en.pivaDeclBannerTitle('$lastYear'));
-  final enterIt = find.widgetWithText(OutlinedButton, en.pivaDeclEnter);
-  final fromLedger = find.widgetWithText(TextButton, en.pivaDeclFromLedger);
-  String day(DateTime d) => DateFormat.yMMMd().format(d);
-
-  bool enabled(WidgetTester tester, Finder button) =>
-      tester.widget<ButtonStyleButton>(button).onPressed != null;
-
-  /// The service that records the writes, over a database nobody reads.
-  _Finance recorder({bool fail = false, Completer<void>? gate}) {
-    final db = AppDatabase.forExecutor(NativeDatabase.memory());
-    addTearDown(db.close);
-    return _Finance(db, 'u', fail: fail, gate: gate);
-  }
-
-  testWidgets('a ledger that starts this year: the banner says so, with both answers '
-      'and what the ledger holds for last year', (tester) async {
-    await pump(tester, profile: profile(startYear: year - 2), ledgerStart: startsThisYear);
-
-    expect(bannerTitle, findsOneWidget);
-    expect(find.text(en.pivaDeclBannerStart(day(startsThisYear), '$lastYear', '$year')), findsOneWidget);
-    expect(enterIt, findsOneWidget);
-    expect(fromLedger, findsOneWidget);
-    expect(find.text(en.pivaDeclBannerLedger(money.format(0))), findsOneWidget);
-    // It is the first thing on the screen, above the profile.
-    expect(tester.getTopLeft(bannerTitle).dy,
-        lessThan(tester.getTopLeft(find.byTooltip(en.pivaProfileEdit)).dy));
-    for (final button in [enterIt, fromLedger]) {
-      expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
-      expect(tester.getSize(button).width, greaterThanOrEqualTo(48));
-    }
-  });
-
-  testWidgets('an empty ledger asks as well, in its own words', (tester) async {
-    await pump(tester, profile: profile(startYear: year - 2), emptyLedger: true);
-
-    expect(bannerTitle, findsOneWidget);
-    expect(find.text(en.pivaDeclBannerEmpty('$lastYear', '$year')), findsOneWidget);
-  });
-
-  testWidgets('a ledger that started in March of last year shows what it holds for it, '
-      'compensi and not the bank amount', (tester) async {
-    // A cassa at 4%: 1,040 banked is 1,000 of compensi and 40 of integrativo.
-    await pump(
-      tester,
-      profile: profile(fundType: 'cassa', integrativeRate: 4, startYear: year - 2),
-      txns: [income(1040, date: DateTime(lastYear, 3, 15, 12))],
-      ledgerStart: DateTime(lastYear, 3, 1, 12),
-    );
-
-    expect(bannerTitle, findsOneWidget);
-    expect(find.text(en.pivaDeclBannerLedger(money.format(1000))), findsOneWidget);
-  });
-
-  testWidgets('a ledger that reaches back to last year does not ask', (tester) async {
-    await pump(tester, profile: profile(startYear: year - 2), ledgerStart: DateTime(year - 2, 6, 1, 12));
-
-    expect(bannerTitle, findsNothing);
-    expect(enterIt, findsNothing);
-  });
-
-  testWidgets('a partita IVA opened this year has nothing to ask about last year', (tester) async {
-    await pump(tester, profile: profile(startYear: year), ledgerStart: startsThisYear);
-
-    expect(bannerTitle, findsNothing);
-  });
-
-  // A figure, or "from the ledger" (null): both are answers, and the banner stays away.
-  for (final declared in <Map<String, double?>>[
-    {'${year - 1}': 30000.0},
-    {'${year - 1}': null},
-  ]) {
-    testWidgets('last year already answered ($declared): no banner', (tester) async {
-      await pump(
-        tester,
-        profile: profile(startYear: year - 2, declaredIncome: declared),
-        ledgerStart: startsThisYear,
-      );
-
-      expect(bannerTitle, findsNothing);
-      expect(find.byTooltip(en.pivaProfileEdit), findsOneWidget, reason: 'the screen itself is up');
-    });
-  }
-
-  testWidgets('no banner until the ledger has answered, then it shows', (tester) async {
-    final ledger = StreamController<DateTime?>();
-    addTearDown(ledger.close);
-    await pump(tester, profile: profile(startYear: year - 2), ledger: ledger.stream);
-
-    expect(find.byTooltip(en.pivaProfileEdit), findsOneWidget, reason: 'the screen itself is up');
-    expect(bannerTitle, findsNothing);
-
-    ledger.add(startsThisYear);
-    await tester.pump();
-    await tester.pump();
-    await settle(tester);
-
-    expect(bannerTitle, findsOneWidget);
-  });
-
-  testWidgets('"Derive it from the ledger" saves once, with the whole map and every other '
-      'field as it was', (tester) async {
-    final p = profile(
-      fundType: 'cassa',
-      integrativeRate: 4,
-      startYear: year - 4,
-      declaredIncome: {'${year - 3}': 999.0},
-    );
-    final finance = recorder();
-    await pump(tester, profile: p, ledgerStart: startsThisYear, finance: finance);
-
-    await tester.tap(fromLedger);
-    await tester.pump();
-    await tester.pump();
-
-    expect(finance.saved, hasLength(1));
-    final got = finance.saved.single;
-    // Not `{lastYear: null}` alone: a write replaces the whole object on the server.
-    expect(got.declaredIncome, {'${year - 3}': 999.0, '$lastYear': null});
-    expect(got.declaredIncome.containsKey('$lastYear'), isTrue, reason: 'null is an answer');
-    expect(got.atecoCode, p.atecoCode);
-    expect(got.coefficient, p.coefficient);
-    expect(got.startYear, p.startYear);
-    expect(got.startupRate, p.startupRate);
-    expect(got.fundType, p.fundType);
-    expect(got.fundName, p.fundName);
-    expect(got.subjectiveRate, p.subjectiveRate);
-    expect(got.integrativeRate, p.integrativeRate);
-    expect(got.minSubjective, p.minSubjective);
-    expect(got.minIntegrative, p.minIntegrative);
-    expect(got.inpsReduction, p.inpsReduction);
-    expect(got.incomeCategories, p.incomeCategories);
-  });
-
-  testWidgets('while the write is in flight both buttons wait, and a second tap writes nothing',
-      (tester) async {
-    final gate = Completer<void>();
-    final finance = recorder(gate: gate);
-    await pump(tester, profile: profile(startYear: year - 2), ledgerStart: startsThisYear, finance: finance);
-
-    await tester.tap(fromLedger);
-    await tester.pump();
-
-    expect(enabled(tester, enterIt), isFalse);
-    expect(enabled(tester, fromLedger), isFalse);
-    await tester.tap(fromLedger, warnIfMissed: false);
-    await tester.pump();
-    expect(finance.saved, hasLength(1));
-
-    // The recorder writes nothing, so the profile does not change and the banner
-    // stays: the buttons must come back.
-    gate.complete();
-    await tester.pump();
-    await tester.pump();
-
-    expect(enabled(tester, enterIt), isTrue);
-    expect(enabled(tester, fromLedger), isTrue);
-    expect(bannerTitle, findsOneWidget);
-  });
-
-  testWidgets('a failing save says so in a SnackBar, and the banner stays with its buttons on',
-      (tester) async {
-    final finance = recorder(fail: true);
-    await pump(tester, profile: profile(startYear: year - 2), ledgerStart: startsThisYear, finance: finance);
-
-    await tester.tap(fromLedger);
-    await tester.pump();
-    await tester.pump();
-
-    expect(find.byType(SnackBar), findsOneWidget);
-    expect(find.text(en.pivaProfileSaveError(en.errUnexpected)), findsOneWidget);
-    expect(finance.saved, hasLength(1));
-    expect(bannerTitle, findsOneWidget);
-    expect(enabled(tester, enterIt), isTrue);
-    expect(enabled(tester, fromLedger), isTrue);
-  });
-
-  testWidgets('"Enter it" opens the profile sheet on the profile shown, on last year\'s amount',
-      (tester) async {
-    final p = profile(startYear: year - 2);
-    await pump(tester, profile: p, ledgerStart: startsThisYear);
-
-    await tester.tap(enterIt);
-    await settle(tester);
-
-    final sheet = tester.widget<PivaProfileSheet>(find.byType(PivaProfileSheet));
-    expect(sheet.existing, same(p));
-    expect(sheet.focusDeclared, isTrue);
-  });
-
-  testWidgets('the edit action still opens the sheet without that focus', (tester) async {
-    await pump(tester, profile: profile(startYear: year - 2), ledgerStart: startsThisYear);
-
-    await tester.tap(find.byTooltip(en.pivaProfileEdit));
-    await settle(tester);
-
-    expect(tester.widget<PivaProfileSheet>(find.byType(PivaProfileSheet)).focusDeclared, isFalse);
-  });
-
-  testWidgets('in Italian the banner speaks Italian', (tester) async {
-    final it = AppLocalizationsIt();
-    await pump(
-      tester,
-      profile: profile(startYear: year - 2),
-      ledgerStart: startsThisYear,
-      locale: const Locale('it'),
-    );
-
-    expect(it.pivaDeclBannerTitle('$lastYear'), isNot(en.pivaDeclBannerTitle('$lastYear')));
-    expect(find.text(it.pivaDeclBannerTitle('$lastYear')), findsOneWidget);
-    expect(find.text(it.pivaDeclBannerStart(day(startsThisYear), '$lastYear', '$year')), findsOneWidget);
-    expect(find.widgetWithText(OutlinedButton, it.pivaDeclEnter), findsOneWidget);
-    expect(find.widgetWithText(TextButton, it.pivaDeclFromLedger), findsOneWidget);
-    expect(find.text(it.pivaDeclBannerLedger(money.format(0))), findsOneWidget);
-    expect(bannerTitle, findsNothing);
-  });
-
-  testWidgets('a screen reader reads the banner title as a heading', (tester) async {
-    final handle = tester.ensureSemantics();
-    await pump(tester, profile: profile(startYear: year - 2), ledgerStart: startsThisYear);
-
-    expect(tester.getSemantics(bannerTitle), containsSemantics(isHeader: true));
-    expect(tester.getSemantics(bannerTitle).label, en.pivaDeclBannerTitle('${year - 1}'));
-    handle.dispose();
-  });
-
-  // The loop above lays the whole screen out with the banner at 1.0, 1.5 and 2.0; this one
-  // adds what it cannot say: at 2.0 the two answers stack and stay inside the screen.
-  testWidgets('320 × 640 at text scale 2.0: the banner does not overflow, its buttons stack',
-      (tester) async {
-    await pump(
-      tester,
-      profile: profile(startYear: year - 2),
-      ledgerStart: startsThisYear,
-      size: const Size(320, 640),
-      textScale: 2,
-    );
-
-    expect(bannerTitle, findsOneWidget);
-    expect(tester.takeException(), isNull);
-    // Too wide for one line: the second answer is under the first.
-    expect(tester.getTopLeft(fromLedger).dy, greaterThan(tester.getTopLeft(enterIt).dy));
-    for (final button in [enterIt, fromLedger]) {
-      expect(tester.getRect(button).right, lessThanOrEqualTo(320));
-    }
-  });
-
-  // ── a declared year ───────────────────────────────────────────────────────
-  // A cassa at 4% that declared the 41,600 the bank received in last year, with
-  // one 1,040 invoice in the ledger for it: the declared figure wins, so
-  // compensi 41,600 ÷ 1.04 = 40,000 and 1,600 of integrativo to remit. This year,
-  // the same invoice is 1,000 of compensi.
-  PivaProfileData declaredCassa() => profile(
-        fundType: 'cassa',
-        integrativeRate: 4,
-        startYear: year - 2,
-        declaredIncome: {'$lastYear': 41600.0},
-      );
-  final declaredLabel = '$pivaCompensi $lastYear · ${en.pivaDeclared}';
-  final lastYearInvoice = income(1040, date: DateTime(lastYear, 3, 15, 12));
-
-  /// The tile named [label] (its text is upper-cased on screen), and [text] inside it.
-  Finder tile(String label) =>
-      find.ancestor(of: find.text(label.toUpperCase()), matching: find.byType(PivaTile));
-  Finder inTile(String label, String text) =>
-      find.descendant(of: tile(label), matching: find.text(text));
-
-  /// The line of the boxes named [label], and [text] inside it.
-  Finder inLine(String label, String text) => find.descendant(
-        of: find.ancestor(of: find.text(label), matching: find.byType(PivaLine)),
-        matching: find.text(text),
-      );
-
-  Future<void> stepBack(WidgetTester tester, [String? tooltip]) async {
-    await tester.tap(find.byTooltip(tooltip ?? en.pivaPrevYear));
-    await settle(tester);
-  }
-
-  testWidgets('a declared year: said so, the same figure in the tile and in the prospetto, '
-      'no months and no chart', (tester) async {
-    await pump(tester, profile: declaredCassa(), txns: [lastYearInvoice]);
-    await stepBack(tester);
-
-    // The tiles.
-    expect(inTile(declaredLabel, '€40,000.00'), findsOneWidget);
-    for (final label in [en.pivaTileAverage, en.pivaTileBest]) {
-      expect(inTile(label, '—'), findsOneWidget, reason: label);
-      expect(inTile(label, en.pivaDeclNoMonths), findsOneWidget, reason: label);
-    }
-    // The payments are the ledger's rows, and the web leaves that tile alone.
-    expect(inTile(en.pivaTilePayments, '1'), findsOneWidget);
-    expect(inTile(en.pivaTilePayments, en.pivaTilePaymentsSub('€40,000.00')), findsOneWidget);
-    // No chart, no zero bars: a note says why.
-    expect(find.byType(BarChart), findsNothing);
+  test('a figure: the cents only when there are some, the minus apart', () {
+    final c = NumberFormat.simpleCurrency(name: 'EUR', locale: 'it_IT');
+    expect(pivaFigure(c, 50100), (sign: '', whole: '50.100', cents: null));
+    expect(pivaFigure(c, 48173.08), (sign: '', whole: '48.173', cents: ',08'));
+    expect(pivaFigure(c, -2000.5), (sign: '−', whole: '2.000', cents: ',50'));
+    expect(pivaFigure(c, 0), (sign: '', whole: '0', cents: null));
     expect(
-      find.text(en.pivaDeclChartNote('$lastYear', '€41,600.00', '€40,000.00')),
-      findsOneWidget,
+      pivaFigure(
+        NumberFormat.simpleCurrency(name: 'EUR', locale: 'en_US'),
+        1234.5,
+      ),
+      (sign: '', whole: '1,234', cents: '.50'),
     );
-    // The reconciliation: the bank row is the declared gross, under its plain label.
-    expect(inLine(en.pivaReconBank, '€41,600.00'), findsOneWidget);
-    expect(find.text('${en.pivaReconBank} · ${en.pivaDeclared}'), findsNothing);
-    // The prospetto: the same figure as the tile, and its own foot.
-    expect(inLine(declaredLabel, '€40,000.00'), findsOneWidget);
-    expect(find.text(en.pivaDeclEstimateFoot('$lastYear')), findsOneWidget);
-    expect(find.text(en.pivaEstimateFoot), findsNothing);
   });
 
-  testWidgets('a year that is not declared keeps its plain labels and foot', (tester) async {
-    await pump(tester, profile: profile(), txns: [income(10000)]);
+  test(
+    'pivaNoBreak glues each dot to the word before it and changes nothing else',
+    () {
+      expect(
+        pivaNoBreak('Imposta sostitutiva · Saldo ministeriale'),
+        'Imposta sostitutiva\u00A0· Saldo ministeriale',
+      );
+      expect(pivaNoBreak('Bollo'), 'Bollo');
+    },
+  );
 
-    expect(find.text(en.pivaDeclared), findsNothing);
-    expect(find.textContaining('· ${en.pivaDeclared}'), findsNothing);
-    expect(find.text(en.pivaEstimateFoot), findsOneWidget);
-    expect(find.text(en.pivaDeclNoMonths), findsNothing);
-    // Two rods a month, this year and the year before, as always.
-    final groups = tester.widget<BarChart>(find.byType(BarChart)).data.barGroups;
-    expect(groups, hasLength(12));
-    expect(groups.every((g) => g.barRods.length == 2), isTrue);
-    expect(find.textContaining(en.pivaDeclChartPriorNote('$lastYear')), findsNothing);
+  test('pivaNoBreak keeps a closing year with the word it belongs to', () {
+    expect(
+      pivaNoBreak('Imposta sostitutiva · Saldo 2025'),
+      'Imposta sostitutiva\u00A0· Saldo\u00A02025',
+    );
+    expect(pivaNoBreak('Bollo 2025'), 'Bollo\u00A02025');
+    // only a year, only at the end
+    expect(pivaNoBreak('Acconto 1500'), 'Acconto 1500');
+    expect(pivaNoBreak('2025 Bollo'), '2025 Bollo');
   });
 
-  testWidgets('in Italian a declared year says dichiarato', (tester) async {
-    final it = AppLocalizationsIt();
-    await pump(tester, profile: declaredCassa(), txns: [lastYearInvoice], locale: const Locale('it'));
-    await stepBack(tester, it.pivaPrevYear);
-
-    expect(it.pivaDeclared, isNot(en.pivaDeclared));
-    final label = '$pivaCompensi $lastYear · ${it.pivaDeclared}';
-    expect(inTile(label, '€40,000.00'), findsOneWidget);
-    expect(inTile(it.pivaTileAverage, it.pivaDeclNoMonths), findsOneWidget);
-    expect(inTile(it.pivaTileBest, it.pivaDeclNoMonths), findsOneWidget);
-    expect(find.text(it.pivaDeclChartNote('$lastYear', '€41,600.00', '€40,000.00')), findsOneWidget);
-    expect(inLine(label, '€40,000.00'), findsOneWidget);
-    expect(find.text(it.pivaDeclEstimateFoot('$lastYear')), findsOneWidget);
+  test('pivaDay: the first of an Italian month is "1°", English is not', () {
+    expect(pivaDay(DateTime(2025, 3, 1), 'it', year: true), '1° marzo 2025');
+    expect(pivaDay(DateTime(2026, 12, 16), 'it'), '16 dicembre');
+    expect(pivaDay(DateTime(2026, 12, 1), 'it'), '1° dicembre');
+    expect(pivaDay(DateTime(2025, 3, 1), 'en', year: true), 'March 1, 2025');
+    expect(
+      pivaWeekdayDay(DateTime(2026, 12, 16), 'it'),
+      'Mercoledì 16 dicembre',
+    );
   });
-
-  testWidgets('the year after a declared one draws its own rods only, and names the whole '
-      'declared year instead of a delta', (tester) async {
-    await pump(tester, profile: declaredCassa(), txns: [income(1040)]);
-
-    // This year is not declared: plain label, its own figure, and the year before as declared.
-    expect(inTile('$pivaCompensi $year', '€1,000.00'), findsOneWidget);
-    expect(inTile('$pivaCompensi $year', en.pivaDeclPrior('$lastYear', '€40,000.00')), findsOneWidget);
-    expect(find.textContaining('· ${en.pivaDeclared}'), findsNothing);
-    // One rod a month, and the legend says why the other is missing.
-    final groups = tester.widget<BarChart>(find.byType(BarChart)).data.barGroups;
-    expect(groups, hasLength(12));
-    expect(groups.every((g) => g.barRods.length == 1), isTrue);
-    expect(find.text(en.pivaDeclChartPriorNote('$lastYear')), findsOneWidget);
-    expect(find.textContaining(en.pivaVsYear('$lastYear')), findsNothing, reason: 'no delta');
-  });
-
-  testWidgets('the chart of the year after a declared one is read without "against" the year before',
-      (tester) async {
-    final handle = tester.ensureSemantics();
-    await pump(tester, profile: declaredCassa(), txns: [income(1040)]);
-
-    expect(tester.getSemantics(find.byType(BarChart)).label,
-        en.pivaDeclChartSemantics('$year', '€1,000.00'));
-    handle.dispose();
-  });
-
-  // The year before has nothing: the foot is a delta only when its zero is real.
-  for (final (covers, start) in [
-    (true, DateTime(lastYear, 1, 1, 12)),
-    (false, DateTime(lastYear, 1, 2, 12)),
-  ]) {
-    testWidgets(
-        covers
-            ? 'an empty year before that the ledger reaches back to: "new"'
-            : 'an empty year before that the ledger reaches a day late: no foot at all',
-        (tester) async {
-      await pump(tester, profile: profile(), txns: [income(10000)], ledgerStart: start);
-
-      expect(find.text('${en.pivaNew} ${en.pivaVsYear('$lastYear')}'), covers ? findsOneWidget : findsNothing);
-      expect(find.textContaining(en.pivaVsYear('$lastYear')), covers ? findsOneWidget : findsNothing);
-    });
-  }
 }
+
+/// A view with nothing in it, for the year and the one before.
+PivaYearView boardViewNoData() => PivaYearView(
+  year: 2026,
+  months: List.filled(12, 0.0),
+  priorMonths: List.filled(12, 0.0),
+  total: 0,
+  prior: 0,
+  pct: 0,
+  concludedMonths: 11,
+  average: 0,
+  count: 0,
+  best: 0,
+  bestMonth: 0,
+  currentMonth: 11,
+  hasData: false,
+  carved: false,
+  gross: 0,
+  toRemit: 0,
+  estimate: PivaYear(
+    year: 2026,
+    revenue: 0,
+    grossIncome: 0,
+    contributionsPaid: 0,
+    taxable: 0,
+    tax: 0,
+    contributions: 0,
+    net: 0,
+  ),
+  ratePct: 5,
+  declared: false,
+  priorDeclared: false,
+  noPrev: false,
+);

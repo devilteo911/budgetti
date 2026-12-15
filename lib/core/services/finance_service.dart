@@ -90,13 +90,13 @@ class FinanceService {
     final hasAny = await _hasAnyUserData();
 
     if (!hasAny) {
-      // Create Main Wallet for this user
+      // Create the main account for this user
       await _db
           .into(_db.accounts)
           .insert(
             AccountsCompanion.insert(
               id: '${_userId}_main',
-              name: 'Main Wallet',
+              name: 'Main Account',
               balance: const Value(0.0),
               currency: const Value('EUR'),
               providerName: const Value('Local'),
@@ -566,9 +566,11 @@ class FinanceService {
   /// Income and expense are the owner's share, the `ownView` rule of
   /// `finance_math.dart` written in SQL (it cannot call Dart): a reimbursement
   /// (non-empty `reimburses_id`) is no income, and a shared expense counts what
-  /// the others do not owe, never below 0. The count stays a count of rows —
-  /// the shared expense and its reimbursement are both rows the list shows.
-  Stream<(double, double, int)> watchTotals({
+  /// the others do not owe, never below 0. The count is every row the list
+  /// shows (a transfer too, the shared expense and its reimbursement both);
+  /// the expense count is the expenses among them, what an average spend divides by.
+  /// Returns (income, expense, count, expense count).
+  Stream<(double, double, int, int)> watchTotals({
     String? accountId,
     DateTime? startDate,
     DateTime? endDate,
@@ -579,8 +581,11 @@ class FinanceService {
     final where = <String>['is_deleted = 0', 'user_id = ?'];
     final vars = <Variable>[Variable(_userId)];
     if (accountId != null) {
-      where.add('account_id = ?');
-      vars.add(Variable(accountId));
+      // The list's own account rule (see getTransactions): a transfer belongs
+      // to both of its accounts, so its incoming leg is counted under the
+      // destination, or "Mostra N movimenti" would be one short of the list.
+      where.add("(account_id = ? OR (to_account_id = ? AND type = 'transfer'))");
+      vars.addAll([Variable(accountId), Variable(accountId)]);
     }
     if (startDate != null || endDate != null) {
       where.add('date BETWEEN ? AND ?');
@@ -605,9 +610,10 @@ class FinanceService {
           'SELECT '
           'COALESCE(SUM(CASE WHEN type != \'transfer\' AND amount > 0 AND COALESCE(reimburses_id, \'\') = \'\' THEN amount ELSE 0 END), 0) AS income, '
           'COALESCE(SUM(CASE WHEN type != \'transfer\' AND amount < 0 THEN MAX(0, ROUND(-amount - others_share, 2)) ELSE 0 END), 0) AS expense, '
-          // COALESCE all three: SUM over no rows is NULL, and an unwrapped
+          // COALESCE the sums: SUM over no rows is NULL, and an unwrapped
           // count threw on an empty filter, leaving the UI on stale totals.
-          'COALESCE(SUM(CASE WHEN type != \'transfer\' THEN 1 ELSE 0 END), 0) AS count '
+          'COUNT(*) AS count, '
+          'COALESCE(SUM(CASE WHEN type != \'transfer\' AND amount < 0 THEN 1 ELSE 0 END), 0) AS expense_count '
           'FROM transactions WHERE ${where.join(' AND ')}',
           variables: vars,
           readsFrom: {_db.transactions},
@@ -619,6 +625,7 @@ class FinanceService {
         r.read<double>('income'),
         r.read<double>('expense'),
         r.read<int>('count'),
+        r.read<int>('expense_count'),
       );
     });
   }
@@ -669,7 +676,7 @@ class FinanceService {
   /// clamped to [0, |amount|] (the server rejects a negative one); a
   /// reimbursement id only on an income. [addTransaction] and
   /// [updateTransaction] both take it, so a type changed behind the editor's
-  /// back (`copyWith(type:)` in the quick edit) clears what no longer applies.
+  /// back (`copyWith(type:)` on the page of a transaction) clears what no longer applies.
   ({double share, String? reimburses}) _splitColumns(
     model_txn.Transaction t,
   ) =>

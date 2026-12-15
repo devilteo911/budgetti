@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// A snackbar used to be painted over the floating dock, hiding half the pill.
+/// A snackbar used to be painted over the bottom bar, hiding half of it.
 /// Inside the shell the dock's scaffold shows it, so it has to float above.
 void main() {
   for (final inset in [0.0, 24.0]) {
@@ -34,21 +34,18 @@ void main() {
           home: DockSnackBarTheme(
             child: Builder(
               // Shaped like ScaffoldWithNavBar: a body-only scaffold whose body
-              // paints the dock itself.
+              // paints the bar itself.
               builder: (context) => Scaffold(
                 extendBody: true,
                 body: Stack(children: [
                   Positioned(
                     left: 0,
                     right: 0,
-                    bottom: MediaQuery.of(context).viewPadding.bottom +
-                        DockMetrics.bottomGap,
-                    child: Center(
-                      child: FloatingPillNav(
-                        slots: buildNavSlots(l10n, reviewCount: 0, onAdd: () {}),
-                        currentBranchIndex: 0,
-                        onBranchSelected: (_) {},
-                      ),
+                    bottom: 0,
+                    child: BottomBar(
+                      slots: buildNavSlots(l10n, reviewCount: 0, onAdd: () {}),
+                      currentBranchIndex: 0,
+                      onBranchSelected: (_) {},
                     ),
                   ),
                 ]),
@@ -70,7 +67,7 @@ void main() {
           .descendant(of: find.byType(SnackBar), matching: find.byType(Material))
           .first;
       final snackBottom = tester.getBottomLeft(card).dy;
-      final dockTop = tester.getTopLeft(find.byType(FloatingPillNav)).dy;
+      final dockTop = tester.getTopLeft(find.byType(BottomBar)).dy;
       expect(snackBottom, lessThanOrEqualTo(dockTop),
           reason: 'the snackbar covers the dock');
       // …and not floating half-way up the screen either.
