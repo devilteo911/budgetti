@@ -206,17 +206,16 @@ void main() {
     expect(find.byType(ConfirmSheet), findsNothing);
   });
 
-  manageTest('Restore defaults asks first; with nothing deleted it says so', (
+  manageTest('Restore defaults asks nothing; with nothing deleted it says so', (
     tester,
   ) async {
     await pumpManage(tester, screen: const TagsScreen(), seed: _seed);
 
     await tester.tap(find.byKey(TagKeys.restore));
     await tester.pumpAndSettle();
-    expect(find.byType(ConfirmSheet), findsOneWidget);
-    await tester.tap(find.text('Restore').last);
-    await tester.pumpAndSettle();
 
+    // no decision to make, so no sheet: the toast says what came back
+    expect(find.byType(ConfirmSheet), findsNothing);
     expect(find.text('Nothing to restore'), findsOneWidget);
   });
 

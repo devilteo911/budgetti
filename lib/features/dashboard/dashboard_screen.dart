@@ -2,7 +2,12 @@ import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/features/dashboard/widgets/dashboard_skeletons.dart';
 import 'package:budgetti/features/dashboard/widgets/home_body.dart';
+import 'package:budgetti/core/theme/strumento.dart';
+import 'package:budgetti/core/widgets/instrument/bar_button.dart';
+import 'package:budgetti/core/widgets/instrument/error_state.dart';
 import 'package:budgetti/core/widgets/skeleton.dart';
+import 'package:budgetti/features/home/scaffold_with_nav_bar.dart'
+    show DockMetrics;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -37,7 +42,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final accountsAsync = ref.watch(accountsProvider);
     final userProfileAsync = ref.watch(userProfileProvider);
 
@@ -45,33 +49,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       body: SafeArea(
         child: userProfileAsync.when(
           loading: () => const ShimmerLoading(child: DashboardSkeleton()),
-          error: (err, stack) => Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.cloud_off, size: 64, color: cs.onSurfaceVariant),
-                const SizedBox(height: 16),
-                Text(
-                  context.l10n.dashConnectivityIssue,
-                  style: TextStyle(
-                    color: cs.onSurface,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  context.l10n.dashConnectivityMessage,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: cs.onSurfaceVariant),
-                ),
-                const SizedBox(height: 24),
-                ElevatedButton(
-                  onPressed: () => ref.invalidate(userProfileProvider),
-                  child: Text(context.l10n.commonRetry),
-                ),
-              ],
-            ),
+          error: (err, stack) => ErrorState(
+            error: err,
+            footClearance: DockMetrics.clearance(context),
+            onRetry: () => ref.invalidate(userProfileProvider),
           ),
           data: (profile) {
             // Check if profile exists, if not redirect to onboarding
@@ -85,38 +66,32 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
             return accountsAsync.when(
               loading: () => const ShimmerLoading(child: DashboardSkeleton()),
-              error: (err, stack) => Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.sync_problem,
-                      size: 64,
-                      color: cs.onSurfaceVariant,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      context.l10n.dashSyncFailed,
-                      style: TextStyle(
-                        color: cs.onSurface,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    ElevatedButton(
-                      onPressed: () => ref.invalidate(accountsProvider),
-                      child: Text(context.l10n.commonRetry),
-                    ),
-                  ],
-                ),
+              error: (err, stack) => ErrorState(
+                error: err,
+                footClearance: DockMetrics.clearance(context),
+                onRetry: () => ref.invalidate(accountsProvider),
               ),
               data: (accounts) {
                 if (accounts.isEmpty) {
+                  // the empty Home: the word, and the way to the first account
+                  final t = StrumentoTokens.of(context);
                   return Center(
-                    child: Text(
-                      context.l10n.dashNoAccounts,
-                      style: TextStyle(color: cs.onSurface),
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            context.l10n.dashNoAccounts,
+                            style: StrumentoText.value.copyWith(color: t.ink),
+                          ),
+                          const SizedBox(height: 24),
+                          BarButton(
+                            label: context.l10n.setNewWallet,
+                            onPressed: () => context.push('/settings/wallets'),
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 }
@@ -126,8 +101,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 return dashboardStatsAsync.when(
                   loading: () =>
                       const ShimmerLoading(child: DashboardSkeleton()),
-                  error: (err, stack) => Center(
-                      child: Text(context.l10n.dashErrorCalculatingStats)),
+                  error: (err, stack) => ErrorState(
+                    error: err,
+                    footClearance: DockMetrics.clearance(context),
+                    // the stats are derived from these two reads: invalidating
+                    // the derived provider would re-read the same fault
+                    onRetry: () => ref
+                      ..invalidate(accountsProvider)
+                      ..invalidate(transactionsProvider),
+                  ),
                   data: (stats) => const HomeBody(),
                 );
               },

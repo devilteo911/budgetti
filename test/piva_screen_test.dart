@@ -5,6 +5,7 @@ import 'package:budgetti/core/widgets/instrument/bar_button.dart';
 import 'package:budgetti/core/widgets/instrument/display.dart';
 import 'package:budgetti/core/widgets/instrument/lamp.dart';
 import 'package:budgetti/core/widgets/instrument/segments.dart';
+import 'package:budgetti/core/widgets/instrument/sheet_skeleton.dart';
 import 'package:budgetti/features/piva/piva_format.dart';
 import 'package:budgetti/features/piva/piva_income_tab.dart';
 import 'package:budgetti/features/piva/piva_parts.dart';
@@ -172,16 +173,17 @@ void main() {
       expect(en.pivaEmptyTitle, isNot(it.pivaEmptyTitle));
     });
 
-    testWidgets('while the data loads a spinner, never the question', (
+    testWidgets('while the data loads the sheet\'s skeleton, never the question', (
       tester,
     ) async {
-      // nothing comes from the payments: the screen waits (a spinner never settles)
+      // nothing comes from the payments: the screen waits (a skeleton never settles)
       await pumpPiva(
         tester,
         paymentStream: const Stream.empty(),
         settle: false,
       );
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(SheetSkeleton), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.text(it.pivaEmptyTitle), findsNothing);
     });
   });

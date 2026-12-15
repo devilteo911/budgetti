@@ -15,6 +15,7 @@ import 'package:budgetti/core/widgets/instrument/header.dart';
 import 'package:budgetti/core/widgets/instrument/pressable.dart';
 import 'package:budgetti/core/widgets/instrument/round_key.dart';
 import 'package:budgetti/core/widgets/instrument/tile.dart';
+import 'package:budgetti/core/widgets/instrument/toast.dart';
 import 'package:budgetti/features/transactions/edit_transaction_screen.dart';
 import 'package:budgetti/features/transactions/widgets/add_panels.dart';
 import 'package:budgetti/features/transactions/widgets/add_parts.dart';
@@ -156,17 +157,12 @@ class _TransactionPageState extends ConsumerState<TransactionPage> {
     widget.pagingLocked.value = false;
   }
 
-  void _say(String message, {String? undo, VoidCallback? onUndo}) {
-    final messenger = ScaffoldMessenger.of(context);
-    messenger
+  void _say(String message, {VoidCallback? undo}) {
+    ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          action: undo == null
-              ? null
-              : SnackBarAction(label: undo, onPressed: onUndo!),
-        ),
+        // above the pager's keys, so the next touch is not under it
+        instrumentToast(context, message, undo: undo, clearance: 96),
       );
   }
 
@@ -210,8 +206,7 @@ class _TransactionPageState extends ConsumerState<TransactionPage> {
     _linked(income, expenseId);
     _say(
       expenseId == null ? l10n.detUnlinked : l10n.detLinked,
-      undo: l10n.detUndo,
-      onUndo: () async {
+      undo: () async {
         await finance.linkReimbursement(income.id, before);
         if (mounted) _linked(income, before);
       },

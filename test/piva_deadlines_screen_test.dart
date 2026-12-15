@@ -396,7 +396,7 @@ void main() {
 
   group('the check key', () {
     testWidgets(
-      'on an official row writes at once, paid today, and the toast takes it back',
+      'on an official row writes at once, paid today, and says so (no Undo)',
       (tester) async {
         final finance = PivaFinance();
         await open(tester, [late], finance: finance);
@@ -416,11 +416,8 @@ void main() {
         expect(opened(), findsNothing);
         expect(find.text(it.pivaDlMarkedPaid), findsOneWidget);
 
-        await tester.tap(find.text(it.detUndo));
-        await tester.pumpAndSettle();
-        expect(finance.payments, hasLength(2));
-        expect(finance.payments.last.paidDate, isNull);
-        expect(finance.payments.last.id, 'late');
+        // the way back is the deadline's own screen (its *Pagata* tile)
+        expect(find.text(it.detUndo), findsNothing);
       },
     );
 

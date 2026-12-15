@@ -1,8 +1,9 @@
 import 'package:budgetti/core/l10n.dart';
-import 'package:budgetti/core/error_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:budgetti/core/providers/providers.dart';
+import 'package:budgetti/core/widgets/instrument/error_state.dart';
+import 'package:budgetti/core/widgets/instrument/sheet_skeleton.dart';
 import 'package:budgetti/models/category.dart';
 
 class CategoryPickerSheet extends ConsumerWidget {
@@ -114,17 +115,13 @@ class CategoryPickerSheet extends ConsumerWidget {
                   ),
                 );
               },
-              loading: () => const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(32),
-                  child: CircularProgressIndicator(),
-                ),
-              ),
-              error: (e, s) => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(context.l10n.setErrorWithDetails(errorText(context, e)),
-                      style: TextStyle(color: cs.error)),
+              loading: () => const SheetSkeleton(),
+              error: (e, s) => Padding(
+                padding: const EdgeInsets.all(24),
+                child: ErrorState(
+                  error: e,
+                  compact: true,
+                  onRetry: () => ref.invalidate(categoriesProvider),
                 ),
               ),
             ),

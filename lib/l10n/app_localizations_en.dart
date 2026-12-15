@@ -182,20 +182,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authNavSettings => 'Settings';
 
   @override
-  String get dashConnectivityIssue => 'Connectivity Issue';
-
-  @override
-  String get dashConnectivityMessage =>
-      'Unable to reach the server. Please check your connection.';
-
-  @override
-  String get dashSyncFailed => 'Sync Failed';
-
-  @override
   String get dashNoAccounts => 'No accounts found';
-
-  @override
-  String get dashErrorCalculatingStats => 'Error calculating stats';
 
   @override
   String get dashSetUpBudgets => 'Set up budgets';
@@ -1314,17 +1301,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setRestoreDefaults => 'Restore defaults';
 
   @override
-  String get setRestoreDefaultsTitle => 'Restore defaults?';
-
-  @override
-  String get setRestoreCategoriesBody =>
-      'This brings back default categories you deleted. Ones you renamed, and your own categories, are left as they are.';
-
-  @override
-  String get setRestoreTagsBody =>
-      'This brings back default tags you deleted. Ones you renamed, and your own tags, are left as they are.';
-
-  @override
   String get setRestore => 'Restore';
 
   @override
@@ -1764,11 +1740,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsTitle => 'Stats';
-
-  @override
-  String statsError(String err) {
-    return 'Error: $err';
-  }
 
   @override
   String get statsTrends => 'Trends';
@@ -3411,4 +3382,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authDownloadSetupSubtitle => 'Downloads the data to this phone';
+
+  @override
+  String get errConnection => 'Connection';
+
+  @override
+  String get errLabel => 'Error';
+
+  @override
+  String get errServerUnreachable => 'Server unreachable';
+
+  @override
+  String get errServerUnreachableBody =>
+      'Check the connection and try again. What you have on the phone stays where it is.';
+
+  @override
+  String get errSomething => 'Something went wrong';
+
+  @override
+  String get errSafe => 'What you have on the phone stays where it is.';
+
+  @override
+  String get errChangeServer => 'Change server';
 }

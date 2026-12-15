@@ -4,6 +4,9 @@ import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/error_text.dart';
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/theme/strumento.dart';
+import 'package:budgetti/core/widgets/instrument/toast.dart';
+import 'package:budgetti/features/home/scaffold_with_nav_bar.dart'
+    show DockMetrics;
 import 'package:budgetti/models/transaction.dart';
 import 'package:budgetti/features/transactions/add_transaction_screen.dart';
 import 'package:budgetti/core/widgets/wallet_picker_sheet.dart';
@@ -88,7 +91,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.txError(errorText(context, e)))),
+          instrumentToast(
+            context,
+            l10n.txError(errorText(context, e)),
+            clearance: DockMetrics.clearance(context),
+          ),
         );
       }
     }

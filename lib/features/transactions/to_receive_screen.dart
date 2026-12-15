@@ -5,8 +5,10 @@ import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/bar_button.dart';
 import 'package:budgetti/core/widgets/instrument/display.dart';
+import 'package:budgetti/core/widgets/instrument/error_state.dart';
 import 'package:budgetti/core/widgets/instrument/figure.dart';
 import 'package:budgetti/core/widgets/instrument/header.dart';
+import 'package:budgetti/core/widgets/instrument/sheet_skeleton.dart';
 import 'package:budgetti/core/widgets/instrument/toast.dart';
 import 'package:budgetti/features/transactions/transaction_detail_screen.dart';
 import 'package:budgetti/features/transactions/widgets/add_panels.dart'
@@ -69,11 +71,11 @@ class _ToReceiveScreenState extends ConsumerState<ToReceiveScreen> {
     super.dispose();
   }
 
-  void _say(String message, {VoidCallback? undo}) {
+  void _say(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
-      ..showSnackBar(instrumentToast(context, message, undo: undo));
+      ..showSnackBar(instrumentToast(context, message));
   }
 
   /// Runs a write; a failure is said on the spot, in words.
@@ -120,10 +122,7 @@ class _ToReceiveScreenState extends ConsumerState<ToReceiveScreen> {
     if (!await _guard(() => finance.linkReimbursement(picked, expense.id))) {
       return;
     }
-    _say(
-      l10n.detLinked,
-      undo: () => _guard(() => finance.linkReimbursement(picked, null)),
-    );
+    _say(l10n.detLinked);
   }
 
   Future<void> _giveUp(Transaction expense) async {
@@ -156,7 +155,8 @@ class _ToReceiveScreenState extends ConsumerState<ToReceiveScreen> {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toString();
     final currency = ref.watch(currencyProvider);
-    final data = ref.watch(toReceiveProvider).value;
+    final dataAsync = ref.watch(toReceiveProvider);
+    final data = dataAsync.value;
     final byId = ref.watch(receivablesProvider).value ?? const {};
     // not drawn, only kept alive and loaded for the link sheet
     ref.watch(transactionsProvider(null));
@@ -197,7 +197,19 @@ class _ToReceiveScreenState extends ConsumerState<ToReceiveScreen> {
                     top: Radius.circular(32),
                   ),
                 ),
-                child: data != null && expenses.isEmpty
+                child: data == null
+                    ? dataAsync.hasError
+                          ? Padding(
+                              padding: const EdgeInsets.all(24),
+                              child: ErrorState(
+                                error: dataAsync.error!,
+                                compact: true,
+                                onRetry: () =>
+                                    ref.invalidate(shareTransactionsProvider),
+                              ),
+                            )
+                          : const SheetSkeleton()
+                    : expenses.isEmpty
                     ? const _Nothing()
                     : ListView.builder(
                         padding: const EdgeInsets.fromLTRB(24, 6, 24, 24),

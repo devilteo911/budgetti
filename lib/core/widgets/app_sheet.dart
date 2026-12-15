@@ -30,6 +30,11 @@ Future<T?> showAppSheet<T>(
   bool showDragHandle = false,
   BoxConstraints? constraints,
   bool useSafeArea = false,
+
+  /// A swipe down closes the sheet and goes round any `DiscardGuard`: a sheet
+  /// that asks before dropping what was typed turns it off (Back, the barrier
+  /// and its own *Annulla* still ask).
+  bool enableDrag = true,
 }) {
   FocusManager.instance.primaryFocus?.unfocus();
   return showModalBottomSheet<T>(
@@ -37,6 +42,7 @@ Future<T?> showAppSheet<T>(
     useRootNavigator: true,
     isScrollControlled: isScrollControlled,
     showDragHandle: showDragHandle,
+    enableDrag: enableDrag,
     constraints: constraints,
     useSafeArea: useSafeArea || isScrollControlled,
     builder: builder,

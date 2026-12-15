@@ -182,21 +182,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get authNavSettings => 'Impostazioni';
 
   @override
-  String get dashConnectivityIssue => 'Problema di connessione';
-
-  @override
-  String get dashConnectivityMessage =>
-      'Impossibile raggiungere il server. Controlla la connessione.';
-
-  @override
-  String get dashSyncFailed => 'Sincronizzazione non riuscita';
-
-  @override
   String get dashNoAccounts => 'Nessun conto trovato';
-
-  @override
-  String get dashErrorCalculatingStats =>
-      'Errore nel calcolo delle statistiche';
 
   @override
   String get dashSetUpBudgets => 'Imposta i budget';
@@ -1348,17 +1334,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setRestoreDefaults => 'Ripristina predefiniti';
 
   @override
-  String get setRestoreDefaultsTitle => 'Ripristinare i predefiniti?';
-
-  @override
-  String get setRestoreCategoriesBody =>
-      'Riporta le categorie predefinite che hai eliminato. Quelle rinominate e le tue categorie personalizzate restano come sono.';
-
-  @override
-  String get setRestoreTagsBody =>
-      'Riporta i tag predefiniti che hai eliminato. Quelli rinominati e i tuoi tag personalizzati restano come sono.';
-
-  @override
   String get setRestore => 'Ripristina';
 
   @override
@@ -1805,11 +1780,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get statsTitle => 'Statistiche';
-
-  @override
-  String statsError(String err) {
-    return 'Errore: $err';
-  }
 
   @override
   String get statsTrends => 'Andamento';
@@ -2278,7 +2248,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get commonDiscard => 'Scarta';
 
   @override
-  String get commonKeepEditing => 'Continua a modificare';
+  String get commonKeepEditing => 'Continua';
 
   @override
   String homeBalanceOn(int count) {
@@ -3468,4 +3438,26 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get authDownloadSetupSubtitle => 'Scarica i dati su questo telefono';
+
+  @override
+  String get errConnection => 'Connessione';
+
+  @override
+  String get errLabel => 'Errore';
+
+  @override
+  String get errServerUnreachable => 'Server irraggiungibile';
+
+  @override
+  String get errServerUnreachableBody =>
+      'Controlla la connessione e riprova. Quello che hai sul telefono resta dov\'è.';
+
+  @override
+  String get errSomething => 'Qualcosa non è andato';
+
+  @override
+  String get errSafe => 'Quello che hai sul telefono resta dov\'è.';
+
+  @override
+  String get errChangeServer => 'Cambia server';
 }

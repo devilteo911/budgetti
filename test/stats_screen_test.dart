@@ -1077,12 +1077,14 @@ void main() {
       expect(find.byType(CumulativeChart), findsNothing);
     });
 
-    testWidgets('a failed read is said in the lamp\'s colour and the scale '
-        'stays', (tester) async {
+    testWidgets('a failed read is said by the error card (lamp lit, what is '
+        'safe) and the scale stays', (tester) async {
       await pump(tester, stream: () => Stream.error(Exception('boom')));
 
       expect(find.byKey(StatsKeys.error), findsOneWidget);
-      expect(find.textContaining('Errore:'), findsOneWidget);
+      expect(find.text('Qualcosa non è andato'), findsOneWidget);
+      expect(find.textContaining("resta dov'è"), findsOneWidget);
+      expect(find.textContaining('boom'), findsNothing);
       expect(find.byType(MonthRuler), findsOneWidget);
     });
   });

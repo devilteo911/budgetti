@@ -380,35 +380,11 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get authNavSettings;
 
-  /// No description provided for @dashConnectivityIssue.
-  ///
-  /// In en, this message translates to:
-  /// **'Connectivity Issue'**
-  String get dashConnectivityIssue;
-
-  /// No description provided for @dashConnectivityMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Unable to reach the server. Please check your connection.'**
-  String get dashConnectivityMessage;
-
-  /// No description provided for @dashSyncFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync Failed'**
-  String get dashSyncFailed;
-
   /// No description provided for @dashNoAccounts.
   ///
   /// In en, this message translates to:
   /// **'No accounts found'**
   String get dashNoAccounts;
-
-  /// No description provided for @dashErrorCalculatingStats.
-  ///
-  /// In en, this message translates to:
-  /// **'Error calculating stats'**
-  String get dashErrorCalculatingStats;
 
   /// No description provided for @dashSetUpBudgets.
   ///
@@ -2162,24 +2138,6 @@ abstract class AppLocalizations {
   /// **'Restore defaults'**
   String get setRestoreDefaults;
 
-  /// No description provided for @setRestoreDefaultsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore defaults?'**
-  String get setRestoreDefaultsTitle;
-
-  /// No description provided for @setRestoreCategoriesBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This brings back default categories you deleted. Ones you renamed, and your own categories, are left as they are.'**
-  String get setRestoreCategoriesBody;
-
-  /// No description provided for @setRestoreTagsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This brings back default tags you deleted. Ones you renamed, and your own tags, are left as they are.'**
-  String get setRestoreTagsBody;
-
   /// No description provided for @setRestore.
   ///
   /// In en, this message translates to:
@@ -2923,12 +2881,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stats'**
   String get statsTitle;
-
-  /// No description provided for @statsError.
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {err}'**
-  String statsError(String err);
 
   /// No description provided for @statsTrends.
   ///
@@ -5491,6 +5443,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Downloads the data to this phone'**
   String get authDownloadSetupSubtitle;
+
+  /// No description provided for @errConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get errConnection;
+
+  /// No description provided for @errLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get errLabel;
+
+  /// No description provided for @errServerUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Server unreachable'**
+  String get errServerUnreachable;
+
+  /// No description provided for @errServerUnreachableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the connection and try again. What you have on the phone stays where it is.'**
+  String get errServerUnreachableBody;
+
+  /// No description provided for @errSomething.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get errSomething;
+
+  /// No description provided for @errSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'What you have on the phone stays where it is.'**
+  String get errSafe;
+
+  /// No description provided for @errChangeServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Change server'**
+  String get errChangeServer;
 }
 
 class _AppLocalizationsDelegate

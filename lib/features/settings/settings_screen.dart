@@ -254,9 +254,13 @@ class SettingsScreen extends ConsumerWidget {
 
     final file = File(result.files.single.path!);
     if (!file.path.toLowerCase().endsWith('.qif')) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.setSelectQifFile)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        instrumentToast(
+          context,
+          context.l10n.setSelectQifFile,
+          clearance: DockMetrics.clearance(context),
+        ),
+      );
       return;
     }
 

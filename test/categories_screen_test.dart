@@ -142,30 +142,17 @@ void main() {
     expect(find.byType(Dismissible), findsNothing);
   });
 
-  manageTest('Restore defaults asks first; with nothing deleted it says so', (
+  manageTest('Restore defaults asks nothing; with nothing deleted it says so', (
     tester,
   ) async {
     await pumpManage(tester, screen: const CategoriesScreen(), seed: _seed);
 
     await tester.tap(find.byKey(CategoryKeys.restore));
     await tester.pumpAndSettle();
-    expect(find.byType(ConfirmSheet), findsOneWidget);
-    await tester.tap(find.text('Restore').last);
-    await tester.pumpAndSettle();
 
+    // no decision to make, so no sheet: the toast says what came back
     expect(find.byType(ConfirmSheet), findsNothing);
     expect(find.text('Nothing to restore'), findsOneWidget);
-  });
-
-  manageTest('Restore defaults then Cancel changes nothing', (tester) async {
-    await pumpManage(tester, screen: const CategoriesScreen(), seed: _seed);
-
-    await tester.tap(find.byKey(CategoryKeys.restore));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Nothing to restore'), findsNothing);
   });
 
   manageTest('no category at all: a word and a way to create the first', (

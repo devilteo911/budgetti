@@ -20,6 +20,7 @@ class InstrumentNotice extends StatelessWidget {
     this.secondary,
     this.onSecondary,
     this.busy = false,
+    this.titleGap = 14,
   });
 
   final String label;
@@ -31,6 +32,10 @@ class InstrumentNotice extends StatelessWidget {
   final String? secondary;
   final VoidCallback? onSecondary;
   final bool busy;
+
+  /// Air between the label and the thing in bold: the *Errore* board leaves
+  /// more of it (34) than the settings notices do.
+  final double titleGap;
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +64,7 @@ class InstrumentNotice extends StatelessWidget {
                 Lamp(on: lamp),
               ],
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: titleGap),
             // a node of its own: the heading is not read as part of the body
             Semantics(
               header: true,

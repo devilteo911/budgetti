@@ -2,6 +2,8 @@ import 'package:budgetti/core/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:budgetti/core/providers/providers.dart';
+import 'package:budgetti/core/widgets/instrument/error_state.dart';
+import 'package:budgetti/core/widgets/instrument/sheet_skeleton.dart';
 import 'package:budgetti/models/account.dart';
 
 class WalletPickerSheet extends ConsumerWidget {
@@ -82,15 +84,13 @@ class WalletPickerSheet extends ConsumerWidget {
                   ],
                 ),
               ),
-              loading: () => const Padding(
-                padding: EdgeInsets.all(32),
-                child: CircularProgressIndicator(),
-              ),
+              loading: () => const SheetSkeleton(),
               error: (e, s) => Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text(
-                  "Error: $e",
-                  style: TextStyle(color: scheme.error),
+                child: ErrorState(
+                  error: e,
+                  compact: true,
+                  onRetry: () => ref.invalidate(accountsProvider),
                 ),
               ),
             ),

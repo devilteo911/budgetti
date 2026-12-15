@@ -233,7 +233,7 @@ from −0.005); rows and the editor call them.
   (`toReceiveProvider`, newest first; a settled or over-paid one is not there). A row is its name and what is
   missing, "13 dicembre. 43,00 dovuti, niente ricevuto." (or "…, 86,00 ricevuti."), a box bar of the others' share
   (what came back filled, what is missing hollow, from `shareParts`), *Collega* (`showLinkReimbursementSheet`
-  over the 12-month ledger, then `linkReimbursement`, with an *Annulla* toast) and *Rinuncia al resto*
+  over the 12-month ledger, then `linkReimbursement`, said in a toast) and *Rinuncia al resto*
   (`showGiveUpSheet`, then `writeOffShare` as an ordinary update, only once the raw rows are loaded). Touching
   the row opens the expense on its page. Nothing owed: a zero and "Niente da ricevere". The toast is
   `instrumentToast` (`instrument/toast.dart`, shared with the review inbox).
@@ -362,7 +362,7 @@ display (the day, the amount at 72 with the amber caret, the currency, a hairlin
   to…" only once the wheel has moved the day.
 - **Left for the tickets after it, on purpose.** The rata, tags and the write-off are not in this flow: they are set from
   the page (below). The old `add_transaction_modal.dart` and its test file stay, with no caller; #83 deletes them.
-- `confirmDiscard` (every `DiscardGuard`) now asks in a `ConfirmSheet`: "Scartare le modifiche?", *Continua a modificare* /
+- `confirmDiscard` (every `DiscardGuard`) now asks in a `ConfirmSheet`: "Scartare le modifiche?", *Continua* /
   *Scarta*. `InstrumentTile` gained `height` (a level row: label at the top, value at the foot; `caption` a second line under the value, `placeholder` the soft empty value, `flagged` the lamp outline while a message stands elsewhere, `valueStyle` / `inset` for a larger value or a narrower tile, `inert` a fact that is not to be changed, not faded like an unavailable tile; `InstrumentDisplay.captionAlert` says the caption in the lamp colour, `DescriptionTile.hint` the field's own placeholder) and `leading` (the category's
   icon on a disc where the label would be, while its panel is closed) and `adornment` (a small picture at the label's end:
   the date's ticks, the split's knob, the link disc).
@@ -494,7 +494,7 @@ bars on one scale of the amounts and the budgets, the part beyond the budget apa
   ledger lists elsewhere are raw. A budget is the whole ledger's: with one account chosen the screen reads none.
 - **The filter key** opens a *Periodo* sheet (`StatsPeriodSheet`: year chips, and month chips in a month view,
   never a month or a year to come): the ruler only steps, the sheet jumps. `ponytail:` the loading state is
-  dashes and one skeleton bar; a failed read is one line in `lampText`. The ceilings are marked where they are:
+  dashes and one skeleton bar; a failed read is the `ErrorState` card (*Stati*). The ceilings are marked where they are:
   Previsto is a straight pace (a rent on the 1st lights it early) and *Media* counts the open month whole (it starts at the first month with money in it).
 
 ### Budget
@@ -514,7 +514,7 @@ and shared. Spent is the owner's share (`budgetStatsProvider` reads `ownView`). 
 the ink at 7 %, bars are ink / lamp / pale. The header's swap key toggles two orders, most used first and by name (the old
 four-way menu, with limit high-to-low, is gone). **The *Limite* sheet** (`set_budget_modal.dart`, from a row) is the
 instrument `Keypad` over `pressAmountKey`: *Aggiorna* saves (`upsertBudget`), *Rimuovi* (the scan slot) only when a limit
-exists (`deleteBudget`, and the toast's *Annulla* sets the limit back), an empty or zero entry is refused on the caption in the lamp colour, a failed write says so there
+exists (`deleteBudget`, said in a toast), an empty or zero entry is refused on the caption in the lamp colour, a failed write says so there
 and stays; a success closes with an `instrumentToast`. A category with no limit is a row of the *Senza limite* section under the tracked ones (its name and what is spent on
 it this month, one touch to the same sheet, empty), also when no category has a limit yet. Left out of the board on
 purpose: its "Quando si sfora" omits the Rate link row, kept here. **Ceiling:** a limit whose category is gone still counts
@@ -612,6 +612,8 @@ the senseless one faded and dead. The four tiles are *Usa i dati del server*, *C
 its caption says so ("Prima conti e categorie, poi i movimenti" / "Conti e categorie sono già arrivati. Mancano ancora dei movimenti.": the board's "più vecchi" is not promised, the pull has no order). The name, when the install has none, is asked on this screen while it waits (*Intanto, come ti chiamo?*, one line, `AuthNameField`, at least three letters, `usernameOk`), and *Inizia* at the foot opens the home when the run is over (at once if it already is);
 a name already known goes straight on. Only *Più tardi* (with no name stored) goes on to **`OnboardingScreen`**, the same field and key; an upload or a restore asks the name while it runs, like a download. A server that does not answer at this step lights the display's lamp and offers *Riprova* and *Più tardi*; any other failure of the count (a refusal, a fault) is said as it is, not as silence. A 502/503/504 (the proxy has no server behind it) is a silent server everywhere (`classifyError`). A server holding only accounts and categories reads "Scarica i dati" (no transaction count to give); the counts are `decimalPattern` (1.248).
 `tool/e2e_phone.py login|logout` follow the new screens. Tests: `login_screen_test.dart`, `sync_setup_test.dart` (the choice, the download, the name), `auth_rules_test.dart`, over `fixtures/auth_pump.dart`. Left as the board has none: a state for a failed *sign-in* beyond the toast (#82).
+
+**Stati** (#82, the *KitStati* board): the same four states everywhere a list can have them. **Error**: `ErrorState` (`instrument/error_state.dart`, the *Errore* board) is an `InstrumentNotice` — label with the lamp lit, the thing in bold, why, amber *Riprova* — plus, when the fault is a silent server (`classifyError` = network: no answer or a 502/503/504), *Cambia server* at the foot (`showPbServerSheet`, a new URL retries); any other fault says "Qualcosa non è andato" and "Quello che hai sul telefono resta dov'è." — never the error's own text (a server refusal adds its `errServer(code)`). `compact` is the card alone, for a scrolling sheet (no foot, no margin of its own); the full one takes `footClearance` (the Home passes the bar's). **Every failed read of a screen is this card**: the Home's three branches (the stats one retries the two reads it derives from), Movimenti, Da rivedere, Statistiche, the category page, Rate, Da ricevere, Budget, Partita IVA (Scadenze, Compensi and Stima), *Tutte le scadenze*, Conti, Categorie, Tag and the wallet/category pickers. `ponytail:` the app reads the phone's database, so the silent-server variant is reached only by a fault that came over the network (a remote read added later): it is there because the board has it. **Loading** is `SheetSkeleton` (`instrument/sheet_skeleton.dart`: two groups of three rows on the sheet, no spinner), on the screens whose rows come from a stream; the figure above waits in dashes. **Empty** is drawn per screen (Movimenti, Rate, Budget, Da ricevere, Da rivedere, Conti/Categorie/Tag, Statistiche, Partita IVA); the Home with no account says so with *Nuovo conto* (`test/home_states_test.dart`). **Toast**: no screen builds a `SnackBar` (`test/toast_policy_test.dart` scans `lib/`); the raw ones of the add flow, Movimenti's delete error, the QIF wrong-file notice and the page of a transaction are `instrumentToast`. **Discard**: `DiscardGuard` → `confirmDiscard` (*Scartare le modifiche?*, `ConfirmSheet`) is the one question; `showFieldsSheet` (server, spreadsheet, search window), the Partita IVA entry sheet, the tag sheet and the budget limit sheet ask too, and the fields sheet has the board's *Annulla* beside the amber key. `showAppSheet(enableDrag: false)` on those, so a swipe down cannot go round the guard (Back, the barrier and *Annulla* ask). **A confirmation that needs no decision is no dialog**: *Ripristina predefiniti* runs and says what came back. **Annulla toasts**: the spec defers "toasts with Annulla" as a feature, and the sweep removed the ones no board draws (Da ricevere's link, a budget's *Rimuovi*, Partita IVA's *Segna pagata*: the way back is the page, *Scollega*, the deadline's *Pagata* tile); **kept** are the ones the *Da rivedere* and *Dettaglio* boards draw (a draft's approve/ignore, the link and unlink of a reimbursement). Left, listed: Italian "a" before a month that starts with a vowel ("A aprile" should be "Ad aprile": ~9 sentences, an ICU select cannot nest in `statsReadingMonth`), Material 3's `height` 1.43 leaking into any `Text` whose style sets none (a global `textTheme` height would move every screen's matched layout), the wide `BarButton` (56) and the keypad key (54) against the boards' ~51 / ~60, the foreign-currency keypad of the review card (unguarded), the hand-built `confirmWriteOff` dialog (only the retired editor uses it; #83), and the Home's empty state, which does what `ManageEmpty` does by hand.
 
 ### Partita IVA
 
@@ -779,7 +781,7 @@ overdue; an estimate or a 0 € one never lights it).
   rest of the year) and *Poi, nel <anno>* by day, ending in *Tutte le scadenze ›*.
   `PivaCalendar` (`piva_calendar.dart`) is the calendar the tab and the list read and
   the one place that opens the screen or marks paid: an **official** row is written at
-  once (`paidDate` now) with a toast whose *Annulla* writes `paidDate: null`; an
+  once (`paidDate` now) with a toast; an
   **estimate** opens `PivaDeadlineScreen` with `markPaid` (saving freezes it).
 - **Tutte le scadenze** (`piva_deadlines_screen.dart`, top-level route
   `pivaAllDeadlinesPath` = `/piva/deadlines`): *Da versare* / *Passate, non registrate*
@@ -886,8 +888,7 @@ and nothing fiscal is computed in the widgets. The four states: `due`, `paid`,
 entered, so neutral, never red, and not counted in "Da versare"). A tap on a row
 opens the screen; "Segna pagata" on an estimate opens it with the estimate
 prefilled (saving freezes it as the official amount, so it asks first), on an
-official row it writes at once and the toast's *Annulla* takes the payment back
-leaving the row official (a paid row has no key: the screen's *Pagata* tile does it too). `FinanceService.savePivaPayment` / `deletePivaPayment`
+official row it writes at once and says so in a toast (a paid row has no key: the screen's *Pagata* tile takes the payment back, leaving the row official). `FinanceService.savePivaPayment` / `deletePivaPayment`
 write the whole row (a delete is a stamped soft delete) with both days at **local
 noon**, as the web's `dayIso`, so the other client reads the same day; `dueDate`
 can be null (a row created through the API or the admin UI) and then reads "Senza

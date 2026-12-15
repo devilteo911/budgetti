@@ -6,9 +6,11 @@ import 'package:budgetti/core/widgets/app_sheet.dart';
 import 'package:budgetti/core/widgets/discard_guard.dart';
 import 'package:budgetti/core/widgets/instrument/bar_button.dart';
 import 'package:budgetti/core/widgets/instrument/confirm_sheet.dart';
+import 'package:budgetti/core/widgets/instrument/error_state.dart';
 import 'package:budgetti/core/widgets/instrument/round_key.dart';
 import 'package:budgetti/core/widgets/instrument/row.dart';
 import 'package:budgetti/core/widgets/instrument/sheet_handle.dart';
+import 'package:budgetti/core/widgets/instrument/sheet_skeleton.dart';
 import 'package:budgetti/core/widgets/instrument/toast.dart';
 import 'package:budgetti/features/budget/widgets/budget_disc.dart';
 import 'package:budgetti/features/settings/widgets/manage_page.dart';
@@ -46,6 +48,7 @@ class TagsScreen extends ConsumerWidget {
   void _edit(BuildContext context, [Tag? tag]) => showAppSheet<void>(
     context,
     isScrollControlled: true,
+    enableDrag: false,
     builder: (_) => _TagSheet(tag: tag),
   );
 
@@ -65,15 +68,7 @@ class TagsScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final service = ref.read(financeServiceProvider);
-    final yes = await showConfirmSheet(
-      context,
-      title: l10n.setRestoreDefaultsTitle,
-      body: l10n.setRestoreTagsBody,
-      cancelLabel: l10n.commonCancel,
-      confirmLabel: l10n.setRestore,
-      confirmTone: BarButtonTone.action,
-    );
-    if (!yes || !context.mounted) return;
+    // no question: it only brings back what was deleted, and says what came
     final revived = await service.restoreDefaultTags();
     if (!context.mounted) return;
     messenger
@@ -100,13 +95,15 @@ class TagsScreen extends ConsumerWidget {
       onAdd: () => _edit(context),
       child: tags == null
           ? async.hasError
-                ? ManageEmpty(
-                    alert: true,
-                    text: l10n.setErrorWithDetails(
-                      errorText(context, async.error!, async.stackTrace),
+                ? Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: ErrorState(
+                      error: async.error!,
+                      compact: true,
+                      onRetry: () => ref.invalidate(tagsProvider),
                     ),
                   )
-                : const SizedBox.shrink()
+                : const SheetSkeleton()
           : ListView(
               padding: EdgeInsets.fromLTRB(
                 22,

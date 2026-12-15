@@ -1,11 +1,11 @@
-import 'package:budgetti/core/error_text.dart';
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/bar_button.dart';
-import 'package:budgetti/core/widgets/instrument/confirm_sheet.dart';
+import 'package:budgetti/core/widgets/instrument/error_state.dart';
 import 'package:budgetti/core/widgets/instrument/pressable.dart';
 import 'package:budgetti/core/widgets/instrument/segments.dart';
+import 'package:budgetti/core/widgets/instrument/sheet_skeleton.dart';
 import 'package:budgetti/core/widgets/instrument/toast.dart';
 import 'package:budgetti/features/settings/category_editor_screen.dart';
 import 'package:budgetti/features/settings/widgets/manage_page.dart';
@@ -49,15 +49,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final service = ref.read(financeServiceProvider);
-    final yes = await showConfirmSheet(
-      context,
-      title: l10n.setRestoreDefaultsTitle,
-      body: l10n.setRestoreCategoriesBody,
-      cancelLabel: l10n.commonCancel,
-      confirmLabel: l10n.setRestore,
-      confirmTone: BarButtonTone.action,
-    );
-    if (!yes || !mounted) return;
+    // no question: it only brings back what was deleted, and says what came
     final revived = await service.restoreDefaultCategories();
     if (!mounted) return;
     messenger
@@ -88,13 +80,15 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
       onAdd: _edit,
       child: all == null
           ? async.hasError
-                ? ManageEmpty(
-                    alert: true,
-                    text: l10n.setErrorWithDetails(
-                      errorText(context, async.error!, async.stackTrace),
+                ? Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: ErrorState(
+                      error: async.error!,
+                      compact: true,
+                      onRetry: () => ref.invalidate(categoriesProvider),
                     ),
                   )
-                : const SizedBox.shrink()
+                : const SheetSkeleton()
           : all.isEmpty
           ? ManageEmpty(
               text: l10n.setNoCategories,

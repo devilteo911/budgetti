@@ -15,9 +15,11 @@ import 'package:budgetti/core/widgets/instrument/keypad.dart';
 import 'package:budgetti/core/widgets/instrument/round_key.dart';
 import 'package:budgetti/core/widgets/instrument/segments.dart';
 import 'package:budgetti/core/widgets/instrument/tile.dart';
+import 'package:budgetti/core/widgets/instrument/toast.dart';
 import 'package:budgetti/features/transactions/transaction_detail_screen.dart';
 import 'package:budgetti/features/transactions/widgets/add_panels.dart';
 import 'package:budgetti/features/transactions/widgets/add_parts.dart';
+import 'package:budgetti/features/transactions/widgets/review_card.dart';
 import 'package:budgetti/models/account.dart';
 import 'package:budgetti/models/category.dart';
 import 'package:budgetti/models/transaction.dart';
@@ -386,9 +388,13 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     final navigator = Navigator.of(context);
     if (widget.onSave != null) {
       navigator.pop();
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.txTransactionAdded)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        instrumentToast(
+          context,
+          context.l10n.txTransactionAdded,
+          clearance: reviewFootClearance,
+        ),
+      );
       return;
     }
     // The new movement opens on its own page, where the rest is set.

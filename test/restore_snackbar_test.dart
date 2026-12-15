@@ -79,8 +79,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(restoreKey));
     await tester.tap(find.byKey(restoreKey));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.setRestore).last);
     // The restore runs on the database, outside the test clock.
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 200)),

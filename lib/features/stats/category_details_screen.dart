@@ -1,4 +1,4 @@
-import 'package:budgetti/core/error_text.dart';
+import 'package:budgetti/core/widgets/instrument/error_state.dart';
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/stats_rules.dart';
@@ -36,7 +36,6 @@ class CategoryDetailsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = StrumentoTokens.of(context);
-    final l10n = context.l10n;
     final today = now ?? DateTime.now();
     final period = ref.watch(selectedStatsPeriodProvider);
     final accountId = ref.watch(statsAccountProvider);
@@ -70,11 +69,13 @@ class CategoryDetailsScreen extends ConsumerWidget {
                   ),
                   child: rows.when(
                     loading: () => const SizedBox.shrink(),
-                    error: (e, st) => Center(
-                      child: Text(
-                        l10n.statsError(errorText(context, e, st)),
+                    error: (e, st) => Padding(
+                      padding: const EdgeInsets.all(kStatsMargin),
+                      child: ErrorState(
                         key: CategoryKeys.error,
-                        style: StrumentoText.detail.copyWith(color: t.lampText),
+                        error: e,
+                        compact: true,
+                        onRetry: () => ref.invalidate(statsRowsProvider),
                       ),
                     ),
                     data: (raw) => _page(context, ref, raw, period, today),

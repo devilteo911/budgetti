@@ -1,13 +1,14 @@
-import 'package:budgetti/core/error_text.dart';
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/settings_rules.dart';
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/bar_button.dart';
 import 'package:budgetti/core/widgets/instrument/display.dart';
+import 'package:budgetti/core/widgets/instrument/error_state.dart';
 import 'package:budgetti/core/widgets/instrument/figure.dart';
 import 'package:budgetti/core/widgets/instrument/pressable.dart';
 import 'package:budgetti/core/widgets/instrument/row.dart';
+import 'package:budgetti/core/widgets/instrument/sheet_skeleton.dart';
 import 'package:budgetti/features/budget/widgets/budget_disc.dart';
 import 'package:budgetti/features/settings/wallet_editor_screen.dart';
 import 'package:budgetti/features/settings/widgets/manage_page.dart';
@@ -65,13 +66,15 @@ class WalletsScreen extends ConsumerWidget {
       ),
       child: accounts == null
           ? async.hasError
-                ? ManageEmpty(
-                    alert: true,
-                    text: l10n.setErrorWithDetails(
-                      errorText(context, async.error!, async.stackTrace),
+                ? Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: ErrorState(
+                      error: async.error!,
+                      compact: true,
+                      onRetry: () => ref.invalidate(accountsProvider),
                     ),
                   )
-                : const SizedBox.shrink()
+                : const SheetSkeleton()
           : accounts.isEmpty
           ? ManageEmpty(
               text: l10n.setNoWallets,

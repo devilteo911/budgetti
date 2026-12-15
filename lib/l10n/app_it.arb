@@ -47,11 +47,7 @@
   "authNavHistory": "Movimenti",
   "authNavStats": "Statistiche",
   "authNavSettings": "Impostazioni",
-  "dashConnectivityIssue": "Problema di connessione",
-  "dashConnectivityMessage": "Impossibile raggiungere il server. Controlla la connessione.",
-  "dashSyncFailed": "Sincronizzazione non riuscita",
   "dashNoAccounts": "Nessun conto trovato",
-  "dashErrorCalculatingStats": "Errore nel calcolo delle statistiche",
   "dashSetUpBudgets": "Imposta i budget",
   "dashSetUpBudgetsSubtitle": "Traccia le spese per categoria ogni mese",
   "dashMonthlyBudgetLabel": "Budget mensile",
@@ -469,9 +465,6 @@
   "setExpenses": "Spese",
   "setIncome": "Entrate",
   "setRestoreDefaults": "Ripristina predefiniti",
-  "setRestoreDefaultsTitle": "Ripristinare i predefiniti?",
-  "setRestoreCategoriesBody": "Riporta le categorie predefinite che hai eliminato. Quelle rinominate e le tue categorie personalizzate restano come sono.",
-  "setRestoreTagsBody": "Riporta i tag predefiniti che hai eliminato. Quelli rinominati e i tuoi tag personalizzati restano come sono.",
   "setRestore": "Ripristina",
   "setRestoreConfirmTitle": "Sostituire i dati del telefono?",
   "setRestoreConfirmBody": "Il backup sostituisce tutto ciò che è salvato su questo telefono. Non si può annullare.",
@@ -596,7 +589,6 @@
   "setExportBackup": "Esporta backup (JSON)",
   "setImportBackup": "Importa backup (JSON)",
   "statsTitle": "Statistiche",
-  "statsError": "Errore: {err}",
   "statsTrends": "Andamento",
   "statsCategories": "Categorie",
   "statsNoTagsHint": "Nessuna spesa con tag in questo periodo.",
@@ -1073,13 +1065,6 @@
       }
     }
   },
-  "@statsError": {
-    "placeholders": {
-      "err": {
-        "type": "String"
-      }
-    }
-  },
   "@statsNoTransactionsIn": {
     "placeholders": {
       "label": {
@@ -1223,7 +1208,7 @@
   "commonDiscardTitle": "Scartare le modifiche?",
   "commonDiscardBody": "Quello che hai scritto qui non è stato salvato.",
   "commonDiscard": "Scarta",
-  "commonKeepEditing": "Continua a modificare",
+  "commonKeepEditing": "Continua",
   "homeBalanceOn": "{count, plural, =1 {Saldo su 1 conto} other {Saldo su {count} conti}}",
   "@homeBalanceOn": {
     "placeholders": {
@@ -2251,5 +2236,12 @@
     }
   },
   "authAllDone": "Tutto fatto.",
-  "authDownloadSetupSubtitle": "Scarica i dati su questo telefono"
+  "authDownloadSetupSubtitle": "Scarica i dati su questo telefono",
+  "errConnection": "Connessione",
+  "errLabel": "Errore",
+  "errServerUnreachable": "Server irraggiungibile",
+  "errServerUnreachableBody": "Controlla la connessione e riprova. Quello che hai sul telefono resta dov'è.",
+  "errSomething": "Qualcosa non è andato",
+  "errSafe": "Quello che hai sul telefono resta dov'è.",
+  "errChangeServer": "Cambia server"
 }

@@ -1,13 +1,14 @@
-import 'package:budgetti/core/error_text.dart';
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/bar_button.dart';
 import 'package:budgetti/core/widgets/instrument/display.dart';
+import 'package:budgetti/core/widgets/instrument/error_state.dart';
 import 'package:budgetti/core/widgets/instrument/header.dart';
 import 'package:budgetti/core/widgets/instrument/round_key.dart';
 import 'package:budgetti/core/widgets/instrument/segments.dart';
 import 'package:budgetti/core/piva_rules.dart';
+import 'package:budgetti/core/widgets/instrument/sheet_skeleton.dart';
 import 'package:budgetti/features/piva/piva_calendar.dart';
 import 'package:budgetti/features/piva/piva_deadlines_tab.dart';
 import 'package:budgetti/features/piva/piva_estimate_tab.dart';
@@ -70,22 +71,16 @@ class _PivaScreenState extends ConsumerState<PivaScreen> {
     Widget body() {
       final view = viewAsync.value;
       if (viewAsync.hasError && view == null) {
-        return Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Text(
-              l10n.txError(
-                errorText(context, viewAsync.error!, viewAsync.stackTrace),
-              ),
-              textAlign: TextAlign.center,
-              style: StrumentoText.detail.copyWith(color: t.lampText),
-            ),
+        return Padding(
+          padding: const EdgeInsets.all(14),
+          child: ErrorState(
+            error: viewAsync.error!,
+            compact: true,
+            onRetry: () => ref.invalidate(pivaViewProvider),
           ),
         );
       }
-      if (!viewAsync.hasValue) {
-        return const Center(child: CircularProgressIndicator());
-      }
+      if (!viewAsync.hasValue) return const SheetSkeleton();
       if (view == null || profile == null) {
         return _NoProfile(now: now, onSetUp: _openProfile);
       }

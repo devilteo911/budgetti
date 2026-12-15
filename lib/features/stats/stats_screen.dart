@@ -1,4 +1,4 @@
-import 'package:budgetti/core/error_text.dart';
+import 'package:budgetti/core/widgets/instrument/error_state.dart';
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/plan_rules.dart' show elidesArticle;
 import 'package:budgetti/core/providers/providers.dart';
@@ -215,18 +215,11 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                             child: rows.when(
                               loading: () =>
                                   _Loading(label: _label(context, period)),
-                              error: (e, st) => Padding(
-                                padding: const EdgeInsets.only(top: 40),
-                                child: Center(
-                                  child: Text(
-                                    l10n.statsError(errorText(context, e, st)),
-                                    key: StatsKeys.error,
-                                    textAlign: TextAlign.center,
-                                    style: StrumentoText.detail.copyWith(
-                                      color: t.lampText,
-                                    ),
-                                  ),
-                                ),
+                              error: (e, st) => ErrorState(
+                                key: StatsKeys.error,
+                                error: e,
+                                compact: true,
+                                onRetry: () => ref.invalidate(statsRowsProvider),
                               ),
                               data: (raw) =>
                                   _report(context, raw, period, scope),

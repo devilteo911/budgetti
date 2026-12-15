@@ -1,11 +1,12 @@
-import 'package:budgetti/core/error_text.dart';
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/piva_rules.dart';
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/theme/strumento.dart';
+import 'package:budgetti/core/widgets/instrument/error_state.dart';
 import 'package:budgetti/core/widgets/instrument/figure.dart';
 import 'package:budgetti/core/widgets/instrument/header.dart';
 import 'package:budgetti/core/widgets/instrument/round_key.dart';
+import 'package:budgetti/core/widgets/instrument/sheet_skeleton.dart';
 import 'package:budgetti/features/piva/piva_calendar.dart';
 import 'package:budgetti/features/piva/piva_format.dart';
 import 'package:budgetti/features/piva/piva_parts.dart';
@@ -60,15 +61,20 @@ class PivaDeadlinesScreen extends ConsumerWidget {
     Widget body() {
       if (calendar == null) {
         return failed != null
-            ? _Message(
-                l10n.txError(
-                  errorText(context, failed.error!, failed.stackTrace),
+            ? Padding(
+                padding: const EdgeInsets.all(14),
+                child: ErrorState(
+                  error: failed.error!,
+                  compact: true,
+                  onRetry: () => ref
+                    ..invalidate(pivaProfileProvider)
+                    ..invalidate(pivaPaymentsProvider)
+                    ..invalidate(pivaTransactionsProvider),
                 ),
-                lamp: true,
               )
             : profileAsync.hasValue && profile == null
             ? _Message(l10n.pivaDlEmpty)
-            : const Center(child: CircularProgressIndicator());
+            : const SheetSkeleton();
       }
       if (calendar.rows.isEmpty) return _Message(l10n.pivaDlEmpty);
       final s = deadlineSections(calendar.rows, calendar.now);
@@ -132,10 +138,9 @@ class PivaDeadlinesScreen extends ConsumerWidget {
 }
 
 class _Message extends StatelessWidget {
-  const _Message(this.text, {this.lamp = false});
+  const _Message(this.text);
 
   final String text;
-  final bool lamp;
 
   @override
   Widget build(BuildContext context) {
@@ -146,9 +151,7 @@ class _Message extends StatelessWidget {
         child: Text(
           text,
           textAlign: TextAlign.center,
-          style: StrumentoText.detail.copyWith(
-            color: lamp ? t.lampText : t.soft,
-          ),
+          style: StrumentoText.detail.copyWith(color: t.soft),
         ),
       ),
     );

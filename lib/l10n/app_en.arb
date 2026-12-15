@@ -47,11 +47,7 @@
   "authNavHistory": "Transactions",
   "authNavStats": "Stats",
   "authNavSettings": "Settings",
-  "dashConnectivityIssue": "Connectivity Issue",
-  "dashConnectivityMessage": "Unable to reach the server. Please check your connection.",
-  "dashSyncFailed": "Sync Failed",
   "dashNoAccounts": "No accounts found",
-  "dashErrorCalculatingStats": "Error calculating stats",
   "dashSetUpBudgets": "Set up budgets",
   "dashSetUpBudgetsSubtitle": "Track category spending each month",
   "dashMonthlyBudgetLabel": "Monthly budget",
@@ -625,9 +621,6 @@
   "setExpenses": "Expenses",
   "setIncome": "Income",
   "setRestoreDefaults": "Restore defaults",
-  "setRestoreDefaultsTitle": "Restore defaults?",
-  "setRestoreCategoriesBody": "This brings back default categories you deleted. Ones you renamed, and your own categories, are left as they are.",
-  "setRestoreTagsBody": "This brings back default tags you deleted. Ones you renamed, and your own tags, are left as they are.",
   "setRestore": "Restore",
   "setRestoreConfirmTitle": "Replace this phone's data?",
   "setRestoreConfirmBody": "The backup replaces everything stored on this phone. This cannot be undone.",
@@ -752,7 +745,6 @@
   "setExportBackup": "Export backup (JSON)",
   "setImportBackup": "Import backup (JSON)",
   "statsTitle": "Stats",
-  "statsError": "Error: {err}",
   "statsTrends": "Trends",
   "statsCategories": "Categories",
   "statsNoTagsHint": "No tagged expenses in this period.",
@@ -1391,13 +1383,6 @@
   "@setStatementImportFailed": {
     "placeholders": {
       "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@statsError": {
-    "placeholders": {
-      "err": {
         "type": "String"
       }
     }
@@ -2594,5 +2579,12 @@
     }
   },
   "authAllDone": "All done.",
-  "authDownloadSetupSubtitle": "Downloads the data to this phone"
+  "authDownloadSetupSubtitle": "Downloads the data to this phone",
+  "errConnection": "Connection",
+  "errLabel": "Error",
+  "errServerUnreachable": "Server unreachable",
+  "errServerUnreachableBody": "Check the connection and try again. What you have on the phone stays where it is.",
+  "errSomething": "Something went wrong",
+  "errSafe": "What you have on the phone stays where it is.",
+  "errChangeServer": "Change server"
 }

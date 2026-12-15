@@ -7,9 +7,11 @@ import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/bar_button.dart';
 import 'package:budgetti/core/widgets/instrument/confirm_sheet.dart';
 import 'package:budgetti/core/widgets/instrument/display.dart';
+import 'package:budgetti/core/widgets/instrument/error_state.dart';
 import 'package:budgetti/core/widgets/instrument/figure.dart';
 import 'package:budgetti/core/widgets/instrument/header.dart';
 import 'package:budgetti/core/widgets/instrument/round_key.dart';
+import 'package:budgetti/core/widgets/instrument/sheet_skeleton.dart';
 import 'package:budgetti/core/widgets/instrument/toast.dart';
 import 'package:budgetti/features/installments/plan_screen.dart';
 import 'package:budgetti/features/transactions/widgets/detail_parts.dart'
@@ -146,26 +148,19 @@ class InstallmentsScreen extends ConsumerWidget {
                     top: Radius.circular(32),
                   ),
                 ),
-                child: plansAsync.hasError && plans == null
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(32),
-                          child: Text(
-                            l10n.txError(
-                              errorText(
-                                context,
-                                plansAsync.error!,
-                                plansAsync.stackTrace,
+                child: plans == null
+                    ? plansAsync.hasError
+                          ? Padding(
+                              padding: const EdgeInsets.all(24),
+                              child: ErrorState(
+                                error: plansAsync.error!,
+                                compact: true,
+                                onRetry: () =>
+                                    ref.invalidate(installmentsProvider),
                               ),
-                            ),
-                            textAlign: TextAlign.center,
-                            style: StrumentoText.detail.copyWith(
-                              color: t.lampText,
-                            ),
-                          ),
-                        ),
-                      )
-                    : plans != null && plans.isEmpty
+                            )
+                          : const SheetSkeleton()
+                    : plans.isEmpty
                     ? _Empty(onAdd: () => _open(context))
                     : ListView(
                         padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),

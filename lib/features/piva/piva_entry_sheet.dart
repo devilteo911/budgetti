@@ -1,3 +1,4 @@
+import 'package:budgetti/core/widgets/discard_guard.dart';
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/app_sheet.dart';
@@ -39,6 +40,7 @@ Future<String?> showPivaEntry(
 }) => showAppSheet<String>(
   context,
   isScrollControlled: true,
+  enableDrag: false,
   builder: (_) => _EntrySheet(
     title: title,
     initial: initial,
@@ -93,105 +95,111 @@ class _EntrySheetState extends State<_EntrySheet> {
     final l10n = context.l10n;
     final note = widget.noteOf?.call(_controller.text);
     final suggestion = widget.suggestionOf?.call(_controller.text);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        22,
-        0,
-        22,
-        MediaQuery.viewInsetsOf(context).bottom + sheetBottomPadding(context),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SheetHandle(),
-          const SizedBox(height: 18),
-          Text(
-            widget.title,
-            style: StrumentoText.name.copyWith(
-              color: t.ink,
-              fontWeight: FontWeight.w600,
+    return DiscardGuard(
+      isDirty: () => _controller.text != widget.initial,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          22,
+          0,
+          22,
+          MediaQuery.viewInsetsOf(context).bottom + sheetBottomPadding(context),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SheetHandle(),
+            const SizedBox(height: 18),
+            Text(
+              widget.title,
+              style: StrumentoText.name.copyWith(
+                color: t.ink,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
-          const SizedBox(height: 14),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: t.sheetTile,
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-              // the title above is the field's name for a screen reader
-              child: Semantics(
-                label: widget.title,
-                child: TextField(
-                  key: PivaEntryKeys.field,
-                  controller: _controller,
-                  autofocus: true,
-                  keyboardType: widget.keyboardType,
-                  textCapitalization: widget.capitalization,
-                  inputFormatters: widget.formatters,
-                  textInputAction: TextInputAction.done,
-                  onChanged: (_) => setState(() {}),
-                  onSubmitted: (_) => _done(),
-                  maxLines: 1,
-                  cursorColor: t.amber,
-                  style: StrumentoText.value.copyWith(color: t.ink),
-                  decoration: InputDecoration(
-                    isCollapsed: true,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    filled: false,
-                    hintText: widget.hint,
-                    hintStyle: StrumentoText.value.copyWith(color: t.soft),
+            const SizedBox(height: 14),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: t.sheetTile,
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 14,
+                ),
+                // the title above is the field's name for a screen reader
+                child: Semantics(
+                  label: widget.title,
+                  child: TextField(
+                    key: PivaEntryKeys.field,
+                    controller: _controller,
+                    autofocus: true,
+                    keyboardType: widget.keyboardType,
+                    textCapitalization: widget.capitalization,
+                    inputFormatters: widget.formatters,
+                    textInputAction: TextInputAction.done,
+                    onChanged: (_) => setState(() {}),
+                    onSubmitted: (_) => _done(),
+                    maxLines: 1,
+                    cursorColor: t.amber,
+                    style: StrumentoText.value.copyWith(color: t.ink),
+                    decoration: InputDecoration(
+                      isCollapsed: true,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      filled: false,
+                      hintText: widget.hint,
+                      hintStyle: StrumentoText.value.copyWith(color: t.soft),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          if (note != null) ...[
-            const SizedBox(height: 10),
-            Text(
-              note,
-              key: PivaEntryKeys.note,
-              style: StrumentoText.label.copyWith(color: t.soft, height: 1.4),
-            ),
-          ],
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              if (suggestion != null) ...[
-                Expanded(
-                  flex: 5,
-                  child: BarButton(
-                    key: PivaEntryKeys.suggestion,
-                    label: suggestion.label,
-                    tone: BarButtonTone.secondary,
-                    onSheet: true,
-                    onPressed: () => setState(
-                      () => _controller.value = TextEditingValue(
-                        text: suggestion.value,
-                        selection: TextSelection.collapsed(
-                          offset: suggestion.value.length,
+            if (note != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                note,
+                key: PivaEntryKeys.note,
+                style: StrumentoText.label.copyWith(color: t.soft, height: 1.4),
+              ),
+            ],
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                if (suggestion != null) ...[
+                  Expanded(
+                    flex: 5,
+                    child: BarButton(
+                      key: PivaEntryKeys.suggestion,
+                      label: suggestion.label,
+                      tone: BarButtonTone.secondary,
+                      onSheet: true,
+                      onPressed: () => setState(
+                        () => _controller.value = TextEditingValue(
+                          text: suggestion.value,
+                          selection: TextSelection.collapsed(
+                            offset: suggestion.value.length,
+                          ),
                         ),
                       ),
                     ),
                   ),
+                  const SizedBox(width: 8),
+                ],
+                Expanded(
+                  flex: 8,
+                  child: BarButton(
+                    key: PivaEntryKeys.done,
+                    label: l10n.addDone,
+                    onPressed: _done,
+                  ),
                 ),
-                const SizedBox(width: 8),
               ],
-              Expanded(
-                flex: 8,
-                child: BarButton(
-                  key: PivaEntryKeys.done,
-                  label: l10n.addDone,
-                  onPressed: _done,
-                ),
-              ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }

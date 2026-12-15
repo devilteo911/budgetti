@@ -100,11 +100,7 @@ class PivaCalendar {
 
     // built before the write: the row that was touched moves to another section
     // when the stream answers, and its context is gone by the time we are back
-    final toast = instrumentToast(
-      context,
-      l10n.pivaDlMarkedPaid,
-      undo: () => write(null),
-    );
+    final toast = instrumentToast(context, l10n.pivaDlMarkedPaid);
     if (!await write(now)) return;
     messenger
       ..hideCurrentSnackBar()

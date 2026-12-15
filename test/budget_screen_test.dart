@@ -8,6 +8,7 @@ import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/display.dart';
 import 'package:budgetti/core/widgets/instrument/keypad.dart';
 import 'package:budgetti/core/widgets/instrument/lamp.dart';
+import 'package:budgetti/core/widgets/instrument/sheet_skeleton.dart';
 import 'package:budgetti/features/budget/budget_screen.dart';
 import 'package:budgetti/features/budget/set_budget_modal.dart';
 import 'package:budgetti/features/dashboard/widgets/home_body.dart';
@@ -212,6 +213,8 @@ void main() {
     Brightness brightness = Brightness.light,
     DateTime? today,
     AsyncValue<Map<String, double>>? stats,
+    // false while the screen waits: its skeleton shimmers for ever
+    bool settle = true,
   }) async {
     tester.view
       ..physicalSize = const Size(384, 853) * 2.8125
@@ -246,7 +249,11 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    if (settle) {
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
     return opened;
   }
 
@@ -683,7 +690,7 @@ void main() {
       expect(find.text('Budget rimosso'), findsOneWidget);
     });
 
-    testWidgets('Rimuovi offers Annulla, which sets the limit back', (
+    testWidgets('Rimuovi says so in a plain toast, with no Annulla', (
       tester,
     ) async {
       await pump(tester, calm);
@@ -692,13 +699,8 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(finance.cleared, ['Ristoranti']);
-      expect(finance.saved, isEmpty);
-
-      await tester.tap(find.text('Annulla'));
-      await tester.pump();
-
-      expect(finance.saved.single.category, 'Ristoranti');
-      expect(finance.saved.single.limit, 250);
+      expect(find.text('Budget rimosso'), findsOneWidget);
+      expect(find.text('Annulla'), findsNothing);
     });
 
     testWidgets(
@@ -908,14 +910,17 @@ void main() {
     testWidgets('while it loads: dashes and no rows, never a false zero', (
       tester,
     ) async {
-      await pump(tester, calm, stats: const AsyncLoading());
+      await pump(tester, calm, stats: const AsyncLoading(), settle: false);
 
       expect(inFace('––,––'), findsOneWidget);
       expect(find.text('Tracciati'), findsNothing);
       expect(lampLit(tester), isFalse);
+      // the sheet has the shape of the rows to come, not a spinner
+      expect(find.byType(SheetSkeleton), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
     });
 
-    testWidgets('a failed read is one line in the lamp\'s text colour', (
+    testWidgets('a failed read is the error card, with the way to retry', (
       tester,
     ) async {
       await pump(
@@ -924,9 +929,11 @@ void main() {
         stats: AsyncError(StateError('disk full'), StackTrace.empty),
       );
 
-      final line = find.textContaining('Errore:');
-      expect(line, findsOneWidget);
-      expect(colorOf(tester, tester.widget<Text>(line).data!), light.lampText);
+      // what is safe, never the error's own words
+      expect(find.text('Qualcosa non è andato'), findsOneWidget);
+      expect(find.textContaining("resta dov'è"), findsOneWidget);
+      expect(find.textContaining('disk full'), findsNothing);
+      expect(find.text('Riprova'), findsOneWidget);
       expect(find.text('Tracciati'), findsNothing);
     });
   });

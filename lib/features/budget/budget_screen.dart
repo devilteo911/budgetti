@@ -1,16 +1,17 @@
 import 'package:budgetti/core/budget_rules.dart';
-import 'package:budgetti/core/error_text.dart';
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/plan_rules.dart' show ratesSummary;
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/app_sheet.dart';
 import 'package:budgetti/core/widgets/instrument/display.dart';
+import 'package:budgetti/core/widgets/instrument/error_state.dart';
 import 'package:budgetti/core/widgets/instrument/figure.dart';
 import 'package:budgetti/core/widgets/instrument/header.dart';
 import 'package:budgetti/core/widgets/instrument/pace_ruler.dart';
 import 'package:budgetti/core/widgets/instrument/pressable.dart';
 import 'package:budgetti/core/widgets/instrument/round_key.dart';
+import 'package:budgetti/core/widgets/instrument/sheet_skeleton.dart';
 import 'package:budgetti/features/budget/set_budget_modal.dart';
 import 'package:budgetti/features/budget/widgets/budget_disc.dart';
 import 'package:budgetti/models/budget.dart';
@@ -60,6 +61,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
   Future<void> _openLimit(String category, double limit) => showAppSheet<void>(
     context,
     isScrollControlled: true,
+    enableDrag: false,
     builder: (_) => SetBudgetModal(
       categoryName: category,
       currentLimit: limit,
@@ -152,26 +154,18 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
                   ),
                 ),
                 child: failed != null
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(32),
-                          child: Text(
-                            l10n.txError(
-                              errorText(
-                                context,
-                                failed.error!,
-                                failed.stackTrace,
-                              ),
-                            ),
-                            textAlign: TextAlign.center,
-                            style: StrumentoText.detail.copyWith(
-                              color: t.lampText,
-                            ),
-                          ),
+                    ? Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: ErrorState(
+                          error: failed.error!,
+                          compact: true,
+                          onRetry: () => ref
+                            ..invalidate(categoriesProvider)
+                            ..invalidate(budgetsProvider),
                         ),
                       )
                     : !ready
-                    ? const SizedBox.shrink()
+                    ? const SheetSkeleton()
                     : ListView(
                         padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
                         children: [

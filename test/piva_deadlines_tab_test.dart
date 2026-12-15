@@ -203,7 +203,7 @@ void main() {
 
   group('Segna pagata', () {
     testWidgets(
-      'an official one writes at once, paid today, and the toast takes it back',
+      'an official one writes at once, paid today, and says so (no Undo)',
       (tester) async {
         final finance = PivaFinance();
         await pumpPiva(tester, payments: [inps], finance: finance);
@@ -222,12 +222,8 @@ void main() {
         expect(find.byType(PivaDeadlineScreen), findsNothing);
         expect(find.text(it.pivaDlMarkedPaid), findsOneWidget);
 
-        await tester.tap(find.text(it.detUndo));
-        await tester.pumpAndSettle();
-        expect(finance.payments, hasLength(2));
-        expect(finance.payments.last.id, 'inps');
-        expect(finance.payments.last.paidDate, isNull);
-        expect(finance.payments.last.amount, 1240);
+        // the way back is the deadline's own screen (its *Pagata* tile)
+        expect(find.text(it.detUndo), findsNothing);
       },
     );
 

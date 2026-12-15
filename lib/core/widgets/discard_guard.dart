@@ -9,9 +9,10 @@ import 'package:budgetti/core/widgets/instrument/confirm_sheet.dart';
 /// gesture as readily as by the Cancel button, and every one of them dropped a
 /// half-typed form silently.
 ///
-/// [isDirty] is a callback rather than a value because it is read at pop time:
-/// the modal can compare against whatever snapshot it took when it opened
-/// without having to rebuild on every keystroke.
+/// [isDirty] is a callback rather than a value so the modal can compare against
+/// whatever snapshot it took when it opened. `canPop` is read at every build,
+/// so a form whose fields are not rebuilt by typing must `setState` when one
+/// changes (the sheets of typed fields do).
 class DiscardGuard extends StatelessWidget {
   const DiscardGuard({super.key, required this.isDirty, required this.child});
 

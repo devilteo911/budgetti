@@ -5,6 +5,7 @@ import 'package:budgetti/core/database/database.dart'
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/services/finance_service.dart';
 import 'package:budgetti/core/theme/app_theme.dart';
+import 'package:budgetti/core/widgets/instrument/sheet_skeleton.dart';
 import 'package:budgetti/core/widgets/instrument/display.dart';
 import 'package:budgetti/core/widgets/instrument/round_key.dart';
 import 'package:budgetti/features/transactions/to_receive_screen.dart';
@@ -173,7 +174,12 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    // the skeleton shimmers for as long as the rows have not come
+    if (rows == null) {
+      await tester.pump(const Duration(milliseconds: 50));
+    } else {
+      await tester.pumpAndSettle();
+    }
   }
 
   setUp(() {
@@ -360,6 +366,9 @@ void main() {
         isNull,
         reason: 'the display draws dashes for no figure',
       );
+      // the sheet has the shape of what is coming, not a blank, not a spinner
+      expect(find.byType(SheetSkeleton), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
     });
 
     testWidgets('one shared expense reads in the singular', (tester) async {
@@ -382,7 +391,7 @@ void main() {
   });
 
   group('a row', () {
-    testWidgets('Link attaches a free income, and says so with Undo', (
+    testWidgets('Link attaches a free income, and says so (no Undo)', (
       tester,
     ) async {
       final rows = await board(tester);
@@ -402,8 +411,8 @@ void main() {
       expect((await row(tester, 'luca')).reimbursesId, 'gino');
       expect(find.text('Reimbursement linked'), findsOneWidget);
 
-      await tap(tester, find.text('Undo'));
-      expect((await row(tester, 'luca')).reimbursesId ?? '', isEmpty);
+      // the way back is the income's own page (Unlink), not a toast key
+      expect(find.text('Undo'), findsNothing);
     });
 
     testWidgets('Give up the rest asks first, then drops the share to what '

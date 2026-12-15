@@ -673,7 +673,7 @@ void main() {
       await tap(tester, find.byType(RoundKey).first);
       expect(find.text('Scartare le modifiche?'), findsOneWidget);
 
-      await tap(tester, find.text('Continua a modificare'));
+      await tap(tester, find.text('Continua'));
       expect(find.byType(PlanScreen), findsOneWidget);
 
       await tap(tester, find.byType(RoundKey).first);

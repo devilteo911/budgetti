@@ -1268,7 +1268,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Scartare le modifiche?'), findsOneWidget);
 
-        await tester.tap(find.text('Continua a modificare'));
+        await tester.tap(find.text('Continua'));
         await tester.pumpAndSettle();
         expect(find.byType(AddTransactionScreen), findsOneWidget);
         expect(find.text('54'), findsOneWidget);

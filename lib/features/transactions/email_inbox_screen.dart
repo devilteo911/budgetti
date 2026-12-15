@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:budgetti/core/database/database.dart' show PendingTransaction;
-import 'package:budgetti/core/error_text.dart';
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/review_rules.dart';
@@ -10,6 +9,7 @@ import 'package:budgetti/core/services/pending_transaction_service.dart'
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/bar_button.dart';
 import 'package:budgetti/core/widgets/instrument/display.dart';
+import 'package:budgetti/core/widgets/instrument/error_state.dart';
 import 'package:budgetti/core/widgets/instrument/figure.dart';
 import 'package:budgetti/core/widgets/instrument/header.dart';
 import 'package:budgetti/core/widgets/instrument/round_key.dart';
@@ -249,7 +249,13 @@ class _EmailInboxScreenState extends ConsumerState<EmailInboxScreen> {
 
     final Widget body;
     if (error != null && queue.isEmpty) {
-      body = Center(child: Text(l10n.txError(errorText(context, error))));
+      body = ErrorState(
+        error: error,
+        onRetry: () {
+          ref.invalidate(pendingTransactionsProvider);
+          ref.invalidate(skippedEmailsProvider);
+        },
+      );
     } else if (loading && queue.isEmpty) {
       body = const SizedBox.shrink();
     } else if (queue.isEmpty) {

@@ -607,8 +607,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(PivaEntryKeys.field), '99.99');
       await tester.pump();
-      // the system's Back, on the sheet
+      // the system's Back, on the sheet: typing is not dropped unasked
       await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Discard changes?'), findsOneWidget);
+      await tester.tap(find.text('Discard'));
       await tester.pumpAndSettle();
 
       expect(find.byKey(PivaEntryKeys.field), findsNothing);

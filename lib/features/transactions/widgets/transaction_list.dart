@@ -1,10 +1,11 @@
+import 'package:budgetti/core/widgets/instrument/error_state.dart';
+import 'package:budgetti/core/widgets/instrument/sheet_skeleton.dart';
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/movimenti_rules.dart';
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/bar_button.dart';
 import 'package:budgetti/core/widgets/instrument/figure.dart';
-import 'package:budgetti/core/widgets/skeleton.dart';
 import 'package:budgetti/features/home/scaffold_with_nav_bar.dart';
 import 'package:budgetti/features/transactions/transaction_detail_screen.dart';
 import 'package:budgetti/features/transactions/widgets/day_label.dart';
@@ -57,17 +58,19 @@ class TransactionList extends ConsumerWidget {
     if (paginatedState.isLoading && transactions.isEmpty) {
       body = const SliverFillRemaining(
         hasScrollBody: false,
-        child: _SheetSkeleton(),
+        child: SheetSkeleton(),
       );
     } else if (paginatedState.error != null && transactions.isEmpty) {
       body = SliverFillRemaining(
         hasScrollBody: false,
         child: Padding(
-          padding: const EdgeInsets.all(40),
-          child: Text(
-            context.l10n.txError(paginatedState.error!),
-            textAlign: TextAlign.center,
-            style: StrumentoText.detail.copyWith(color: t.lampText),
+          padding: const EdgeInsets.all(kLedgerInset),
+          // the notifier keeps the text of the fault, not the fault: said as
+          // a plain one, with what is safe and the way to try again
+          child: ErrorState(
+            error: paginatedState.error!,
+            compact: true,
+            onRetry: () => ref.invalidate(paginatedTransactionsProvider),
           ),
         ),
       );
@@ -271,69 +274,8 @@ class _Empty extends StatelessWidget {
           ),
           if (!searching) ...[
             const SizedBox(height: 28),
-            BarButton(label: l10n.movEmptyAction, onPressed: onAdd),
+            BarButton(label: l10n.movEmptyAction, wide: true, onPressed: onAdd),
           ],
-        ],
-      ),
-    );
-  }
-}
-
-/// The shape of what is arriving, no spinner: two groups of three rows.
-class _SheetSkeleton extends StatelessWidget {
-  const _SheetSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = StrumentoTokens.of(context);
-    // opaque on the sheet: the shimmer paints its gradient over the bars, and a
-    // translucent one would stack on them
-    final bar = Color.alphaBlend(t.ink.withValues(alpha: 0.09), t.sheet);
-    Widget row(double title, double sub) => Container(
-      height: kLedgerRowHeight,
-      margin: const EdgeInsets.symmetric(horizontal: kLedgerInset),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: t.soft.withValues(alpha: 0.15)),
-        ),
-      ),
-      child: Row(
-        children: [
-          Skeleton(height: 40, width: 40, borderRadius: 20, color: bar),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Skeleton(height: 8, width: title, borderRadius: 4, color: bar),
-                const SizedBox(height: 9),
-                Skeleton(height: 8, width: sub, borderRadius: 4, color: bar),
-              ],
-            ),
-          ),
-          Skeleton(height: 8, width: 58, borderRadius: 4, color: bar),
-        ],
-      ),
-    );
-    Widget head() => Padding(
-      padding: const EdgeInsets.fromLTRB(kLedgerInset, 16, kLedgerInset, 14),
-      child: Skeleton(height: 8, width: 56, borderRadius: 4, color: bar),
-    );
-    return ShimmerLoading(
-      baseColor: bar,
-      highlightColor: Color.alphaBlend(t.ink.withValues(alpha: 0.05), t.sheet),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          head(),
-          row(110, 150),
-          row(130, 120),
-          row(90, 140),
-          head(),
-          row(120, 110),
-          row(100, 150),
-          row(140, 130),
         ],
       ),
     );

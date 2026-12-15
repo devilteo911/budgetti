@@ -75,25 +75,21 @@ class _SetBudgetModalState extends ConsumerState<SetBudgetModal> {
   });
 
   /// Closes the sheet and says what was done on the screen under it.
-  void _done(String message, {VoidCallback? undo}) {
+  void _done(String message) {
     final messenger = ScaffoldMessenger.of(context);
-    final toast = instrumentToast(context, message, undo: undo);
+    final toast = instrumentToast(context, message);
     Navigator.of(context).pop();
     messenger.showSnackBar(toast);
   }
 
-  Future<void> _write(
-    Future<void> Function() write,
-    String done, {
-    VoidCallback? undo,
-  }) async {
+  Future<void> _write(Future<void> Function() write, String done) async {
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
       await write();
-      if (mounted) _done(done, undo: undo);
+      if (mounted) _done(done);
     } catch (e, st) {
       if (mounted) {
         setState(
@@ -127,22 +123,12 @@ class _SetBudgetModalState extends ConsumerState<SetBudgetModal> {
     );
   }
 
-  /// Delete the rows: saving a limit of 0 left a budget that read as set. The
-  /// toast's *Annulla* sets the limit back (the service is read now: the sheet
-  /// is gone when it is touched).
+  /// Delete the rows: saving a limit of 0 left a budget that read as set.
   Future<void> _clear() {
     final finance = ref.read(financeServiceProvider);
-    final category = widget.categoryName;
-    final limit = widget.currentLimit;
     return _write(
-      () => finance.deleteBudget(category),
+      () => finance.deleteBudget(widget.categoryName),
       context.l10n.budgetCleared,
-      // ponytail: a failed undo write is not reported (a local insert).
-      undo: () => unawaited(
-        finance.upsertBudget(
-          Budget(id: '', userId: '', category: category, limit: limit),
-        ),
-      ),
     );
   }
 
