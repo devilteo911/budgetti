@@ -188,7 +188,7 @@ from −0.005); rows and the editor call them.
   (newest first, 60 at most, the linked one always kept); picking one prefills a
   blank amount with what is outstanding, "Not a reimbursement" unlinks, and a link
   to an expense that is not there reads "Linked to an expense that is not there".
-  Both rows are hidden in the inbox's edit-and-approve (`prefill != null`): a split
+  Both rows are hidden when a draft is filled in by hand (`prefill != null`): a split
   is set after approval, from the saved row. `_typed` includes both fields,
   so the discard guard asks before dropping a split or a link.
 - **From the expense.** The shared sheet of an *existing* expense also lists the
@@ -296,7 +296,7 @@ the sheet meet at a fractional pixel (a seam showed on the phone otherwise).
 
 `add_transaction_screen.dart` is the Aggiungi board (`Aggiungi3.png`, `Comandi.png`): a full-screen route opened by
 `openAddTransaction` over everything, the bottom bar included (the add key, Movimenti's empty state, the twist that
-scans, the inbox's edit-and-approve). From top to bottom: the cross and the Spesa / Entrata / Giroconto switch, the
+scans, the inbox's *Compila a mano*). From top to bottom: the cross and the Spesa / Entrata / Giroconto switch, the
 display (the day, the amount at 72 with the amber caret, the currency, a hairline and one line of caption: a refusal, or
 "Da Esselunga spendi in media 53 € a volta" once the ledger has two of that merchant), the five fields and the keypad.
 
@@ -317,7 +317,7 @@ display (the day, the amount at 72 with the amber caret, the currency, a hairlin
   still fills the tiles, and a draft's dead category is defaulted instead of saved.
 - **A refusal sits where the value goes**: the amount on the display, the description, the account and the destination in
   their tile (`InstrumentTile.error`, in the lamp colour); it goes away at the next touch of that field.
-- **After a save** the page of the new transaction opens on its own (`pushReplacement`, over the bottom bar like the add screen). A draft's `onSave` (the inbox) pops with the snackbar instead.
+- **After a save** the page of the new transaction opens on its own (`pushReplacement`, over the bottom bar like the add screen). A draft's `onSave` (the inbox's *Compila a mano*) pops with the snackbar instead.
 - **The date and the split are dials** (`instrument/dials.dart`, panels in `widgets/add_panels.dart`).
   *Data* opens a jog wheel with no end of travel: a finger turning round it moves the day a notch per 6° (clockwise is back
   in time, the days run past the orange index), a week at a time once it is quicker than 360°/s (`wheelDays`); it stops at
@@ -392,6 +392,39 @@ reads "Altri …" and survives *Fatto*), and *Rinuncia* waits for the reimbursem
   flips the sign and takes the first category of the new kind (the page's Categoria tile is a touch away); a shared expense
   and a reimbursement keep theirs (the switch is not drawn: it would drop the split or the link without a word), and a rata
   does not follow a row into an income. The scan key's slot stays empty (`Keypad.showScan`). It saves itself and hands the written row back.
+
+### Da rivedere (the review inbox)
+
+`email_inbox_screen.dart` (`EmailInboxScreen`, route `/review-inbox`, from the Home's key) is the *Da rivedere* board:
+the drafts (`pendingTransactionsProvider`) then the messages the parser could not read (`skippedEmailsProvider`) are one
+queue, shown **one at a time on a card** (`widgets/review_card.dart`) or as **a list** (header key / segments). Behaviour
+of capture and approval is the service's and unchanged; the screen only decides what to ask.
+
+- **The rules are pure**, `lib/core/review_rules.dart` (`test/review_rules_test.dart`): `draftNeed` (what a draft still needs,
+  in this order: unreadable > duplicate > foreign > kind > none; the **lamp is lit for anything but none**), `compareRows`
+  (the four rows of the table: name by words, day by calendar day, amount by the cent never by sign, account by id),
+  `reviewTicks`, `draftTitle` (the merchant without the " · 12,50 USD" suffix), `rawQuote` (the push without its app name;
+  null for a Widiba greeting and a statement row).
+- **Five card states**, all on the same display (label "Revolut, oggi alle 13:12", the figure at 72, the merchant, a hairline
+  and a line): *ready* (four tiles of Aggiungi — Categoria, Conto, Data, Dividi — whose panels replace the tiles;
+  `Approva` books with `tryApprove(accountId, date, othersShare)`), *suspected duplicate* (table "Dal messaggio" / "Già nel
+  conto", a dot beside the rows that differ; *No, è diversa* lifts the flag, *Sì, è la stessa* rejects), *undecided bank
+  transfer* (two big choices; a giroconto asks "Verso quale conto" among the other accounts and the button reads
+  *Approva giro*), *foreign currency* (the euro estimate in the display with the amber caret, the **Keypad** below with the
+  scan slot saying *Ignora*, `euroAmount` booked), *unreadable* (the text received, selectable, *Copia*; the primary is
+  *Compila a mano*, which opens Aggiungi prefilled — there is no booking without an amount). A foreign draft's estimate comes
+  through `euroEstimatorProvider` (a provider so tests need no network); offline the display is empty and the caption asks for it.
+- **Annulla** (5 s snackbar, floating above the foot): ignoring restores the status it had (`restore`: `pending`, or `skipped`
+  for an unread message), booking deletes the transaction and sets the draft pending again (`undoApproval`). **A booked
+  giroconto has no Annulla**: `_creditLeg` may have taken an income already in the ledger over, deleting would lose it.
+  The list's key and *Approva le N pronte* book the drafts as captured (what they cannot answer goes to the card); both toast
+  with one Undo.
+- **Dragging the card** right is Approva, left is Ignora (distance only, no fling); a draft that asks something cannot be
+  approved that way.
+- **The tally** of the empty screen (*Oggi hai registrato N movimenti e scartato M*) is in memory (`reviewTallyProvider`,
+  midnight and app start reset it): a draft keeps no moment of its decision (`ponytail:`).
+- **Left out of the board on purpose.** The pencil ("modifica e approva") and the compare sheet are gone: the tiles are the
+  editor and the table is the compare. A foreign draft books from the keypad, not the edit sheet.
 
 ### Partita IVA
 
@@ -716,8 +749,8 @@ account named "PayPal" (the inbox asks once and remembers it); the owner links a
 credit to the shared expense afterwards.
 
 **Foreign currency.** A push in USD/GBP (any source) keeps its original figure in
-the description (" · 12,50 USD") and approving it opens the edit sheet, prefilled
-with the euro estimate at the ECB daily reference rate (`fx_rates.dart`: free, no
+the description (" · 12,50 USD") and its card in the review inbox is the euro keypad,
+opened on the euro estimate at the ECB daily reference rate (`fx_rates.dart`: free, no
 key; empty when offline). An estimate — PayPal and the card networks add their own
 spread — so the owner corrects it against the real debit.
 

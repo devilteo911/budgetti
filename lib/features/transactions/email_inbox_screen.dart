@@ -1,111 +1,39 @@
-import 'package:budgetti/core/database/database.dart'
-    show PendingTransaction, Transaction;
+import 'dart:math' as math;
+
+import 'package:budgetti/core/database/database.dart' show PendingTransaction;
 import 'package:budgetti/core/error_text.dart';
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/providers/providers.dart';
-import 'package:budgetti/core/services/fx_rates.dart';
+import 'package:budgetti/core/review_rules.dart';
 import 'package:budgetti/core/services/pending_transaction_service.dart'
-    show ApprovalStatus, draftForeignAmount, draftPrefill;
-import 'package:budgetti/core/widgets/app_sheet.dart';
-import 'package:budgetti/core/widgets/category_picker_sheet.dart';
-import 'package:budgetti/core/widgets/wallet_picker_sheet.dart';
-import 'package:budgetti/features/transactions/add_transaction_screen.dart';
+    show Approval, ApprovalStatus, draftForeignAmount;
+import 'package:budgetti/core/theme/strumento.dart';
+import 'package:budgetti/core/widgets/instrument/bar_button.dart';
+import 'package:budgetti/core/widgets/instrument/display.dart';
+import 'package:budgetti/core/widgets/instrument/figure.dart';
+import 'package:budgetti/core/widgets/instrument/header.dart';
+import 'package:budgetti/core/widgets/instrument/round_key.dart';
+import 'package:budgetti/core/widgets/instrument/segments.dart';
+import 'package:budgetti/features/transactions/widgets/review_card.dart';
+import 'package:budgetti/features/transactions/widgets/review_parts.dart';
+import 'package:budgetti/models/transaction.dart' as model;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-/// Review inbox for transaction drafts captured from the bank: Widiba
-/// notification emails, Revolut push notifications and PayPal movements (also a
-/// push). Approving a draft creates a real transaction, mapped to the wallet
-/// matching the draft's source; SEPA transfers ask whether they're an expense or
-/// a wallet-to-wallet transfer.
-class EmailInboxScreen extends ConsumerWidget {
-  const EmailInboxScreen({super.key});
+/// Da rivedere: the drafts captured from the bank (Widiba e-mails, Revolut and
+/// PayPal pushes) and the messages the parser could not read, waiting for the
+/// owner. One draft at a time on a card, or all of them in a list; approving
+/// books a transaction on the account of the draft's source, ignoring drops it,
+/// and for a few seconds after either, "Annulla" takes it back.
+class EmailInboxScreen extends ConsumerStatefulWidget {
+  const EmailInboxScreen({super.key, this.now});
+
+  /// The clock, for tests.
+  final DateTime? now;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final pendingAsync = ref.watch(pendingTransactionsProvider);
-    final scheme = Theme.of(context).colorScheme;
-
-    return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.txReviewInbox)),
-      body: pendingAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) =>
-            Center(child: Text(context.l10n.txError(errorText(context, e)))),
-        data: (drafts) {
-          final skipped = ref
-              .watch(skippedEmailsProvider)
-              .maybeWhen(
-                data: (s) => s,
-                orElse: () => const <PendingTransaction>[],
-              );
-          if (drafts.isEmpty && skipped.isEmpty) {
-            return _EmptyState(scheme: scheme);
-          }
-          // A month of unreviewed capture is hundreds of cards; the eager
-          // ListView built every one of them on every rebuild.
-          final skippedHeader = skipped.isEmpty ? 0 : 1;
-          return ListView.separated(
-            padding: const EdgeInsets.all(16),
-            itemCount: drafts.length + skippedHeader + skipped.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 12),
-            itemBuilder: (context, i) {
-              if (i < drafts.length) return _DraftCard(draft: drafts[i]);
-              if (i == drafts.length && skippedHeader == 1) {
-                return Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-                  child: Text(
-                    context.l10n.txUnrecognizedMessages,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                );
-              }
-              return _SkippedCard(
-                item: skipped[i - drafts.length - skippedHeader],
-              );
-            },
-          );
-        },
-      ),
-    );
-  }
-}
-
-/// Opens the add-transaction sheet on a draft's values; saving books what the
-/// owner finished there instead of the parsed draft ("modifica e approva"). The
-/// same door for a parsed draft and for a raw unrecognised message.
-Future<void> _editAndApprove(
-  BuildContext context,
-  WidgetRef ref,
-  PendingTransaction draft,
-) async {
-  // Captured before any await: the card may be gone once the draft is booked.
-  final service = ref.read(pendingTransactionServiceProvider);
-  final accountId = await service.resolveAccountIdForSource(draft.source);
-  final foreign = draftForeignAmount(draft);
-  final euroAmount = foreign == null
-      ? null
-      : await euroEstimate(draft.parsedAmount.abs(), foreign.currency);
-  if (!context.mounted) return;
-  await openAddTransaction(
-    context,
-    prefill: draftPrefill(
-      draft,
-      accountId: accountId,
-      euroAmount: euroAmount,
-    ),
-    onSave: (tx) async {
-      // False = handled meanwhile: fail loudly rather than pretend it booked.
-      if (!await service.approveWith(draft.id, tx)) {
-        throw StateError('draft ${draft.id} was already handled');
-      }
-    },
-  );
+  ConsumerState<EmailInboxScreen> createState() => _EmailInboxScreenState();
 }
 
 /// The draft's amount in ITS currency. A euro draft goes through [currency]; a
@@ -117,660 +45,509 @@ String draftAmountLabel(PendingTransaction d, NumberFormat currency) {
   return '${d.parsedAmount < 0 ? '−' : '+'}${foreign.amount} ${foreign.currency}';
 }
 
-/// Only a push (anything but a Widiba e-mail) has a snippet worth reading on the
-/// card: a Widiba draft's is the email greeting, a statement row's (`revcsv_`
-/// id) a CSV line.
-bool _showsSnippet(PendingTransaction d) =>
-    d.source != 'widiba' &&
-    !d.gmailMessageId.startsWith('revcsv_') &&
-    d.rawSnippet.isNotEmpty;
+class _EmailInboxScreenState extends ConsumerState<EmailInboxScreen> {
+  bool _list = false;
+  String? _currentId;
+  int _lastIndex = 0;
+  String? _openAccountFor;
+  final _seen = <String>{};
 
-/// Human name of a draft's capture source, shown so the user can tell which
-/// wallet a draft will land in before approving it.
-String sourceLabel(String source) => switch (source) {
-  'revolut' => 'Revolut',
-  'paypal' => 'PayPal',
-  'widiba' => 'Widiba',
-  _ => source,
-};
+  /// The ticks and the buttons are 118 high under the screen's edge.
+  static const double _toastClearance = 132;
 
-class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.scheme});
-  final ColorScheme scheme;
+  DateTime get _now => widget.now ?? DateTime.now();
+
+  /// Brings the draft back to the card after an Undo.
+  void _show(String id) => setState(() {
+    _list = false;
+    _currentId = id;
+    _openAccountFor = null;
+  });
+
+  /// Opens the card of [id] (a row of the list, a tick, a draft the list could not
+  /// book on its own).
+  void _openCard(String id, {bool account = false}) => setState(() {
+    _list = false;
+    _currentId = id;
+    _openAccountFor = account ? id : null;
+  });
+
+  void _say(String message, {VoidCallback? undo}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          duration: const Duration(seconds: 5),
+          // Above the foot, not over it: Ignore and Approve are the next touch.
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.fromLTRB(14, 0, 14, _toastClearance),
+          action: undo == null
+              ? null
+              : SnackBarAction(label: context.l10n.detUndo, onPressed: undo),
+        ),
+      );
+  }
+
+  String _nameOf(PendingTransaction d) => _draftName(context, d);
+
+  /// Asks the service until it books or says what it still needs: every rule is
+  /// the service's, the screen owns the questions and the words. A missing
+  /// question (a kind, an account, an amount in euros) is the card's to ask, so
+  /// the caller gets the answer back.
+  Future<Approval> _book(PendingTransaction d, ApproveArgs args) async {
+    final service = ref.read(pendingTransactionServiceProvider);
+    final a = await service.tryApprove(
+      d,
+      type: args.type,
+      accountId: args.accountId,
+      toAccountId: args.toAccountId,
+      date: args.date,
+      othersShare: args.othersShare,
+      euroAmount: args.euroAmount,
+    );
+    if (!mounted) return a;
+    switch (a.status) {
+      case ApprovalStatus.booked:
+        ref.read(reviewTallyProvider.notifier).add(booked: 1);
+        final tx = a.transaction!;
+        _say(
+          context.l10n.revBooked(_nameOf(d)),
+          // A transfer may have taken an income over: it has no way back.
+          undo: tx.type == 'transfer' ? null : () => _undoBook(d, tx),
+        );
+      case ApprovalStatus.movesNothing:
+        _say(context.l10n.txPleaseSelectOtherWallet);
+      case ApprovalStatus.duplicate:
+      case ApprovalStatus.alreadyHandled:
+        // The card re-renders with the table (or goes away) via the stream.
+        _say(context.l10n.txNowLooksDuplicate);
+      case ApprovalStatus.needsEuroAmount:
+      case ApprovalStatus.needsKind:
+      case ApprovalStatus.needsDestination:
+      case ApprovalStatus.needsWallet:
+        break;
+    }
+    return a;
+  }
+
+  Future<void> _undoBook(PendingTransaction d, model.Transaction tx) async {
+    final ok = await ref
+        .read(pendingTransactionServiceProvider)
+        .undoApproval(d.id, tx);
+    if (!ok || !mounted) return;
+    ref.read(reviewTallyProvider.notifier).add(booked: -1);
+    _show(d.id);
+  }
+
+  Future<void> _ignore(PendingTransaction d) async {
+    await ref.read(pendingTransactionServiceProvider).reject(d.id);
+    if (!mounted) return;
+    ref.read(reviewTallyProvider.notifier).add(ignored: 1);
+    _say(
+      context.l10n.revIgnored(_nameOf(d)),
+      undo: () async {
+        await ref
+            .read(pendingTransactionServiceProvider)
+            .restore(d.id, d.status == 'skipped' ? 'skipped' : 'pending');
+        if (!mounted) return;
+        ref.read(reviewTallyProvider.notifier).add(ignored: -1);
+        _show(d.id);
+      },
+    );
+  }
+
+  /// A key of the list: books the draft as captured. What it cannot answer on its
+  /// own (no account matches, a question) is taken to the card.
+  Future<void> _bookQuick(PendingTransaction d) async {
+    final a = await _book(d, _plain);
+    if (!mounted) return;
+    switch (a.status) {
+      case ApprovalStatus.needsWallet:
+        _openCard(d.id, account: true);
+      case ApprovalStatus.needsEuroAmount:
+      case ApprovalStatus.needsKind:
+      case ApprovalStatus.needsDestination:
+        _openCard(d.id);
+      default:
+        break;
+    }
+  }
+
+  static const ApproveArgs _plain = (
+    type: null,
+    accountId: null,
+    toAccountId: null,
+    date: null,
+    othersShare: 0,
+    euroAmount: null,
+  );
+
+  Future<void> _approveReady(List<PendingTransaction> ready) async {
+    final service = ref.read(pendingTransactionServiceProvider);
+    final done = <(PendingTransaction, model.Transaction)>[];
+    for (final d in ready) {
+      final a = await service.tryApprove(d);
+      if (a.status == ApprovalStatus.booked) done.add((d, a.transaction!));
+    }
+    if (!mounted || done.isEmpty) return;
+    ref.read(reviewTallyProvider.notifier).add(booked: done.length);
+    _say(
+      context.l10n.revBookedMany(done.length),
+      undo: () async {
+        var back = 0;
+        for (final (d, tx) in done) {
+          if (await service.undoApproval(d.id, tx)) back++;
+        }
+        if (!mounted) return;
+        ref.read(reviewTallyProvider.notifier).add(booked: -back);
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.mark_email_read_outlined,
-            size: 56,
-            color: scheme.onSurfaceVariant,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            context.l10n.txNoTransactionsToReview,
-            style: TextStyle(color: scheme.onSurfaceVariant),
-          ),
-        ],
-      ),
-    );
-  }
-}
+    final t = StrumentoTokens.of(context);
+    final l10n = context.l10n;
+    final pending = ref.watch(pendingTransactionsProvider);
+    final skipped = ref.watch(skippedEmailsProvider);
+    final loading = pending.isLoading || skipped.isLoading;
+    final error = pending.error ?? skipped.error;
+    final queue = <PendingTransaction>[...?pending.value, ...?skipped.value];
 
-class _DraftCard extends ConsumerWidget {
-  const _DraftCard({required this.draft});
-  final PendingTransaction draft;
+    // The draft on the card stays put while others come and go; once it is
+    // decided, the one that took its place is the next.
+    var current = queue.indexWhere((d) => d.id == _currentId);
+    if (current < 0 && queue.isNotEmpty) {
+      current = math.min(_lastIndex, queue.length - 1);
+      _currentId = queue[current].id;
+      _openAccountFor = null;
+    }
+    if (current >= 0) {
+      _lastIndex = current;
+      _seen.add(queue[current].id);
+    }
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
-    final currency = ref.watch(currencyProvider);
-    final isExpense = draft.parsedAmount < 0;
-
-    final (icon, typeLabel) = switch (draft.suggestedType) {
-      'income' => (Icons.south_west, context.l10n.txCredit),
-      // Only Widiba's SEPA transfers land undecided, hence the specific wording.
-      'undecided' => (
-        Icons.help_outline,
-        draft.source == 'widiba'
-            ? context.l10n.txSepaUndecided
-            : context.l10n.txMovementUndecided,
-      ),
-      _ => (Icons.north_east, context.l10n.txPayment),
-    };
-
-    return Container(
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, size: 18, color: scheme.onSurfaceVariant),
-              const SizedBox(width: 6),
-              // Expanded, not Spacer: the long "da decidere" label plus a
-              // four-figure amount overflows the row on a narrow phone.
-              Expanded(
-                child: Text(
-                  '$typeLabel · ${sourceLabel(draft.source)}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                draftAmountLabel(draft, currency),
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                  color: isExpense ? scheme.error : scheme.primary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            draft.parsedDescription,
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-          if (_showsSnippet(draft)) ...[
-            const SizedBox(height: 2),
-            Text(
-              draft.rawSnippet.replaceAll(' ⟂ ', ' · '),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
-            ),
-          ],
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              Text(
-                DateFormat('dd MMM yyyy').format(draft.parsedDate),
-                style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
-              ),
-              const SizedBox(width: 8),
-              // Always shown, even with nothing suggested: it is the only way
-              // to file a draft from the inbox before approving it.
-              Flexible(child: _categoryChip(context, ref, scheme)),
-            ],
-          ),
-          if (draft.duplicateOfId != null) ...[
-            const SizedBox(height: 12),
-            _DuplicateNotice(draft: draft),
-          ],
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => _reject(ref),
-                  child: Text(context.l10n.txIgnore),
-                ),
-              ),
-              const SizedBox(width: 8),
-              IconButton.outlined(
-                tooltip: context.l10n.txEditAndApprove,
-                icon: const Icon(Icons.edit_outlined),
-                onPressed: () => _editAndApprove(context, ref, draft),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FilledButton(
-                  onPressed: () => _approve(context, ref),
-                  child: Text(context.l10n.txApprove),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _categoryChip(BuildContext context, WidgetRef ref, ColorScheme scheme) {
-    final suggested = draft.suggestedCategory;
-    final color = suggested == null ? scheme.onSurfaceVariant : scheme.primary;
-    return Material(
-      color: color.withValues(alpha: 0.12),
-      borderRadius: BorderRadius.circular(8),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: () => _pickCategory(context, ref),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: Text(
-                  suggested ?? context.l10n.commonCategory,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 11, color: color),
-                ),
-              ),
-              Icon(Icons.expand_more, size: 14, color: color),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// The pick is stored on the draft: it is what [_approve] files it under.
-  void _pickCategory(BuildContext context, WidgetRef ref) {
-    final service = ref.read(pendingTransactionServiceProvider);
-    showAppSheet<void>(
-      context,
-      isScrollControlled: true,
-      builder: (_) => CategoryPickerSheet(
-        title: context.l10n.txSelectCategory,
-        selectedCategoryName: draft.suggestedCategory,
-        type: draft.suggestedType == 'income' ? 'income' : 'expense',
-        onCategorySelected: (c) => service.setSuggestedCategory(draft.id, c.name),
-      ),
-    );
-  }
-
-  Future<void> _reject(WidgetRef ref) =>
-      ref.read(pendingTransactionServiceProvider).reject(draft.id);
-
-  /// Asks the service until the draft is booked or the owner gives up: every
-  /// rule is the service's, the card owns the questions and the messages.
-  Future<void> _approve(BuildContext context, WidgetRef ref) async {
-    final service = ref.read(pendingTransactionServiceProvider);
-    String? type, accountId, toAccountId;
-
-    void say(String Function(BuildContext) message) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message(context))),
+    final Widget body;
+    if (error != null && queue.isEmpty) {
+      body = Center(child: Text(l10n.txError(errorText(context, error))));
+    } else if (loading && queue.isEmpty) {
+      body = const SizedBox.shrink();
+    } else if (queue.isEmpty) {
+      body = _AllClear(now: _now);
+    } else if (_list) {
+      body = _DraftList(
+        queue: queue,
+        now: _now,
+        onOpen: _openCard,
+        onApprove: _bookQuick,
+        onApproveReady: _approveReady,
+      );
+    } else {
+      final d = queue[current];
+      final ticks = reviewTicks(
+        lamps: [for (final x in queue) draftNeed(x).lit],
+        current: current,
+        seen: {
+          for (var i = 0; i < queue.length; i++)
+            if (_seen.contains(queue[i].id)) i,
+        },
+      );
+      body = ReviewCard(
+        key: ValueKey(d.id),
+        draft: d,
+        position: current + 1,
+        total: queue.length,
+        ticks: ticks,
+        now: _now,
+        openAccount: _openAccountFor == d.id,
+        onTick: (i) => _openCard(queue[i].id),
+        onBook: (args) => _book(d, args),
+        onIgnore: () => _ignore(d),
       );
     }
 
-    while (true) {
-      final approval = await service.tryApprove(
-        draft,
-        type: type,
-        accountId: accountId,
-        toAccountId: toAccountId,
-      );
-      switch (approval.status) {
-        case ApprovalStatus.needsEuroAmount:
-          // The owner sets it in the edit sheet, which opens on the ECB
-          // estimate (empty when offline).
-          if (!context.mounted) return;
-          return _editAndApprove(context, ref, draft);
-        case ApprovalStatus.needsKind:
-          if (!context.mounted) return;
-          type = await _askExpenseOrTransfer(context);
-          if (type == null) return;
-        case ApprovalStatus.needsDestination:
-          if (!context.mounted) return;
-          toAccountId = await _pickDestinationAccount(context, ref);
-          if (toAccountId == null) return;
-        case ApprovalStatus.needsWallet:
-          if (!context.mounted) return;
-          accountId = await _pickSourceAccount(context, ref);
-          if (accountId == null) return say((c) => c.l10n.txNoWalletSelected);
-        case ApprovalStatus.movesNothing:
-          return say((c) => c.l10n.txPleaseSelectOtherWallet);
-        case ApprovalStatus.duplicate:
-        case ApprovalStatus.alreadyHandled:
-          // The card re-renders with the amber notice (or goes away) via the
-          // watchPending stream.
-          return say((c) => c.l10n.txNowLooksDuplicate);
-        case ApprovalStatus.booked:
-          // Balances, ledger and budgets are live queries: nothing to refresh.
-          return;
-      }
-    }
-  }
-
-  Future<String?> _askExpenseOrTransfer(BuildContext context) {
-    return showAppSheet<String>(
-      context,
-      builder: (context) => SafeArea(
+    return Scaffold(
+      backgroundColor: t.body,
+      body: SafeArea(
+        bottom: false,
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                context.l10n.txWhatKindOfTransfer,
-                style: const TextStyle(fontWeight: FontWeight.bold),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: InstrumentHeader(
+                title: l10n.txReviewInbox,
+                trailing: queue.isEmpty
+                    ? null
+                    : RoundKey(
+                        key: ReviewKeys.toggle,
+                        icon: _list
+                            ? Icons.crop_portrait_outlined
+                            : Icons.format_list_bulleted,
+                        label: _list ? l10n.revShowCards : l10n.revShowList,
+                        size: 36,
+                        tone: RoundKeyTone.light,
+                        onPressed: () => setState(() => _list = !_list),
+                      ),
               ),
             ),
-            ListTile(
-              leading: const Icon(Icons.north_east),
-              title: Text(context.l10n.commonExpense),
-              subtitle: Text(context.l10n.txExternalOutflow),
-              onTap: () => Navigator.pop(context, 'expense'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.swap_horiz),
-              title: Text(context.l10n.commonTransfer),
-              subtitle: Text(context.l10n.txBetweenYourWallets),
-              onTap: () => Navigator.pop(context, 'transfer'),
-            ),
-            const SizedBox(height: 8),
+            if (_list && queue.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+                child: InstrumentSegments<bool>(
+                  options: [
+                    (value: false, label: l10n.revOneByOne),
+                    (value: true, label: l10n.revList),
+                  ],
+                  value: _list,
+                  onChanged: (v) => setState(() => _list = v),
+                ),
+              ),
+            Expanded(child: body),
           ],
         ),
       ),
     );
   }
-
-  Future<String?> _pickDestinationAccount(BuildContext context, WidgetRef ref) {
-    return _pickAccount(context, ref, context.l10n.txDestinationWallet);
-  }
-
-  Future<String?> _pickSourceAccount(BuildContext context, WidgetRef ref) {
-    return _pickAccount(context, ref, context.l10n.txSourceWallet);
-  }
-
-  Future<String?> _pickAccount(
-    BuildContext context,
-    WidgetRef ref,
-    String title,
-  ) async {
-    // WalletPickerSheet pops itself, so capture the choice instead of popping
-    // again here (which would dismiss the inbox screen too).
-    String? selectedId;
-    await showAppSheet<void>(
-      context,
-      builder: (context) => WalletPickerSheet(
-        title: title,
-        selectedWalletId: null,
-        showAllWalletsOption: false,
-        onWalletSelected: (account) => selectedId = account?.id,
-      ),
-    );
-    return selectedId;
-  }
 }
 
-/// A transaction-looking message the parser couldn't read. Shown so the sync
-/// never swallows movements silently; tap reveals the raw snippet.
-class _SkippedCard extends ConsumerWidget {
-  const _SkippedCard({required this.item});
-  final PendingTransaction item;
+/// What a draft is called where a name is wanted: its merchant, or for a message
+/// that could not be read, the app it came from.
+String _draftName(BuildContext context, PendingTransaction d) {
+  if (draftNeed(d) != DraftNeed.unreadable) return draftTitle(d);
+  final source = sourceName(d.source);
+  return d.source == 'widiba'
+      ? context.l10n.revRowEmail(source)
+      : context.l10n.revRowNotification(source);
+}
+
+/// Every draft as a row on the white sheet: the name, where it came from (or what
+/// it asks), the amount, and the key that books a ready one at once. "Approve the
+/// N ready" books them all.
+class _DraftList extends ConsumerWidget {
+  const _DraftList({
+    required this.queue,
+    required this.now,
+    required this.onOpen,
+    required this.onApprove,
+    required this.onApproveReady,
+  });
+
+  final List<PendingTransaction> queue;
+  final DateTime now;
+  final void Function(String id) onOpen;
+  final Future<void> Function(PendingTransaction d) onApprove;
+  final Future<void> Function(List<PendingTransaction> ready) onApproveReady;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: scheme.outlineVariant),
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.help_outline,
-                size: 18,
-                color: scheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  item.emailSubject,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            context.l10n.txUnreadableMessage(
-              item.source != 'widiba'
-                  ? context.l10n.txNotification
-                  : context.l10n.txEmail,
-              sourceLabel(item.source),
-              DateFormat('dd MMM yyyy').format(item.emailReceivedAt),
-            ),
-            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => ref
-                      .read(pendingTransactionServiceProvider)
-                      .reject(item.id),
-                  child: Text(context.l10n.txIgnore),
-                ),
-              ),
-              const SizedBox(width: 8),
-              IconButton.outlined(
-                tooltip: context.l10n.txEditAndApprove,
-                icon: const Icon(Icons.edit_outlined),
-                onPressed: () => _editAndApprove(context, ref, item),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FilledButton.tonal(
-                  onPressed: () => _showSnippet(context),
-                  child: Text(context.l10n.txDetails),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showSnippet(BuildContext context) {
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(item.emailSubject),
-        content: SingleChildScrollView(
-          // Selectable: this text is what the parser gets taught from.
-          child: SelectableText(
-            item.rawSnippet.isEmpty
-                ? context.l10n.txNoContent
-                : item.rawSnippet,
-            style: const TextStyle(fontSize: 13),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(context.l10n.commonClose),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Amber "might already be in your account" notice shown on flagged drafts.
-/// Tapping it opens a side-by-side compare sheet where the user resolves the
-/// doubt: reject the draft or clear the flag.
-class _DuplicateNotice extends ConsumerWidget {
-  const _DuplicateNotice({required this.draft});
-  final PendingTransaction draft;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tx = ref
-        .watch(duplicateSourceTxProvider(draft.duplicateOfId!))
-        .maybeWhen(data: (tx) => tx, orElse: () => null);
-    if (tx == null) return const SizedBox.shrink();
-
-    final scheme = Theme.of(context).colorScheme;
+    final t = StrumentoTokens.of(context);
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toString();
     final currency = ref.watch(currencyProvider);
-    final summary =
-        '"${tx.description}" · '
-        '${DateFormat('dd MMM').format(tx.date)} · '
-        '${currency.format(tx.amount)}';
+    final ready = [
+      for (final d in queue)
+        if (draftNeed(d) == DraftNeed.none) d,
+    ];
 
-    return Material(
-      color: Colors.amber.withValues(alpha: 0.12),
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () => _showCompareSheet(context, ref, tx),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.warning_amber_rounded,
-                size: 20,
-                color: Colors.amber,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.l10n.txPossiblyAlreadyRecorded,
-                      style: const TextStyle(
-                        color: Colors.amber,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      summary,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+    String line(PendingTransaction d) {
+      final source = sourceName(d.source);
+      return switch (draftNeed(d)) {
+        DraftNeed.none =>
+          DateUtils.isSameDay(d.emailReceivedAt, now)
+              ? l10n.revRowToday(source)
+              : DateUtils.isSameDay(
+                  d.emailReceivedAt,
+                  now.subtract(const Duration(days: 1)),
+                )
+              ? l10n.revRowYesterday(source)
+              : l10n.revFromDay(
+                  source,
+                  DateFormat('d MMM', locale).format(d.emailReceivedAt),
                 ),
-              ),
-              Icon(
-                Icons.chevron_right,
-                size: 20,
-                color: scheme.onSurfaceVariant,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _showCompareSheet(
-    BuildContext context,
-    WidgetRef ref,
-    Transaction tx,
-  ) async {
-    final currency = ref.read(currencyProvider);
-    final service = ref.read(pendingTransactionServiceProvider);
-
-    String? walletName;
-    final accounts = ref
-        .read(accountsProvider)
-        .maybeWhen(data: (a) => a, orElse: () => null);
-    if (accounts != null) {
-      String? nameOf(String? id) {
-        for (final a in accounts) {
-          if (a.id == id) return a.name;
-        }
-        return null;
-      }
-
-      walletName = nameOf(tx.accountId);
-      // A transfer twin (the owner's own Widiba -> Revolut move) belongs to two
-      // wallets: name both, so it does not read as an expense out of Widiba.
-      final to = tx.type == 'transfer' ? nameOf(tx.toAccountId) : null;
-      if (walletName != null && to != null) walletName = '$walletName → $to';
+        DraftNeed.duplicate => l10n.txPossiblyAlreadyRecorded,
+        DraftNeed.kind => l10n.revRowKind,
+        DraftNeed.foreign => l10n.revRowForeign,
+        DraftNeed.unreadable => l10n.revRowUnreadable,
+      };
     }
 
-    await showAppSheet<void>(
-      context,
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                context.l10n.txIsSameExpense,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
+    String amount(PendingTransaction d) {
+      if (draftNeed(d) == DraftNeed.unreadable) return '—';
+      if (draftForeignAmount(d) != null) return draftAmountLabel(d, currency);
+      return '${d.parsedAmount < 0 ? '−' : '+'}'
+          '${plainMoney(currency, d.parsedAmount.abs())}';
+    }
+
+    return Column(
+      children: [
+        Expanded(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: t.sheet,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(32),
               ),
-              const SizedBox(height: 16),
-              _CompareBlock(
-                label: context.l10n.txFromEmail,
-                description: draft.parsedDescription,
-                date: draft.parsedDate,
-                amountLabel: draftAmountLabel(draft, currency),
-              ),
-              const SizedBox(height: 8),
-              _CompareBlock(
-                label: context.l10n.txAlreadyInAccount,
-                description: tx.description,
-                date: tx.date,
-                amountLabel: currency.format(tx.amount),
-                walletName: walletName,
-              ),
-              const SizedBox(height: 16),
-              Row(
+            ),
+            child: ListView.builder(
+              padding: const EdgeInsets.fromLTRB(22, 14, 14, 14),
+              itemCount: queue.length,
+              itemBuilder: (context, i) {
+                final d = queue[i];
+                final name = _draftName(context, d);
+                return ReviewRow(
+                  key: ReviewKeys.row(d.id),
+                  name: name,
+                  line: line(d),
+                  asks: draftNeed(d).lit,
+                  amount: amount(d),
+                  onOpen: () => onOpen(d.id),
+                  onApprove: () => onApprove(d),
+                  approveKey: ReviewKeys.rowApprove(d.id),
+                  approveLabel: l10n.revApproveRow(name),
+                );
+              },
+            ),
+          ),
+        ),
+        ColoredBox(
+          color: t.sheet,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 6, 14, 14),
+            child: ready.isEmpty
+                ? const SizedBox.shrink()
+                : BarButton(
+                    key: ReviewKeys.approveReady,
+                    label: l10n.revApproveReady(ready.length),
+                    wide: true,
+                    onPressed: () => onApproveReady(ready),
+                  ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Nothing left to review: a zero, a lamp that is out, what the day came to and
+/// where the drafts come from, so an empty screen reassures instead of looking
+/// broken.
+class _AllClear extends ConsumerWidget {
+  const _AllClear({required this.now});
+
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = StrumentoTokens.of(context);
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toString();
+    ref.watch(reviewTallyProvider);
+    final tally = ref.read(reviewTallyProvider.notifier).today;
+    final prefs = ref.watch(persistenceServiceProvider);
+    final handled = tally.booked + tally.ignored;
+    final sources = [
+      (l10n.revSourceEmail, prefs.getEmailSyncEnabled(), true),
+      (l10n.revSourceRevolut, prefs.getRevolutSyncEnabled(), false),
+      (l10n.revSourcePayPal, prefs.getPayPalSyncEnabled(), false),
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () {
-                        service.clearDuplicateFlag(draft.id);
-                        Navigator.pop(sheetContext);
-                      },
-                      child: Text(context.l10n.txNoDifferent),
+                  InstrumentDisplay(
+                    label: toBeginningOfSentenceCase(
+                      DateFormat('EEEE d MMMM', locale).format(now),
+                    )!,
+                    figure: '0',
+                    title: l10n.revNothing,
+                    figureStyle: StrumentoText.figureSheet.copyWith(
+                      fontSize: 72,
+                      letterSpacing: -3.6,
+                      height: 1,
+                    ),
+                    footer: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Divider(
+                          height: 1,
+                          thickness: 1,
+                          color: t.soft.withValues(alpha: 0.2),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          handled == 0
+                              ? l10n.revTallyNone
+                              : l10n.revTally(tally.booked, tally.ignored),
+                          style: StrumentoText.label.copyWith(color: t.soft),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: () {
-                        service.reject(draft.id);
-                        Navigator.pop(sheetContext);
-                      },
-                      child: Text(context.l10n.txYesSame),
+                  const SizedBox(height: 12),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: t.tile,
+                      borderRadius: BorderRadius.circular(28),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.revSources,
+                            style: StrumentoText.label.copyWith(color: t.soft),
+                          ),
+                          const SizedBox(height: 4),
+                          for (final (label, on, singular) in sources)
+                            SourceRow(
+                              key: ReviewKeys.source(label),
+                              label: label,
+                              on: on,
+                              state: on
+                                  ? (singular
+                                        ? l10n.revOnSingular
+                                        : l10n.revOnPlural)
+                                  : (singular
+                                        ? l10n.revOffSingular
+                                        : l10n.revOffPlural),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CompareBlock extends StatelessWidget {
-  const _CompareBlock({
-    required this.label,
-    required this.description,
-    required this.date,
-    required this.amountLabel,
-    this.walletName,
-  });
-
-  final String label;
-  final String description;
-  final DateTime date;
-  final String amountLabel;
-  final String? walletName;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final details = [
-      DateFormat('dd MMM yyyy').format(date),
-      if (walletName != null) walletName!,
-    ].join(' · ');
-
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              color: scheme.onSurfaceVariant,
-              fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: 6),
           Row(
             children: [
-              Expanded(
-                child: Text(
-                  description,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
+              TickStrip(
+                ticks: List.filled(math.min(handled, 24), TickState.seen),
+                keyOf: (i) => ValueKey('review-done-tick-$i'),
               ),
-              const SizedBox(width: 8),
+              const Spacer(),
               Text(
-                amountLabel,
-                style: const TextStyle(fontWeight: FontWeight.bold),
+                l10n.revAllSeen,
+                style: StrumentoText.label.copyWith(color: t.soft),
               ),
             ],
           ),
           const SizedBox(height: 4),
-          Text(
-            details,
-            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+          BarButton(
+            key: ReviewKeys.backHome,
+            label: l10n.revBackHome,
+            wide: true,
+            onPressed: () => Navigator.of(context).maybePop(),
           ),
         ],
       ),

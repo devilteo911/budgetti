@@ -37,6 +37,12 @@ class ParsedBankDraft {
 String withForeignAmount(String description, String amount, String currency) =>
     '$description · $amount $currency';
 
+/// [description] without the suffix [withForeignAmount] wrote: the merchant alone.
+String withoutForeignAmount(String description) {
+  final m = _foreignSuffix.firstMatch(description);
+  return m == null ? description : description.substring(0, m.start);
+}
+
 /// The original amount and currency [withForeignAmount] wrote, or null for a
 /// euro draft (which has no suffix).
 ({String amount, String currency})? foreignAmountOf(String description) {

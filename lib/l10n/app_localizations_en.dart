@@ -2799,4 +2799,227 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get detLinkBodyDone => 'These are the incomes not yet linked.';
+
+  @override
+  String get revOneByOne => 'One at a time';
+
+  @override
+  String get revList => 'List';
+
+  @override
+  String get revShowList => 'Show the list';
+
+  @override
+  String get revShowCards => 'Show one at a time';
+
+  @override
+  String revPosition(int n, int total) {
+    return '$n of $total';
+  }
+
+  @override
+  String revFromToday(String source, String time) {
+    return '$source, today at $time';
+  }
+
+  @override
+  String revFromDay(String source, String day) {
+    return '$source, $day';
+  }
+
+  @override
+  String revRowToday(String source) {
+    return '$source, today';
+  }
+
+  @override
+  String revRowYesterday(String source) {
+    return '$source, yesterday';
+  }
+
+  @override
+  String get revCategorySuggested => 'Category, suggested';
+
+  @override
+  String get revNoCategory => 'None';
+
+  @override
+  String get revPickAccount => 'Pick the account to book it on.';
+
+  @override
+  String get revDuplicateCaption =>
+      'It may already be in the account. The dot marks what differs.';
+
+  @override
+  String get revFieldName => 'Name';
+
+  @override
+  String get revFieldAmount => 'Amount';
+
+  @override
+  String get revSameNote =>
+      '“Yes” drops the draft and keeps the transaction you already have.';
+
+  @override
+  String get revUnreadFigure => 'I couldn\'t read it';
+
+  @override
+  String get revUnreadNotification => 'Notification with no readable amount';
+
+  @override
+  String get revUnreadEmail => 'Email with no readable amount';
+
+  @override
+  String get revUnreadCaption =>
+      'It stays here until you decide: nothing is lost.';
+
+  @override
+  String get revRawText => 'Text received';
+
+  @override
+  String get revCopy => 'Copy';
+
+  @override
+  String get revCopied => 'Text copied';
+
+  @override
+  String get revFillByHand => 'Fill in by hand';
+
+  @override
+  String get revKindCaption =>
+      'The message doesn\'t say whether the money left or was only moved.';
+
+  @override
+  String get revAnExpense => 'An expense';
+
+  @override
+  String get revMoneyOut => 'Money out';
+
+  @override
+  String get revATransfer => 'A transfer';
+
+  @override
+  String get revBetweenYours => 'Between your accounts';
+
+  @override
+  String get revToWhich => 'To which account';
+
+  @override
+  String get revApproveTransfer => 'Approve transfer';
+
+  @override
+  String revForeignCaption(String original) {
+    return 'That is $original at today’s ECB rate. Correct it if the charge differs.';
+  }
+
+  @override
+  String revForeignNoRate(String original) {
+    return 'Type the amount in euros. The original is $original.';
+  }
+
+  @override
+  String get revForeignNeedAmount => 'The amount in euros is needed.';
+
+  @override
+  String get revRowKind => 'Expense or transfer?';
+
+  @override
+  String get revRowForeign => 'Amount in euros to confirm';
+
+  @override
+  String get revRowUnreadable => 'I couldn\'t read it';
+
+  @override
+  String revRowNotification(String source) {
+    return '$source notification';
+  }
+
+  @override
+  String revRowEmail(String source) {
+    return '$source email';
+  }
+
+  @override
+  String revApproveReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Approve the $count ready ones',
+      one: 'Approve the ready one',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String revApproveRow(String name) {
+    return 'Approve, $name';
+  }
+
+  @override
+  String revBooked(String name) {
+    return '$name booked';
+  }
+
+  @override
+  String revBookedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count booked',
+      one: '1 booked',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String revIgnored(String name) {
+    return '$name ignored';
+  }
+
+  @override
+  String get revNothing => 'Nothing to review';
+
+  @override
+  String revTally(int booked, int ignored) {
+    String _temp0 = intl.Intl.pluralLogic(
+      booked,
+      locale: localeName,
+      other: '$booked transactions',
+      one: '1 transaction',
+    );
+    return 'Today you booked $_temp0 and ignored $ignored.';
+  }
+
+  @override
+  String get revTallyNone => 'Nothing is left waiting.';
+
+  @override
+  String get revSources => 'Where I read from';
+
+  @override
+  String get revSourceEmail => 'Widiba emails';
+
+  @override
+  String get revSourceRevolut => 'Revolut notifications';
+
+  @override
+  String get revSourcePayPal => 'PayPal notifications';
+
+  @override
+  String get revOnSingular => 'on';
+
+  @override
+  String get revOnPlural => 'on';
+
+  @override
+  String get revOffSingular => 'off';
+
+  @override
+  String get revOffPlural => 'off';
+
+  @override
+  String get revAllSeen => 'All seen';
+
+  @override
+  String get revBackHome => 'Back to home';
 }

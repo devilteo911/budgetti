@@ -5,6 +5,7 @@ import 'package:budgetti/core/database/database.dart'
     hide Category, Tag, Account, Transaction, Budget, Installment;
 import 'package:budgetti/core/database/database.dart' as db show Transaction;
 import 'package:budgetti/core/services/finance_service.dart';
+import 'package:budgetti/core/services/fx_rates.dart' show euroEstimate;
 import 'package:budgetti/models/account.dart';
 import 'package:budgetti/models/category.dart';
 import 'package:budgetti/models/transaction.dart';
@@ -258,6 +259,50 @@ final reviewInboxCountProvider = Provider<int>((ref) {
       .maybeWhen(data: (s) => s.length, orElse: () => 0);
   return ref.watch(pendingTransactionsCountProvider) + skipped;
 });
+
+/// The euro value of a foreign-currency draft, an estimate at the ECB's daily
+/// rate (null when offline). A provider so the review inbox can be tested without
+/// the network.
+final euroEstimatorProvider =
+    Provider<Future<double?> Function(double amount, String currency)>(
+      (ref) =>
+          (amount, currency) => euroEstimate(amount, currency),
+    );
+
+/// What the owner did in the review inbox today: how many drafts went into the
+/// ledger and how many were dropped. Counted here, in memory, because a draft keeps
+/// no moment of its decision; it starts again at midnight and when the app does
+/// (ponytail: a `decidedAt` column would make it last, for a sentence on an empty
+/// screen).
+typedef ReviewTally = ({DateTime day, int booked, int ignored});
+
+class ReviewTallyNotifier extends Notifier<ReviewTally> {
+  @override
+  ReviewTally build() => (day: _today(), booked: 0, ignored: 0);
+
+  static DateTime _today() {
+    final n = DateTime.now();
+    return DateTime(n.year, n.month, n.day);
+  }
+
+  /// The tally of today: a new day starts from nothing.
+  ReviewTally get today => state.day == _today()
+      ? state
+      : (day: _today(), booked: 0, ignored: 0);
+
+  void add({int booked = 0, int ignored = 0}) {
+    final t = today;
+    state = (
+      day: t.day,
+      booked: (t.booked + booked).clamp(0, 1 << 30),
+      ignored: (t.ignored + ignored).clamp(0, 1 << 30),
+    );
+  }
+}
+
+final reviewTallyProvider = NotifierProvider<ReviewTallyNotifier, ReviewTally>(
+  ReviewTallyNotifier.new,
+);
 
 /// The existing transaction a flagged draft may duplicate, for the compare UI.
 final duplicateSourceTxProvider =

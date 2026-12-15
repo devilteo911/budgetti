@@ -18,6 +18,7 @@ void main() {
     WidgetTester tester, {
     bool scanOn = true,
     bool showScan = true,
+    String? scanText,
     bool saveOn = true,
     String decimal = ',',
   }) async {
@@ -38,6 +39,7 @@ void main() {
               decimal: decimal,
               onKey: keys.add,
               showScan: showScan,
+              scanText: scanText,
               onScan: scanOn ? () => scans++ : null,
               onSave: saveOn ? () => saves++ : null,
               saveLabel: 'Salva',
@@ -85,6 +87,25 @@ void main() {
     expect(tester.getRect(find.byKey(Keypad.keyOf('6'))), six);
     await tester.tap(find.byKey(Keypad.keyOf('save')));
     expect(saves, 1);
+  });
+
+  // The inbox's foreign-currency draft has no use for a scanner: the slot
+  // says what the key does there (the board's "Ignora").
+  testWidgets('a word in the scan slot replaces the icon and keeps the key', (
+    tester,
+  ) async {
+    await pump(tester, scanText: 'Ignora');
+
+    expect(
+      find.descendant(
+        of: find.byKey(Keypad.keyOf('scan')),
+        matching: find.text('Ignora'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.document_scanner_outlined), findsNothing);
+    await tester.tap(find.byKey(Keypad.keyOf('scan')));
+    expect(scans, 1);
   });
 
   testWidgets('scan and save are their own keys', (tester) async {

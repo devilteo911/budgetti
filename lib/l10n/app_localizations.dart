@@ -4681,6 +4681,348 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These are the incomes not yet linked.'**
   String get detLinkBodyDone;
+
+  /// No description provided for @revOneByOne.
+  ///
+  /// In en, this message translates to:
+  /// **'One at a time'**
+  String get revOneByOne;
+
+  /// No description provided for @revList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get revList;
+
+  /// No description provided for @revShowList.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the list'**
+  String get revShowList;
+
+  /// No description provided for @revShowCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Show one at a time'**
+  String get revShowCards;
+
+  /// No description provided for @revPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {total}'**
+  String revPosition(int n, int total);
+
+  /// No description provided for @revFromToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{source}, today at {time}'**
+  String revFromToday(String source, String time);
+
+  /// No description provided for @revFromDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{source}, {day}'**
+  String revFromDay(String source, String day);
+
+  /// No description provided for @revRowToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{source}, today'**
+  String revRowToday(String source);
+
+  /// No description provided for @revRowYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'{source}, yesterday'**
+  String revRowYesterday(String source);
+
+  /// No description provided for @revCategorySuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Category, suggested'**
+  String get revCategorySuggested;
+
+  /// No description provided for @revNoCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get revNoCategory;
+
+  /// No description provided for @revPickAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the account to book it on.'**
+  String get revPickAccount;
+
+  /// No description provided for @revDuplicateCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'It may already be in the account. The dot marks what differs.'**
+  String get revDuplicateCaption;
+
+  /// No description provided for @revFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get revFieldName;
+
+  /// No description provided for @revFieldAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get revFieldAmount;
+
+  /// No description provided for @revSameNote.
+  ///
+  /// In en, this message translates to:
+  /// **'“Yes” drops the draft and keeps the transaction you already have.'**
+  String get revSameNote;
+
+  /// No description provided for @revUnreadFigure.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t read it'**
+  String get revUnreadFigure;
+
+  /// No description provided for @revUnreadNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification with no readable amount'**
+  String get revUnreadNotification;
+
+  /// No description provided for @revUnreadEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email with no readable amount'**
+  String get revUnreadEmail;
+
+  /// No description provided for @revUnreadCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'It stays here until you decide: nothing is lost.'**
+  String get revUnreadCaption;
+
+  /// No description provided for @revRawText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text received'**
+  String get revRawText;
+
+  /// No description provided for @revCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get revCopy;
+
+  /// No description provided for @revCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Text copied'**
+  String get revCopied;
+
+  /// No description provided for @revFillByHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in by hand'**
+  String get revFillByHand;
+
+  /// No description provided for @revKindCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'The message doesn\'t say whether the money left or was only moved.'**
+  String get revKindCaption;
+
+  /// No description provided for @revAnExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'An expense'**
+  String get revAnExpense;
+
+  /// No description provided for @revMoneyOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Money out'**
+  String get revMoneyOut;
+
+  /// No description provided for @revATransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'A transfer'**
+  String get revATransfer;
+
+  /// No description provided for @revBetweenYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Between your accounts'**
+  String get revBetweenYours;
+
+  /// No description provided for @revToWhich.
+  ///
+  /// In en, this message translates to:
+  /// **'To which account'**
+  String get revToWhich;
+
+  /// No description provided for @revApproveTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve transfer'**
+  String get revApproveTransfer;
+
+  /// No description provided for @revForeignCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'That is {original} at today’s ECB rate. Correct it if the charge differs.'**
+  String revForeignCaption(String original);
+
+  /// No description provided for @revForeignNoRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the amount in euros. The original is {original}.'**
+  String revForeignNoRate(String original);
+
+  /// No description provided for @revForeignNeedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount in euros is needed.'**
+  String get revForeignNeedAmount;
+
+  /// No description provided for @revRowKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense or transfer?'**
+  String get revRowKind;
+
+  /// No description provided for @revRowForeign.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount in euros to confirm'**
+  String get revRowForeign;
+
+  /// No description provided for @revRowUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t read it'**
+  String get revRowUnreadable;
+
+  /// No description provided for @revRowNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'{source} notification'**
+  String revRowNotification(String source);
+
+  /// No description provided for @revRowEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'{source} email'**
+  String revRowEmail(String source);
+
+  /// No description provided for @revApproveReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Approve the ready one} other{Approve the {count} ready ones}}'**
+  String revApproveReady(int count);
+
+  /// No description provided for @revApproveRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve, {name}'**
+  String revApproveRow(String name);
+
+  /// No description provided for @revBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} booked'**
+  String revBooked(String name);
+
+  /// No description provided for @revBookedMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 booked} other{{count} booked}}'**
+  String revBookedMany(int count);
+
+  /// No description provided for @revIgnored.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ignored'**
+  String revIgnored(String name);
+
+  /// No description provided for @revNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to review'**
+  String get revNothing;
+
+  /// No description provided for @revTally.
+  ///
+  /// In en, this message translates to:
+  /// **'Today you booked {booked, plural, =1{1 transaction} other{{booked} transactions}} and ignored {ignored}.'**
+  String revTally(int booked, int ignored);
+
+  /// No description provided for @revTallyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is left waiting.'**
+  String get revTallyNone;
+
+  /// No description provided for @revSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Where I read from'**
+  String get revSources;
+
+  /// No description provided for @revSourceEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Widiba emails'**
+  String get revSourceEmail;
+
+  /// No description provided for @revSourceRevolut.
+  ///
+  /// In en, this message translates to:
+  /// **'Revolut notifications'**
+  String get revSourceRevolut;
+
+  /// No description provided for @revSourcePayPal.
+  ///
+  /// In en, this message translates to:
+  /// **'PayPal notifications'**
+  String get revSourcePayPal;
+
+  /// No description provided for @revOnSingular.
+  ///
+  /// In en, this message translates to:
+  /// **'on'**
+  String get revOnSingular;
+
+  /// No description provided for @revOnPlural.
+  ///
+  /// In en, this message translates to:
+  /// **'on'**
+  String get revOnPlural;
+
+  /// No description provided for @revOffSingular.
+  ///
+  /// In en, this message translates to:
+  /// **'off'**
+  String get revOffSingular;
+
+  /// No description provided for @revOffPlural.
+  ///
+  /// In en, this message translates to:
+  /// **'off'**
+  String get revOffPlural;
+
+  /// No description provided for @revAllSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'All seen'**
+  String get revAllSeen;
+
+  /// No description provided for @revBackHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to home'**
+  String get revBackHome;
 }
 
 class _AppLocalizationsDelegate

@@ -82,13 +82,20 @@ class InstrumentTile extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         leading ??
-                            Text(
-                              label,
-                              style: StrumentoText.label.copyWith(
-                                color: t.soft,
+                            Flexible(
+                              child: Text(
+                                label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: StrumentoText.label.copyWith(
+                                  color: t.soft,
+                                ),
                               ),
                             ),
-                        if (adornment != null) adornment!,
+                        if (adornment != null) ...[
+                          const SizedBox(width: 6),
+                          adornment!,
+                        ],
                       ],
                     ),
                     if (height == null) const SizedBox(height: 8),

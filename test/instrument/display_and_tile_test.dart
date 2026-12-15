@@ -202,6 +202,34 @@ void main() {
       );
     });
 
+    // "Categoria, suggerita" beside the category's disc does not fit a half-width
+    // tile at the phone's size: the label gives way, the disc does not.
+    testWidgets('a label too long for its tile is cut, not overflowed', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.buildTheme(brightness: Brightness.light),
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 141,
+                child: InstrumentTile(
+                  label: 'Categoria, suggerita',
+                  value: 'Alimentari',
+                  height: 100,
+                  adornment: const SizedBox.square(dimension: 32),
+                  onPressed: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('sinks while it is held', (tester) async {
       await tester.pumpWidget(
         host(

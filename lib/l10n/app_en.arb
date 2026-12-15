@@ -1978,5 +1978,179 @@
     }
   },
   "detYourShare": "Your share",
-  "detLinkBodyDone": "These are the incomes not yet linked."
+  "detLinkBodyDone": "These are the incomes not yet linked.",
+  "revOneByOne": "One at a time",
+  "revList": "List",
+  "revShowList": "Show the list",
+  "revShowCards": "Show one at a time",
+  "revPosition": "{n} of {total}",
+  "@revPosition": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "revFromToday": "{source}, today at {time}",
+  "@revFromToday": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "revFromDay": "{source}, {day}",
+  "@revFromDay": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "revRowToday": "{source}, today",
+  "@revRowToday": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "revRowYesterday": "{source}, yesterday",
+  "@revRowYesterday": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "revCategorySuggested": "Category, suggested",
+  "revNoCategory": "None",
+  "revPickAccount": "Pick the account to book it on.",
+  "revDuplicateCaption": "It may already be in the account. The dot marks what differs.",
+  "revFieldName": "Name",
+  "revFieldAmount": "Amount",
+  "revSameNote": "“Yes” drops the draft and keeps the transaction you already have.",
+  "revUnreadFigure": "I couldn't read it",
+  "revUnreadNotification": "Notification with no readable amount",
+  "revUnreadEmail": "Email with no readable amount",
+  "revUnreadCaption": "It stays here until you decide: nothing is lost.",
+  "revRawText": "Text received",
+  "revCopy": "Copy",
+  "revCopied": "Text copied",
+  "revFillByHand": "Fill in by hand",
+  "revKindCaption": "The message doesn't say whether the money left or was only moved.",
+  "revAnExpense": "An expense",
+  "revMoneyOut": "Money out",
+  "revATransfer": "A transfer",
+  "revBetweenYours": "Between your accounts",
+  "revToWhich": "To which account",
+  "revApproveTransfer": "Approve transfer",
+  "revForeignCaption": "That is {original} at today’s ECB rate. Correct it if the charge differs.",
+  "@revForeignCaption": {
+    "placeholders": {
+      "original": {
+        "type": "String"
+      }
+    }
+  },
+  "revForeignNoRate": "Type the amount in euros. The original is {original}.",
+  "@revForeignNoRate": {
+    "placeholders": {
+      "original": {
+        "type": "String"
+      }
+    }
+  },
+  "revForeignNeedAmount": "The amount in euros is needed.",
+  "revRowKind": "Expense or transfer?",
+  "revRowForeign": "Amount in euros to confirm",
+  "revRowUnreadable": "I couldn't read it",
+  "revRowNotification": "{source} notification",
+  "@revRowNotification": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "revRowEmail": "{source} email",
+  "@revRowEmail": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "revApproveReady": "{count, plural, =1{Approve the ready one} other{Approve the {count} ready ones}}",
+  "@revApproveReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "revApproveRow": "Approve, {name}",
+  "@revApproveRow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "revBooked": "{name} booked",
+  "@revBooked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "revBookedMany": "{count, plural, =1{1 booked} other{{count} booked}}",
+  "@revBookedMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "revIgnored": "{name} ignored",
+  "@revIgnored": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "revNothing": "Nothing to review",
+  "revTally": "Today you booked {booked, plural, =1{1 transaction} other{{booked} transactions}} and ignored {ignored}.",
+  "@revTally": {
+    "placeholders": {
+      "booked": {
+        "type": "int"
+      },
+      "ignored": {
+        "type": "int"
+      }
+    }
+  },
+  "revTallyNone": "Nothing is left waiting.",
+  "revSources": "Where I read from",
+  "revSourceEmail": "Widiba emails",
+  "revSourceRevolut": "Revolut notifications",
+  "revSourcePayPal": "PayPal notifications",
+  "revOnSingular": "on",
+  "revOnPlural": "on",
+  "revOffSingular": "off",
+  "revOffPlural": "off",
+  "revAllSeen": "All seen",
+  "revBackHome": "Back to home"
 }

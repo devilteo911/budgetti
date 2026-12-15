@@ -13,6 +13,7 @@ class Keypad extends StatelessWidget {
     required this.onKey,
     required this.onScan,
     this.showScan = true,
+    this.scanText,
     required this.onSave,
     required this.saveLabel,
     required this.scanLabel,
@@ -33,6 +34,11 @@ class Keypad extends StatelessWidget {
   /// False on a screen that cannot scan: its slot stays empty (a key that
   /// never works is worse than none), the grid does not move.
   final bool showScan;
+
+  /// A word for the slot instead of the scanner's picture: on a screen that
+  /// has another use for the key (the inbox's "Ignora"), it keeps the key and
+  /// says what it does. It takes the back key's face, the amber is Salva's.
+  final String? scanText;
 
   /// Null while a save is on its way: the key is off, not a second save.
   final VoidCallback? onSave;
@@ -78,14 +84,22 @@ class Keypad extends StatelessWidget {
       child: showScan
           ? _Key(
               id: 'scan',
-              label: scanLabel,
-              tone: _KeyTone.scan,
+              label: scanText ?? scanLabel,
+              tone: scanText == null ? _KeyTone.scan : _KeyTone.back,
               onPressed: onScan,
-              child: Icon(
-                Icons.document_scanner_outlined,
-                size: 24,
-                color: t.onAmber,
-              ),
+              child: scanText == null
+                  ? Icon(
+                      Icons.document_scanner_outlined,
+                      size: 24,
+                      color: t.onAmber,
+                    )
+                  : Text(
+                      scanText!,
+                      style: StrumentoText.label.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: t.ink,
+                      ),
+                    ),
             )
           : const SizedBox.shrink(),
     );

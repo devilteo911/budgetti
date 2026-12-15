@@ -109,14 +109,20 @@ class PendingTransactionService {
   /// says what to ask the owner, to be called again with the answer. [type]
   /// answers [ApprovalStatus.needsKind] (a draft that already knows its type
   /// keeps it), [accountId] answers [ApprovalStatus.needsWallet], [toAccountId]
-  /// answers [ApprovalStatus.needsDestination].
+  /// answers [ApprovalStatus.needsDestination]. [date] and [othersShare] are what
+  /// the owner corrected on the card (the day of the draft, the euros the others
+  /// owe: an expense only); [euroAmount] is the euro amount of a foreign-currency
+  /// draft, without which it answers [ApprovalStatus.needsEuroAmount].
   Future<Approval> tryApprove(
     PendingTransaction draft, {
     String? type,
     String? accountId,
     String? toAccountId,
+    DateTime? date,
+    double othersShare = 0,
+    double? euroAmount,
   }) async {
-    if (draftForeignAmount(draft) != null) {
+    if (draftForeignAmount(draft) != null && euroAmount == null) {
       return const Approval(ApprovalStatus.needsEuroAmount);
     }
     if (draft.suggestedType != 'undecided') type = draft.suggestedType;
@@ -136,6 +142,9 @@ class PendingTransactionService {
       accountId: accountId,
       toAccountId: toAccountId,
       category: draft.suggestedCategory,
+      date: date,
+      othersShare: othersShare,
+      euroAmount: euroAmount,
     );
     if (tx != null) return Approval(ApprovalStatus.booked, tx);
     // Nothing booked: the recheck flagged a twin (the draft is still pending),
@@ -152,7 +161,9 @@ class PendingTransactionService {
   /// The booking under [tryApprove], which is the door for a screen: here the
   /// answers are taken as given. Throws, booking nothing, for a foreign-currency
   /// draft (its parsed figure is not euros, so [approveWith] is its only door)
-  /// and for a transfer that moves nothing (see [_book]).
+  /// and for a transfer that moves nothing (see [_book]). A foreign-currency draft
+  /// is booked only with the owner's [euroAmount], which is then the amount, and
+  /// not rechecked against the ledger: its own figure is not in euros.
   ///
   /// Returns the booked transaction, or null when nothing was booked: the draft
   /// was already handled (double-tap, crash retry), or — new — a twin showed up
@@ -167,6 +178,9 @@ class PendingTransactionService {
     required String accountId,
     String? toAccountId,
     String? category,
+    DateTime? date,
+    double othersShare = 0,
+    double? euroAmount,
   }) async {
     // The draft may hold no category, or one the owner deleted since capture:
     // ask the ledger before falling back to 'Uncategorized'.
@@ -179,16 +193,17 @@ class PendingTransactionService {
       );
     }
 
-    final amountAbs = draft.parsedAmount.abs();
+    final amountAbs = euroAmount ?? draft.parsedAmount.abs();
     final tx = model.Transaction(
       id: const Uuid().v4(),
       accountId: accountId,
       toAccountId: type == 'transfer' ? toAccountId : null,
       amount: type == 'expense' ? -amountAbs : amountAbs,
-      date: draft.parsedDate,
+      date: date ?? draft.parsedDate,
       description: draft.parsedDescription,
       category: type == 'transfer' ? 'Transfer' : (category ?? 'Uncategorized'),
       type: type,
+      othersShare: type == 'expense' ? othersShare : 0,
     );
 
     final booked = await _db.transaction(() async {
@@ -199,7 +214,9 @@ class PendingTransactionService {
 
       // Flagged at capture and approved anyway, or dismissed: the owner has
       // already ruled on it.
-      if (!still.duplicateDismissed && still.duplicateOfId == null) {
+      if (euroAmount == null &&
+          !still.duplicateDismissed &&
+          still.duplicateOfId == null) {
         final twin = await findDuplicate(
           _db,
           amount: still.parsedAmount,
@@ -221,7 +238,7 @@ class PendingTransactionService {
         }
       }
 
-      return _book(still, tx);
+      return _book(still, tx, confirmed: euroAmount != null);
     });
     if (booked != null) {
       await _rememberWallet(draft.source, accountId);
@@ -328,6 +345,34 @@ class PendingTransactionService {
 
   Future<void> reject(String id) => _markStatus(id, 'rejected');
 
+  /// Takes an ignore back ("Annulla" on the toast): the draft goes to [status]
+  /// again, the one it had (`pending`, or `skipped` for a message that could not
+  /// be read). False when it is not an ignored draft any more.
+  Future<bool> restore(String id, String status) async {
+    if (await _claim(id, const ['rejected']) == null) return false;
+    await _markStatus(id, status);
+    return true;
+  }
+
+  /// Takes an approval back ("Annulla" on the toast): what [booked] put in the
+  /// ledger is deleted and the draft is pending again. False when the draft is not
+  /// an approved one, and for a transfer, which may have taken over an income
+  /// already in the ledger ([_creditLeg]): deleting it would lose that income.
+  /// ponytail: a transfer is not offered the undo; keep the replaced row to lift it.
+  Future<bool> undoApproval(String id, model.Transaction booked) async {
+    if (booked.type == 'transfer') return false;
+    // One DB transaction: a failure between the two writes must not leave an
+    // approved draft with nothing in the ledger.
+    final done = await _db.transaction(() async {
+      if (await _claim(id, const ['approved']) == null) return false;
+      await _finance.deleteTransactions([booked.id], followUp: false);
+      await _markStatus(id, 'pending');
+      return true;
+    });
+    if (done) _finance.afterTransactionWrite();
+    return done;
+  }
+
   /// "No, it's a different one": permanently un-flags the draft — the dismissed
   /// marker stops the approve-time recheck from raising the warning again.
   Future<void> clearDuplicateFlag(String id) {
@@ -367,7 +412,7 @@ class PendingTransactionService {
 ({String amount, String currency})? draftForeignAmount(PendingTransaction d) =>
     foreignAmountOf(d.parsedDescription);
 
-/// What the edit-and-approve sheet opens with. An undecided draft (Widiba's
+/// What the add sheet opens with for a draft written by hand ("Compila a mano"). An undecided draft (Widiba's
 /// SEPA out) starts as an expense; a skipped raw message has no amount (0 — the
 /// sheet shows an empty field), its receipt date and its subject as the note.
 /// [accountId] and the category are empty when unknown, for the sheet to default.
