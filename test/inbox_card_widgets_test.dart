@@ -9,9 +9,8 @@ import 'package:budgetti/core/database/database.dart'
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/services/finance_service.dart';
 import 'package:budgetti/core/services/pending_transaction_service.dart';
-import 'package:budgetti/features/transactions/add_transaction_modal.dart';
+import 'package:budgetti/features/transactions/add_transaction_screen.dart';
 import 'package:budgetti/features/transactions/email_inbox_screen.dart';
-import 'package:budgetti/features/transactions/widgets/amount_hero_field.dart';
 import 'package:budgetti/l10n/app_localizations.dart';
 import 'package:budgetti/l10n/app_localizations_en.dart';
 import 'package:budgetti/models/account.dart';
@@ -137,11 +136,10 @@ void main() {
     return db;
   }
 
-  String amountField(WidgetTester tester) => tester
-      .widget<TextField>(find.descendant(
-          of: find.byType(AmountHeroField), matching: find.byType(TextField)))
-      .controller!
-      .text;
+  /// The amount the display of the add screen shows ("––,––" while empty).
+  Finder shown(String amount) => find.descendant(
+      of: find.byKey(AddTransactionScreen.displayKey),
+      matching: find.text(amount));
 
   Future<String?> storedCategory(WidgetTester tester, AppDatabase db) async =>
       (await tester.runAsync(() => db.select(db.pendingTransactions).getSingle()))!
@@ -289,9 +287,9 @@ void main() {
       await tester.tap(find.text('Approve'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(AddTransactionModal), findsOneWidget);
-      expect(amountField(tester), isEmpty); // the owner types the euro amount
-      expect(find.widgetWithText(TextFormField, foreign), findsOneWidget);
+      expect(find.byType(AddTransactionScreen), findsOneWidget);
+      expect(shown('––.––'), findsOneWidget); // the owner types the euro amount
+      expect(find.widgetWithText(TextField, foreign), findsOneWidget);
       final rows = (await tester.runAsync(() async => (
             await db.select(db.transactions).get(),
             await db.select(db.pendingTransactions).get(),
@@ -306,7 +304,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.edit_outlined));
       await tester.pumpAndSettle();
 
-      expect(amountField(tester), isEmpty);
+      expect(shown('––.––'), findsOneWidget);
     });
   });
 
@@ -410,8 +408,8 @@ void main() {
       await tester.tap(find.byIcon(Icons.edit_outlined));
       await tester.pumpAndSettle();
 
-      expect(find.widgetWithText(TextFormField, 'Coffee'), findsOneWidget);
-      expect(amountField(tester), '10.00');
+      expect(find.widgetWithText(TextField, 'Coffee'), findsOneWidget);
+      expect(shown('10.00'), findsOneWidget);
     });
 
     testWidgets('an unrecognised message opens with an empty amount',
@@ -421,8 +419,8 @@ void main() {
       await tester.tap(find.byIcon(Icons.edit_outlined));
       await tester.pumpAndSettle();
 
-      expect(amountField(tester), isEmpty);
-      expect(find.widgetWithText(TextFormField, 'Coffee'), findsOneWidget);
+      expect(shown('––.––'), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'Coffee'), findsOneWidget);
     });
   });
 }

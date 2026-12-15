@@ -1798,5 +1798,20 @@
         "type": "int"
       }
     }
+  },
+  "addDescription": "Description",
+  "addSplit": "Split",
+  "addSplitNo": "No",
+  "addBackspace": "Delete the last digit",
+  "addTypicalSpend": "At {name} you spend {amount} on average.",
+  "@addTypicalSpend": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

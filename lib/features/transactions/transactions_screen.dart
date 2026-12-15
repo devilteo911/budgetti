@@ -5,7 +5,7 @@ import 'package:budgetti/core/error_text.dart';
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/models/transaction.dart';
-import 'package:budgetti/features/transactions/add_transaction_modal.dart';
+import 'package:budgetti/features/transactions/add_transaction_screen.dart';
 import 'package:budgetti/core/widgets/wallet_picker_sheet.dart';
 import 'package:budgetti/features/transactions/widgets/transaction_list.dart';
 import 'package:budgetti/features/transactions/widgets/movimenti_header.dart';
@@ -116,14 +116,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     );
   }
 
-  void _showAdd() {
-    showAppSheet(
-      context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (context) => const AddTransactionModal(),
-    );
-  }
+  void _showAdd() => openAddTransaction(context);
 
   Future<void> _refresh() async {
     final notifier = ref.read(paginatedTransactionsProvider.notifier);

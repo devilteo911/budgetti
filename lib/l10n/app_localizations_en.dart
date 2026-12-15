@@ -2616,4 +2616,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String movNamesMore(String list, int count) {
     return '$list and $count more';
   }
+
+  @override
+  String get addDescription => 'Description';
+
+  @override
+  String get addSplit => 'Split';
+
+  @override
+  String get addSplitNo => 'No';
+
+  @override
+  String get addBackspace => 'Delete the last digit';
+
+  @override
+  String addTypicalSpend(String name, String amount) {
+    return 'At $name you spend $amount on average.';
+  }
 }

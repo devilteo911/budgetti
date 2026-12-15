@@ -4,13 +4,12 @@ import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/lamp.dart';
 import 'package:budgetti/core/widgets/instrument/round_key.dart';
-import 'package:budgetti/features/transactions/add_transaction_modal.dart';
+import 'package:budgetti/features/transactions/add_transaction_screen.dart';
 import 'package:budgetti/core/services/motion_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:budgetti/core/widgets/app_sheet.dart';
 
 /// The branch of Movimenti in the shell.
 const kMovimentiBranch = 1;
@@ -75,12 +74,7 @@ class _ScaffoldWithNavBarState extends ConsumerState<ScaffoldWithNavBar>
   }
 
   void _onAddTransaction({bool triggerScan = false}) {
-    showAppSheet(
-      context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (context) => AddTransactionModal(triggerScan: triggerScan),
-    );
+    openAddTransaction(context, triggerScan: triggerScan);
   }
 
   void _goBranch(int index) {

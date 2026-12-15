@@ -1583,5 +1583,20 @@
         "type": "int"
       }
     }
+  },
+  "addDescription": "Descrizione",
+  "addSplit": "Dividi",
+  "addSplitNo": "No",
+  "addBackspace": "Cancella l'ultima cifra",
+  "addTypicalSpend": "Da {name} spendi in media {amount} a volta.",
+  "@addTypicalSpend": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

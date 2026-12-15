@@ -9,7 +9,7 @@ import 'package:budgetti/core/services/pending_transaction_service.dart'
 import 'package:budgetti/core/widgets/app_sheet.dart';
 import 'package:budgetti/core/widgets/category_picker_sheet.dart';
 import 'package:budgetti/core/widgets/wallet_picker_sheet.dart';
-import 'package:budgetti/features/transactions/add_transaction_modal.dart';
+import 'package:budgetti/features/transactions/add_transaction_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -92,23 +92,19 @@ Future<void> _editAndApprove(
       ? null
       : await euroEstimate(draft.parsedAmount.abs(), foreign.currency);
   if (!context.mounted) return;
-  await showAppSheet<void>(
+  await openAddTransaction(
     context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    builder: (_) => AddTransactionModal(
-      prefill: draftPrefill(
-        draft,
-        accountId: accountId,
-        euroAmount: euroAmount,
-      ),
-      onSave: (tx) async {
-        // False = handled meanwhile: fail loudly rather than pretend it booked.
-        if (!await service.approveWith(draft.id, tx)) {
-          throw StateError('draft ${draft.id} was already handled');
-        }
-      },
+    prefill: draftPrefill(
+      draft,
+      accountId: accountId,
+      euroAmount: euroAmount,
     ),
+    onSave: (tx) async {
+      // False = handled meanwhile: fail loudly rather than pretend it booked.
+      if (!await service.approveWith(draft.id, tx)) {
+        throw StateError('draft ${draft.id} was already handled');
+      }
+    },
   );
 }
 

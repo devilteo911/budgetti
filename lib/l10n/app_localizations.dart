@@ -4393,6 +4393,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{list} and {count} more'**
   String movNamesMore(String list, int count);
+
+  /// No description provided for @addDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get addDescription;
+
+  /// No description provided for @addSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get addSplit;
+
+  /// No description provided for @addSplitNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get addSplitNo;
+
+  /// No description provided for @addBackspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the last digit'**
+  String get addBackspace;
+
+  /// No description provided for @addTypicalSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'At {name} you spend {amount} on average.'**
+  String addTypicalSpend(String name, String amount);
 }
 
 class _AppLocalizationsDelegate

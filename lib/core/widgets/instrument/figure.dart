@@ -16,6 +16,13 @@ String bareMoney(NumberFormat c, double v) => NumberFormat.decimalPatternDigits(
   decimalDigits: 0,
 ).format(v);
 
+/// `3.800 €`: whole euros with the currency, where the locale puts it.
+String wholeMoney(NumberFormat c, double v) => NumberFormat.currency(
+  locale: c.locale,
+  symbol: c.currencySymbol,
+  decimalDigits: 0,
+).format(v);
+
 /// A sum on the page's display: the whole part large, the cents and the
 /// currency small beside it (the currency where the locale puts it: after in
 /// Italian, before in English). A negative sum opens with a minus sign, not a

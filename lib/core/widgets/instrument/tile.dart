@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 /// A tile: the field of a module. It is touched and opens its panel. [chosen] is
 /// the one that is open (outlined in ink); no [onPressed] is a tile that is not
 /// available (faded); [error] says in the lamp colour what to correct, where the
-/// value would be.
+/// value would be. A [height] fixes the tile (the label at the top, the value at
+/// the foot) so a row of them is level; [leading] stands where the label would,
+/// which stays what a screen reader says.
 class InstrumentTile extends StatelessWidget {
   const InstrumentTile({
     super.key,
@@ -14,6 +16,8 @@ class InstrumentTile extends StatelessWidget {
     this.onPressed,
     this.chosen = false,
     this.error,
+    this.height,
+    this.leading,
   });
 
   /// What the tile is called in tests.
@@ -24,6 +28,8 @@ class InstrumentTile extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool chosen;
   final String? error;
+  final double? height;
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -52,26 +58,38 @@ class InstrumentTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(22),
               border: border,
             ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    label,
-                    style: StrumentoText.label.copyWith(color: t.soft),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    error ?? value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: error != null
-                        ? StrumentoText.detail.copyWith(color: t.lampText)
-                        : StrumentoText.value.copyWith(color: t.ink),
-                  ),
-                ],
+            child: SizedBox(
+              height: height,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  12,
+                  16,
+                  height == null ? 14 : 11,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: height == null
+                      ? MainAxisAlignment.start
+                      : MainAxisAlignment.spaceBetween,
+                  children: [
+                    leading ??
+                        Text(
+                          label,
+                          style: StrumentoText.label.copyWith(color: t.soft),
+                        ),
+                    if (height == null) const SizedBox(height: 8),
+                    Text(
+                      error ?? value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: error != null
+                          ? StrumentoText.detail.copyWith(color: t.lampText)
+                          : StrumentoText.value.copyWith(color: t.ink),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

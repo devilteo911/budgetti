@@ -216,7 +216,7 @@ List<_KeySpec> _keys(
       label: l10n.dashToReceive,
       state: owed > 0
           ? (owed == owed.roundToDouble()
-                ? _whole(currency, owed)
+                ? wholeMoney(currency, owed)
                 : currency.format(owed))
           : l10n.homeNothing,
       lamp: lit(LampSection.toReceive),
@@ -225,13 +225,6 @@ List<_KeySpec> _keys(
     ),
   ];
 }
-
-/// `3.800 €`: whole euros with the currency, where the locale puts it.
-String _whole(NumberFormat c, double v) => NumberFormat.currency(
-  locale: c.locale,
-  symbol: c.currencySymbol,
-  decimalDigits: 0,
-).format(v);
 
 // ── The balance ───────────────────────────────────────────────────────────
 
@@ -359,8 +352,8 @@ class _Budget extends StatelessWidget {
             Flexible(
               child: Text(
                 pace.over
-                    ? l10n.homeBudgetOver(_whole(currency, -pace.free))
-                    : l10n.homeBudgetFree(_whole(currency, pace.free)),
+                    ? l10n.homeBudgetOver(wholeMoney(currency, -pace.free))
+                    : l10n.homeBudgetFree(wholeMoney(currency, pace.free)),
                 textAlign: TextAlign.end,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -412,12 +405,12 @@ class _Budget extends StatelessWidget {
           pace.aheadEuros > 0
               ? l10n.homeBudgetAhead(
                   bareMoney(currency, pace.spent),
-                  _whole(currency, pace.limit),
-                  _whole(currency, pace.aheadEuros.toDouble()),
+                  wholeMoney(currency, pace.limit),
+                  wholeMoney(currency, pace.aheadEuros.toDouble()),
                 )
               : l10n.homeBudgetUnder(
                   bareMoney(currency, pace.spent),
-                  _whole(currency, pace.limit),
+                  wholeMoney(currency, pace.limit),
                 ),
           style: soft,
         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:budgetti/core/l10n.dart';
+import 'package:budgetti/core/widgets/instrument/confirm_sheet.dart';
 
 /// Wraps a form modal so that dismissing it with unsaved edits asks first.
 ///
@@ -32,28 +33,15 @@ class DiscardGuard extends StatelessWidget {
   }
 }
 
-/// "Throw away what you typed?" — true if the user says yes.
-Future<bool> confirmDiscard(BuildContext context) async {
+/// "Scartare le modifiche?" — true if the user says yes. The one question every
+/// sheet and form asks before it drops what was typed.
+Future<bool> confirmDiscard(BuildContext context) {
   final l10n = context.l10n;
-  final discard = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(l10n.commonDiscardTitle),
-      content: Text(l10n.commonDiscardBody),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, false),
-          child: Text(l10n.commonKeepEditing),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, true),
-          style: TextButton.styleFrom(
-            foregroundColor: Theme.of(ctx).colorScheme.error,
-          ),
-          child: Text(l10n.commonDiscard),
-        ),
-      ],
-    ),
+  return showConfirmSheet(
+    context,
+    title: l10n.commonDiscardTitle,
+    body: l10n.commonDiscardBody,
+    cancelLabel: l10n.commonKeepEditing,
+    confirmLabel: l10n.commonDiscard,
   );
-  return discard ?? false;
 }

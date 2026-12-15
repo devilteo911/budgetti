@@ -24,7 +24,7 @@ After modifying `lib/core/database/database.dart`, always regenerate with `build
 - **Routing**: GoRouter with `StatefulShellRoute` for bottom navigation — configured in `lib/core/router/app_router.dart`
 - **Database**: Drift ORM over SQLite for local persistence — schema in `lib/core/database/database.dart`, generated code in `database.g.dart`
 - **Backend**: PocketBase for auth and cloud sync (`PocketBaseSyncService`; auth via `AuthService` + `AsyncAuthStore`)
-- **Theme**: "Strumento" (redesign, spec #57), light/dark/system — `lib/core/theme/app_theme.dart` builds the `ThemeData` from the tokens in `lib/core/theme/strumento.dart` (`StrumentoTokens`, `StrumentoText`, Geist bundled in `assets/fonts`); the Nero AMOLED switch only turns the dark body pure black. Palettes, Monet and the glass skin are gone (a phone that had one stored reads brightness and AMOLED and ignores the rest). The `GoogleFonts` calls and `ledger_style.dart` are the old look, retired screen by screen (#64–#83). The components of the *Componenti* board live in `lib/core/widgets/instrument/` (`Lamp`, `RoundKey`, `BarButton`, `InstrumentDisplay`, `InstrumentTile`, `TickRuler`, `InstrumentSegments`, `InstrumentHeader`; `Pressable` sinks them while held; `SheetHandle` and `ConfirmSheet` are the sheets' grip and question). The bar at the bottom of the main screens is `BottomBar` (`scaffold_with_nav_bar.dart`): a flush strip, not the capsule the board shows as a specimen, because Home and Impostazioni draw it flush; a lamp on *Movimenti* says drafts wait. `DockMetrics` keeps its name: it is how far screens clear the bar. The status bar's icons follow the theme (`AppTheme.overlayBuilder`, the `MaterialApp.builder`): without it the full-screen date picker left them white on the light body
+- **Theme**: "Strumento" (redesign, spec #57), light/dark/system — `lib/core/theme/app_theme.dart` builds the `ThemeData` from the tokens in `lib/core/theme/strumento.dart` (`StrumentoTokens`, `StrumentoText`, Geist bundled in `assets/fonts`); the Nero AMOLED switch only turns the dark body pure black. Palettes, Monet and the glass skin are gone (a phone that had one stored reads brightness and AMOLED and ignores the rest). The `GoogleFonts` calls and `ledger_style.dart` are the old look, retired screen by screen (#64–#83). The components of the *Componenti* board live in `lib/core/widgets/instrument/` (`Lamp`, `RoundKey`, `BarButton`, `InstrumentDisplay`, `InstrumentTile`, `TickRuler`, `InstrumentSegments`, `InstrumentHeader`, `Keypad`; `Pressable` sinks them while held; `SheetHandle` and `ConfirmSheet` are the sheets' grip and question). The bar at the bottom of the main screens is `BottomBar` (`scaffold_with_nav_bar.dart`): a flush strip, not the capsule the board shows as a specimen, because Home and Impostazioni draw it flush; a lamp on *Movimenti* says drafts wait. `DockMetrics` keeps its name: it is how far screens clear the bar. The status bar's icons follow the theme (`AppTheme.overlayBuilder`, the `MaterialApp.builder`): without it the full-screen date picker left them white on the light body
 
 ### Data flow
 
@@ -179,7 +179,7 @@ in `features/transactions/widgets/receivable_badge.dart`, `receivableBadge` and
 thresholds (`stillOwed`: settled under 0.005, still owed from 0.005, over-paid
 from −0.005); rows and the editor call them.
 
-- **Editor** (`add_transaction_modal.dart`). An expense has a SHARED row
+- **Editor** (`add_transaction_modal.dart`, **retired from use**: Aggiungi, below, replaced it in #68 and has no split or link yet; #69/#70 take what follows from here, #83 deletes the file). An expense has a SHARED row
   (`LedgerFieldRow`, "Shared — others owe") opening a sheet: type what the others
   owe, or pick "Split in" 2–12 (`splitShare` fills the field; the dropdown goes
   back to empty). More than the amount is refused (`txShareTooMuch`, in the sheet
@@ -291,6 +291,41 @@ the sheet meet at a fractional pixel (a seam showed on the phone otherwise).
   seventh of the way in), not `tile`, which on the dark sheet is the sheet itself.
   `BarButton(wide: true)` is the sheet's full-width button, 56 high in all tones;
   `onSheet: true` gives the secondary one the sheet's step.
+
+### Aggiungi
+
+`add_transaction_screen.dart` is the Aggiungi board (`Aggiungi3.png`, `Comandi.png`): a full-screen route opened by
+`openAddTransaction` over everything, the bottom bar included (the add key, Movimenti's empty state, the twist that
+scans, the inbox's edit-and-approve). From top to bottom: the cross and the Spesa / Entrata / Giroconto switch, the
+display (the day, the amount at 72 with the amber caret, the currency, a hairline and one line of caption: a refusal, or
+"Da Esselunga spendi in media 53 € a volta" once the ledger has two of that merchant), the five fields and the keypad.
+
+- **The rules are pure**, `lib/core/add_rules.dart` (`test/add_rules_test.dart`): `pressAmountKey` (what a key does to the
+  typed text: always a dot inside, two decimals and seven whole digits at most, a lone `0` is replaced, back down to
+  nothing), `amountOf`, `amountEntryText`, `tileDate` (Oggi / Ieri / `9 dic`) and `typicalSpend` (the mean own share of
+  the same merchant, case and edge spaces ignored, null under two times). The screen swaps its language's separator in to
+  show the text; an income reads `+43,00`, an expense and a transfer carry no sign.
+- **The keypad only reports keys** (`instrument/keypad.dart`: a digit, `'.'`, `'back'`; scan and Salva are their own
+  callbacks, Salva off while a save is on its way). Widths come from one four-column unit, never flex ratios (the gaps would go
+  to the wider keys): 0 is two keys and a gap wide, Salva two keys tall.
+- **A field with more to choose puts its panel where the keypad was** (`widgets/add_panels.dart`: the category grid, the
+  account list, 300 high). Touching the same field again closes it; touching another swaps; **choosing closes it** (the
+  board only says "or Fatto", which belongs to the date and split panels of #69). The description's keyboard takes the keypad's
+  place too, keyed on the keyboard being up (Back closes the keyboard and leaves the field focused).
+- **Defaults are read, not stored.** The account in use is the chosen one else the default (`_accountOf`), the category the
+  chosen one if it is still of this kind else the one used last (`_categoryOf`): a list that loads after the screen opened
+  still fills the tiles, and a draft's dead category is defaulted instead of saved.
+- **A refusal sits where the value goes**: the amount on the display, the description, the account and the destination in
+  their tile (`InstrumentTile.error`, in the lamp colour); it goes away at the next touch of that field.
+- **After a save** the page of the new transaction opens on its own (`pushReplacement`; the existing
+  `TransactionDetailScreen` until #70). A draft's `onSave` (the inbox) pops with the snackbar instead.
+- **Left for the tickets after it, on purpose.** *Dividi* is off until #69 (the knob); the date opens the stock date picker
+  until #69's wheel; the rata, tags and reimbursement are not in this flow (#70 sets them from the page). The old
+  `add_transaction_modal.dart` and its test file stay, with no caller, until #69/#70 take its split, link, rata and tag
+  parts; #83 deletes what is left.
+- `confirmDiscard` (every `DiscardGuard`) now asks in a `ConfirmSheet`: "Scartare le modifiche?", *Continua a modificare* /
+  *Scarta*. `InstrumentTile` gained `height` (a level row: label at the top, value at the foot) and `leading` (the category's
+  icon on a disc where the label would be, while its panel is closed).
 
 ### Partita IVA
 
