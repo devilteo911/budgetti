@@ -1602,7 +1602,6 @@
       }
     }
   },
-  "homeAccountsLink": "Accounts",
   "homeBudgetOf": "{month} budget",
   "@homeBudgetOf": {
     "placeholders": {
@@ -1653,7 +1652,6 @@
       }
     }
   },
-  "homeKeyRates": "Installments",
   "homeKeyNew": "{count} new",
   "@homeKeyNew": {
     "placeholders": {
@@ -1691,5 +1689,14 @@
         "type": "int"
       }
     }
-  }
+  },
+  "homeRateTitle": "{name}",
+  "@homeRateTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeKeyRates": "Installments"
 }

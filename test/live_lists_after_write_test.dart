@@ -137,19 +137,19 @@ void main() {
   testWidgets('the Home follows an add, an edit and a delete',
       (tester) async {
     await pump(tester, const DashboardScreen());
-    expect(texts(tester), contains('| 0 | .00 €'));
+    expect(texts(tester), contains('| € | 0 | .00 |'));
     expect(texts(tester), contains('Spent 0 of €200,'));
 
     await add(tester);
-    expect(texts(tester), contains('| -42 | .00 €'));
+    expect(texts(tester), contains('| € | -42 | .00 |'));
     expect(texts(tester), contains('Spent 42 of €200,'));
 
     await edit(tester);
-    expect(texts(tester), contains('| -50 | .00 €'));
+    expect(texts(tester), contains('| € | -50 | .00 |'));
     expect(texts(tester), contains('Spent 50 of €200,'));
 
     await delete(tester);
-    expect(texts(tester), contains('| 0 | .00 €'));
+    expect(texts(tester), contains('| € | 0 | .00 |'));
     expect(texts(tester), contains('Spent 0 of €200,'));
     // recent transactions are not on the Home any more
     expect(texts(tester), isNot(contains('Trattoria')));

@@ -1,5 +1,6 @@
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/theme/app_theme.dart';
+import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/lamp.dart';
 import 'package:budgetti/features/dashboard/widgets/home_body.dart';
 import 'package:budgetti/l10n/app_localizations.dart';
@@ -24,13 +25,8 @@ void main() {
 
   final monday = DateTime(2026, 12, 14, 9);
 
-  Account account(String n) => Account(
-    id: n,
-    name: n,
-    balance: 0,
-    currency: 'EUR',
-    providerName: n,
-  );
+  Account account(String n) =>
+      Account(id: n, name: n, balance: 0, currency: 'EUR', providerName: n);
 
   PivaDeadline deadline(
     String label,
@@ -85,10 +81,11 @@ void main() {
     String language = 'it',
     DateTime? now,
     Brightness brightness = Brightness.light,
+    double width = 390,
   }) async {
     // a phone's width, tall enough to see the whole Home
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 1100);
+    tester.view.physicalSize = Size(width, 1100);
     addTearDown(tester.view.reset);
     final opened = <String>[];
     GoRoute stub(String path) => GoRoute(
@@ -116,7 +113,9 @@ void main() {
       ProviderScope(
         overrides: [
           accountsProvider.overrideWith(
-            (ref) => Stream.value([for (var i = 0; i < d.accounts; i++) account('c$i')]),
+            (ref) => Stream.value([
+              for (var i = 0; i < d.accounts; i++) account('c$i'),
+            ]),
           ),
           dashboardStatsProvider.overrideWithValue(
             AsyncData(
@@ -179,7 +178,9 @@ void main() {
       .isNotEmpty;
 
   group('on a busy day, in Italian', () {
-    testWidgets('it reads like the board: the balance over 4 accounts', (tester) async {
+    testWidgets('it reads like the board: the balance over 4 accounts', (
+      tester,
+    ) async {
       await pump(tester, busy);
 
       expect(find.text('Lunedì 14 dicembre'), findsOneWidget);
@@ -215,7 +216,9 @@ void main() {
       }
     });
 
-    testWidgets('the lamp is lit on Da rivedere and Partita IVA only', (tester) async {
+    testWidgets('the lamp is lit on Da rivedere and Partita IVA only', (
+      tester,
+    ) async {
       await pump(tester, busy);
 
       expect(lampOf(tester, 'review'), isTrue);
@@ -224,38 +227,44 @@ void main() {
       expect(lampOf(tester, 'toReceive'), isFalse);
     });
 
-    testWidgets('"In arrivo": rata, deadline, rata, earliest first, with what each is', (
-      tester,
-    ) async {
-      await pump(tester, busy);
+    testWidgets(
+      '"In arrivo": rata, deadline, rata, earliest first, with what each is',
+      (tester) async {
+        await pump(tester, busy);
 
-      expect(find.text('In arrivo'), findsOneWidget);
-      final titles = ['Divano', 'Contributi INPS, saldo', 'MacBook'];
-      final tops = [
-        for (final t in titles) tester.getTopLeft(find.text(t)).dy,
-      ];
-      expect(tops, orderedEquals([...tops]..sort()));
-      expect(find.text('Rata 10 di 12'), findsOneWidget);
-      expect(find.text('Rata 8 di 24'), findsOneWidget);
-      expect(find.text('Partita IVA, fra 2 giorni'), findsOneWidget);
-      expect(find.text('−90,00'), findsOneWidget);
-      expect(find.text('−1.240,00'), findsOneWidget);
-      expect(find.text('−95,80'), findsOneWidget);
-      expect(find.text('15'), findsOneWidget);
-      expect(find.text('dic'), findsNWidgets(2));
-      expect(find.text('gen'), findsOneWidget);
-    });
+        expect(find.text('In arrivo'), findsOneWidget);
+        final titles = [
+          'Rata Divano',
+          'Contributi INPS, saldo',
+          'Rata MacBook',
+        ];
+        final tops = [
+          for (final t in titles) tester.getTopLeft(find.text(t)).dy,
+        ];
+        expect(tops, orderedEquals([...tops]..sort()));
+        expect(find.text('Rata 10 di 12'), findsOneWidget);
+        expect(find.text('Rata 8 di 24'), findsOneWidget);
+        expect(find.text('Partita IVA, fra 2 giorni'), findsOneWidget);
+        expect(find.text('−90,00'), findsOneWidget);
+        expect(find.text('−1.240,00'), findsOneWidget);
+        expect(find.text('−95,80'), findsOneWidget);
+        expect(find.text('15'), findsOneWidget);
+        expect(find.text('dic'), findsNWidgets(2));
+        expect(find.text('gen'), findsOneWidget);
+      },
+    );
 
-    testWidgets('no list of recent transactions, and no receivable in "In arrivo"', (
-      tester,
-    ) async {
-      await pump(tester, busy);
+    testWidgets(
+      'no list of recent transactions, and no receivable in "In arrivo"',
+      (tester) async {
+        await pump(tester, busy);
 
-      expect(find.text('Pizzeria Da Gino'), findsNothing);
-      expect(find.textContaining('Tutto'), findsNothing);
-      // the 86 € owed is the key's line, never a row of the panel
-      expect(find.text(nb('86 €')), findsOneWidget);
-    });
+        expect(find.text('Pizzeria Da Gino'), findsNothing);
+        expect(find.textContaining('Tutto'), findsNothing);
+        // the 86 € owed is the key's line, never a row of the panel
+        expect(find.text(nb('86 €')), findsOneWidget);
+      },
+    );
 
     testWidgets('the panel stops at three rows', (tester) async {
       final more = busy.copyWith(
@@ -266,8 +275,12 @@ void main() {
       );
       await pump(tester, more);
 
-      expect(find.text('MacBook'), findsNothing, reason: 'the fourth, 11 January');
-      expect(find.text('Divano'), findsOneWidget);
+      expect(
+        find.text('Rata MacBook'),
+        findsNothing,
+        reason: 'the fourth, 11 January',
+      );
+      expect(find.text('Rata Divano'), findsOneWidget);
       expect(find.text('Acconto'), findsOneWidget);
       expect(find.text('Saldo'), findsOneWidget);
     });
@@ -279,7 +292,9 @@ void main() {
       spent: 412,
       limit: 3800,
       drafts: 0,
-      deadlines: [deadline('Contributi INPS', DateTime(2027, 2, 16), amount: 1020)],
+      deadlines: [
+        deadline('Contributi INPS', DateTime(2027, 2, 16), amount: 1020),
+      ],
       plans: [macbook, divano],
       owed: 0,
     );
@@ -294,9 +309,20 @@ void main() {
       expect(find.text('13.905'), findsOneWidget);
       expect(find.text('Budget di gennaio'), findsOneWidget);
       expect(find.text(nb('3.388 € liberi')), findsOneWidget);
-      expect(find.text(nb('Spesi 412 di 3.800 €, sotto il ritmo.')), findsOneWidget);
-      expect(find.text('niente'), findsNWidgets(2), reason: 'Da rivedere, Da ricevere');
-      expect(find.text('16 febbraio'), findsOneWidget, reason: 'the key, further than 7 days');
+      expect(
+        find.text(nb('Spesi 412 di 3.800 €, sotto il ritmo.')),
+        findsOneWidget,
+      );
+      expect(
+        find.text('niente'),
+        findsNWidgets(2),
+        reason: 'Da rivedere, Da ricevere',
+      );
+      expect(
+        find.text('16 febbraio'),
+        findsOneWidget,
+        reason: 'the key, further than 7 days',
+      );
       for (final k in ['review', 'piva', 'rates', 'toReceive']) {
         expect(lampOf(tester, k), isFalse, reason: k);
       }
@@ -304,7 +330,9 @@ void main() {
   });
 
   group('the states that ask for a decision', () {
-    testWidgets('a budget over 100% says by how much, and lights its lamp', (tester) async {
+    testWidgets('a budget over 100% says by how much, and lights its lamp', (
+      tester,
+    ) async {
       await pump(tester, busy.copyWith(spent: 4180));
 
       expect(find.text(nb('380 € oltre il budget')), findsOneWidget);
@@ -318,27 +346,32 @@ void main() {
       );
     });
 
-    testWidgets('an estimated deadline near does not light the key, an overdue official one does', (
+    testWidgets(
+      'an estimated deadline near does not light the key, an overdue official one does',
+      (tester) async {
+        await pump(
+          tester,
+          busy.copyWith(
+            deadlines: [
+              deadline('Acconto', DateTime(2026, 12, 16), estimated: true),
+            ],
+          ),
+        );
+        expect(find.text('fra 2 giorni'), findsOneWidget);
+        expect(lampOf(tester, 'piva'), isFalse);
+
+        await pump(
+          tester,
+          busy.copyWith(deadlines: [deadline('Saldo', DateTime(2026, 12, 1))]),
+        );
+        expect(find.text('scaduta'), findsOneWidget);
+        expect(lampOf(tester, 'piva'), isTrue);
+      },
+    );
+
+    testWidgets('no budget set: one line that opens the budgets', (
       tester,
     ) async {
-      await pump(
-        tester,
-        busy.copyWith(
-          deadlines: [deadline('Acconto', DateTime(2026, 12, 16), estimated: true)],
-        ),
-      );
-      expect(find.text('fra 2 giorni'), findsOneWidget);
-      expect(lampOf(tester, 'piva'), isFalse);
-
-      await pump(
-        tester,
-        busy.copyWith(deadlines: [deadline('Saldo', DateTime(2026, 12, 1))]),
-      );
-      expect(find.text('scaduta'), findsOneWidget);
-      expect(lampOf(tester, 'piva'), isTrue);
-    });
-
-    testWidgets('no budget set: one line that opens the budgets', (tester) async {
       final opened = await pump(tester, busy.copyWith(limit: 0));
 
       expect(find.text('Imposta i budget'), findsOneWidget);
@@ -366,14 +399,16 @@ void main() {
       }
     });
 
-    testWidgets('the accounts link, and the rows of "In arrivo"', (tester) async {
+    testWidgets('the accounts link, and the rows of "In arrivo"', (
+      tester,
+    ) async {
       final opened = await pump(tester, busy);
 
       for (final (text, route) in [
         ('Conti', '/settings/wallets'),
-        ('Divano', '/installments'),
+        ('Rata Divano', '/installments'),
         ('Contributi INPS, saldo', '/piva?section=deadlines'),
-        ('MacBook', '/installments'),
+        ('Rata MacBook', '/installments'),
       ]) {
         await tester.tap(find.text(text));
         await tester.pumpAndSettle();
@@ -385,14 +420,22 @@ void main() {
   });
 
   group('in English', () {
-    testWidgets('the same Home, in the same words as the glossary', (tester) async {
+    testWidgets('the same Home, in the same words as the glossary', (
+      tester,
+    ) async {
       await pump(tester, busy, language: 'en');
 
       expect(find.text('Monday 14 December'), findsOneWidget);
       expect(find.text('Balance across 4 accounts'), findsOneWidget);
       expect(find.text('Accounts'), findsOneWidget);
       expect(find.text('12,480'), findsOneWidget);
-      expect(find.text('.32 €'), findsOneWidget);
+      expect(find.text('.32'), findsOneWidget);
+      expect(
+        find.text('€'),
+        findsOneWidget,
+        reason: 'English puts the € before the figure',
+      );
+      expect(find.text('Divano'), findsOneWidget);
       expect(find.text('December budget'), findsOneWidget);
       expect(find.text('€1,216 left'), findsOneWidget);
       expect(
@@ -415,12 +458,104 @@ void main() {
     });
   });
 
-  testWidgets('dark too: the same four keys, the same lamps', (tester) async {
-    await pump(tester, busy, brightness: Brightness.dark);
+  testWidgets(
+    'dark: the dark ink on the figure and the dark sheet under "In arrivo"',
+    (tester) async {
+      await pump(tester, busy, brightness: Brightness.dark);
 
-    expect(lampOf(tester, 'review'), isTrue);
-    expect(lampOf(tester, 'rates'), isFalse);
-    expect(find.text('Da rivedere'), findsOneWidget);
+      final dark = StrumentoTokens.dark;
+      expect(tester.widget<Text>(find.text('12.480')).style!.color, dark.ink);
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is Container &&
+              w.decoration is BoxDecoration &&
+              (w.decoration! as BoxDecoration).color == dark.sheet,
+        ),
+        findsOneWidget,
+      );
+      expect(lampOf(tester, 'review'), isTrue);
+      expect(lampOf(tester, 'rates'), isFalse);
+    },
+  );
+
+  group('the edges', () {
+    testWidgets('the right-hand texts sit flush against the margin', (
+      tester,
+    ) async {
+      await pump(tester, busy);
+
+      // 390 wide, 26 of margin
+      expect(tester.getTopRight(find.text(nb('1.216 € liberi'))).dx, 364);
+      expect(tester.getTopRight(find.text('budgetti')).dx, 364);
+    });
+
+    testWidgets('a lit key says its state in ink, a calm one in grey', (
+      tester,
+    ) async {
+      await pump(tester, busy);
+
+      final t = StrumentoTokens.light;
+      Color? stateColour(String s) =>
+          tester.widget<Text>(find.text(s)).style!.color;
+      expect(stateColour('3 nuovi'), t.ink);
+      expect(stateColour('fra 2 giorni'), t.ink);
+      expect(stateColour('2 in corso'), t.soft);
+      expect(stateColour(nb('86 €')), t.soft);
+    });
+
+    testWidgets(
+      'a deadline of 0 € ("acconto non dovuto") is nowhere on the Home',
+      (tester) async {
+        await pump(
+          tester,
+          busy.copyWith(
+            deadlines: [
+              deadline('Non dovuto', DateTime(2026, 12, 16), amount: 0),
+            ],
+          ),
+        );
+
+        expect(find.text('Non dovuto'), findsNothing);
+        expect(find.text('−0,00'), findsNothing);
+        expect(lampOf(tester, 'piva'), isFalse);
+        expect(
+          find.text('niente'),
+          findsOneWidget,
+          reason: 'the Partita IVA key',
+        );
+      },
+    );
+
+    testWidgets(
+      'a narrow phone and the longest month and wording leave no overflow',
+      (tester) async {
+        await pump(
+          tester,
+          busy.copyWith(spent: 4180),
+          now: DateTime(2026, 9, 14, 9),
+          width: 320,
+        );
+
+        expect(find.text('Budget di settembre'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'on the first and the last day "oggi" takes the place of the number',
+      (tester) async {
+        await pump(tester, busy, now: DateTime(2026, 12, 1, 9));
+        expect(find.text('oggi'), findsOneWidget);
+        expect(find.text('1'), findsNothing);
+        expect(find.text('31'), findsOneWidget);
+
+        await pump(tester, busy, now: DateTime(2026, 12, 31, 9));
+        expect(find.text('oggi'), findsOneWidget);
+        expect(find.text('31'), findsNothing);
+        expect(find.text('1'), findsOneWidget);
+      },
+    );
   });
 }
 

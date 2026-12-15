@@ -56,6 +56,43 @@ void main() {
   });
 
   testWidgets(
+    'the month scale of the Home: fine ticks, a longer one each week, today a line',
+    (tester) async {
+      await tester.pumpWidget(
+        host(
+          const TickRuler(
+            count: 31,
+            filled: 14,
+            weekly: true,
+            markerAt: 14 / 31,
+          ),
+        ),
+      );
+
+      double width(int i) =>
+          tester.getSize(find.byKey(TickRuler.tickKey(i))).width;
+      expect(width(3), 1);
+      for (final i in [0, 7, 14, 21, 28, 30]) {
+        expect(height(tester, i), 12, reason: 'week tick $i');
+      }
+      for (final i in [1, 6, 13, 15, 29]) {
+        expect(height(tester, i), 7, reason: 'day tick $i');
+      }
+      expect(colour(tester, 13), t.ink);
+      expect(colour(tester, 14), pale);
+
+      // today is the end of day 14: 14 / 31 of the way along, 2 wide, taller than any tick
+      final marker = find.byKey(TickRuler.markerKey);
+      expect(tester.getSize(marker), const Size(2, 26));
+      final ruler = tester.getRect(find.byType(TickRuler));
+      expect(
+        tester.getCenter(marker).dx - ruler.left,
+        closeTo(ruler.width * 14 / 31, 0.5),
+      );
+    },
+  );
+
+  testWidgets(
     'a limit that is not reached stays all pale beyond the filled ones',
     (tester) async {
       await tester.pumpWidget(host(const TickRuler(count: 12, filled: 0)));

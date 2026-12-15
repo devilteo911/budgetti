@@ -76,7 +76,7 @@ date, so there is no per-rate row, no generated transactions (bank capture
 already posts the real charges) and no monthly bookkeeping. `web/src/finance.ts
 installmentStatus` is the mirror; keep the two in step, both are tested
 (`test/installment_test.dart`, `web/src/finance.test.ts`). Screen:
-`/installments`, reached from the dashboard `InstallmentsCard`.
+`/installments`, reached from the Home's *Rate* key and from the rata rows of *In arrivo*.
 
 A real charge is tied to a plan by `transactions.installmentId` (nullable, no
 FK — sync delivers rows in any order, so a dangling id just reads as unlinked).
@@ -139,14 +139,15 @@ quantities with no Dart twin are noted under each case ("web only, not ported").
 
 **Own or raw.** Own (through `ownView`, applied **once**, on a raw list — the copy
 keeps `othersShare`, so a second pass would read a −25 row that still carries 75 as
-0): dashboard totals and 30-day net flow, the summary sparkline, budgets, stats,
+0): the Home's budget ruler, the old dashboard totals, budgets, stats,
 charts, the category screen's totals / trend / budget, the budget alert, and the
 Partita IVA income. Raw: balances (the 100 € left, the 75 € came back), every row
-list (the dashboard's recent rows, the ledger, the category's rows), search by
+list (the ledger, the category's rows), search by
 amount, the colour slots, the Sheets export and the import preview. Details:
 
 - `dashboardStats` takes the raw list and splits it itself: the totals loop over
-  `ownView(transactions)`, `recentTransactions` stays `transactions.take(n)`.
+  `ownView(transactions)`, `recentTransactions` stays `transactions.take(n)` (no screen
+  shows it since the Home dropped its recent list; #83 retires it).
 - The ledger hero's `watchTotals` is the rule in SQL (it cannot call Dart): income
   skips `COALESCE(reimburses_id, '') != ''`, expense is
   `MAX(0, ROUND(-amount - others_share, 2))`; the count stays a count of rows.
@@ -165,14 +166,14 @@ through `shareTransactionsProvider`. `receivablesProvider` (expense id →
 `Receivable`: owed / received / outstanding) and `toReceiveProvider` (the shared
 expenses with money outstanding, newest first, and the total still owed in whole
 cents — an over-paid one never lowers it) are what the row badges and the
-"To receive" card read.
+Home's Da ricevere key read.
 
 **The screens.** The English wording is the web's (`web/src/components`, #15), word
 for word; Italian is the app's own. Every text of a share comes from two builders
 in `features/transactions/widgets/receivable_badge.dart`, `receivableBadge` and
 `reimbursementMarker` (plus their `…Short` forms), with the web's half-cent
 thresholds (`stillOwed`: settled under 0.005, still owed from 0.005, over-paid
-from −0.005); rows, the editor and the card all call them.
+from −0.005); rows and the editor call them.
 
 - **Editor** (`add_transaction_modal.dart`). An expense has a SHARED row
   (`LedgerFieldRow`, "Shared — others owe") opening a sheet: type what the others
@@ -195,7 +196,7 @@ from −0.005); rows, the editor and the card all call them.
   "received €5.00 more", "pays back", "pays back · expense missing" ("missing" is
   "the id is not among the shared expenses", so a share lowered to 0 reads missing
   too — the web looks the id up in the whole ledger). `TransactionLedgerItem`
-  (exactly `kLedgerRowHeight`) and the dashboard's recent rows draw it through
+  (exactly `kLedgerRowHeight`) draws it through
   `ShareTagLine`, which falls back to the web's short form ("€50.00 due", "+€5.00",
   "← pays back", "← missing" — a plain arrow: Android draws the web's "↩" as a colour
   emoji, even with U+FE0E) when the full text does not fit; the full text is
@@ -204,10 +205,28 @@ from −0.005); rows, the editor and the card all call them.
 - **Quick edit** (title and amount only) refuses to lower a shared expense below
   what the others owe (`txShareTooMuch`), as the web does, instead of letting
   `updateTransaction` clamp the share down silently.
-- **`ToReceiveCard`** (dashboard, after `InstallmentsCard`) lists every expense
-  with money outstanding under the total still owed, hides itself when there is
-  none, and a tap opens the expense in the editor. It reads `toReceiveProvider`
-  and `receivablesProvider`; it has no cap on the list (few are expected).
+- **The Home's Da ricevere key** shows `toReceiveProvider.total` ("niente" at 0) and
+  is off (40% opacity, no tap) until its own ticket builds the screen that lists the
+  expenses with money outstanding; it never lights its lamp (a receivable is expected,
+  not a decision).
+
+### The Home
+
+`HomeBody` (`features/dashboard/widgets/home_body.dart`, shown by `DashboardScreen`) is
+the Home board: the balance, this month's budget as a day ruler with its pace line,
+four round keys (Da rivedere, Partita IVA, Rate, Da ricevere) and the *In arrivo* panel.
+**Every number comes from a pure rule in `lib/core/home_rules.dart`** (`today` injected,
+`test/home_rules_test.dart`): `lampLit` (a lamp only for drafts to review, an official
+Partita IVA deadline within `lampWindowDays` = 7 or overdue, a budget over 100%, an error
+to fix — never for rates or receivables; an estimate and a deadline of 0 € never light
+it), `upcoming` (the unpaid deadlines with a day and an amount, plus the next rata of each
+active plan, earliest first, at most three), `pivaKeyState`, `budgetPace` and
+`deadlineWhen`. The widget draws; it decides nothing. The ruler is `TickRuler(weekly:
+true)`: 1 px ticks, a longer one each seventh, "today" a 2 px line at `day / days`, the
+bar dark up to the even pace and orange beyond it. The layout was matched to `Home.png`
+to the pixel on a 390 dp phone (ink rows measured on both: the balance, the ruler, the
+keys, the panel and its rows agree within 2 px); the keys sit on a 10 px margin, the
+text on 26. A lit key reads its state in ink, a calm one in grey.
 
 ### Partita IVA
 
@@ -222,7 +241,7 @@ owner, one profile), built in small steps (#16–#21), in four pieces:
   in the app, and **estimates are never stored**: tax, contributions and
   deadlines are derived at every read; only what the accountant says is saved.
 - **Screens** — `/piva` (the last-year banner, profile, compensi, prospetto,
-  deadlines), the dashboard `PivaCard`, `PivaProfileSheet` and `PivaDeadlineSheet`.
+  deadlines), the Home's Partita IVA key, `PivaProfileSheet` and `PivaDeadlineSheet`.
 - **Reminders** — a local notification before each unpaid deadline, planned by
   the pure `lib/core/services/piva_reminders.dart` (below, "reminders").
 
@@ -347,8 +366,8 @@ TZ=Europe/Rome PIVA_EXPECT_OFFSET_MIN=60 flutter test test/piva_test.dart
 ### Partita IVA screen
 
 `/piva` (`lib/features/piva/`, a top-level route outside the
-shell like `/installments`) is reached from the `PivaCard` on the dashboard —
-shown only when a live profile exists, always on the current year — and from the
+shell like `/installments`) is reached from the Home's Partita IVA key and from the
+deadline rows of *In arrivo* (`/piva?section=deadlines`) — and from the
 permanent "Partita IVA" entry in Settings, which is also how the empty state is
 reachable. It shows the profile, the compensi of the chosen year (stepper from
 `startYear` to the current year, four tiles, a chart against the year before,
@@ -444,8 +463,7 @@ without that row — still finds an estimate with the same `key` (an official
 contributions amount also moves the estimated tax rows); otherwise it is "Elimina".
 Destructive actions ask first. `nextPivaDeadline` is the one definition of the
 "next deadline" (first unpaid row from today on that has a day), used by the third
-tile and by the dashboard `PivaCard`, whose extra line is absent — not blank — when
-there is none. The sheet reads its form once, at open: a sync that changes the row
+tile; the Home's key reads its own `pivaKeyState` (`lib/core/home_rules.dart`). The sheet reads its form once, at open: a sync that changes the row
 underneath does not touch what is being typed, and the phone's save then wins whole
 (newer `lastUpdated`); a *rejected* LWW write (the web was newer) is applied by the
 sync and shows nothing on this screen, as for every other collection. A label that

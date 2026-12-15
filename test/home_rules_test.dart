@@ -49,16 +49,19 @@ void main() {
       expect(lit(LampSection.review, const LampFacts()), isFalse);
     });
 
-    test('an official Partita IVA deadline within 7 days lights it, 8 does not', () {
-      bool piva(DateTime due) => lit(
-        LampSection.piva,
-        LampFacts(deadlines: [deadline('saldo', due)]),
-      );
-      expect(piva(DateTime(2026, 12, 16)), isTrue);
-      expect(piva(DateTime(2026, 12, 14)), isTrue, reason: 'due today');
-      expect(piva(DateTime(2026, 12, 21)), isTrue, reason: 'day 7');
-      expect(piva(DateTime(2026, 12, 22)), isFalse, reason: 'day 8');
-    });
+    test(
+      'an official Partita IVA deadline within 7 days lights it, 8 does not',
+      () {
+        bool piva(DateTime due) => lit(
+          LampSection.piva,
+          LampFacts(deadlines: [deadline('saldo', due)]),
+        );
+        expect(piva(DateTime(2026, 12, 16)), isTrue);
+        expect(piva(DateTime(2026, 12, 14)), isTrue, reason: 'due today');
+        expect(piva(DateTime(2026, 12, 21)), isTrue, reason: 'day 7');
+        expect(piva(DateTime(2026, 12, 22)), isFalse, reason: 'day 8');
+      },
+    );
 
     test('an official deadline past its day, unpaid, lights it', () {
       final f = LampFacts(
@@ -69,10 +72,14 @@ void main() {
 
     test('an estimated deadline never lights it, near or past', () {
       final near = LampFacts(
-        deadlines: [deadline('acconto', DateTime(2026, 12, 16), estimated: true)],
+        deadlines: [
+          deadline('acconto', DateTime(2026, 12, 16), estimated: true),
+        ],
       );
       final past = LampFacts(
-        deadlines: [deadline('acconto', DateTime(2026, 11, 30), estimated: true)],
+        deadlines: [
+          deadline('acconto', DateTime(2026, 11, 30), estimated: true),
+        ],
       );
       expect(lit(LampSection.piva, near), isFalse);
       expect(
@@ -85,13 +92,27 @@ void main() {
     test('a paid deadline, or one with no day, does not light it', () {
       final paid = LampFacts(
         deadlines: [
-          deadline('saldo', DateTime(2026, 12, 16), paid: DateTime(2026, 12, 10)),
+          deadline(
+            'saldo',
+            DateTime(2026, 12, 16),
+            paid: DateTime(2026, 12, 10),
+          ),
         ],
       );
       final noDay = LampFacts(deadlines: [deadline('saldo', null)]);
       expect(lit(LampSection.piva, paid), isFalse);
       expect(lit(LampSection.piva, noDay), isFalse);
     });
+
+    test(
+      'an official deadline of 0 € ("acconto non dovuto") is nothing to pay',
+      () {
+        final f = LampFacts(
+          deadlines: [deadline('acconto', DateTime(2026, 12, 16), amount: 0)],
+        );
+        expect(lit(LampSection.piva, f), isFalse);
+      },
+    );
 
     test('one official deadline among others is enough', () {
       final f = LampFacts(
@@ -104,21 +125,27 @@ void main() {
       expect(lit(LampSection.piva, f), isTrue);
     });
 
-    test('a budget over 100% lights it; exactly 100%, no limit, or a float sum, no', () {
-      bool budget(double spent, double limit) => lit(
-        LampSection.budget,
-        LampFacts(budgetSpent: spent, budgetLimit: limit),
-      );
-      expect(budget(3800.01, 3800), isTrue);
-      expect(budget(4100, 3800), isTrue);
-      expect(budget(3800, 3800), isFalse);
-      expect(budget(2584, 3800), isFalse);
-      expect(budget(50, 0), isFalse, reason: 'no budget set');
-      expect(budget(0.1 + 0.2, 0.3), isFalse, reason: 'cents, not floats');
-    });
+    test(
+      'a budget over 100% lights it; exactly 100%, no limit, or a float sum, no',
+      () {
+        bool budget(double spent, double limit) => lit(
+          LampSection.budget,
+          LampFacts(budgetSpent: spent, budgetLimit: limit),
+        );
+        expect(budget(3800.01, 3800), isTrue);
+        expect(budget(4100, 3800), isTrue);
+        expect(budget(3800, 3800), isFalse);
+        expect(budget(2584, 3800), isFalse);
+        expect(budget(50, 0), isFalse, reason: 'no budget set');
+        expect(budget(0.1 + 0.2, 0.3), isFalse, reason: 'cents, not floats');
+      },
+    );
 
     test('an error to fix lights Impostazioni', () {
-      expect(lit(LampSection.settings, const LampFacts(errorToFix: true)), isTrue);
+      expect(
+        lit(LampSection.settings, const LampFacts(errorToFix: true)),
+        isTrue,
+      );
       expect(lit(LampSection.settings, const LampFacts()), isFalse);
     });
 
@@ -145,7 +172,10 @@ void main() {
   });
 
   group('In arrivo', () {
-    final divano = plan('Divano', first: DateTime(2026, 3, 15)); // rata 10 on 15 Dec
+    final divano = plan(
+      'Divano',
+      first: DateTime(2026, 3, 15),
+    ); // rata 10 on 15 Dec
     final macbook = plan(
       'MacBook',
       first: DateTime(2026, 6, 11),
@@ -170,7 +200,11 @@ void main() {
         DateTime(2026, 12, 16),
         DateTime(2027, 1, 11),
       ]);
-      expect(rows.map((r) => r.amount.toStringAsFixed(2)), ['100.00', '1240.00', '95.80']);
+      expect(rows.map((r) => r.amount.toStringAsFixed(2)), [
+        '100.00',
+        '1240.00',
+        '95.80',
+      ]);
       expect(rows.map((r) => r.daysAway), [1, 2, 28]);
     });
 
@@ -198,27 +232,46 @@ void main() {
       expect(upcoming(const [], [done], today), isEmpty);
     });
 
-    test('unpaid deadlines only: paid and unrecorded stay out, overdue comes first', () {
+    test(
+      'unpaid deadlines only: paid and unrecorded stay out, overdue comes first',
+      () {
+        final rows = upcoming(
+          [
+            deadline(
+              'paid',
+              DateTime(2026, 12, 20),
+              paid: DateTime(2026, 12, 1),
+            ),
+            deadline('unrecorded', DateTime(2026, 11, 30), estimated: true),
+            deadline('no day', null),
+            deadline('overdue', DateTime(2026, 12, 1)),
+            deadline('next', DateTime(2026, 12, 18), estimated: true),
+          ],
+          const [],
+          today,
+        );
+        expect(rows.map((r) => r.title), ['overdue', 'next']);
+        expect(rows.every((r) => r.kind == UpcomingKind.deadline), isTrue);
+      },
+    );
+
+    test('a deadline of 0 € is not coming', () {
       final rows = upcoming(
-        [
-          deadline('paid', DateTime(2026, 12, 20), paid: DateTime(2026, 12, 1)),
-          deadline('unrecorded', DateTime(2026, 11, 30), estimated: true),
-          deadline('no day', null),
-          deadline('overdue', DateTime(2026, 12, 1)),
-          deadline('next', DateTime(2026, 12, 18), estimated: true),
-        ],
+        [deadline('non dovuto', DateTime(2026, 12, 16), amount: 0)],
         const [],
         today,
       );
-      expect(rows.map((r) => r.title), ['overdue', 'next']);
-      expect(rows.every((r) => r.kind == UpcomingKind.deadline), isTrue);
+      expect(rows, isEmpty);
     });
 
-    test('a tie keeps the deadlines before the plans, each in the order given', () {
-      final same = deadline('Scadenza', DateTime(2026, 12, 15));
-      final rows = upcoming([same], [divano], today);
-      expect(rows.map((r) => r.title), ['Scadenza', 'Divano']);
-    });
+    test(
+      'a tie keeps the deadlines before the plans, each in the order given',
+      () {
+        final same = deadline('Scadenza', DateTime(2026, 12, 15));
+        final rows = upcoming([same], [divano], today);
+        expect(rows.map((r) => r.title), ['Scadenza', 'Divano']);
+      },
+    );
 
     test('nothing coming is an empty list', () {
       expect(upcoming(const [], const [], today), isEmpty);
@@ -231,7 +284,9 @@ void main() {
     test('no unpaid deadline: nothing', () {
       expect(state(const []).kind, PivaKeyKind.none);
       expect(
-        state([deadline('x', DateTime(2026, 12, 20), paid: DateTime(2026, 12, 1))]).kind,
+        state([
+          deadline('x', DateTime(2026, 12, 20), paid: DateTime(2026, 12, 1)),
+        ]).kind,
         PivaKeyKind.none,
       );
     });
@@ -258,26 +313,39 @@ void main() {
       expect(s.days, 3);
     });
 
-    test('an official overdue one says overdue; an unrecorded one is not that', () {
+    test('a deadline of 0 € says nothing', () {
       expect(
-        state([deadline('x', DateTime(2026, 12, 1))]).kind,
-        PivaKeyKind.overdue,
-      );
-      expect(
-        state([deadline('x', DateTime(2026, 12, 1), estimated: true)]).kind,
+        state([deadline('non dovuto', DateTime(2026, 12, 16), amount: 0)]).kind,
         PivaKeyKind.none,
       );
     });
+
+    test(
+      'an official overdue one says overdue; an unrecorded one is not that',
+      () {
+        expect(
+          state([deadline('x', DateTime(2026, 12, 1))]).kind,
+          PivaKeyKind.overdue,
+        );
+        expect(
+          state([deadline('x', DateTime(2026, 12, 1), estimated: true)]).kind,
+          PivaKeyKind.none,
+        );
+      },
+    );
   });
 
   group('the budget against its pace', () {
-    test('the busy day: 2.584 of 3.800 on 14 December is 868 over the pace', () {
-      final p = budgetPace(2584, 3800, today);
-      expect(p.pct, closeTo(0.68, 0.0001));
-      expect(p.free, 1216);
-      expect(p.aheadEuros, 868);
-      expect(p.over, isFalse);
-    });
+    test(
+      'the busy day: 2.584 of 3.800 on 14 December is 868 over the pace',
+      () {
+        final p = budgetPace(2584, 3800, today);
+        expect(p.pct, closeTo(0.68, 0.0001));
+        expect(p.free, 1216);
+        expect(p.aheadEuros, 868);
+        expect(p.over, isFalse);
+      },
+    );
 
     test('the calm day: 412 of 3.800 on 8 January is under the pace', () {
       final p = budgetPace(412, 3800, DateTime(2027, 1, 8));
@@ -294,12 +362,39 @@ void main() {
 
     test('the pace follows the length of the month', () {
       // half of February (14 of 28 days) is half of the limit
-      expect(budgetPace(0, 2800, DateTime(2027, 2, 14)).pace, 1400);
+      expect(budgetPace(0, 2800, DateTime(2027, 2, 14)).evenSpend, 1400);
     });
 
     test('a pace less than half a euro ahead reads as on pace', () {
       // 3800 × 14 / 31 = 1716.13
       expect(budgetPace(1716.4, 3800, today).aheadEuros, 0);
+    });
+
+    test(
+      'the bar: dark up to the even spend, the rest of what is spent beyond it',
+      () {
+        final p = budgetPace(2584, 3800, today);
+        expect(p.spentFraction, closeTo(0.68, 0.0001));
+        expect(p.inPaceFraction, closeTo(1716.13 / 3800, 0.0001));
+        final under = budgetPace(412, 3800, DateTime(2027, 1, 8));
+        expect(
+          under.inPaceFraction,
+          under.spentFraction,
+          reason: 'nothing beyond the pace',
+        );
+        expect(
+          budgetPace(4180, 3800, today).spentFraction,
+          1,
+          reason: 'the bar stops at the end',
+        );
+      },
+    );
+
+    test('how near a deadline reads', () {
+      expect(deadlineWhen(-1), DeadlineWhen.overdue);
+      expect(deadlineWhen(0), DeadlineWhen.soon);
+      expect(deadlineWhen(7), DeadlineWhen.soon);
+      expect(deadlineWhen(8), DeadlineWhen.later);
     });
 
     test('no limit: nothing to measure', () {

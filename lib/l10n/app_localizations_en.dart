@@ -2478,9 +2478,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeAccountsLink => 'Accounts';
-
-  @override
   String homeBudgetOf(String month) {
     return '$month budget';
   }
@@ -2507,9 +2504,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String homeBudgetUnder(String spent, String limit) {
     return 'Spent $spent of $limit, under pace.';
   }
-
-  @override
-  String get homeKeyRates => 'Installments';
 
   @override
   String homeKeyNew(int count) {
@@ -2546,4 +2540,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String homeRateOf(int n, int total) {
     return 'Installment $n of $total';
   }
+
+  @override
+  String homeRateTitle(String name) {
+    return '$name';
+  }
+
+  @override
+  String get homeKeyRates => 'Installments';
 }

@@ -1,52 +1,6 @@
 import 'package:budgetti/core/widgets/skeleton.dart';
 import 'package:flutter/material.dart';
 
-class TransactionItemSkeleton extends StatelessWidget {
-  const TransactionItemSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainer.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-            color: Theme.of(context)
-                .colorScheme
-                .surfaceContainerHigh
-                .withValues(alpha: 0.2),
-            width: 1),
-      ),
-      child: Row(
-        children: [
-          const Skeleton(height: 44, width: 44, borderRadius: 12),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Skeleton(height: 16, width: 120),
-                const SizedBox(height: 8),
-                const Skeleton(height: 14, width: 80),
-              ],
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              const Skeleton(height: 16, width: 60),
-              const SizedBox(height: 8),
-              const Skeleton(height: 12, width: 40),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class TransactionLedgerItemSkeleton extends StatelessWidget {
   const TransactionLedgerItemSkeleton({super.key});
 

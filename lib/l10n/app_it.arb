@@ -1394,7 +1394,6 @@
       }
     }
   },
-  "homeAccountsLink": "Conti",
   "homeBudgetOf": "Budget di {month}",
   "@homeBudgetOf": {
     "placeholders": {
@@ -1445,7 +1444,6 @@
       }
     }
   },
-  "homeKeyRates": "Rate",
   "homeKeyNew": "{count, plural, =1 {1 nuovo} other {{count} nuovi}}",
   "@homeKeyNew": {
     "placeholders": {
@@ -1483,5 +1481,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "homeRateTitle": "Rata {name}",
+  "homeKeyRates": "Rate"
 }

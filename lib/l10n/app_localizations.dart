@@ -4250,12 +4250,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1 {Balance on 1 account} other {Balance across {count} accounts}}'**
   String homeBalanceOn(int count);
 
-  /// No description provided for @homeAccountsLink.
-  ///
-  /// In en, this message translates to:
-  /// **'Accounts'**
-  String get homeAccountsLink;
-
   /// No description provided for @homeBudgetOf.
   ///
   /// In en, this message translates to:
@@ -4291,12 +4285,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Spent {spent} of {limit}, under pace.'**
   String homeBudgetUnder(String spent, String limit);
-
-  /// No description provided for @homeKeyRates.
-  ///
-  /// In en, this message translates to:
-  /// **'Installments'**
-  String get homeKeyRates;
 
   /// No description provided for @homeKeyNew.
   ///
@@ -4339,6 +4327,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Installment {n} of {total}'**
   String homeRateOf(int n, int total);
+
+  /// No description provided for @homeRateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}'**
+  String homeRateTitle(String name);
+
+  /// No description provided for @homeKeyRates.
+  ///
+  /// In en, this message translates to:
+  /// **'Installments'**
+  String get homeKeyRates;
 }
 
 class _AppLocalizationsDelegate

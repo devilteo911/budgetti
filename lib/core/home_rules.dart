@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:budgetti/models/installment.dart';
 import 'package:budgetti/models/piva.dart';
 
@@ -45,12 +47,17 @@ bool lampLit(LampSection section, LampFacts f, DateTime today) =>
     switch (section) {
       LampSection.review => f.drafts > 0,
       LampSection.piva => f.deadlines.any((d) => _officialAndNear(d, today)),
-      LampSection.budget => budgetPace(f.budgetSpent, f.budgetLimit, today).over,
+      LampSection.budget => budgetPace(
+        f.budgetSpent,
+        f.budgetLimit,
+        today,
+      ).over,
       LampSection.settings => f.errorToFix,
       LampSection.rates || LampSection.toReceive => false,
     };
 
 bool _officialAndNear(PivaDeadline d, DateTime today) {
+  if (d.amount <= 0) return false; // "acconto non dovuto": nothing to pay
   switch (deadlineState(d, today)) {
     case DeadlineState.overdue:
       return true;
@@ -65,6 +72,15 @@ bool _officialAndNear(PivaDeadline d, DateTime today) {
 }
 
 // ── "In arrivo" ───────────────────────────────────────────────────────────
+
+/// How near a deadline reads: past its day, within [lampWindowDays], or later.
+enum DeadlineWhen { overdue, soon, later }
+
+DeadlineWhen deadlineWhen(int daysAway) => daysAway < 0
+    ? DeadlineWhen.overdue
+    : daysAway <= lampWindowDays
+    ? DeadlineWhen.soon
+    : DeadlineWhen.later;
 
 enum UpcomingKind { deadline, rate }
 
@@ -108,6 +124,7 @@ List<UpcomingItem> upcoming(
   final rows = <UpcomingItem>[
     for (final d in deadlines)
       if (d.dueDate != null &&
+          d.amount > 0 &&
           const [
             DeadlineState.due,
             DeadlineState.overdue,
@@ -149,29 +166,31 @@ typedef PivaKeyState = ({PivaKeyKind kind, int days, DateTime? day});
 
 /// The line under the Partita IVA key: an official deadline past its day, else
 /// the nearest unpaid one as "in N days" (within [lampWindowDays], 0 = today) or
-/// as its day; nothing when none is unpaid. Unlike the lamp, an estimate counts
+/// as its day; nothing when none is unpaid (the same "next" as
+/// `nextPivaDeadline`, which lives beside a widget). A deadline of 0 € is no payment,
+/// here and in the lamp and in [upcoming], as in the reminders. Unlike the lamp, an estimate counts
 /// here: the key says what is next, the lamp says what to decide.
 PivaKeyState pivaKeyState(List<PivaDeadline> rows, DateTime today) {
   DateTime? next;
   for (final d in rows) {
     final due = d.dueDate;
+    if (d.amount <= 0) continue;
     switch (deadlineState(d, today)) {
       case DeadlineState.overdue:
         return (kind: PivaKeyKind.overdue, days: 0, day: null);
       case DeadlineState.due when due != null:
         final day = _dayOf(due);
         if (next == null || day.isBefore(next)) next = day;
-      case DeadlineState.due ||
-          DeadlineState.paid ||
-          DeadlineState.unrecorded:
+      case DeadlineState.due || DeadlineState.paid || DeadlineState.unrecorded:
         break;
     }
   }
   if (next == null) return (kind: PivaKeyKind.none, days: 0, day: null);
   final days = _daysBetween(today, next);
-  return days <= lampWindowDays
-      ? (kind: PivaKeyKind.soon, days: days, day: next)
-      : (kind: PivaKeyKind.later, days: days, day: next);
+  final kind = deadlineWhen(days) == DeadlineWhen.soon
+      ? PivaKeyKind.soon
+      : PivaKeyKind.later;
+  return (kind: kind, days: days, day: next);
 }
 
 // ── The budget against its pace ───────────────────────────────────────────
@@ -180,14 +199,18 @@ class BudgetPace {
   const BudgetPace({
     required this.spent,
     required this.limit,
-    required this.pace,
+    required this.evenSpend,
+    required this.days,
   });
 
   final double spent;
   final double limit;
 
   /// What an even spend would have reached by today.
-  final double pace;
+  final double evenSpend;
+
+  /// Days in the month.
+  final int days;
 
   /// Spent over limit, **not clamped**: 1.1 is 110%.
   double get pct => limit <= 0 ? 0 : spent / limit;
@@ -195,17 +218,28 @@ class BudgetPace {
   /// What is left of the limit; negative once it is over.
   double get free => limit - spent;
 
-  /// Whole euros spent beyond the pace (zero or less: on or under it).
-  int get aheadEuros => (spent - pace).round();
+  /// Whole euros spent beyond the even spend (zero or less: on or under it).
+  int get aheadEuros => (spent - evenSpend).round();
 
   /// Over 100%, to the cent (a float sum of cents must not light the lamp).
   bool get over => limit > 0 && _cents(spent) > _cents(limit);
+
+  /// The ruler's bar, 0..1 of its width: all that is spent, and the part of it
+  /// that is within the even spend (the rest is "beyond the pace").
+  double get spentFraction => pct.clamp(0, 1);
+  double get inPaceFraction =>
+      limit <= 0 ? 0 : (math.min(spent, evenSpend) / limit).clamp(0, 1);
 }
 
 /// [spent] of [limit] on [today]'s day of its month.
 BudgetPace budgetPace(double spent, double limit, DateTime today) {
   final days = DateTime(today.year, today.month + 1, 0).day;
-  return BudgetPace(spent: spent, limit: limit, pace: limit * today.day / days);
+  return BudgetPace(
+    spent: spent,
+    limit: limit,
+    evenSpend: limit * today.day / days,
+    days: days,
+  );
 }
 
 int _cents(double v) => (v * 100).round();
@@ -223,7 +257,9 @@ DateTime _dayOf(DateTime d) {
 int _daysBetween(DateTime from, DateTime to) {
   final a = _dayOf(from);
   final b = _dayOf(to);
-  return DateTime.utc(b.year, b.month, b.day)
-      .difference(DateTime.utc(a.year, a.month, a.day))
-      .inDays;
+  return DateTime.utc(
+    b.year,
+    b.month,
+    b.day,
+  ).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
 }
