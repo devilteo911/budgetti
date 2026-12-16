@@ -478,8 +478,11 @@ of capture and approval is the service's and unchanged; the screen only decides 
   giroconto has no Annulla**: `_creditLeg` may have taken an income already in the ledger over, deleting would lose it.
   The list's key and *Approva le N pronte* book the drafts as captured (what they cannot answer goes to the card); both toast
   with one Undo.
-- **Dragging the card** right is Approva, left is Ignora (distance only, no fling); a draft that asks something cannot be
-  approved that way.
+- **The card is not a swipe key.** Only *Approva* / *Ignora* decide (the board draws a drag, right to book and left to
+  ignore, with nothing on the card to say so; the owner refused a gesture that moves money unseen, 2026-12-16): a
+  finger across the display books and drops nothing. If the gesture ever comes back it needs the card to show it (the
+  card following the finger, the two verbs fading in), or it stays out. Moving between drafts without deciding is the
+  list, for now.
 - **The tally** of the empty screen (*Oggi hai registrato N movimenti e scartato M*) is in memory (`reviewTallyProvider`,
   midnight and app start reset it): a draft keeps no moment of its decision (`ponytail:`).
 - **Left out of the board on purpose.** The pencil ("modifica e approva") and the compare sheet are gone: the tiles are the

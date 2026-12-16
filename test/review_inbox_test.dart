@@ -535,29 +535,17 @@ void main() {
       },
     );
 
-    testWidgets(
-      'dragging the card to the right approves, to the left ignores',
-      (tester) async {
-        await pumpReady(tester);
-
-        await tester.drag(find.byKey(ReviewKeys.card), const Offset(300, 0));
-        await settle(tester);
-        expect(await statusOf(tester), 'approved');
-
-        await tap(tester, find.text('Undo'));
-        await tester.drag(find.byKey(ReviewKeys.card), const Offset(-300, 0));
-        await settle(tester);
-        expect(await statusOf(tester), 'rejected');
-      },
-    );
-
-    testWidgets('a short drag does nothing', (tester) async {
+    testWidgets('a finger across the card decides nothing: only the keys do', (
+      tester,
+    ) async {
       await pumpReady(tester);
 
-      await tester.drag(find.byKey(ReviewKeys.card), const Offset(40, 0));
+      await tester.drag(find.byKey(ReviewKeys.card), const Offset(300, 0));
+      await tester.drag(find.byKey(ReviewKeys.card), const Offset(-300, 0));
       await settle(tester);
 
       expect(await statusOf(tester), 'pending');
+      expect(tester.getTopLeft(find.byKey(ReviewKeys.card)).dx, 14);
     });
 
     testWidgets('a long message is cut at two lines', (tester) async {
@@ -951,18 +939,6 @@ void main() {
       expect(await booked(tester), isEmpty);
       expect(find.text('The amount in euros is needed.'), findsOneWidget);
     });
-
-    testWidgets('a foreign draft is not booked in a list, whatever the swipe', (
-      tester,
-    ) async {
-      await pumpForeign(tester);
-
-      await tester.drag(find.byKey(ReviewKeys.card), const Offset(300, 0));
-      await settle(tester);
-
-      expect(await booked(tester), isEmpty);
-      expect(await statusOf(tester), 'pending');
-    });
   });
 
   group('a message that could not be read', () {
@@ -1062,17 +1038,6 @@ void main() {
       expect(await statusOf(tester), 'rejected');
 
       await tap(tester, find.text('Undo'));
-      expect(await statusOf(tester), 'skipped');
-    });
-
-    testWidgets('dragging right does not book what has no amount', (
-      tester,
-    ) async {
-      await pumpUnread(tester);
-
-      await tester.drag(find.byKey(ReviewKeys.card), const Offset(300, 0));
-      await settle(tester);
-
       expect(await statusOf(tester), 'skipped');
     });
   });

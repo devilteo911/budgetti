@@ -106,8 +106,8 @@ class ReviewCard extends ConsumerStatefulWidget {
   final Future<Approval> Function(ApproveArgs args) onBook;
   final VoidCallback onIgnore;
 
-  /// Opens on the account panel: the list or a swipe tried to book a draft that
-  /// matches no account.
+  /// Opens on the account panel: the list tried to book a draft that matches no
+  /// account.
   final bool openAccount;
 
   @override
@@ -129,13 +129,9 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
   double? _estimate;
   bool _needAmount = false;
   bool _busy = false;
-  double _drag = 0;
 
   PendingTransaction get _d => widget.draft;
   DraftNeed get _need => draftNeed(_d);
-
-  /// How far a finger takes the card before letting go counts as a decision.
-  static const double _dragLimit = 96;
 
   @override
   void initState() {
@@ -273,21 +269,6 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
       );
   }
 
-  // A drag takes the card with the finger; letting go far enough is the key it
-  // stands for (right: Approve, left: Ignore). ponytail: distance only, no fling
-  // velocity, and the card snaps back instead of animating home.
-  void _dragEnd() {
-    final far = _drag.abs() >= _dragLimit;
-    final right = _drag > 0;
-    setState(() => _drag = 0);
-    if (!far) return;
-    if (right) {
-      _approve(); // refuses what still asks something
-    } else {
-      _ignore();
-    }
-  }
-
   String _name(List<Account> accounts, String? id) =>
       accounts.where((a) => a.id == id).firstOrNull?.name ?? '—';
 
@@ -400,14 +381,8 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
       ),
     };
 
-    final card = GestureDetector(
-      key: ReviewKeys.card,
-      behavior: HitTestBehavior.opaque,
-      onHorizontalDragUpdate: (d) => setState(() => _drag += d.delta.dx),
-      onHorizontalDragEnd: (_) => _dragEnd(),
-      onHorizontalDragCancel: () => setState(() => _drag = 0),
-      child: Transform.translate(offset: Offset(_drag, 0), child: display),
-    );
+    // Only the buttons decide: a finger across the display books nothing.
+    final card = KeyedSubtree(key: ReviewKeys.card, child: display);
 
     Widget middle;
     Widget actions;
