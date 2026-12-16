@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:isolate';
 import 'package:budgetti/core/database/database.dart';
 import 'package:budgetti/core/finance_math.dart' show clampShare;
+import 'package:budgetti/models/installment.dart' show rateScheduleFromJson;
 
 import 'package:budgetti/core/services/google_auth_service.dart';
 import 'package:budgetti/core/services/google_drive_service.dart';
@@ -278,9 +279,16 @@ class BackupService {
         .map((e) => Budget.fromJson(e as Map<String, dynamic>))
         .toList();
     // Optional: backups written before installments existed simply have none.
-    final installments = ((data['installments'] as List?) ?? const [])
-        .map((e) => Installment.fromJson(e as Map<String, dynamic>))
-        .toList();
+    final installments =
+        ((data['installments'] as List?) ?? const []).map((e) {
+      final map = e as Map<String, dynamic>;
+      // As for `othersShare` above: an older backup has neither key, and the
+      // generated fromJson only casts.
+      final down = map['downPayment'];
+      map['downPayment'] = down is num && down > 0 ? down.toDouble() : 0.0;
+      map['schedule'] = rateScheduleFromJson(map['schedule']);
+      return Installment.fromJson(map);
+    }).toList();
     // Optional, and "absent" is not "empty": unlike installments, a backup that
     // never names the Partita IVA says nothing about it (the profile is a row
     // typed in by hand from the accountant's figures), so null here means the

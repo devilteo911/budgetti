@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:ffi';
 import 'dart:io';
 
+import 'package:budgetti/models/installment.dart' show Rate;
 import 'package:budgetti/core/database/database.dart';
 import 'package:budgetti/core/services/backup_service.dart';
 import 'package:budgetti/core/services/google_auth_service.dart';
@@ -190,6 +191,8 @@ void main() {
           startDate: DateTime(2026, 1, 15),
           category: const Value('Shopping'),
           accountId: const Value('acc1'),
+          downPayment: const Value(160),
+          schedule: Value([Rate(DateTime(2027, 1, 10), 1040)]),
         ));
     await _seedPiva(db);
     // A transfer with a destination, and a soft-deleted rate-linked charge with tags.
@@ -268,6 +271,9 @@ void main() {
     await serviceFor(fresh).importDatabase(dir.listSync().whereType<File>().single);
 
     expect(await snapshot(fresh), before);
+    final plan = (await fresh.select(fresh.installments).get()).single;
+    expect(plan.downPayment, 160);
+    expect(plan.schedule, [Rate(DateTime(2027, 1, 10), 1040)]);
     final tx = (await fresh.select(fresh.transactions).get())
         .firstWhere((r) => r.id == 'tx-rate');
     expect(tx.tags, ['eating out', 'x']);

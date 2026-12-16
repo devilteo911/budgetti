@@ -3117,6 +3117,27 @@ class $InstallmentsTable extends Installments
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _downPaymentMeta = const VerificationMeta(
+    'downPayment',
+  );
+  @override
+  late final GeneratedColumn<double> downPayment = GeneratedColumn<double>(
+    'down_payment',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0.0),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<Rate>?, String> schedule =
+      GeneratedColumn<String>(
+        'schedule',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<List<Rate>?>($InstallmentsTable.$converterschedulen);
   static const VerificationMeta _isDeletedMeta = const VerificationMeta(
     'isDeleted',
   );
@@ -3153,6 +3174,8 @@ class $InstallmentsTable extends Installments
     startDate,
     category,
     accountId,
+    downPayment,
+    schedule,
     isDeleted,
     lastUpdated,
   ];
@@ -3232,6 +3255,15 @@ class $InstallmentsTable extends Installments
         accountId.isAcceptableOrUnknown(data['account_id']!, _accountIdMeta),
       );
     }
+    if (data.containsKey('down_payment')) {
+      context.handle(
+        _downPaymentMeta,
+        downPayment.isAcceptableOrUnknown(
+          data['down_payment']!,
+          _downPaymentMeta,
+        ),
+      );
+    }
     if (data.containsKey('is_deleted')) {
       context.handle(
         _isDeletedMeta,
@@ -3288,6 +3320,16 @@ class $InstallmentsTable extends Installments
         DriftSqlType.string,
         data['${effectivePrefix}account_id'],
       ),
+      downPayment: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}down_payment'],
+      )!,
+      schedule: $InstallmentsTable.$converterschedulen.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}schedule'],
+        ),
+      ),
       isDeleted: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_deleted'],
@@ -3303,6 +3345,11 @@ class $InstallmentsTable extends Installments
   $InstallmentsTable createAlias(String alias) {
     return $InstallmentsTable(attachedDatabase, alias);
   }
+
+  static TypeConverter<List<Rate>, String> $converterschedule =
+      const RateScheduleConverter();
+  static TypeConverter<List<Rate>?, String?> $converterschedulen =
+      NullAwareTypeConverter.wrap($converterschedule);
 }
 
 class Installment extends DataClass implements Insertable<Installment> {
@@ -3314,6 +3361,13 @@ class Installment extends DataClass implements Insertable<Installment> {
   final DateTime startDate;
   final String? category;
   final String? accountId;
+
+  /// Paid at the purchase, never a rate; `0` = none.
+  final double downPayment;
+
+  /// The rates typed by hand; NULL (never known here) or empty = equal monthly
+  /// rates.
+  final List<Rate>? schedule;
   final bool isDeleted;
   final DateTime? lastUpdated;
   const Installment({
@@ -3325,6 +3379,8 @@ class Installment extends DataClass implements Insertable<Installment> {
     required this.startDate,
     this.category,
     this.accountId,
+    required this.downPayment,
+    this.schedule,
     required this.isDeleted,
     this.lastUpdated,
   });
@@ -3344,6 +3400,12 @@ class Installment extends DataClass implements Insertable<Installment> {
     }
     if (!nullToAbsent || accountId != null) {
       map['account_id'] = Variable<String>(accountId);
+    }
+    map['down_payment'] = Variable<double>(downPayment);
+    if (!nullToAbsent || schedule != null) {
+      map['schedule'] = Variable<String>(
+        $InstallmentsTable.$converterschedulen.toSql(schedule),
+      );
     }
     map['is_deleted'] = Variable<bool>(isDeleted);
     if (!nullToAbsent || lastUpdated != null) {
@@ -3368,6 +3430,10 @@ class Installment extends DataClass implements Insertable<Installment> {
       accountId: accountId == null && nullToAbsent
           ? const Value.absent()
           : Value(accountId),
+      downPayment: Value(downPayment),
+      schedule: schedule == null && nullToAbsent
+          ? const Value.absent()
+          : Value(schedule),
       isDeleted: Value(isDeleted),
       lastUpdated: lastUpdated == null && nullToAbsent
           ? const Value.absent()
@@ -3389,6 +3455,8 @@ class Installment extends DataClass implements Insertable<Installment> {
       startDate: serializer.fromJson<DateTime>(json['startDate']),
       category: serializer.fromJson<String?>(json['category']),
       accountId: serializer.fromJson<String?>(json['accountId']),
+      downPayment: serializer.fromJson<double>(json['downPayment']),
+      schedule: serializer.fromJson<List<Rate>?>(json['schedule']),
       isDeleted: serializer.fromJson<bool>(json['isDeleted']),
       lastUpdated: serializer.fromJson<DateTime?>(json['lastUpdated']),
     );
@@ -3405,6 +3473,8 @@ class Installment extends DataClass implements Insertable<Installment> {
       'startDate': serializer.toJson<DateTime>(startDate),
       'category': serializer.toJson<String?>(category),
       'accountId': serializer.toJson<String?>(accountId),
+      'downPayment': serializer.toJson<double>(downPayment),
+      'schedule': serializer.toJson<List<Rate>?>(schedule),
       'isDeleted': serializer.toJson<bool>(isDeleted),
       'lastUpdated': serializer.toJson<DateTime?>(lastUpdated),
     };
@@ -3419,6 +3489,8 @@ class Installment extends DataClass implements Insertable<Installment> {
     DateTime? startDate,
     Value<String?> category = const Value.absent(),
     Value<String?> accountId = const Value.absent(),
+    double? downPayment,
+    Value<List<Rate>?> schedule = const Value.absent(),
     bool? isDeleted,
     Value<DateTime?> lastUpdated = const Value.absent(),
   }) => Installment(
@@ -3430,6 +3502,8 @@ class Installment extends DataClass implements Insertable<Installment> {
     startDate: startDate ?? this.startDate,
     category: category.present ? category.value : this.category,
     accountId: accountId.present ? accountId.value : this.accountId,
+    downPayment: downPayment ?? this.downPayment,
+    schedule: schedule.present ? schedule.value : this.schedule,
     isDeleted: isDeleted ?? this.isDeleted,
     lastUpdated: lastUpdated.present ? lastUpdated.value : this.lastUpdated,
   );
@@ -3449,6 +3523,10 @@ class Installment extends DataClass implements Insertable<Installment> {
       startDate: data.startDate.present ? data.startDate.value : this.startDate,
       category: data.category.present ? data.category.value : this.category,
       accountId: data.accountId.present ? data.accountId.value : this.accountId,
+      downPayment: data.downPayment.present
+          ? data.downPayment.value
+          : this.downPayment,
+      schedule: data.schedule.present ? data.schedule.value : this.schedule,
       isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
       lastUpdated: data.lastUpdated.present
           ? data.lastUpdated.value
@@ -3467,6 +3545,8 @@ class Installment extends DataClass implements Insertable<Installment> {
           ..write('startDate: $startDate, ')
           ..write('category: $category, ')
           ..write('accountId: $accountId, ')
+          ..write('downPayment: $downPayment, ')
+          ..write('schedule: $schedule, ')
           ..write('isDeleted: $isDeleted, ')
           ..write('lastUpdated: $lastUpdated')
           ..write(')'))
@@ -3483,6 +3563,8 @@ class Installment extends DataClass implements Insertable<Installment> {
     startDate,
     category,
     accountId,
+    downPayment,
+    schedule,
     isDeleted,
     lastUpdated,
   );
@@ -3498,6 +3580,8 @@ class Installment extends DataClass implements Insertable<Installment> {
           other.startDate == this.startDate &&
           other.category == this.category &&
           other.accountId == this.accountId &&
+          other.downPayment == this.downPayment &&
+          other.schedule == this.schedule &&
           other.isDeleted == this.isDeleted &&
           other.lastUpdated == this.lastUpdated);
 }
@@ -3511,6 +3595,8 @@ class InstallmentsCompanion extends UpdateCompanion<Installment> {
   final Value<DateTime> startDate;
   final Value<String?> category;
   final Value<String?> accountId;
+  final Value<double> downPayment;
+  final Value<List<Rate>?> schedule;
   final Value<bool> isDeleted;
   final Value<DateTime?> lastUpdated;
   final Value<int> rowid;
@@ -3523,6 +3609,8 @@ class InstallmentsCompanion extends UpdateCompanion<Installment> {
     this.startDate = const Value.absent(),
     this.category = const Value.absent(),
     this.accountId = const Value.absent(),
+    this.downPayment = const Value.absent(),
+    this.schedule = const Value.absent(),
     this.isDeleted = const Value.absent(),
     this.lastUpdated = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -3536,6 +3624,8 @@ class InstallmentsCompanion extends UpdateCompanion<Installment> {
     required DateTime startDate,
     this.category = const Value.absent(),
     this.accountId = const Value.absent(),
+    this.downPayment = const Value.absent(),
+    this.schedule = const Value.absent(),
     this.isDeleted = const Value.absent(),
     this.lastUpdated = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -3553,6 +3643,8 @@ class InstallmentsCompanion extends UpdateCompanion<Installment> {
     Expression<DateTime>? startDate,
     Expression<String>? category,
     Expression<String>? accountId,
+    Expression<double>? downPayment,
+    Expression<String>? schedule,
     Expression<bool>? isDeleted,
     Expression<DateTime>? lastUpdated,
     Expression<int>? rowid,
@@ -3566,6 +3658,8 @@ class InstallmentsCompanion extends UpdateCompanion<Installment> {
       if (startDate != null) 'start_date': startDate,
       if (category != null) 'category': category,
       if (accountId != null) 'account_id': accountId,
+      if (downPayment != null) 'down_payment': downPayment,
+      if (schedule != null) 'schedule': schedule,
       if (isDeleted != null) 'is_deleted': isDeleted,
       if (lastUpdated != null) 'last_updated': lastUpdated,
       if (rowid != null) 'rowid': rowid,
@@ -3581,6 +3675,8 @@ class InstallmentsCompanion extends UpdateCompanion<Installment> {
     Value<DateTime>? startDate,
     Value<String?>? category,
     Value<String?>? accountId,
+    Value<double>? downPayment,
+    Value<List<Rate>?>? schedule,
     Value<bool>? isDeleted,
     Value<DateTime?>? lastUpdated,
     Value<int>? rowid,
@@ -3594,6 +3690,8 @@ class InstallmentsCompanion extends UpdateCompanion<Installment> {
       startDate: startDate ?? this.startDate,
       category: category ?? this.category,
       accountId: accountId ?? this.accountId,
+      downPayment: downPayment ?? this.downPayment,
+      schedule: schedule ?? this.schedule,
       isDeleted: isDeleted ?? this.isDeleted,
       lastUpdated: lastUpdated ?? this.lastUpdated,
       rowid: rowid ?? this.rowid,
@@ -3627,6 +3725,14 @@ class InstallmentsCompanion extends UpdateCompanion<Installment> {
     if (accountId.present) {
       map['account_id'] = Variable<String>(accountId.value);
     }
+    if (downPayment.present) {
+      map['down_payment'] = Variable<double>(downPayment.value);
+    }
+    if (schedule.present) {
+      map['schedule'] = Variable<String>(
+        $InstallmentsTable.$converterschedulen.toSql(schedule.value),
+      );
+    }
     if (isDeleted.present) {
       map['is_deleted'] = Variable<bool>(isDeleted.value);
     }
@@ -3650,6 +3756,8 @@ class InstallmentsCompanion extends UpdateCompanion<Installment> {
           ..write('startDate: $startDate, ')
           ..write('category: $category, ')
           ..write('accountId: $accountId, ')
+          ..write('downPayment: $downPayment, ')
+          ..write('schedule: $schedule, ')
           ..write('isDeleted: $isDeleted, ')
           ..write('lastUpdated: $lastUpdated, ')
           ..write('rowid: $rowid')
@@ -8543,6 +8651,8 @@ typedef $$InstallmentsTableCreateCompanionBuilder =
       required DateTime startDate,
       Value<String?> category,
       Value<String?> accountId,
+      Value<double> downPayment,
+      Value<List<Rate>?> schedule,
       Value<bool> isDeleted,
       Value<DateTime?> lastUpdated,
       Value<int> rowid,
@@ -8557,6 +8667,8 @@ typedef $$InstallmentsTableUpdateCompanionBuilder =
       Value<DateTime> startDate,
       Value<String?> category,
       Value<String?> accountId,
+      Value<double> downPayment,
+      Value<List<Rate>?> schedule,
       Value<bool> isDeleted,
       Value<DateTime?> lastUpdated,
       Value<int> rowid,
@@ -8609,6 +8721,17 @@ class $$InstallmentsTableFilterComposer
   ColumnFilters<String> get accountId => $composableBuilder(
     column: $table.accountId,
     builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get downPayment => $composableBuilder(
+    column: $table.downPayment,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<Rate>?, List<Rate>, String>
+  get schedule => $composableBuilder(
+    column: $table.schedule,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
   ColumnFilters<bool> get isDeleted => $composableBuilder(
@@ -8671,6 +8794,16 @@ class $$InstallmentsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get downPayment => $composableBuilder(
+    column: $table.downPayment,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get schedule => $composableBuilder(
+    column: $table.schedule,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isDeleted => $composableBuilder(
     column: $table.isDeleted,
     builder: (column) => ColumnOrderings(column),
@@ -8721,6 +8854,14 @@ class $$InstallmentsTableAnnotationComposer
   GeneratedColumn<String> get accountId =>
       $composableBuilder(column: $table.accountId, builder: (column) => column);
 
+  GeneratedColumn<double> get downPayment => $composableBuilder(
+    column: $table.downPayment,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<List<Rate>?, String> get schedule =>
+      $composableBuilder(column: $table.schedule, builder: (column) => column);
+
   GeneratedColumn<bool> get isDeleted =>
       $composableBuilder(column: $table.isDeleted, builder: (column) => column);
 
@@ -8769,6 +8910,8 @@ class $$InstallmentsTableTableManager
                 Value<DateTime> startDate = const Value.absent(),
                 Value<String?> category = const Value.absent(),
                 Value<String?> accountId = const Value.absent(),
+                Value<double> downPayment = const Value.absent(),
+                Value<List<Rate>?> schedule = const Value.absent(),
                 Value<bool> isDeleted = const Value.absent(),
                 Value<DateTime?> lastUpdated = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -8781,6 +8924,8 @@ class $$InstallmentsTableTableManager
                 startDate: startDate,
                 category: category,
                 accountId: accountId,
+                downPayment: downPayment,
+                schedule: schedule,
                 isDeleted: isDeleted,
                 lastUpdated: lastUpdated,
                 rowid: rowid,
@@ -8795,6 +8940,8 @@ class $$InstallmentsTableTableManager
                 required DateTime startDate,
                 Value<String?> category = const Value.absent(),
                 Value<String?> accountId = const Value.absent(),
+                Value<double> downPayment = const Value.absent(),
+                Value<List<Rate>?> schedule = const Value.absent(),
                 Value<bool> isDeleted = const Value.absent(),
                 Value<DateTime?> lastUpdated = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -8807,6 +8954,8 @@ class $$InstallmentsTableTableManager
                 startDate: startDate,
                 category: category,
                 accountId: accountId,
+                downPayment: downPayment,
+                schedule: schedule,
                 isDeleted: isDeleted,
                 lastUpdated: lastUpdated,
                 rowid: rowid,

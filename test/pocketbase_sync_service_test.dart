@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ffi';
 
+import 'package:budgetti/models/installment.dart' show Rate;
 import 'package:budgetti/core/database/database.dart';
 import 'package:budgetti/core/services/color_slots.dart';
 import 'package:budgetti/core/services/persistence_service.dart';
@@ -492,6 +493,65 @@ void main() {
     expect(client._store['categories']!.containsKey('c1'), isTrue,
         reason: 'c1 must be retried once the server accepts it again');
     expect(second.skipped, 0);
+  });
+
+  test('a down payment and rates by hand go up, and come back', () async {
+    final (db, persistence, client, service) = await _harness();
+    final rates = [
+      Rate(DateTime(2027, 1, 10), 140),
+      Rate(DateTime(2027, 4, 2), 200),
+    ];
+    await db.into(db.installments).insert(InstallmentsCompanion.insert(
+          id: 'ins1',
+          userId: const Value('u1'),
+          description: 'Divano',
+          totalAmount: 500,
+          installmentCount: 2,
+          startDate: DateTime(2027, 1, 10),
+          downPayment: const Value(160),
+          schedule: Value(rates),
+          lastUpdated: Value(DateTime(2026, 7, 1, 10)),
+        ));
+
+    await service.sync();
+
+    final pushed = client._store['installments']!['ins1']!;
+    expect(pushed['downPayment'], 160);
+    expect(pushed['schedule'], [
+      {'date': '2027-01-10', 'amount': 140.0},
+      {'date': '2027-04-02', 'amount': 200.0},
+    ]);
+
+    // A server before 1751000015 answers 200 and keeps neither key: a later
+    // pull of the row must not wipe what the phone has.
+    pushed
+      ..remove('downPayment')
+      ..remove('schedule');
+    await persistence.setPullSyncAt(DateTime.fromMillisecondsSinceEpoch(0));
+    await service.sync(push: false);
+    var row = (await db.select(db.installments).get()).single;
+    expect(row.downPayment, 160);
+    expect(row.schedule, rates);
+
+    // One that has them is authoritative, the cleared schedule included.
+    pushed
+      ..['downPayment'] = 0
+      ..['schedule'] = null;
+    await persistence.setPullSyncAt(DateTime.fromMillisecondsSinceEpoch(0));
+    await service.sync(push: false);
+    row = (await db.select(db.installments).get()).single;
+    expect((row.downPayment, row.schedule), (0.0, null));
+  });
+
+  test('installments are re-pulled once after the upgrade', () async {
+    final (_, persistence, _, service) = await _harness();
+    expect(persistence.getInstallmentsRepulled(), isFalse);
+
+    await service.sync(pull: false);
+    expect(persistence.getInstallmentsRepulled(), isFalse);
+
+    await service.sync();
+    expect(persistence.getInstallmentsRepulled(), isTrue);
   });
 
   test('an installment plan round-trips push → pull with every field', () async {

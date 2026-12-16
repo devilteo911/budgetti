@@ -1,16 +1,14 @@
 import 'package:budgetti/core/finance_math.dart' show parseAmount;
 import 'package:budgetti/models/installment.dart';
 
+export 'package:budgetti/models/installment.dart' show maxRates;
+
 /// Italian drops the "i" of "il" before 8 and 11: "l'8 gennaio", "l'11 gennaio",
 /// but "il 15 dicembre". The list says when the next rate is due that way.
 bool elidesArticle(int day) => day == 8 || day == 11;
 
-/// The most rates a plan may have: more than a mortgage's worth, and a bound
-/// before the calendar arithmetic and the tick strip are asked for the moon.
-const maxRates = 999;
-
 /// What is wrong with a field of the plan form; the screen words it.
-enum PlanIssue { required, invalid, notPositive, tooFew, tooMany }
+enum PlanIssue { required, invalid, notPositive, tooFew, tooMany, downTooHigh }
 
 /// The name must be something.
 PlanIssue? nameIssue(String name) =>
@@ -31,34 +29,79 @@ PlanIssue? countIssue(String count) {
   return n > maxRates ? PlanIssue.tooMany : null;
 }
 
-/// What a plan will be, from what the form holds so far: the rate, how many and
-/// the day of the last one. Null until the total and the count are numbers that
-/// make a plan (the form shows dashes, never a zero).
+/// The down payment is optional; with one it is a number from zero up, and
+/// less than the total (something must be left for the rates).
+PlanIssue? downIssue(String down, String total) {
+  if (down.trim().isEmpty) return null;
+  final d = parseAmount(down);
+  if (d == null || d < 0) return PlanIssue.invalid;
+  final t = parseAmount(total);
+  return t != null && t > 0 && d >= t ? PlanIssue.downTooHigh : null;
+}
+
+/// [financed] in [count] rates to the cent: the last takes what the division
+/// leaves. The starting point of rates typed by hand (mirror: `splitRates` in
+/// web/src/finance.ts).
+List<double> splitRates(double financed, int count) {
+  final cents = (financed * 100).round();
+  final each = cents ~/ count;
+  return [
+    for (var i = 0; i < count; i++)
+      (i == count - 1 ? cents - each * (count - 1) : each) / 100,
+  ];
+}
+
+/// What the rates typed by hand still miss of the total less the down payment,
+/// in cents; negative when they are too much, 0 when the plan adds up. A rate
+/// not yet a number counts nothing (mirror: `scheduleGapCents`, finance.ts).
+int scheduleGapCents(double total, double down, Iterable<double?> amounts) =>
+    amounts.fold<int>(
+      (total * 100).round() - (down * 100).round(),
+      (left, a) => left - ((a ?? 0) * 100).round(),
+    );
+
+/// What a plan will be, from what the form holds so far: the (first) rate, how
+/// many and the day of the last one. Null until the fields are numbers that
+/// make a plan (the form shows dashes, never a zero). A [schedule] is the rates
+/// typed by hand.
 ({double rate, int count, DateTime last})? planPreview({
   required String total,
   required String count,
   required DateTime start,
+  String down = '',
+  List<Rate> schedule = const [],
 }) {
-  if (totalIssue(total) != null || countIssue(count) != null) return null;
-  final n = int.parse(count.trim());
+  if (totalIssue(total) != null ||
+      countIssue(count) != null ||
+      downIssue(down, total) != null) {
+    return null;
+  }
   final plan = Installment(
     id: '',
     userId: '',
     description: '',
     totalAmount: parseAmount(total)!,
-    installmentCount: n,
+    installmentCount: int.parse(count.trim()),
     startDate: start,
+    downPayment: parseAmount(down) ?? 0,
+    schedule: schedule,
   );
-  return (rate: plan.amountPerInstallment, count: n, last: plan.endDate);
+  return (
+    rate: plan.rates.first.amount,
+    count: plan.installmentCount,
+    last: plan.endDate,
+  );
 }
 
 /// The totals of the Rate screen: the plans that run, the ones that are over,
-/// what is still to pay on the first and what a month costs.
+/// what is still to pay on the first and what their next rates add up to, which
+/// is what a month costs unless one is scheduled [byHand].
 ({
   List<Installment> active,
   List<Installment> settled,
   double owed,
   double monthly,
+  bool byHand,
 })
 ratesSummary(List<Installment> plans, DateTime now) {
   final active = [
@@ -72,6 +115,9 @@ ratesSummary(List<Installment> plans, DateTime now) {
         if (!p.isActive(now)) p,
     ],
     owed: active.fold<double>(0, (s, p) => s + p.remainingAmount(now)),
-    monthly: active.fold<double>(0, (s, p) => s + p.amountPerInstallment),
+    // ponytail: the next rate of each, though rates by hand need not be monthly;
+    // the screen words it as "next rates" then
+    monthly: active.fold<double>(0, (s, p) => s + p.nextAmount(now)),
+    byHand: active.any((p) => p.isCustom),
   );
 }

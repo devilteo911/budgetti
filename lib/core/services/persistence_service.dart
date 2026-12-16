@@ -257,6 +257,13 @@ class PersistenceService {
   Future<void> setTransactionsRepulled(bool v) =>
       _prefs.setBool(_pbTransactionsRepulledKey, v);
 
+  /// The same for `installments`, since `downPayment` / `schedule` (schema 22).
+  static const _pbInstallmentsRepulledKey = 'pb_installments_repulled';
+  bool getInstallmentsRepulled() =>
+      _prefs.getBool(_pbInstallmentsRepulledKey) ?? false;
+  Future<void> setInstallmentsRepulled(bool v) =>
+      _prefs.setBool(_pbInstallmentsRepulledKey, v);
+
   String getServerUrl() => _prefs.getString(_pbServerUrlKey) ?? '';
   Future<void> setServerUrl(String url) =>
       _prefs.setString(_pbServerUrlKey, url);
