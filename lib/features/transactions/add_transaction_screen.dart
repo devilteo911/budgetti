@@ -392,7 +392,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
         instrumentToast(
           context,
           context.l10n.txTransactionAdded,
-          clearance: reviewFootClearance,
+          clearance: reviewFootClearance(context),
         ),
       );
       return;

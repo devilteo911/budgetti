@@ -454,7 +454,7 @@ of capture and approval is the service's and unchanged; the screen only decides 
 - **The rules are pure**, `lib/core/review_rules.dart` (`test/review_rules_test.dart`): `draftNeed` (what a draft still needs,
   in this order: unreadable > duplicate > foreign > kind > none; the **lamp is lit for anything but none**), `compareRows`
   (the four rows of the table: name by words, day by calendar day, amount by the cent never by sign, account by id),
-  `reviewTicks`, `draftTitle` (the merchant without the " · 12,50 USD" suffix), `rawQuote` (the push without its app name;
+  `draftTitle` (the merchant without the " · 12,50 USD" suffix), `rawQuote` (the push without its app name;
   null for a Widiba greeting and a statement row).
 - **Five card states**, all on the same display (label "Revolut, oggi alle 13:12", the figure at 72, the merchant, a hairline
   and a line): *ready* (four tiles of Aggiungi — Categoria, Conto, Data, Dividi — whose panels replace the tiles;
@@ -465,6 +465,14 @@ of capture and approval is the service's and unchanged; the screen only decides 
   scan slot saying *Ignora*, `euroAmount` booked), *unreadable* (the text received, selectable, *Copia*; the primary is
   *Compila a mano*, which opens Aggiungi prefilled — there is no booking without an amount). A foreign draft's estimate comes
   through `euroEstimatorProvider` (a provider so tests need no network); offline the display is empty and the caption asks for it.
+- **Where the draft stands** ("1 di 3") is on the display, at the end of the label's line, **where the lamp's dot was**
+  (`InstrumentDisplay.counter`: calm, the count alone; a draft that asks something keeps its orange dot beside it). There
+  is no strip of ticks and no row of its own: the board draws ticks and the count at the foot, the owner asked for the
+  room back (a decision, 2026-12-16). Jumping to another draft is the list (header key); `TickStrip` lives on only in
+  the all-clear screen. **The foot clears the gesture bar**: `sheetBottomPadding` (the inset, never under 16) under the
+  buttons, the keypad and the list's key, as Dettaglio's pager does, so Ignora / Approva are not under the phone's
+  pill. A toast keeps 14 over them: `reviewFootClearance(context)` is the rest of that padding plus 70, because a
+  floating snackbar is lifted by the inset already (test: `the foot and the gesture bar`, insets 0 / 24 / 48).
 - **Annulla** (5 s snackbar, floating above the foot): ignoring restores the status it had (`restore`: `pending`, or `skipped`
   for an unread message), booking deletes the transaction and sets the draft pending again (`undoApproval`). **A booked
   giroconto has no Annulla**: `_creditLeg` may have taken an income already in the ledger over, deleting would lose it.

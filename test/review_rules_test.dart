@@ -213,41 +213,4 @@ void main() {
       expect(rawQuote(draft()), isNull, reason: 'nothing was captured');
     });
   });
-
-  group('the ticks at the foot', () {
-    test('one a draft: the current one is the tall one', () {
-      expect(reviewTicks(lamps: [false, false, true], current: 0, seen: {}), [
-        TickState.current,
-        TickState.waiting,
-        TickState.lamp,
-      ]);
-    });
-
-    // The board draws the tall tick orange when the draft on the screen asks
-    // something: the legend says orange is the lamp, tall is where you are.
-    test('the current one is orange when its draft asks something', () {
-      expect(reviewTicks(lamps: [true, false], current: 0, seen: {}), [
-        TickState.currentLamp,
-        TickState.waiting,
-      ]);
-    });
-
-    test('a draft already looked at is pale, unless it asks for something', () {
-      expect(
-        reviewTicks(
-          lamps: [false, true, false, false],
-          current: 3,
-          seen: {0, 1},
-        ),
-        [TickState.seen, TickState.lamp, TickState.waiting, TickState.current],
-      );
-    });
-
-    test('with nothing left to review every tick is a seen one', () {
-      expect(reviewTicks(lamps: [false, false], current: -1, seen: {0, 1}), [
-        TickState.seen,
-        TickState.seen,
-      ]);
-    });
-  });
 }

@@ -16,6 +16,7 @@ class InstrumentDisplay extends StatelessWidget {
     this.caption,
     this.footer,
     this.lamp = false,
+    this.counter,
     this.captionAlert = false,
     this.editing = false,
     this.figureStyle,
@@ -47,6 +48,10 @@ class InstrumentDisplay extends StatelessWidget {
   /// Under the caption: a ruler.
   final Widget? footer;
   final bool lamp;
+
+  /// A short word at the label's end, where the lamp stands while it is out:
+  /// where the owner is in a queue ("1 di 3"). A lit lamp stays beside it.
+  final String? counter;
 
   /// The [caption] says what to correct, in the lamp colour.
   final bool captionAlert;
@@ -118,7 +123,14 @@ class InstrumentDisplay extends StatelessWidget {
               Row(
                 children: [
                   Expanded(child: Text(label, style: soft)),
-                  Lamp(on: lamp),
+                  if (counter != null) ...[
+                    Text(counter!, style: soft),
+                    if (lamp) ...[
+                      const SizedBox(width: 8),
+                      const Lamp(on: true),
+                    ],
+                  ] else
+                    Lamp(on: lamp),
                 ],
               ),
               SizedBox(height: figureGap),
