@@ -2366,7 +2366,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String detPlanProgress(int paid, int count, int linked) {
-    return '$paid di $count pagate, $linked collegate a un movimento.';
+    String _temp0 = intl.Intl.pluralLogic(
+      linked,
+      locale: localeName,
+      other: '$linked collegate',
+      one: '1 collegata',
+    );
+    return '$paid di $count pagate, $_temp0 a un movimento.';
   }
 
   @override

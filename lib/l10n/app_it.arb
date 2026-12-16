@@ -1340,7 +1340,7 @@
       }
     }
   },
-  "detPlanProgress": "{paid} di {count} pagate, {linked} collegate a un movimento.",
+  "detPlanProgress": "{paid} di {count} pagate, {linked, plural, =1{1 collegata} other{{linked} collegate}} a un movimento.",
   "@detPlanProgress": {
     "placeholders": {
       "paid": {
