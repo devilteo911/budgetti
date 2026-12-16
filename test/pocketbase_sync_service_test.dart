@@ -543,6 +543,38 @@ void main() {
     expect((row.downPayment, row.schedule), (0.0, null));
   });
 
+  test('a server before 1751000015 drops the plan fields: the row is sent again',
+      () async {
+    final (db, _, client, service) = await _harness();
+    client.unknownFields.addAll(['downPayment', 'schedule']);
+    await db.into(db.installments).insert(InstallmentsCompanion.insert(
+          id: 'ins1',
+          userId: const Value('u1'),
+          description: 'Divano',
+          totalAmount: 500,
+          installmentCount: 2,
+          startDate: DateTime(2027, 1, 10),
+          downPayment: const Value(160),
+          lastUpdated: Value(DateTime(2026, 7, 1, 10)),
+        ));
+
+    await service.sync();
+    await service.sync();
+    expect(client.pushAttempts['ins1'], 2);
+
+    // Migrated: PB answers the new columns, empty, and leaves `updated` alone.
+    client.unknownFields.clear();
+    client._store['installments']!['ins1']!
+      ..['downPayment'] = 0
+      ..['schedule'] = null;
+    await service.sync();
+    expect(client._store['installments']!['ins1']!['downPayment'], 160);
+    expect((await db.select(db.installments).get()).single.downPayment, 160);
+
+    await service.sync();
+    expect(client.pushAttempts['ins1'], 3, reason: 'taken: not sent again');
+  });
+
   test('installments are re-pulled once after the upgrade', () async {
     final (_, persistence, _, service) = await _harness();
     expect(persistence.getInstallmentsRepulled(), isFalse);

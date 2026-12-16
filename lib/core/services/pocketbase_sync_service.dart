@@ -419,6 +419,15 @@ class _Row {
   });
 }
 
+/// A server before `1751000015` answers 200 and keeps neither the down payment
+/// nor the rates by hand: true when [sent] had some and [record] has no column.
+bool _planFieldsDropped(
+        Map<String, dynamic> sent, Map<String, dynamic>? record) =>
+    record != null &&
+    !record.containsKey('downPayment') &&
+    (((sent['downPayment'] as num?) ?? 0) > 0 ||
+        ((sent['schedule'] as List?) ?? const []).isNotEmpty);
+
 String? _toIso(DateTime? d) => d?.toUtc().toIso8601String();
 DateTime? _fromIso(dynamic v) {
   if (v == null) return null;
@@ -746,6 +755,13 @@ class PocketBaseSyncService {
                   if (ts.isAfter(maxPushTs)) maxPushTs = ts;
                   final su = o.updated;
                   if (su != null && su.isAfter(maxPullTs)) maxPullTs = su;
+                  // Taken but not whole: the row stays ahead of the push
+                  // cursor until the server has the columns.
+                  if (spec.collection == 'installments' &&
+                      _planFieldsDropped(row.body, o.record) &&
+                      (minFailedTs == null || ts.isBefore(minFailedTs))) {
+                    minFailedTs = ts;
+                  }
                 } else if (o.stale != null) {
                   // The server's guard says the stored row is newer — remote
                   // wins. Fetch it and adopt it instead of skipping: a skip
@@ -809,7 +825,8 @@ class PocketBaseSyncService {
       }
       if (push && !collectionFailed && !authExpired) {
         var newCursor = maxPushTs;
-        if (minFailedTs != null && minFailedTs.isBefore(newCursor)) {
+        // Ties too: stamps are whole seconds, and an accepted row can share one.
+        if (minFailedTs != null && !minFailedTs.isAfter(newCursor)) {
           newCursor = minFailedTs.subtract(const Duration(milliseconds: 1));
         }
         await _persistence.setLastSyncAt(newCursor);
