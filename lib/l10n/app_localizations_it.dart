@@ -456,6 +456,111 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get instDown => 'Acconto';
+
+  @override
+  String get instOptional => 'Facoltativo';
+
+  @override
+  String get instDownTooHigh => 'Meno del totale';
+
+  @override
+  String get instByHand => 'Rate a mano';
+
+  @override
+  String get instByHandHint => 'Ogni rata con il suo importo e la sua data.';
+
+  @override
+  String instRateN(int n) {
+    return 'Rata $n';
+  }
+
+  @override
+  String get instRateAmount => 'Importo';
+
+  @override
+  String instGapLeft(String amount) {
+    return 'Restano $amount da assegnare.';
+  }
+
+  @override
+  String instGapOver(String amount) {
+    return 'Le rate superano il dovuto di $amount.';
+  }
+
+  @override
+  String instGapNone(String amount) {
+    return 'Le rate fanno il conto: $amount.';
+  }
+
+  @override
+  String get instFirstRate => 'La prima rata';
+
+  @override
+  String instRateCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rate',
+      one: '1 rata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String instPreviewByHand(int count, String month) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rate',
+      one: '1 rata',
+    );
+    return '$_temp0, l\'ultima a $month.';
+  }
+
+  @override
+  String instPlusDown(String amount) {
+    return 'Più $amount di acconto.';
+  }
+
+  @override
+  String instNextActive(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count piani attivi',
+      one: '1 piano attivo',
+    );
+    return 'Prossime rate $amount, $_temp0.';
+  }
+
+  @override
+  String instDownAnd(String progress) {
+    return 'Acconto + $progress';
+  }
+
+  @override
+  String instMissingPayments(int missing) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missing,
+      locale: localeName,
+      other: '$missing pagamenti scaduti non hanno un movimento.',
+      one: '1 pagamento scaduto non ha un movimento.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String detPlanByHand(int count, String amount) {
+    return '$count rate, la prossima $amount';
+  }
+
+  @override
+  String detPlanDown(String down, String figures) {
+    return 'Acconto $down + $figures';
+  }
+
+  @override
   String instRateSuffix(String amount) {
     return ', da $amount';
   }

@@ -280,7 +280,21 @@ void main() {
   }
 
   Future<void> tap(WidgetTester tester, Finder f) async {
+    // a long form builds its foot only when it is scrolled near
+    if (f.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(
+        f,
+        120,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView).last,
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+    }
     await tester.ensureVisible(f);
+    await tester.pumpAndSettle(); // the scroll has to be laid out before a touch
     await tester.tap(f);
     await tester.pumpAndSettle();
   }
@@ -574,6 +588,85 @@ void main() {
       expect(find.text('Non valido'), findsNWidgets(2), reason: 'total, rates');
       expect(world.plans, hasLength(3));
       expect(find.byType(PlanScreen), findsOneWidget);
+    });
+
+    testWidgets('a down payment comes off before the rate', (tester) async {
+      await pump(tester);
+      await open(tester);
+      await fill(tester, total: '500', count: '2');
+      await tester.enterText(find.byKey(PlanKeys.down), '160');
+      await tester.pumpAndSettle();
+
+      expect(inFace('170,00'), findsOneWidget);
+      expect(
+        inFace(
+          nb("2 rate da 170,00 €, l'ultima a gennaio 2027. "
+              'Più 160,00 € di acconto.'),
+        ),
+        findsOneWidget,
+      );
+      await tap(tester, find.byKey(PlanKeys.save));
+
+      final saved = world.plans.singleWhere((p) => p.id == 'new-plan');
+      expect(saved.downPayment, 160);
+      expect(saved.schedule, isEmpty);
+      expect(saved.rates.first.amount, 170);
+    });
+
+    testWidgets('a down payment as big as the total is refused', (tester) async {
+      await pump(tester);
+      await open(tester);
+      await fill(tester, total: '500', count: '2');
+      await tester.enterText(find.byKey(PlanKeys.down), '500');
+      await tap(tester, find.byKey(PlanKeys.save));
+
+      expect(find.text('Meno del totale'), findsOneWidget);
+      expect(world.plans, hasLength(3));
+    });
+
+    testWidgets('rates by hand start from the equal split, and are saved only '
+        'once they add up', (tester) async {
+      await pump(tester);
+      await open(tester);
+      await fill(tester, total: '500', count: '2');
+      await tester.enterText(find.byKey(PlanKeys.down), '160');
+      await tap(tester, find.byKey(PlanKeys.byHand));
+
+      expect(find.byKey(PlanKeys.date), findsNothing, reason: 'a day per rate');
+      // the two fields, and the first rate on the display
+      expect(find.text('170,00'), findsNWidgets(3));
+      expect(find.text(nb('Le rate fanno il conto: 340,00 €.')), findsOneWidget);
+
+      await tester.enterText(find.byKey(PlanKeys.rateAmount(0)), '140');
+      await tester.pumpAndSettle();
+      expect(find.text(nb('Restano 30,00 € da assegnare.')), findsOneWidget);
+      await tap(tester, find.byKey(PlanKeys.save));
+      expect(world.plans, hasLength(3), reason: 'it does not add up yet');
+
+      await tester.enterText(find.byKey(PlanKeys.rateAmount(1)), '200');
+      await tap(tester, find.byKey(PlanKeys.save));
+
+      final saved = world.plans.singleWhere((p) => p.id == 'new-plan');
+      expect(saved.downPayment, 160);
+      expect([for (final r in saved.schedule) r.amount], [140, 200]);
+      expect(saved.installmentCount, 2);
+    });
+
+    testWidgets('a count retyped keeps the rates already typed', (tester) async {
+      await pump(tester);
+      await open(tester);
+      await fill(tester, total: '340', count: '2');
+      await tap(tester, find.byKey(PlanKeys.byHand));
+      await tester.enterText(find.byKey(PlanKeys.rateAmount(1)), '200');
+
+      await tester.enterText(find.byKey(PlanKeys.count), '');
+      await tester.pumpAndSettle();
+      expect(find.byKey(PlanKeys.rateAmount(0)), findsNothing);
+      await tester.enterText(find.byKey(PlanKeys.count), '3');
+      await tester.pumpAndSettle();
+
+      expect(find.text('200'), findsOneWidget);
+      expect(find.byKey(PlanKeys.rateAmount(2)), findsOneWidget);
     });
 
     testWidgets('a total of nothing is refused as it is', (tester) async {

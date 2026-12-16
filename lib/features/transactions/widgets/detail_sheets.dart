@@ -8,6 +8,7 @@ import 'package:budgetti/core/widgets/instrument/choice_sheet.dart'
 import 'package:budgetti/core/widgets/instrument/confirm_sheet.dart';
 import 'package:budgetti/core/widgets/instrument/figure.dart';
 import 'package:budgetti/core/widgets/instrument/sheet_handle.dart';
+import 'package:budgetti/features/installments/plan_text.dart';
 import 'package:budgetti/features/transactions/widgets/add_panels.dart'
     show reimburseTitle;
 import 'package:budgetti/models/installment.dart';
@@ -176,10 +177,7 @@ Future<String?> showPlanPickerSheet(
                   ChoiceRow(
                     key: ValueKey('plan-row-${plan.id}'),
                     title: plan.description,
-                    subtitle: l10n.detPlanFigures(
-                      plan.installmentCount,
-                      currency.format(plan.amountPerInstallment),
-                    ),
+                    subtitle: planFigures(l10n, currency, plan),
                     onPressed: () => Navigator.of(context).pop(plan.id),
                   ),
               ],

@@ -446,6 +446,111 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get instDown => 'Down payment';
+
+  @override
+  String get instOptional => 'Optional';
+
+  @override
+  String get instDownTooHigh => 'Less than the total';
+
+  @override
+  String get instByHand => 'Rates by hand';
+
+  @override
+  String get instByHandHint => 'Each rate with its own amount and day.';
+
+  @override
+  String instRateN(int n) {
+    return 'Rate $n';
+  }
+
+  @override
+  String get instRateAmount => 'Amount';
+
+  @override
+  String instGapLeft(String amount) {
+    return '$amount still to assign.';
+  }
+
+  @override
+  String instGapOver(String amount) {
+    return 'The rates are $amount too much.';
+  }
+
+  @override
+  String instGapNone(String amount) {
+    return 'The rates add up: $amount.';
+  }
+
+  @override
+  String get instFirstRate => 'The first rate';
+
+  @override
+  String instRateCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rates',
+      one: '1 rate',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String instPreviewByHand(int count, String month) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rates',
+      one: '1 rate',
+    );
+    return '$_temp0, the last in $month.';
+  }
+
+  @override
+  String instPlusDown(String amount) {
+    return 'Plus $amount down.';
+  }
+
+  @override
+  String instNextActive(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count active plans',
+      one: '1 active plan',
+    );
+    return 'Next rates $amount, $_temp0.';
+  }
+
+  @override
+  String instDownAnd(String progress) {
+    return 'Down payment + $progress';
+  }
+
+  @override
+  String instMissingPayments(int missing) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missing,
+      locale: localeName,
+      other: '$missing payments that fell due have no transaction.',
+      one: '1 payment that fell due has no transaction.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String detPlanByHand(int count, String amount) {
+    return '$count rates, next $amount';
+  }
+
+  @override
+  String detPlanDown(String down, String figures) {
+    return '$down down + $figures';
+  }
+
+  @override
   String instRateSuffix(String amount) {
     return ', $amount each';
   }

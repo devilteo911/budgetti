@@ -217,6 +217,25 @@
       }
     }
   },
+  "instDown": "Acconto",
+  "instOptional": "Facoltativo",
+  "instDownTooHigh": "Meno del totale",
+  "instByHand": "Rate a mano",
+  "instByHandHint": "Ogni rata con il suo importo e la sua data.",
+  "instRateN": "Rata {n}",
+  "instRateAmount": "Importo",
+  "instGapLeft": "Restano {amount} da assegnare.",
+  "instGapOver": "Le rate superano il dovuto di {amount}.",
+  "instGapNone": "Le rate fanno il conto: {amount}.",
+  "instFirstRate": "La prima rata",
+  "instRateCount": "{count, plural, =1{1 rata} other{{count} rate}}",
+  "instPreviewByHand": "{count, plural, =1{1 rata} other{{count} rate}}, l'ultima a {month}.",
+  "instPlusDown": "Più {amount} di acconto.",
+  "instNextActive": "Prossime rate {amount}, {count, plural, =1{1 piano attivo} other{{count} piani attivi}}.",
+  "instDownAnd": "Acconto + {progress}",
+  "instMissingPayments": "{missing, plural, =1{1 pagamento scaduto non ha un movimento.} other{{missing} pagamenti scaduti non hanno un movimento.}}",
+  "detPlanByHand": "{count} rate, la prossima {amount}",
+  "detPlanDown": "Acconto {down} + {figures}",
   "instRateSuffix": ", da {amount}",
   "@instRateSuffix": {
     "placeholders": {

@@ -217,6 +217,121 @@
       }
     }
   },
+  "instDown": "Down payment",
+  "instOptional": "Optional",
+  "instDownTooHigh": "Less than the total",
+  "instByHand": "Rates by hand",
+  "instByHandHint": "Each rate with its own amount and day.",
+  "instRateN": "Rate {n}",
+  "@instRateN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "instRateAmount": "Amount",
+  "instGapLeft": "{amount} still to assign.",
+  "@instGapLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "instGapOver": "The rates are {amount} too much.",
+  "@instGapOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "instGapNone": "The rates add up: {amount}.",
+  "@instGapNone": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "instFirstRate": "The first rate",
+  "instRateCount": "{count, plural, =1{1 rate} other{{count} rates}}",
+  "@instRateCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "instPreviewByHand": "{count, plural, =1{1 rate} other{{count} rates}}, the last in {month}.",
+  "@instPreviewByHand": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "instPlusDown": "Plus {amount} down.",
+  "@instPlusDown": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "instNextActive": "Next rates {amount}, {count, plural, =1{1 active plan} other{{count} active plans}}.",
+  "@instNextActive": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "instDownAnd": "Down payment + {progress}",
+  "@instDownAnd": {
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      }
+    }
+  },
+  "instMissingPayments": "{missing, plural, =1{1 payment that fell due has no transaction.} other{{missing} payments that fell due have no transaction.}}",
+  "@instMissingPayments": {
+    "placeholders": {
+      "missing": {
+        "type": "int"
+      }
+    }
+  },
+  "detPlanByHand": "{count} rates, next {amount}",
+  "@detPlanByHand": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "detPlanDown": "{down} down + {figures}",
+  "@detPlanDown": {
+    "placeholders": {
+      "down": {
+        "type": "String"
+      },
+      "figures": {
+        "type": "String"
+      }
+    }
+  },
   "instRateSuffix": ", {amount} each",
   "@instRateSuffix": {
     "placeholders": {
