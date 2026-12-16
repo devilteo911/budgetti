@@ -551,6 +551,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String instNextRates(String amount) {
+    return 'Next rates $amount';
+  }
+
+  @override
   String instRateSuffix(String amount) {
     return ', $amount each';
   }

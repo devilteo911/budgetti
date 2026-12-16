@@ -172,6 +172,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
                           _InstallmentsRow(
                             monthly: rates.monthly,
                             running: rates.active.isNotEmpty,
+                            byHand: rates.byHand,
                             currency: currency,
                           ),
                           if (expense.isEmpty)
@@ -307,10 +308,14 @@ class _InstallmentsRow extends StatelessWidget {
   const _InstallmentsRow({
     required this.monthly,
     required this.running,
+    required this.byHand,
     required this.currency,
   });
 
   final double monthly;
+
+  /// A plan scheduled by hand is among them: [monthly] is then the next rates.
+  final bool byHand;
   final bool running;
   final NumberFormat currency;
 
@@ -318,9 +323,11 @@ class _InstallmentsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = StrumentoTokens.of(context);
     final l10n = context.l10n;
-    final sub = running
-        ? l10n.dashPerMonth(currency.format(monthly))
-        : l10n.instAddPlan;
+    final sub = !running
+        ? l10n.instAddPlan
+        : byHand
+        ? l10n.instNextRates(currency.format(monthly))
+        : l10n.dashPerMonth(currency.format(monthly));
     return Semantics(
       button: true,
       label: '${l10n.budgetInstallments}, $sub',

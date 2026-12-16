@@ -236,6 +236,7 @@
   "instMissingPayments": "{missing, plural, =1{1 pagamento scaduto non ha un movimento.} other{{missing} pagamenti scaduti non hanno un movimento.}}",
   "detPlanByHand": "{count} rate, la prossima {amount}",
   "detPlanDown": "Acconto {down} + {figures}",
+  "instNextRates": "Prossime rate {amount}",
   "instRateSuffix": ", da {amount}",
   "@instRateSuffix": {
     "placeholders": {

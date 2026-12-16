@@ -1,4 +1,5 @@
 import 'package:budgetti/core/l10n.dart';
+import 'package:budgetti/core/plan_rules.dart' show euphonicA;
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/display.dart';
@@ -46,8 +47,8 @@ class AppearanceScreen extends ConsumerWidget {
                 label: l10n.setPreview,
                 figure: NumberFormat.decimalPattern(locale).format(_sample),
                 unit: '€',
-                caption: l10n.setPreviewFree(
-                  DateFormat.MMMM(locale).format(day),
+                caption: euphonicA(
+                  l10n.setPreviewFree(DateFormat.MMMM(locale).format(day)),
                 ),
                 figureStyle: StrumentoText.figure.copyWith(
                   fontSize: _previewFigure,

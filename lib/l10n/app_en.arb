@@ -332,6 +332,14 @@
       }
     }
   },
+  "instNextRates": "Next rates {amount}",
+  "@instNextRates": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "instRateSuffix": ", {amount} each",
   "@instRateSuffix": {
     "placeholders": {

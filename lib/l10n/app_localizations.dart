@@ -908,6 +908,12 @@ abstract class AppLocalizations {
   /// **'{down} down + {figures}'**
   String detPlanDown(String down, String figures);
 
+  /// No description provided for @instNextRates.
+  ///
+  /// In en, this message translates to:
+  /// **'Next rates {amount}'**
+  String instNextRates(String amount);
+
   /// No description provided for @instRateSuffix.
   ///
   /// In en, this message translates to:

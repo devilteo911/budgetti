@@ -1,6 +1,6 @@
 import 'package:budgetti/core/widgets/instrument/error_state.dart';
 import 'package:budgetti/core/l10n.dart';
-import 'package:budgetti/core/plan_rules.dart' show elidesArticle;
+import 'package:budgetti/core/plan_rules.dart' show elidesArticle, euphonicA;
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/stats_rules.dart';
 import 'package:budgetti/core/theme/strumento.dart';
@@ -287,7 +287,9 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
         label: _label(context, period),
         title: month == null
             ? l10n.statsEmptyTitleYear('${period.year}')
-            : l10n.statsEmptyTitle(DateFormat.MMMM(locale).format(month)),
+            : euphonicA(
+                l10n.statsEmptyTitle(DateFormat.MMMM(locale).format(month)),
+              ),
         body: month == null ? l10n.statsEmptyBodyYear : l10n.statsEmptyBody,
         currency: currency,
         days: month == null ? 31 : daysOfMonth(month),
@@ -408,7 +410,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
             date,
             elidesArticle(day) ? 'yes' : 'no',
           )
-        : l10n.statsReadingMonth(flow.name, monthName);
+        : euphonicA(l10n.statsReadingMonth(flow.name, monthName));
 
     final reading = signedWhole(currency, value);
     final figure = reading.startsWith('−') ? reading.substring(1) : reading;

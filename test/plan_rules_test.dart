@@ -228,4 +228,11 @@ void main() {
       expect(s.monthly, 0);
     });
   });
+
+  test('euphonicA: "ad" before aprile and agosto only', () {
+    expect(euphonicA("l'ultima a aprile 2027."), "l'ultima ad aprile 2027.");
+    expect(euphonicA('Speso a agosto'), 'Speso ad agosto');
+    expect(euphonicA('Speso a maggio'), 'Speso a maggio');
+    expect(euphonicA('la agosto'), 'la agosto');
+  });
 }

@@ -574,13 +574,17 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
         for (final (i, r) in rows.indexed) ...[
           const SizedBox(height: 8),
           pair(
-            InstrumentTile(
-              key: PlanKeys.rateDate(i),
-              label: l10n.instRateN(i + 1),
-              value: DateFormat('d MMM y', locale).format(r.date),
-              height: _tileHeight,
-              onSheet: !_editing,
-              onPressed: () => _pickDate(r.date, (d) => r.date = d),
+            // the amount's line height, or Material's 1.43 sets the two apart
+            DefaultTextStyle.merge(
+              style: const TextStyle(height: 1.3),
+              child: InstrumentTile(
+                key: PlanKeys.rateDate(i),
+                label: l10n.instRateN(i + 1),
+                value: DateFormat('d MMM y', locale).format(r.date),
+                height: _tileHeight,
+                onSheet: !_editing,
+                onPressed: () => _pickDate(r.date, (d) => r.date = d),
+              ),
             ),
             amountTile(
               key: PlanKeys.rateAmount(i),
@@ -694,25 +698,27 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
                     caption: preview == null
                         ? (_byHand ? l10n.instByHandHint : l10n.instPerRateHint)
                         : [
-                            _byHand
-                                ? l10n.instPreviewByHand(
-                                    preview.count,
-                                    DateFormat(
-                                      'MMMM y',
-                                      locale,
-                                    ).format(preview.last),
-                                  )
-                                : l10n.instPreview(
-                                    preview.count,
-                                    currency.format(preview.rate),
-                                    DateFormat(
-                                      'MMMM y',
-                                      locale,
-                                    ).format(preview.last),
-                                  ),
+                            euphonicA(
+                              _byHand
+                                  ? l10n.instPreviewByHand(
+                                      preview.count,
+                                      DateFormat(
+                                        'MMMM y',
+                                        locale,
+                                      ).format(preview.last),
+                                    )
+                                  : l10n.instPreview(
+                                      preview.count,
+                                      currency.format(preview.rate),
+                                      DateFormat(
+                                        'MMMM y',
+                                        locale,
+                                      ).format(preview.last),
+                                    ),
+                            ),
                             if (paidDown > 0)
                               l10n.instPlusDown(currency.format(paidDown)),
-                          ].join(' '),
+                          ].join('\n'), // a sentence a line, no orphan words
                   ),
                 ),
               Expanded(
@@ -723,59 +729,65 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
                       top: Radius.circular(32),
                     ),
                   ),
-                  child: ListView(
-                    padding: EdgeInsets.fromLTRB(
-                      14,
-                      _editing ? 0 : 14,
-                      14,
-                      32 + MediaQuery.viewPaddingOf(context).bottom,
+                  // what scrolls stays inside the sheet's corners
+                  child: ClipRRect(
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(32),
                     ),
-                    children: _editing
-                        ? [
-                            pair(description, totalTile),
-                            const SizedBox(height: 8),
-                            if (_byHand)
-                              pair(downTile, countTile)
-                            else ...[
-                              pair(downTile, dateTile),
+                    child: ListView(
+                      padding: EdgeInsets.fromLTRB(
+                        14,
+                        _editing ? 0 : 14,
+                        14,
+                        32 + MediaQuery.viewPaddingOf(context).bottom,
+                      ),
+                      children: _editing
+                          ? [
+                              pair(description, totalTile),
+                              const SizedBox(height: 8),
+                              if (_byHand)
+                                pair(downTile, countTile)
+                              else ...[
+                                pair(downTile, dateTile),
+                                const SizedBox(height: 8),
+                                countTile,
+                              ],
+                              const SizedBox(height: 8),
+                              byHandTile,
+                              if (_byHand) ...[
+                                ...handRates(),
+                                const SizedBox(height: 8),
+                              ] else
+                                const SizedBox(height: 8),
+                              pair(categoryTile, accountTile),
+                              const SizedBox(height: 14),
+                              _LinkedPayments(
+                                plan: widget.existing!,
+                                now: _today,
+                                saveButton: saveButton,
+                              ),
+                            ]
+                          : [
+                              description,
+                              const SizedBox(height: 8),
+                              pair(totalTile, downTile),
                               const SizedBox(height: 8),
                               countTile,
+                              if (!_byHand) ...[
+                                const SizedBox(height: 8),
+                                dateTile,
+                              ],
+                              const SizedBox(height: 8),
+                              byHandTile,
+                              if (_byHand) ...handRates(),
+                              const SizedBox(height: 8),
+                              categoryTile,
+                              const SizedBox(height: 8),
+                              accountTile,
+                              const SizedBox(height: 16),
+                              saveButton,
                             ],
-                            const SizedBox(height: 8),
-                            byHandTile,
-                            if (_byHand) ...[
-                              ...handRates(),
-                              const SizedBox(height: 8),
-                            ] else
-                              const SizedBox(height: 8),
-                            pair(categoryTile, accountTile),
-                            const SizedBox(height: 14),
-                            _LinkedPayments(
-                              plan: widget.existing!,
-                              now: _today,
-                              saveButton: saveButton,
-                            ),
-                          ]
-                        : [
-                            description,
-                            const SizedBox(height: 8),
-                            pair(totalTile, downTile),
-                            const SizedBox(height: 8),
-                            countTile,
-                            if (!_byHand) ...[
-                              const SizedBox(height: 8),
-                              dateTile,
-                            ],
-                            const SizedBox(height: 8),
-                            byHandTile,
-                            if (_byHand) ...handRates(),
-                            const SizedBox(height: 8),
-                            categoryTile,
-                            const SizedBox(height: 8),
-                            accountTile,
-                            const SizedBox(height: 16),
-                            saveButton,
-                          ],
+                    ),
                   ),
                 ),
               ),

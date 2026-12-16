@@ -600,8 +600,8 @@ void main() {
       expect(inFace('170,00'), findsOneWidget);
       expect(
         inFace(
-          nb("2 rate da 170,00 €, l'ultima a gennaio 2027. "
-              'Più 160,00 € di acconto.'),
+          '${nb("2 rate da 170,00 €, l'ultima a gennaio 2027.")}\n'
+          '${nb('Più 160,00 € di acconto.')}',
         ),
         findsOneWidget,
       );

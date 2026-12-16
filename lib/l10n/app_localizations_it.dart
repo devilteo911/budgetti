@@ -561,6 +561,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String instNextRates(String amount) {
+    return 'Prossime rate $amount';
+  }
+
+  @override
   String instRateSuffix(String amount) {
     return ', da $amount';
   }

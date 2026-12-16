@@ -7,6 +7,11 @@ export 'package:budgetti/models/installment.dart' show maxRates;
 /// but "il 15 dicembre". The list says when the next rate is due that way.
 bool elidesArticle(int day) => day == 8 || day == 11;
 
+/// Italian takes "ad" before the months that start with an a: "ad aprile", "ad
+/// agosto". No English sentence has these lowercase words.
+String euphonicA(String text) =>
+    text.replaceAll(RegExp(r'\ba (?=a(prile|gosto))'), 'ad ');
+
 /// What is wrong with a field of the plan form; the screen words it.
 enum PlanIssue { required, invalid, notPositive, tooFew, tooMany, downTooHigh }
 

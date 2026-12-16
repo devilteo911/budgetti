@@ -1,4 +1,5 @@
 import 'package:budgetti/core/l10n.dart';
+import 'package:budgetti/core/plan_rules.dart' show euphonicA;
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/figure.dart';
@@ -258,7 +259,7 @@ class _MovimentiHeaderState extends ConsumerState<MovimentiHeader> {
     if (totals.count == 0) {
       return month == null
           ? l10n.txNoTransactionsPeriod
-          : l10n.movNoneIn(month);
+          : euphonicA(l10n.movNoneIn(month));
     }
     final income = bareMoney(currency, totals.income);
     final expense = bareMoney(currency, totals.expense);
