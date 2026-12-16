@@ -1161,6 +1161,8 @@ class FinanceService {
                     startDate: r.startDate,
                     category: r.category,
                     accountId: r.accountId,
+                    downPayment: r.downPayment,
+                    schedule: r.schedule ?? const [],
                   ))
               .toList(),
         );
@@ -1176,6 +1178,9 @@ class FinanceService {
             startDate: plan.startDate,
             category: Value(plan.category),
             accountId: Value(plan.accountId),
+            downPayment: Value(plan.downPayment),
+            // [] and not NULL for equal rates: the push must clear the server's
+            schedule: Value(plan.schedule),
             userId: Value(_userId),
             isDeleted: const Value(false),
             lastUpdated: Value(DateTime.now()),

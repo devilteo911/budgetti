@@ -794,6 +794,126 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 installment} other{{count} installments}} of {amount}, the last in {month}.'**
   String instPreview(int count, String amount, String month);
 
+  /// No description provided for @instDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Down payment'**
+  String get instDown;
+
+  /// No description provided for @instOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get instOptional;
+
+  /// No description provided for @instDownTooHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Less than the total'**
+  String get instDownTooHigh;
+
+  /// No description provided for @instByHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Installments by hand'**
+  String get instByHand;
+
+  /// No description provided for @instByHandHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each with its own amount and day.'**
+  String get instByHandHint;
+
+  /// No description provided for @instRateN.
+  ///
+  /// In en, this message translates to:
+  /// **'Installment {n}'**
+  String instRateN(int n);
+
+  /// No description provided for @instRateAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get instRateAmount;
+
+  /// No description provided for @instGapLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} still to assign.'**
+  String instGapLeft(String amount);
+
+  /// No description provided for @instGapOver.
+  ///
+  /// In en, this message translates to:
+  /// **'The installments are {amount} too much.'**
+  String instGapOver(String amount);
+
+  /// No description provided for @instGapNone.
+  ///
+  /// In en, this message translates to:
+  /// **'The installments add up: {amount}.'**
+  String instGapNone(String amount);
+
+  /// No description provided for @instFirstRate.
+  ///
+  /// In en, this message translates to:
+  /// **'The first installment'**
+  String get instFirstRate;
+
+  /// No description provided for @instRateCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 installment} other{{count} installments}}'**
+  String instRateCount(int count);
+
+  /// No description provided for @instPreviewByHand.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 installment} other{{count} installments}}, the last in {month}.'**
+  String instPreviewByHand(int count, String month);
+
+  /// No description provided for @instPlusDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Plus {amount} down.'**
+  String instPlusDown(String amount);
+
+  /// No description provided for @instNextActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Next installments {amount}, {count, plural, =1{1 active plan} other{{count} active plans}}.'**
+  String instNextActive(String amount, int count);
+
+  /// No description provided for @instDownAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Down payment + {progress}'**
+  String instDownAnd(String progress);
+
+  /// No description provided for @instMissingPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'{missing, plural, =1{1 payment that fell due has no transaction.} other{{missing} payments that fell due have no transaction.}}'**
+  String instMissingPayments(int missing);
+
+  /// No description provided for @detPlanByHand.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} installments, next {amount}'**
+  String detPlanByHand(int count, String amount);
+
+  /// No description provided for @detPlanDown.
+  ///
+  /// In en, this message translates to:
+  /// **'{down} down + {figures}'**
+  String detPlanDown(String down, String figures);
+
+  /// No description provided for @instNextRates.
+  ///
+  /// In en, this message translates to:
+  /// **'Next installments {amount}'**
+  String instNextRates(String amount);
+
   /// No description provided for @instRateSuffix.
   ///
   /// In en, this message translates to:

@@ -13,6 +13,8 @@ import 'package:budgetti/core/widgets/instrument/figure.dart';
 import 'package:budgetti/core/widgets/instrument/header.dart';
 import 'package:budgetti/core/widgets/instrument/pressable.dart';
 import 'package:budgetti/core/widgets/instrument/round_key.dart';
+import 'package:budgetti/core/widgets/instrument/row.dart';
+import 'package:budgetti/core/widgets/instrument/switch.dart';
 import 'package:budgetti/core/widgets/instrument/tile.dart';
 import 'package:budgetti/core/widgets/instrument/toast.dart';
 import 'package:budgetti/features/transactions/widgets/add_panels.dart'
@@ -41,6 +43,11 @@ class PlanKeys {
   static const account = Key('plan-account');
   static const save = Key('plan-save');
   static const attach = Key('plan-attach');
+  static const down = Key('plan-down');
+  static const byHand = Key('plan-by-hand');
+  static const gap = Key('plan-gap');
+  static Key rateDate(int i) => ValueKey('plan-rate-date-$i');
+  static Key rateAmount(int i) => ValueKey('plan-rate-amount-$i');
 
   /// The dashed mark of the notice: a rate due with no movement.
   static const missingMark = Key('plan-missing-mark');
@@ -48,11 +55,29 @@ class PlanKeys {
   static Key unlink(String txId) => ValueKey('plan-unlink-$txId');
 }
 
+/// One rate typed by hand: its day and the field of its amount.
+class _HandRate {
+  _HandRate(this.date, String amount)
+    : amount = TextEditingController(text: amount);
+
+  DateTime date;
+  final TextEditingController amount;
+  final focus = FocusNode();
+  String? error;
+
+  void dispose() {
+    amount.dispose();
+    focus.dispose();
+  }
+}
+
 /// *Nuovo piano* and *Modifica piano*: a plan is four things (what for, how much
-/// in all, how many rates, the day of the first) and two optional ones (the
-/// category and the account the rates are charged to); everything else about it
-/// is derived from them. A new plan shows its rate as it is typed; an existing
-/// one lists the payments tied to it, to link and unlink.
+/// in all, how many rates, the day of the first) and three optional ones (a down
+/// payment, the category and the account the rates are charged to); everything
+/// else about it is derived from them. *Rate a mano* gives each rate its own day
+/// and amount, which must add up to the total less the down payment. A new plan
+/// shows its rate as it is typed; an existing one lists the payments tied to it,
+/// to link and unlink.
 class PlanScreen extends ConsumerStatefulWidget {
   const PlanScreen({super.key, this.existing, this.now});
 
@@ -69,9 +94,16 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
   final _description = TextEditingController();
   final _total = TextEditingController();
   final _count = TextEditingController();
+  final _down = TextEditingController();
   final _descriptionFocus = FocusNode();
   final _totalFocus = FocusNode();
   final _countFocus = FocusNode();
+  final _downFocus = FocusNode();
+  bool _byHand = false;
+
+  /// The rates typed by hand. Never shortened while the screen is open: only the
+  /// first [_rowCount] show, so a count retyped digit by digit loses nothing.
+  final List<_HandRate> _rows = [];
   late DateTime _start;
   String? _category;
   String? _accountId;
@@ -79,7 +111,13 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
   String? _nameError;
   String? _totalError;
   String? _countError;
-  late (String, String, String, DateTime, String?, String?) _openedWith;
+  String? _downError;
+
+  /// A save refused because the rates do not add up: the line says it in the
+  /// lamp colour.
+  bool _gapRefused = false;
+  late (String, String, String, DateTime, String?, String?, String, String)
+  _openedWith;
   bool _loadedText = false;
 
   bool get _editing => widget.existing != null;
@@ -90,14 +128,24 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
 
   /// What the form holds, to tell an edited one from the one that was opened
   /// (records compare by value).
-  (String, String, String, DateTime, String?, String?) get _snapshot => (
+  (String, String, String, DateTime, String?, String?, String, String)
+  get _snapshot => (
     _description.text,
     _total.text,
     _count.text,
     _start,
     _category,
     _accountId,
+    _down.text,
+    _byHand
+        ? [for (final r in _shownRows) '${r.date} ${r.amount.text}'].join(';')
+        : '',
   );
+
+  int get _rowCount =>
+      (int.tryParse(_count.text.trim()) ?? 0).clamp(0, maxRates);
+
+  List<_HandRate> get _shownRows => _rows.take(_rowCount).toList();
 
   @override
   void initState() {
@@ -108,7 +156,8 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     _start = DateUtils.dateOnly(e?.startDate ?? _today);
     _category = e?.category;
     _accountId = e?.accountId;
-    for (final f in [_descriptionFocus, _totalFocus, _countFocus]) {
+    _byHand = e?.isCustom ?? false;
+    for (final f in [_descriptionFocus, _totalFocus, _countFocus, _downFocus]) {
       f.addListener(() => setState(() {}));
     }
     // The total is written once the locale is known (didChangeDependencies);
@@ -123,21 +172,79 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     final e = widget.existing;
     if (e != null) {
       // "2.299,20" as the board has it: parseAmount reads it back.
-      _total.text = NumberFormat.decimalPatternDigits(
-        locale: Localizations.localeOf(context).toString(),
-        decimalDigits: 2,
-      ).format(e.totalAmount);
+      _total.text = _amountText(e.totalAmount);
+      if (e.downPayment > 0) _down.text = _amountText(e.downPayment);
+      for (final r in e.schedule) {
+        _rows.add(_row(r.date, _amountText(r.amount)));
+      }
     }
     _openedWith = _snapshot;
   }
 
+  String _amountText(double v) => NumberFormat.decimalPatternDigits(
+    locale: Localizations.localeOf(context).toString(),
+    decimalDigits: 2,
+  ).format(v);
+
+  _HandRate _row(DateTime date, String amount) =>
+      _HandRate(date, amount)..focus.addListener(() => setState(() {}));
+
+  /// A row for every rate asked for: the new ones a month after the last.
+  void _growRows() {
+    if (!_byHand) return;
+    while (_rows.length < _rowCount) {
+      _rows.add(
+        _row(
+          _rows.isEmpty ? _start : Installment.addMonths(_rows.last.date, 1),
+          '',
+        ),
+      );
+    }
+  }
+
+  /// Turning it on the first time starts from the equal split, to correct.
+  void _setByHand(bool on) => setState(() {
+    _byHand = on;
+    _gapRefused = false;
+    if (!on) {
+      if (_rows.isNotEmpty) _start = _rows.first.date;
+      return;
+    }
+    if (_rowCount == 0) _count.text = '2';
+    final total = parseAmount(_total.text);
+    final down = parseAmount(_down.text) ?? 0;
+    if (_rows.isEmpty && total != null && total > down) {
+      final split = splitRates(total - down, _rowCount);
+      for (var i = 0; i < split.length; i++) {
+        _rows.add(
+          _row(Installment.addMonths(_start, i), _amountText(split[i])),
+        );
+      }
+    } else {
+      _growRows();
+    }
+  });
+
+  /// The rates as typed, or none while one of them is not a number yet.
+  List<Rate> get _typedRates {
+    final rows = _shownRows;
+    if (!_byHand || rows.any((r) => totalIssue(r.amount.text) != null)) {
+      return const [];
+    }
+    return [for (final r in rows) Rate(r.date, parseAmount(r.amount.text)!)]
+      ..sort((a, b) => a.date.compareTo(b.date));
+  }
+
   @override
   void dispose() {
-    for (final c in [_description, _total, _count]) {
+    for (final c in [_description, _total, _count, _down]) {
       c.dispose();
     }
-    for (final f in [_descriptionFocus, _totalFocus, _countFocus]) {
+    for (final f in [_descriptionFocus, _totalFocus, _countFocus, _downFocus]) {
       f.dispose();
+    }
+    for (final r in _rows) {
+      r.dispose();
     }
     super.dispose();
   }
@@ -146,6 +253,12 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     _nameError = null;
     _totalError = null;
     _countError = null;
+    _downError = null;
+    _gapRefused = false;
+    for (final r in _rows) {
+      r.error = null;
+    }
+    _growRows();
   });
 
   void _step(int by) {
@@ -154,15 +267,15 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     _edited();
   }
 
-  Future<void> _pickDate() async {
+  Future<void> _pickDate(DateTime initial, ValueChanged<DateTime> apply) async {
     final picked = await showDatePicker(
       context: context,
-      initialDate: _start,
+      initialDate: initial,
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
     );
     if (picked != null && mounted) {
-      setState(() => _start = DateUtils.dateOnly(picked));
+      setState(() => apply(DateUtils.dateOnly(picked)));
     }
   }
 
@@ -195,6 +308,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       PlanIssue.notPositive => l10n.instMustBePositive,
       PlanIssue.tooFew => l10n.instAtLeast1,
       PlanIssue.tooMany => l10n.instAtMost(maxRates),
+      PlanIssue.downTooHigh => l10n.instDownTooHigh,
     };
   }
 
@@ -210,12 +324,39 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     final name = nameIssue(_description.text);
     final total = totalIssue(_total.text);
     final count = countIssue(_count.text);
+    final down = downIssue(_down.text, _total.text);
+    final rows = _byHand ? _shownRows : const <_HandRate>[];
+    final badRate = rows.any((r) => totalIssue(r.amount.text) != null);
+    final gap =
+        _byHand &&
+        total == null &&
+        down == null &&
+        scheduleGapCents(
+              parseAmount(_total.text)!,
+              parseAmount(_down.text) ?? 0,
+              [for (final r in rows) parseAmount(r.amount.text)],
+            ) !=
+            0;
     setState(() {
       _nameError = name == null ? null : _issueText(name);
       _totalError = total == null ? null : _issueText(total);
       _countError = count == null ? null : _issueText(count);
+      _downError = down == null ? null : _issueText(down);
+      for (final r in rows) {
+        final issue = totalIssue(r.amount.text);
+        r.error = issue == null ? null : _issueText(issue);
+      }
+      _gapRefused = gap;
     });
-    if (name != null || total != null || count != null) return;
+    if (name != null ||
+        total != null ||
+        count != null ||
+        down != null ||
+        badRate ||
+        gap) {
+      return;
+    }
+    final schedule = _typedRates;
     setState(() => _saving = true);
     final navigator = Navigator.of(context);
     try {
@@ -231,6 +372,8 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
               startDate: _start,
               category: _category,
               accountId: _accountId,
+              downPayment: parseAmount(_down.text) ?? 0,
+              schedule: schedule,
             ),
           );
       navigator.pop();
@@ -255,11 +398,17 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       for (final a in ref.watch(accountsProvider).value ?? const <Account>[])
         a.id: a.name,
     };
-    final preview = planPreview(
-      total: _total.text,
-      count: _count.text,
-      start: _start,
-    );
+    final typed = _typedRates;
+    final preview = _byHand && typed.isEmpty
+        ? null
+        : planPreview(
+            total: _total.text,
+            count: _count.text,
+            start: _start,
+            down: _down.text,
+            schedule: typed,
+          );
+    final paidDown = parseAmount(_down.text) ?? 0;
 
     final accountName = accounts[_accountId];
 
@@ -322,7 +471,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       error: _countError,
       onChanged: (_) => _edited(),
       // an existing plan says what each rate is where a new one has its display
-      suffix: _editing && preview != null
+      suffix: _editing && !_byHand && preview != null
           ? l10n.instRateSuffix(currency.format(preview.rate))
           : null,
       trailing: _editing
@@ -347,6 +496,125 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
               ],
             ),
     );
+    Widget pair(Widget a, Widget b) => Row(
+      children: [
+        Expanded(child: a),
+        const SizedBox(width: 8),
+        Expanded(child: b),
+      ],
+    );
+
+    Widget amountTile({
+      required Key key,
+      required TextEditingController controller,
+      required FocusNode focus,
+      required String label,
+      String? error,
+      String? hint,
+    }) => DescriptionTile(
+      fieldKey: key,
+      hint: hint,
+      controller: controller,
+      focus: focus,
+      label: label,
+      height: _tileHeight,
+      onSheet: !_editing,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      error: error,
+      onChanged: (_) => _edited(),
+      // no lone "€" after an empty field
+      suffix: _editing && controller.text.isNotEmpty
+          ? ' ${currency.currencySymbol}'
+          : null,
+      trailing: _editing
+          ? null
+          : Text(
+              currency.currencySymbol,
+              style: StrumentoText.value.copyWith(color: t.soft),
+            ),
+    );
+    final downTile = amountTile(
+      key: PlanKeys.down,
+      controller: _down,
+      focus: _downFocus,
+      label: l10n.instDown,
+      hint: _editing ? null : l10n.instOptional,
+      error: _downError,
+    );
+    final byHandTile = DecoratedBox(
+      decoration: BoxDecoration(
+        color: _editing ? t.tile : t.sheetTile,
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: InstrumentRow(
+          key: PlanKeys.byHand,
+          title: l10n.instByHand,
+          subtitle: l10n.instByHandHint,
+          toggled: _byHand,
+          trailing: InstrumentSwitch(value: _byHand, onChanged: null),
+          onTap: () => _setByHand(!_byHand),
+          hairline: false,
+          vertical: 11,
+        ),
+      ),
+    );
+
+    // the rates one under the other, and what they still miss of the total
+    List<Widget> handRates() {
+      final rows = _shownRows;
+      final total = parseAmount(_total.text);
+      final gap = total == null || downIssue(_down.text, _total.text) != null
+          ? null
+          : scheduleGapCents(total, paidDown, [
+              for (final r in rows) parseAmount(r.amount.text),
+            ]);
+      return [
+        for (final (i, r) in rows.indexed) ...[
+          const SizedBox(height: 8),
+          pair(
+            // the amount's line height, or Material's 1.43 sets the two apart
+            DefaultTextStyle.merge(
+              style: const TextStyle(height: 1.3),
+              child: InstrumentTile(
+                key: PlanKeys.rateDate(i),
+                label: l10n.instRateN(i + 1),
+                value: DateFormat('d MMM y', locale).format(r.date),
+                height: _tileHeight,
+                onSheet: !_editing,
+                onPressed: () => _pickDate(r.date, (d) => r.date = d),
+              ),
+            ),
+            amountTile(
+              key: PlanKeys.rateAmount(i),
+              controller: r.amount,
+              focus: r.focus,
+              label: l10n.instRateAmount,
+              error: r.error,
+            ),
+          ),
+        ],
+        if (gap != null) ...[
+          const SizedBox(height: 10),
+          Padding(
+            key: PlanKeys.gap,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Text(
+              gap > 0
+                  ? l10n.instGapLeft(currency.format(gap / 100))
+                  : gap < 0
+                  ? l10n.instGapOver(currency.format(-gap / 100))
+                  : l10n.instGapNone(currency.format(total! - paidDown)),
+              style: StrumentoText.detail.copyWith(
+                color: _gapRefused ? t.lampText : t.soft,
+              ),
+            ),
+          ),
+        ],
+      ];
+    }
+
     final dateTile = trailingIcon(
       InstrumentTile(
         key: PlanKeys.date,
@@ -357,7 +625,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
         ).format(_start),
         height: _tileHeight,
         onSheet: !_editing,
-        onPressed: _pickDate,
+        onPressed: () => _pickDate(_start, (d) => _start = d),
       ),
       Icons.calendar_today_outlined,
     );
@@ -394,14 +662,6 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       Icons.chevron_right,
     );
 
-    Widget pair(Widget a, Widget b) => Row(
-      children: [
-        Expanded(child: a),
-        const SizedBox(width: 8),
-        Expanded(child: b),
-      ],
-    );
-
     final saveButton = BarButton(
       key: PlanKeys.save,
       label: _editing ? l10n.instUpdatePlan : l10n.instAddPlan,
@@ -429,19 +689,36 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
                   child: InstrumentDisplay(
-                    label: l10n.instMonthlyRate,
+                    label: _byHand ? l10n.instFirstRate : l10n.instMonthlyRate,
                     figure: preview == null
                         ? null
                         : plainMoney(currency, preview.rate),
                     unit: currency.currencySymbol,
                     figureStyle: StrumentoText.figureHero,
                     caption: preview == null
-                        ? l10n.instPerRateHint
-                        : l10n.instPreview(
-                            preview.count,
-                            currency.format(preview.rate),
-                            DateFormat('MMMM y', locale).format(preview.last),
-                          ),
+                        ? (_byHand ? l10n.instByHandHint : l10n.instPerRateHint)
+                        : [
+                            euphonicA(
+                              _byHand
+                                  ? l10n.instPreviewByHand(
+                                      preview.count,
+                                      DateFormat(
+                                        'MMMM y',
+                                        locale,
+                                      ).format(preview.last),
+                                    )
+                                  : l10n.instPreview(
+                                      preview.count,
+                                      currency.format(preview.rate),
+                                      DateFormat(
+                                        'MMMM y',
+                                        locale,
+                                      ).format(preview.last),
+                                    ),
+                            ),
+                            if (paidDown > 0)
+                              l10n.instPlusDown(currency.format(paidDown)),
+                          ].join('\n'), // a sentence a line, no orphan words
                   ),
                 ),
               Expanded(
@@ -452,42 +729,65 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
                       top: Radius.circular(32),
                     ),
                   ),
-                  child: ListView(
-                    padding: EdgeInsets.fromLTRB(
-                      14,
-                      _editing ? 0 : 14,
-                      14,
-                      32 + MediaQuery.viewPaddingOf(context).bottom,
+                  // what scrolls stays inside the sheet's corners
+                  child: ClipRRect(
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(32),
                     ),
-                    children: _editing
-                        ? [
-                            pair(description, totalTile),
-                            const SizedBox(height: 8),
-                            pair(countTile, dateTile),
-                            const SizedBox(height: 8),
-                            pair(categoryTile, accountTile),
-                            const SizedBox(height: 14),
-                            _LinkedPayments(
-                              plan: widget.existing!,
-                              now: _today,
-                              saveButton: saveButton,
-                            ),
-                          ]
-                        : [
-                            description,
-                            const SizedBox(height: 8),
-                            totalTile,
-                            const SizedBox(height: 8),
-                            countTile,
-                            const SizedBox(height: 8),
-                            dateTile,
-                            const SizedBox(height: 8),
-                            categoryTile,
-                            const SizedBox(height: 8),
-                            accountTile,
-                            const SizedBox(height: 16),
-                            saveButton,
-                          ],
+                    child: ListView(
+                      padding: EdgeInsets.fromLTRB(
+                        14,
+                        _editing ? 0 : 14,
+                        14,
+                        32 + MediaQuery.viewPaddingOf(context).bottom,
+                      ),
+                      children: _editing
+                          ? [
+                              pair(description, totalTile),
+                              const SizedBox(height: 8),
+                              if (_byHand)
+                                pair(downTile, countTile)
+                              else ...[
+                                pair(downTile, dateTile),
+                                const SizedBox(height: 8),
+                                countTile,
+                              ],
+                              const SizedBox(height: 8),
+                              byHandTile,
+                              if (_byHand) ...[
+                                ...handRates(),
+                                const SizedBox(height: 8),
+                              ] else
+                                const SizedBox(height: 8),
+                              pair(categoryTile, accountTile),
+                              const SizedBox(height: 14),
+                              _LinkedPayments(
+                                plan: widget.existing!,
+                                now: _today,
+                                saveButton: saveButton,
+                              ),
+                            ]
+                          : [
+                              description,
+                              const SizedBox(height: 8),
+                              pair(totalTile, downTile),
+                              const SizedBox(height: 8),
+                              countTile,
+                              if (!_byHand) ...[
+                                const SizedBox(height: 8),
+                                dateTile,
+                              ],
+                              const SizedBox(height: 8),
+                              byHandTile,
+                              if (_byHand) ...handRates(),
+                              const SizedBox(height: 8),
+                              categoryTile,
+                              const SizedBox(height: 8),
+                              accountTile,
+                              const SizedBox(height: 16),
+                              saveButton,
+                            ],
+                    ),
                   ),
                 ),
               ),
@@ -532,7 +832,8 @@ class _LinkedPayments extends ConsumerWidget {
     };
     final linked = txns.where((x) => x.installmentId == plan.id).toList()
       ..sort((a, b) => b.date.compareTo(a.date));
-    final due = plan.paidCount(now);
+    // the down payment is a movement to find too
+    final due = plan.duePayments(now);
     final missing = due - linked.length;
     final finance = ref.read(financeServiceProvider);
 
@@ -601,9 +902,11 @@ class _LinkedPayments extends ConsumerWidget {
                 ],
                 Expanded(
                   child: Text(
-                    missing > 0
-                        ? l10n.instMissing(missing)
-                        : l10n.instAllAccounted,
+                    missing <= 0
+                        ? l10n.instAllAccounted
+                        : plan.downPayment > 0
+                        ? l10n.instMissingPayments(missing)
+                        : l10n.instMissing(missing),
                     style: StrumentoText.detail.copyWith(color: t.ink),
                   ),
                 ),

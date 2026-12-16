@@ -16,6 +16,7 @@ import 'package:budgetti/core/widgets/instrument/pressable.dart';
 import 'package:budgetti/core/widgets/instrument/round_key.dart';
 import 'package:budgetti/core/widgets/instrument/tile.dart';
 import 'package:budgetti/core/widgets/instrument/toast.dart';
+import 'package:budgetti/features/installments/plan_text.dart';
 import 'package:budgetti/features/transactions/edit_transaction_screen.dart';
 import 'package:budgetti/features/transactions/widgets/add_panels.dart';
 import 'package:budgetti/features/transactions/widgets/add_parts.dart';
@@ -861,26 +862,31 @@ class _TransactionPageState extends ConsumerState<TransactionPage> {
                     ),
                   ),
                 ),
-                Text(
-                  l10n.detPlanFigures(
-                    plan.installmentCount,
-                    currency.format(plan.amountPerInstallment),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    planFigures(l10n, currency, plan, _now),
+                    textAlign: TextAlign.end,
+                    style: StrumentoText.label.copyWith(color: t.soft),
                   ),
-                  style: StrumentoText.label.copyWith(color: t.soft),
                 ),
               ],
             ),
             const SizedBox(height: 14),
             RataTicksBar(
               ticks: rataTicks(
-                count: plan.installmentCount,
-                paid: paid,
+                count: plan.paymentCount,
+                paid: plan.duePayments(_now),
                 linked: linked,
               ),
             ),
             const SizedBox(height: 10),
             Text(
-              l10n.detPlanProgress(paid, plan.installmentCount, linked),
+              withDown(
+                l10n,
+                plan,
+                l10n.detPlanProgress(paid, plan.installmentCount, linked),
+              ),
               style: StrumentoText.detail.copyWith(color: t.ink),
             ),
             const SizedBox(height: 14),

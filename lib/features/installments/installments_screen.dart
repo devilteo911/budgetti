@@ -14,6 +14,7 @@ import 'package:budgetti/core/widgets/instrument/round_key.dart';
 import 'package:budgetti/core/widgets/instrument/sheet_skeleton.dart';
 import 'package:budgetti/core/widgets/instrument/toast.dart';
 import 'package:budgetti/features/installments/plan_screen.dart';
+import 'package:budgetti/features/installments/plan_text.dart';
 import 'package:budgetti/features/transactions/widgets/detail_parts.dart'
     show RataTicksBar;
 import 'package:budgetti/models/installment.dart';
@@ -67,7 +68,7 @@ class InstallmentsScreen extends ConsumerWidget {
     }
 
     final plans = plansAsync.value;
-    final (:active, :settled, :owed, :monthly) = ratesSummary(
+    final (:active, :settled, :owed, :monthly, :byHand) = ratesSummary(
       plans ?? const [],
       today,
     );
@@ -134,7 +135,7 @@ class InstallmentsScreen extends ConsumerWidget {
                 figureStyle: StrumentoText.figureHero,
                 caption: plans == null || plans.isEmpty
                     ? null
-                    : l10n.instMonthlyActive(
+                    : (byHand ? l10n.instNextActive : l10n.instMonthlyActive)(
                         currency.format(monthly),
                         active.length,
                       ),
@@ -231,7 +232,7 @@ class _PlanRow extends ConsumerWidget {
     final paid = plan.paidCount(now);
     final next = plan.nextDueDate(now);
     final settled = next == null;
-    final rate = plainMoney(currency, plan.amountPerInstallment);
+    final rate = plainMoney(currency, plan.nextAmount(now));
     final name = StrumentoText.value.copyWith(
       fontWeight: FontWeight.w600,
       color: t.ink,
@@ -291,7 +292,9 @@ class _PlanRow extends ConsumerWidget {
                         const SizedBox(width: 8),
                         Text(
                           settled
-                              ? l10n.instPerMo(rate)
+                              ? (plan.isCustom
+                                    ? l10n.instRateCount(plan.installmentCount)
+                                    : l10n.instPerMo(rate))
                               : l10n.instNextRate(
                                   rate,
                                   DateFormat('d MMM', locale).format(next),
@@ -306,8 +309,8 @@ class _PlanRow extends ConsumerWidget {
                       key: ValueKey('ticks-${plan.id}'),
                       height: 20,
                       ticks: rataTicks(
-                        count: plan.installmentCount,
-                        paid: paid,
+                        count: plan.paymentCount,
+                        paid: plan.duePayments(now),
                         linked: linked,
                       ),
                     ),
@@ -316,10 +319,14 @@ class _PlanRow extends ConsumerWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            l10n.instPaidLinked(
-                              paid,
-                              plan.installmentCount,
-                              linked,
+                            withDown(
+                              l10n,
+                              plan,
+                              l10n.instPaidLinked(
+                                paid,
+                                plan.installmentCount,
+                                linked,
+                              ),
                             ),
                             style: small,
                           ),

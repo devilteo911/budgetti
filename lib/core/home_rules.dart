@@ -148,7 +148,7 @@ List<UpcomingItem> upcoming(
           kind: UpcomingKind.rate,
           day: _dayOf(due),
           title: p.description,
-          amount: p.amountPerInstallment,
+          amount: p.nextAmount(today),
           daysAway: daysBetween(today, due),
           rateNumber: p.paidCount(today) + 1,
           rateTotal: p.installmentCount,

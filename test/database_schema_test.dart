@@ -36,6 +36,15 @@ const _v20Transactions = 'CREATE TABLE transactions ('
     'is_deleted INTEGER NOT NULL DEFAULT 0, last_updated INTEGER NULL, '
     'PRIMARY KEY (id))';
 
+/// `installments` as v21 shipped it, without `down_payment` / `schedule`: the
+/// v22 step alters it.
+const _v21Installments = 'CREATE TABLE installments (id TEXT NOT NULL, '
+    'user_id TEXT NULL, description TEXT NOT NULL, total_amount REAL NOT NULL, '
+    'installment_count INTEGER NOT NULL, start_date INTEGER NOT NULL, '
+    'category TEXT NULL, account_id TEXT NULL, '
+    'is_deleted INTEGER NOT NULL DEFAULT 0, last_updated INTEGER NULL, '
+    'PRIMARY KEY (id))';
+
 void main() {
   setUpAll(_ensureSqlite);
 
@@ -100,6 +109,7 @@ void main() {
           'email_subject, email_received_at, parsed_amount, '
           'parsed_description, parsed_date, created_at, duplicate_of_id) '
           "VALUES ('p1', 'g1', 'subj', 1, -10, 'Coffee', 1, 1, 'tx-old')");
+      raw.execute(_v21Installments);
       raw.execute('PRAGMA user_version = 16');
     }));
     addTearDown(db.close);
@@ -130,6 +140,7 @@ void main() {
       raw.execute(_v20Transactions);
       raw.execute('INSERT INTO categories (id, name, icon_code, color_hex, type) '
           "VALUES ('c1', 'Groceries', 1, 2, 'expense')");
+      raw.execute(_v21Installments);
       raw.execute('PRAGMA user_version = 17');
     }));
     addTearDown(db.close);
@@ -157,6 +168,7 @@ void main() {
       raw.execute(_v20Transactions);
       raw.execute('INSERT INTO categories (id, name, icon_code, color_hex, type, '
           "color_slot) VALUES ('c1', 'Groceries', 1, 2, 'expense', 3)");
+      raw.execute(_v21Installments);
       raw.execute('PRAGMA user_version = 18');
     }));
     addTearDown(db.close);
@@ -244,6 +256,7 @@ void main() {
           "VALUES ('prof', 'u', '62.01.00', 67.0, 2023, 1, 'cassa', "
           "'Cassa Test', 26.07, 4.0, 1000.0, 500.0, 0, "
           '\'["Consulting","Services"]\', 1750000000)');
+      raw.execute(_v21Installments);
       raw.execute('PRAGMA user_version = 19');
     }));
     addTearDown(db.close);
@@ -298,6 +311,7 @@ void main() {
           'description, category, type, date, installment_id, last_updated) '
           "VALUES ('tx', 'u', 'acc', -12.5, 'Coffee', 'Dining', 'expense', "
           "1750000000, 'plan', 1750000001)");
+      raw.execute(_v21Installments);
       raw.execute('PRAGMA user_version = 20');
     }));
     addTearDown(db.close);
@@ -332,6 +346,25 @@ void main() {
         othersShare: Value(7.5), reimbursesId: Value('exp')));
     final written = (await db.select(db.transactions).get()).single;
     expect((written.othersShare, written.reimbursesId), (7.5, 'exp'));
+  });
+
+  // v22: a plan has a down payment and, optionally, rates typed by hand. A plan
+  // already on a phone starts with neither.
+  test('v21 -> v22 aggiunge down_payment (0) e schedule (NULL), piano intatto',
+      () async {
+    final db = AppDatabase.forExecutor(NativeDatabase.memory(setup: (raw) {
+      raw.execute(_v21Installments);
+      raw.execute('INSERT INTO installments (id, description, total_amount, '
+          "installment_count, start_date) VALUES ('p', 'Divano', 1200, 12, "
+          '1750000000)');
+      raw.execute('PRAGMA user_version = 21');
+    }));
+    addTearDown(db.close);
+
+    final row = (await db.select(db.installments).get()).single;
+
+    expect((row.totalAmount, row.installmentCount), (1200.0, 12));
+    expect((row.downPayment, row.schedule), (0.0, null));
   });
 
   // The converter and its reader. PocketBase hands a whole number back as an
@@ -381,7 +414,7 @@ void main() {
   // already there: "duplicate column name" and a database that never opens. Every
   // `from < N` step has to be safe to run twice.
   group('re-upgrading a database an older build had opened', () {
-    /// A current (v21) database file holding one row of everything the upgrade
+    /// A current (v22) database file holding one row of everything the upgrade
     /// steps touch, closed and ready to be tampered with.
     Future<File> currentDb() async {
       final dir = await Directory.systemTemp.createTemp('budgetti_downgrade_');
@@ -516,31 +549,31 @@ void main() {
       return v;
     }
 
-    test('v21 schema, user_version 16 (the QA-4 brick): opens, data intact',
+    test('v22 schema, user_version 16 (the QA-4 brick): opens, data intact',
         () async {
       final file = await currentDb();
       tamper(file, (raw) => raw.execute('PRAGMA user_version = 16'));
 
       expect(await reopen(file), intact);
-      expect(userVersion(file), 21);
+      expect(userVersion(file), 22);
     });
 
-    test('v21 schema, user_version 1: every step re-runs over what exists',
+    test('v22 schema, user_version 1: every step re-runs over what exists',
         () async {
       final file = await currentDb();
       tamper(file, (raw) => raw.execute('PRAGMA user_version = 1'));
 
       expect(await reopen(file), intact);
-      expect(userVersion(file), 21);
+      expect(userVersion(file), 22);
     });
 
-    test('v21 schema, user_version 20: the newest step re-runs over its own '
+    test('v22 schema, user_version 20: the newest step re-runs over its own '
         'columns', () async {
       final file = await currentDb();
       tamper(file, (raw) => raw.execute('PRAGMA user_version = 20'));
 
       expect(await reopen(file), intact);
-      expect(userVersion(file), 21);
+      expect(userVersion(file), 22);
     });
 
     // The old steps wrapped their addColumn pairs in one swallow-all try: the

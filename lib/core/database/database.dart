@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'package:budgetti/models/installment.dart'
+    show Rate, rateScheduleFromJson;
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:meta/meta.dart';
@@ -71,6 +73,23 @@ class DeclaredIncomeConverter
   String toSql(Map<String, double?> value) {
     return json.encode(value);
   }
+}
+
+/// `Installments.schedule` as JSON text, the rates typed by hand. Malformed
+/// text reads as none, never an exception.
+class RateScheduleConverter extends TypeConverter<List<Rate>, String> {
+  const RateScheduleConverter();
+  @override
+  List<Rate> fromSql(String fromDb) {
+    try {
+      return rateScheduleFromJson(json.decode(fromDb)) ?? const [];
+    } catch (e) {
+      return const [];
+    }
+  }
+
+  @override
+  String toSql(List<Rate> value) => json.encode(value);
 }
 
 // Tables
@@ -184,14 +203,14 @@ class Budgets extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// An installment plan ("pagamento a rate"): a fixed total split over N equal
-/// monthly charges starting at [startDate].
+/// An installment plan ("pagamento a rate"): a fixed total, an optional
+/// [downPayment], and the rest in N equal monthly charges starting at
+/// [startDate] or in the rates of [schedule].
 ///
-/// ponytail: the schedule is derived, not stored — no per-rate row and no
+/// ponytail: progress is derived, not stored — no per-rate row and no
 /// generated transactions. The real charges already arrive from bank capture,
 /// so materialising them here would double-count. See `models/installment.dart`
-/// for the derivation (paid / remaining / next due). Monthly only; add a
-/// `period` column if a non-monthly plan ever shows up.
+/// for the derivation (paid / remaining / next due).
 class Installments extends Table {
   TextColumn get id => text()();
   TextColumn get userId => text().nullable()();
@@ -201,6 +220,14 @@ class Installments extends Table {
   DateTimeColumn get startDate => dateTime()(); // date of the first rate
   TextColumn get category => text().nullable()();
   TextColumn get accountId => text().nullable()();
+
+  /// Paid at the purchase, never a rate; `0` = none.
+  RealColumn get downPayment => real().withDefault(const Constant(0.0))();
+
+  /// The rates typed by hand; NULL (never known here) or empty = equal monthly
+  /// rates.
+  TextColumn get schedule =>
+      text().map(const RateScheduleConverter()).nullable()();
 
   // Sync fields
   BoolColumn get isDeleted => boolean().withDefault(const Constant(false))();
@@ -373,7 +400,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forExecutor(super.e);
 
   @override
-  int get schemaVersion => 21; // v21: transactions.others_share + reimburses_id
+  int get schemaVersion => 22; // v22: installments.down_payment + schedule
 
   /// Every index the schema declares, as full CREATE statements. Drift's
   /// codegen only picks up `@TableIndex` annotations — the plain
@@ -509,6 +536,10 @@ class AppDatabase extends _$AppDatabase {
       if (from < 21) {
         await _addColumnIfMissing(m, transactions, transactions.othersShare);
         await _addColumnIfMissing(m, transactions, transactions.reimbursesId);
+      }
+      if (from < 22) {
+        await _addColumnIfMissing(m, installments, installments.downPayment);
+        await _addColumnIfMissing(m, installments, installments.schedule);
       }
     },
   );

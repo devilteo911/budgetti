@@ -5,6 +5,7 @@ import 'package:budgetti/core/finance_math.dart' show clampShare;
 import 'package:budgetti/core/services/color_slots.dart';
 import 'package:budgetti/core/services/persistence_service.dart';
 import 'package:budgetti/core/settings_rules.dart' show SyncOutcome;
+import 'package:budgetti/models/installment.dart' show rateScheduleFromJson;
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pocketbase/pocketbase.dart' as pb;
@@ -418,6 +419,15 @@ class _Row {
   });
 }
 
+/// A server before `1751000015` answers 200 and keeps neither the down payment
+/// nor the rates by hand: true when [sent] had some and [record] has no column.
+bool _planFieldsDropped(
+        Map<String, dynamic> sent, Map<String, dynamic>? record) =>
+    record != null &&
+    !record.containsKey('downPayment') &&
+    (((sent['downPayment'] as num?) ?? 0) > 0 ||
+        ((sent['schedule'] as List?) ?? const []).isNotEmpty);
+
 String? _toIso(DateTime? d) => d?.toUtc().toIso8601String();
 DateTime? _fromIso(dynamic v) {
   if (v == null) return null;
@@ -579,12 +589,13 @@ class PocketBaseSyncService {
   /// One shared cursor mixed device wall-clock stamps with server stamps, so
   /// a fast device clock diverged the pull filter permanently.
   ///
-  /// `piva_profile` and `transactions` are the two collections pulled from epoch
+  /// `piva_profile`, `transactions` and `installments` are pulled from epoch
   /// regardless of the cursor, once each, until a run with [pull] has pulled
   /// them without an exception (`pb_piva_profile_repulled`,
-  /// `pb_transactions_repulled`): the upgrades that added `declaredIncome` and
-  /// `othersShare` / `reimbursesId` must reach rows whose `updated` the server
-  /// migration did not touch.
+  /// `pb_transactions_repulled`, `pb_installments_repulled`): the upgrades that
+  /// added `declaredIncome`, `othersShare` / `reimbursesId` and `downPayment` /
+  /// `schedule` must reach rows whose `updated` the server migration did not
+  /// touch.
   ///
   /// [onFetched] hears, per collection, how many rows have arrived so far (the
   /// first-sync screen's progress); the pull itself is unchanged.
@@ -642,6 +653,7 @@ class PocketBaseSyncService {
         final repull = switch (spec.collection) {
           'piva_profile' => !_persistence.getPivaProfileRepulled(),
           'transactions' => !_persistence.getTransactionsRepulled(),
+          'installments' => !_persistence.getInstallmentsRepulled(),
           _ => false,
         };
         try {
@@ -690,9 +702,11 @@ class PocketBaseSyncService {
             // Reached only when the pull above did not throw: an auth expiry or
             // a failed collection skips it, and the next sync tries again.
             if (repull) {
-              await (spec.collection == 'transactions'
-                  ? _persistence.setTransactionsRepulled(true)
-                  : _persistence.setPivaProfileRepulled(true));
+              await switch (spec.collection) {
+                'transactions' => _persistence.setTransactionsRepulled(true),
+                'installments' => _persistence.setInstallmentsRepulled(true),
+                _ => _persistence.setPivaProfileRepulled(true),
+              };
             }
           }
 
@@ -741,6 +755,13 @@ class PocketBaseSyncService {
                   if (ts.isAfter(maxPushTs)) maxPushTs = ts;
                   final su = o.updated;
                   if (su != null && su.isAfter(maxPullTs)) maxPullTs = su;
+                  // Taken but not whole: the row stays ahead of the push
+                  // cursor until the server has the columns.
+                  if (spec.collection == 'installments' &&
+                      _planFieldsDropped(row.body, o.record) &&
+                      (minFailedTs == null || ts.isBefore(minFailedTs))) {
+                    minFailedTs = ts;
+                  }
                 } else if (o.stale != null) {
                   // The server's guard says the stored row is newer — remote
                   // wins. Fetch it and adopt it instead of skipping: a skip
@@ -804,7 +825,8 @@ class PocketBaseSyncService {
       }
       if (push && !collectionFailed && !authExpired) {
         var newCursor = maxPushTs;
-        if (minFailedTs != null && minFailedTs.isBefore(newCursor)) {
+        // Ties too: stamps are whole seconds, and an accepted row can share one.
+        if (minFailedTs != null && !minFailedTs.isAfter(newCursor)) {
           newCursor = minFailedTs.subtract(const Duration(milliseconds: 1));
         }
         await _persistence.setLastSyncAt(newCursor);
@@ -1203,6 +1225,11 @@ class PocketBaseSyncService {
               'startDate': _toIso(i.startDate),
               'category': i.category,
               'accountId': i.accountId,
+              'downPayment': i.downPayment,
+              // NULL = this phone never knew a schedule: left out, the server
+              // keeps its own. [] is what clears one.
+              if (i.schedule case final rates?)
+                'schedule': [for (final r in rates) r.toJson()],
               'isDeleted': i.isDeleted,
               'lastUpdated': _toIso(i.lastUpdated ?? now),
             });
@@ -1213,25 +1240,49 @@ class PocketBaseSyncService {
                   .get();
           return {for (final r in rows) r.id: r.lastUpdated};
         },
-        (db, userId, rows) => db.batch((b) {
-              for (final r in rows) {
-                b.insert(
-                    db.installments,
-                    InstallmentsCompanion.insert(
-                      id: r['id'] as String,
-                      userId: Value(userId),
-                      description: r['description'] as String? ?? '',
-                      totalAmount: _toDouble(r['totalAmount']),
-                      installmentCount: _toInt(r['installmentCount']),
-                      startDate: _fromIso(r['startDate']) ?? DateTime.now(),
-                      category: Value(r['category'] as String?),
-                      accountId: Value(r['accountId'] as String?),
-                      isDeleted: Value(_toBool(r['isDeleted'])),
-                      lastUpdated: Value(_fromIso(r['lastUpdated'])),
-                    ),
-                    mode: InsertMode.insertOrReplace);
-              }
-            }),
+        (db, userId, rows) async {
+          // The row is replaced whole, so a record without the two keys (a
+          // server before 1751000015) must have the local values written back,
+          // or the pull after a push would wipe what was just typed.
+          final keyless = [
+            for (final r in rows)
+              if (!r.containsKey('downPayment')) r['id'] as String
+          ];
+          final local = {
+            if (keyless.isNotEmpty)
+              for (final i in await (db.select(db.installments)
+                    ..where((t) => t.id.isIn(keyless)))
+                  .get())
+                i.id: i
+          };
+          await db.batch((b) {
+            for (final r in rows) {
+              final kept = local[r['id']];
+              b.insert(
+                  db.installments,
+                  InstallmentsCompanion.insert(
+                    id: r['id'] as String,
+                    userId: Value(userId),
+                    description: r['description'] as String? ?? '',
+                    totalAmount: _toDouble(r['totalAmount']),
+                    installmentCount: _toInt(r['installmentCount']),
+                    startDate: _fromIso(r['startDate']) ?? DateTime.now(),
+                    category: Value(r['category'] as String?),
+                    accountId: Value(r['accountId'] as String?),
+                    downPayment: Value(r.containsKey('downPayment')
+                        ? _toDouble(r['downPayment'])
+                        : kept?.downPayment ?? 0),
+                    // Never throws: see rateScheduleFromJson.
+                    schedule: Value(r.containsKey('schedule')
+                        ? rateScheduleFromJson(r['schedule'])
+                        : kept?.schedule),
+                    isDeleted: Value(_toBool(r['isDeleted'])),
+                    lastUpdated: Value(_fromIso(r['lastUpdated'])),
+                  ),
+                  mode: InsertMode.insertOrReplace);
+            }
+          });
+        },
         (db, ids, now) => (db.update(db.installments)
               ..where((t) => t.id.isIn(ids)))
             .write(InstallmentsCompanion(lastUpdated: Value(now))),

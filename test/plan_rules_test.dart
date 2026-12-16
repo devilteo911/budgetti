@@ -107,6 +107,72 @@ void main() {
     });
   });
 
+  group('down payment', () {
+    test('optional, never negative, always less than the total', () {
+      expect(downIssue('', '500'), isNull);
+      expect(downIssue('0', '500'), isNull);
+      expect(downIssue('160,00', '500'), isNull);
+      expect(downIssue('abc', '500'), PlanIssue.invalid);
+      expect(downIssue('-1', '500'), PlanIssue.invalid);
+      expect(downIssue('500', '500'), PlanIssue.downTooHigh);
+      // nothing to compare with yet: the total says what is wrong with itself
+      expect(downIssue('160', ''), isNull);
+    });
+
+    test('the preview splits what is left of the total', () {
+      final p = planPreview(
+        total: '500',
+        down: '160',
+        count: '2',
+        start: DateTime(2026, 12, 20),
+      )!;
+      expect(p.rate, 170);
+      expect(p.last, DateTime(2027, 1, 20));
+      expect(
+        planPreview(
+          total: '500',
+          down: '500',
+          count: '2',
+          start: DateTime(2026, 12, 20),
+        ),
+        isNull,
+      );
+    });
+  });
+
+  group('rates by hand (mirror: web/src/finance.test.ts)', () {
+    test('a split to the cent: the last takes what the division leaves', () {
+      expect(splitRates(340, 2), [170, 170]);
+      expect(splitRates(340, 3), [113.33, 113.33, 113.34]);
+      expect(splitRates(100, 3), [33.33, 33.33, 33.34]);
+      expect(splitRates(0, 2), [0, 0]);
+    });
+
+    test('the gap between the rates and what is left to pay, in cents', () {
+      expect(scheduleGapCents(500, 160, [140, 200]), 0);
+      expect(scheduleGapCents(500, 160, [140, 170]), 3000);
+      expect(scheduleGapCents(500, 160, [200, 200]), -6000);
+      expect(scheduleGapCents(500, 160, [140, null]), 20000);
+      expect(scheduleGapCents(0.3, 0, [0.1, 0.2]), 0);
+    });
+
+    test('the preview reads the rates as typed', () {
+      final p = planPreview(
+        total: '500',
+        down: '160',
+        count: '2',
+        start: DateTime(2000),
+        schedule: [
+          Rate(DateTime(2027, 1, 10), 140),
+          Rate(DateTime(2027, 4, 2), 200),
+        ],
+      )!;
+      expect(p.rate, 140);
+      expect(p.count, 2);
+      expect(p.last, DateTime(2027, 4, 2));
+    });
+  });
+
   group('ratesSummary', () {
     Installment plan(String id, double total, int count, DateTime first) =>
         Installment(
@@ -132,13 +198,41 @@ void main() {
         expect(s.settled.map((p) => p.id), ['lavatrice']);
         expect(s.owed, closeTo(1898.6, 1e-9));
         expect(s.monthly, closeTo(185.8, 1e-9));
+        expect(s.byHand, isFalse);
       },
     );
+
+    test('a plan by hand counts its next rate and says so', () {
+      final custom = Installment(
+        id: 'c',
+        userId: 'u',
+        description: 'c',
+        totalAmount: 500,
+        installmentCount: 2,
+        startDate: DateTime(2000),
+        downPayment: 160,
+        schedule: [
+          Rate(DateTime(2027, 1, 10), 140),
+          Rate(DateTime(2027, 4, 2), 200),
+        ],
+      );
+      final s = ratesSummary([custom], now);
+      expect(s.monthly, 140);
+      expect(s.owed, 340);
+      expect(s.byHand, isTrue);
+    });
 
     test('nothing running: zero, not a missing figure', () {
       final s = ratesSummary(const [], now);
       expect(s.owed, 0);
       expect(s.monthly, 0);
     });
+  });
+
+  test('euphonicA: "ad" before aprile and agosto only', () {
+    expect(euphonicA("l'ultima a aprile 2027."), "l'ultima ad aprile 2027.");
+    expect(euphonicA('Speso a agosto'), 'Speso ad agosto');
+    expect(euphonicA('Speso a maggio'), 'Speso a maggio');
+    expect(euphonicA('la agosto'), 'la agosto');
   });
 }

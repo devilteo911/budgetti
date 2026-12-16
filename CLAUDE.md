@@ -86,7 +86,7 @@ run of clicks, not one buzz. The study that chose it, with sources and what coul
 
 ### Database schema (Drift)
 
-Tables: Categories, Tags, Accounts, Transactions, Budgets, Installments, PivaProfiles, PivaPayments. All synced tables have `userId`, `isDeleted` (soft delete), and `lastUpdated` (sync tracking) fields. Schema 21: `Transactions` also carries `othersShare` (REAL, `0` = not shared) and `reimbursesId` (nullable text), see "Shared expenses".
+Tables: Categories, Tags, Accounts, Transactions, Budgets, Installments, PivaProfiles, PivaPayments. All synced tables have `userId`, `isDeleted` (soft delete), and `lastUpdated` (sync tracking) fields. `Transactions` also carries `othersShare` (REAL, `0` = not shared) and `reimbursesId` (nullable text), see "Shared expenses". Schema 22: `Installments` carries `downPayment` and `schedule`, see "Installment plans".
 
 **Cross-isolate writes.** Drift only notifies streams about writes made in their
 own isolate, and the `workmanager` tasks (bank capture, PocketBase sync) run in
@@ -111,17 +111,30 @@ with the current user (a push never rewrites a row's `userId`).
 
 ### Installment plans
 
-`Installments` stores a purchase paid in equal monthly rates: total, rate count
-and the date of the *first* rate. Everything else — rates paid, still owed, next
-due date, active/settled — is derived in `models/installment.dart` from today's
-date, so there is no per-rate row, no generated transactions (bank capture
-already posts the real charges) and no monthly bookkeeping. `web/src/finance.ts
+`Installments` stores a purchase paid in rates: total, rate count, the date of the
+*first* rate, a `downPayment` (`0` = none) and a `schedule` (`RateScheduleConverter`;
+empty = equal monthly rates on total less the down payment, otherwise the rates typed
+by hand, which `installmentCount` / `startDate` then follow). Everything else — rates
+paid, still owed, next due date, active/settled — is derived in
+`models/installment.dart` from **one list of `rates`** and today's date, so there is no
+per-rate row, no generated transactions (bank capture already posts the real charges)
+and no monthly bookkeeping. There is no single "amount per rate": read `nextAmount`
+(the next one, the last once settled). `paymentCount` / `duePayments` are the rates plus
+the down payment, which is a ledger movement to link like any other. `web/src/finance.ts
 installmentStatus` is the mirror; keep the two in step, both are tested
-(`test/installment_test.dart`, `web/src/finance.test.ts`). Screen:
+(`test/installment_test.dart`, `web/src/finance.test.ts`).
+
+Sync: a pulled record with no `downPayment` key (a server before `1751000015`) leaves
+the local values; a push the server answered without the column keeps the row ahead of
+the push cursor (`_planFieldsDropped`), so it goes up again once the server is migrated;
+a NULL `schedule` is left out and `[]` clears it; and one sync re-pulls `installments`
+from epoch (`pb_installments_repulled`), because the migration does not touch `updated`.
+Screen:
 `/installments`, reached from the Home's *Rate* key and from the rata rows of *In arrivo*.
 
 **Rate** (`installments_screen.dart`, the *KitRate* board): the display is *Ancora da pagare* (the
-sum of `remainingAmount` of the active plans) with "185,80 € al mese, 2 piani attivi."; the white sheet
+sum of `remainingAmount` of the active plans) with "185,80 € al mese, 2 piani attivi." ("Prossime rate
+…" once a plan by hand is among them: they need not be monthly; the Budget screen's row says the same); the white sheet
 lists *Attivi* then *Estinti*, a row each: the name, "95,80 l'11 gen" (the rate and the next due day;
 `elidesArticle` in `lib/core/plan_rules.dart` picks *l'* for 8 and 11), the tick strip of the page's
 plan card (`RataTicksBar` over `rataTicks`: tall dark = tied to a movement, outline = paid with none,
@@ -131,8 +144,11 @@ to the left asks in a `ConfirmSheet` before `deleteInstallment`. The + key and a
 (`plan_screen.dart`), a full-screen route (the cross, not a back key) guarded by `DiscardGuard`:
 *Nuovo piano* has the display of the monthly rate (`planPreview`, pure, in `plan_rules.dart`: the
 figure and "12 rate da 90,00 €, l'ultima a novembre 2027." follow what is typed) over stacked tiles
-(*Per cosa è*, *Totale*, *Rate* with the − + keys, *Prima rata il*, the optional *Categoria* of expense
-and *Conto*); *Modifica piano* is a two-column grid with no display and, below, the linked payments
+(*Per cosa è*, *Totale* beside *Acconto*, *Rate* with the − + keys, *Prima rata il*, the *Rate a mano*
+switch, the optional *Categoria* of expense and *Conto*). The switch replaces the first date with a date
+and an amount per rate, seeded with the equal split, and a line under them says what is still to assign:
+it saves only when that is zero (`scheduleGapCents`). A count retyped digit by digit never drops a typed
+row. *Modifica piano* is a two-column grid with no display and, below, the linked payments
 (unlink, *Collega* over `showChoiceSheet`, the dashed mark when a rate that fell due has no movement).
 A refusal sits on its tile, a failed save is said in a toast and the screen stays. Choosing from a list
 is `showChoiceSheet` (`instrument/choice_sheet.dart`, rows are `ChoiceRow`, shared with the page's pickers).
@@ -432,7 +448,7 @@ reads "Altri …" and survives *Fatto*), and *Rinuncia* waits for the reimbursem
 - **The rata**: a row *Rata — Non è una rata* opens the plans; linked, it becomes the plan card (*N di M pagate, K
   collegate a un movimento*, one tick a rate: tall and dark when tied to a movement, an outline when the calendar says it
   is paid with no movement, short and pale to come; the counts are live from `installmentTransactionsProvider`) with
-  *Apri il piano* (`/installments`) and *Scollega*. Tags are plain chips (no colour) that toggle at once.
+  *Apri il piano* (`/installments`) and *Scollega*. A down payment adds one tick and reads *Acconto + …*. Tags are plain chips (no colour) that toggle at once.
 - **No lamp.** The display's dot is never lit here (`InstrumentDisplay.lamp` stays false).
 - **Data the model does not have.** The display's first line is the account's name: a transaction does not remember
   whether it came from a notification or an e-mail, so the board's "dalla notifica" is not drawn. *Dividi* reads the
@@ -650,7 +666,7 @@ its caption says so ("Prima conti e categorie, poi i movimenti" / "Conti e categ
 a name already known goes straight on. Only *Più tardi* (with no name stored) goes on to **`OnboardingScreen`**, the same field and key; an upload or a restore asks the name while it runs, like a download. A server that does not answer at this step lights the display's lamp and offers *Riprova* and *Più tardi*; any other failure of the count (a refusal, a fault) is said as it is, not as silence. A 502/503/504 (the proxy has no server behind it) is a silent server everywhere (`classifyError`). A server holding only accounts and categories reads "Scarica i dati" (no transaction count to give); the counts are `decimalPattern` (1.248).
 `tool/e2e_phone.py login|logout` follow the new screens. Tests: `login_screen_test.dart`, `sync_setup_test.dart` (the choice, the download, the name), `auth_rules_test.dart`, over `fixtures/auth_pump.dart`. Left as the board has none: a state for a failed *sign-in* beyond the toast (#82).
 
-**Stati** (#82, the *KitStati* board): the same four states everywhere a list can have them. **Error**: `ErrorState` (`instrument/error_state.dart`, the *Errore* board) is an `InstrumentNotice` — label with the lamp lit, the thing in bold, why, amber *Riprova* — plus, when the fault is a silent server (`classifyError` = network: no answer or a 502/503/504), *Cambia server* at the foot (`showPbServerSheet`, a new URL retries); any other fault says "Qualcosa non è andato" and "Quello che hai sul telefono resta dov'è." — never the error's own text (a server refusal adds its `errServer(code)`). `compact` is the card alone, for a scrolling sheet (no foot, no margin of its own); the full one takes `footClearance` (the Home passes the bar's). **Every failed read of a screen is this card**: the Home's three branches (the stats one retries the two reads it derives from), Movimenti, Da rivedere, Statistiche, the category page, Rate, Da ricevere, Budget, Partita IVA (Scadenze, Compensi and Stima), *Tutte le scadenze*, Conti, Categorie, Tag and the wallet/category pickers. `ponytail:` the app reads the phone's database, so the silent-server variant is reached only by a fault that came over the network (a remote read added later): it is there because the board has it. **Loading** is `SheetSkeleton` (`instrument/sheet_skeleton.dart`: two groups of three rows on the sheet, no spinner), on the screens whose rows come from a stream; the figure above waits in dashes (Da rivedere's card has no loading picture: its read is local). **Empty** is drawn per screen (Movimenti, Rate, Budget, Da ricevere, Da rivedere, Conti/Categorie/Tag, Statistiche, Partita IVA); the Home with no account says so with *Nuovo conto* (`test/home_states_test.dart`). **Toast**: no screen builds a `SnackBar` (`test/toast_policy_test.dart` scans `lib/`); the raw ones of the add flow, Movimenti's delete error, the QIF wrong-file notice and the page of a transaction are `instrumentToast`. **Discard**: `DiscardGuard` → `confirmDiscard` (*Scartare le modifiche?*, `ConfirmSheet`) is the one question; `showFieldsSheet` (server, spreadsheet, search window), the Partita IVA entry sheet, the tag sheet and the budget limit sheet ask too, and the fields sheet has the board's *Annulla* beside the amber key. `showAppSheet(enableDrag: false)` on those, so a swipe down cannot go round the guard (Back, the barrier and *Annulla* ask). **A confirmation that needs no decision is no dialog**: *Ripristina predefiniti* runs and says what came back. **Annulla toasts**: the spec defers "toasts with Annulla" as a feature, and the sweep removed the ones no board draws (Da ricevere's link, a budget's *Rimuovi*, Partita IVA's *Segna pagata*: the way back is the page, *Scollega*, the deadline's *Pagata* tile); **kept** are the ones the *Da rivedere* and *Dettaglio* boards draw (a draft's approve/ignore, the link and unlink of a reimbursement). Left, listed: Italian "a" before a month that starts with a vowel ("a agosto" should be "ad agosto", likewise aprile: ~9 sentences, an ICU select cannot nest in `statsReadingMonth`), Material 3's `height` 1.43 leaking into any `Text` whose style sets none (a global `textTheme` height would move every screen's matched layout), the wide `BarButton` (56) and the keypad key (54) against the boards' ~51 / ~60, the foreign-currency keypad of the review card (unguarded), and the Home's empty state, which does what `ManageEmpty` does by hand.
+**Stati** (#82, the *KitStati* board): the same four states everywhere a list can have them. **Error**: `ErrorState` (`instrument/error_state.dart`, the *Errore* board) is an `InstrumentNotice` — label with the lamp lit, the thing in bold, why, amber *Riprova* — plus, when the fault is a silent server (`classifyError` = network: no answer or a 502/503/504), *Cambia server* at the foot (`showPbServerSheet`, a new URL retries); any other fault says "Qualcosa non è andato" and "Quello che hai sul telefono resta dov'è." — never the error's own text (a server refusal adds its `errServer(code)`). `compact` is the card alone, for a scrolling sheet (no foot, no margin of its own); the full one takes `footClearance` (the Home passes the bar's). **Every failed read of a screen is this card**: the Home's three branches (the stats one retries the two reads it derives from), Movimenti, Da rivedere, Statistiche, the category page, Rate, Da ricevere, Budget, Partita IVA (Scadenze, Compensi and Stima), *Tutte le scadenze*, Conti, Categorie, Tag and the wallet/category pickers. `ponytail:` the app reads the phone's database, so the silent-server variant is reached only by a fault that came over the network (a remote read added later): it is there because the board has it. **Loading** is `SheetSkeleton` (`instrument/sheet_skeleton.dart`: two groups of three rows on the sheet, no spinner), on the screens whose rows come from a stream; the figure above waits in dashes (Da rivedere's card has no loading picture: its read is local). **Empty** is drawn per screen (Movimenti, Rate, Budget, Da ricevere, Da rivedere, Conti/Categorie/Tag, Statistiche, Partita IVA); the Home with no account says so with *Nuovo conto* (`test/home_states_test.dart`). **Toast**: no screen builds a `SnackBar` (`test/toast_policy_test.dart` scans `lib/`); the raw ones of the add flow, Movimenti's delete error, the QIF wrong-file notice and the page of a transaction are `instrumentToast`. **Discard**: `DiscardGuard` → `confirmDiscard` (*Scartare le modifiche?*, `ConfirmSheet`) is the one question; `showFieldsSheet` (server, spreadsheet, search window), the Partita IVA entry sheet, the tag sheet and the budget limit sheet ask too, and the fields sheet has the board's *Annulla* beside the amber key. `showAppSheet(enableDrag: false)` on those, so a swipe down cannot go round the guard (Back, the barrier and *Annulla* ask). **A confirmation that needs no decision is no dialog**: *Ripristina predefiniti* runs and says what came back. **Annulla toasts**: the spec defers "toasts with Annulla" as a feature, and the sweep removed the ones no board draws (Da ricevere's link, a budget's *Rimuovi*, Partita IVA's *Segna pagata*: the way back is the page, *Scollega*, the deadline's *Pagata* tile); **kept** are the ones the *Da rivedere* and *Dettaglio* boards draw (a draft's approve/ignore, the link and unlink of a reimbursement). Italian takes "ad" before aprile and agosto through `euphonicA` (`plan_rules.dart`): wrap a new sentence that puts a month after "a". Left, listed: Material 3's `height` 1.43 leaking into any `Text` whose style sets none (a global `textTheme` height would move every screen's matched layout), the wide `BarButton` (56) and the keypad key (54) against the boards' ~51 / ~60, the foreign-currency keypad of the review card (unguarded), and the Home's empty state, which does what `ManageEmpty` does by hand.
 
 ### Partita IVA
 
