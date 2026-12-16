@@ -2,7 +2,11 @@ import 'package:budgetti/core/theme/app_theme.dart';
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/lamp.dart';
 import 'package:budgetti/core/widgets/instrument/round_key.dart';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget host(Widget child, {Brightness brightness = Brightness.light}) =>
@@ -92,6 +96,91 @@ void main() {
         expect(face(), tokens.tile);
       }
     });
+
+    testWidgets(
+      'the amber key is as tall as it is wide: its edge is inside the '
+      'circle, not a chin under it',
+      (tester) async {
+        final boundary = GlobalKey();
+        await tester.pumpWidget(
+          host(
+            RepaintBoundary(
+              key: boundary,
+              child: ColoredBox(
+                color: const Color(0xFFFFFFFF),
+                child: SizedBox.square(
+                  dimension: 100,
+                  child: Center(
+                    child: RoundKey(
+                      icon: Icons.add,
+                      label: 'Aggiungi',
+                      tone: RoundKeyTone.amber,
+                      size: 52,
+                      onPressed: () {},
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        late ui.Image image;
+        late ByteData bytes;
+        await tester.runAsync(() async {
+          image =
+              await (boundary.currentContext!.findRenderObject()
+                      as RenderRepaintBoundary)
+                  .toImage();
+          bytes = (await image.toByteData())!;
+        });
+        Color at(int x, int y) {
+          final i = (y * image.width + x) * 4;
+          return Color.fromARGB(
+            bytes.getUint8(i + 3),
+            bytes.getUint8(i),
+            bytes.getUint8(i + 1),
+            bytes.getUint8(i + 2),
+          );
+        }
+
+        // What is not the white behind it: the key and whatever hangs from it.
+        final scale = image.width / 100;
+        var top = image.height, bottom = 0, left = image.width, right = 0;
+        for (var y = 0; y < image.height; y++) {
+          for (var x = 0; x < image.width; x++) {
+            if (at(x, y) == const Color(0xFFFFFFFF)) continue;
+            top = top < y ? top : y;
+            bottom = bottom > y ? bottom : y;
+            left = left < x ? left : x;
+            right = right > x ? right : x;
+          }
+        }
+        expect((bottom - top + 1) / scale, closeTo(52, 1), reason: 'height');
+        expect((right - left + 1) / scale, closeTo(52, 1), reason: 'width');
+
+        // the crescent at the foot is the edge colour, the rest the face
+        final t = StrumentoTokens.light;
+        final c = (50 * scale).round();
+        // (the last row is the clip's own anti-aliasing, the one above is pure)
+        void near(Color got, Color want) {
+          for (final (g, w) in [
+            (got.r, want.r),
+            (got.g, want.g),
+            (got.b, want.b),
+          ]) {
+            expect(
+              (g - w).abs() * 255,
+              lessThan(2),
+              reason: '$got is not $want',
+            );
+          }
+        }
+
+        near(at(c, (50 + 24) * scale ~/ 1), t.amberEdge);
+        near(at(c, (50 - 22) * scale ~/ 1), t.amber);
+      },
+    );
 
     testWidgets('says its label to a screen reader and runs its action', (
       tester,

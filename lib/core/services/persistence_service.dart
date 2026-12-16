@@ -181,6 +181,16 @@ class PersistenceService {
   bool getThemeAmoled() => _prefs.getBool(_themeAmoledKey) ?? true;
   Future<void> setThemeAmoled(bool v) => _prefs.setBool(_themeAmoledKey, v);
 
+  // Haptics and sounds of the dials and sliders (Feel), both on by default
+  static const _feelHapticsKey = 'feel_haptics';
+  static const _feelSoundsKey = 'feel_sounds';
+
+  bool getFeelHaptics() => _prefs.getBool(_feelHapticsKey) ?? true;
+  Future<void> setFeelHaptics(bool v) => _prefs.setBool(_feelHapticsKey, v);
+
+  bool getFeelSounds() => _prefs.getBool(_feelSoundsKey) ?? true;
+  Future<void> setFeelSounds(bool v) => _prefs.setBool(_feelSoundsKey, v);
+
   // UI language: 'system' | 'en' | 'it'
   static const _uiLanguageKey = 'ui_language';
   String getUiLanguage() => _prefs.getString(_uiLanguageKey) ?? 'system';

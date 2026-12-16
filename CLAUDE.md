@@ -42,6 +42,48 @@ Drift SQLite + PocketBase (data layer)
 - `lib/features/` — Feature modules: auth, dashboard, transactions, budget, stats, settings, import, profile, home, splash, piva
 - `lib/models/` — Data models (Transaction, Account, Category, Tag, Budget, Installment) and `piva.dart`, the pure Partita IVA engine
 
+### Feel: haptics and sound of the dials and sliders
+
+`lib/core/feel.dart` is the one door: `Feel.scrub | detent | land | stop` `.play({pitch})` is one vibration plus one
+click, and no widget calls `HapticFeedback` any more. Meanings: **scrub** a mark of a scale passing under the finger,
+**detent** a notch (the knob's, a day of the wheel, a segment's edge, a month), **land** a thumb or the ruler let go,
+**stop** the end of the travel. Each has its own minimum gap (`minGap`: 35 / 45 / 0 / 150 ms) so a quick finger is a
+run of clicks, not one buzz. The study that chose it, with sources and what could not be verified, is
+`docs/design/feedback/studio-vibrazioni-e-suoni.md` (monorepo).
+
+- **Android** (`budgetti/feel`, `FeelPlayer.kt`, called from `MainActivity.kt`): the vibration is
+  `ViewCompat.performHapticFeedback` with `HapticFeedbackConstantsCompat` (scrub `SEGMENT_FREQUENT_TICK`, detent
+  `SEGMENT_TICK`, land `GESTURE_END`, stop `VIRTUAL_KEY`; no permission, the phone's touch-feedback setting silences
+  it, older phones get the Compat fallback). The click is a `SoundPool` of `res/raw/feel_*.wav` as
+  `USAGE_ASSISTANCE_SONIFICATION`: `STREAM_SYSTEM` is aliased to the ring stream and affected by the ringer, so silent
+  and vibrate mute it (read on the test phone: `dumpsys audio`, `ringer mode affected streams`), and
+  `Settings.System.SOUND_EFFECTS_ENABLED` ("touch sounds") is read before every click, because a `SoundPool`
+  does not apply it. **Tune a feeling in `hapticFor`** (Kotlin), a click in `tool/make_feel_sounds.py` (it writes the
+  four WAVs, no licence, nothing downloaded), the order of `enum Feel` is the index both sides know.
+- **No channel** (iOS, a test): `Feel` finds out at the first call (`MissingPluginException`) and stands in with Flutter's
+  haptics (`selectionClick` / `lightImpact` / `mediumImpact`), no sound.
+- **Settings.** Preferenze → *Vibrazione* and *Suoni* (`feel_haptics`, `feel_sounds`, both on by default,
+  `feelSettingsProvider` keeps `Feel.haptics` / `Feel.sounds` in step and `BudgettiApp` watches it so a phone that turned
+  them off starts quiet). They are the owner's own switches on top of the phone's.
+- **What moves.** `InstrumentSegments` has a thumb (`thumbKey`): a finger carries it, every edge crossed chooses
+  (`onChanged` is called then, not at lift) with a detent, past the ends it stops once, let go it lands; a tap slides it
+  across (180 ms); each word is cut by the thumb's edges (a `ShaderMask`, only while it is between words). `MonthRuler`
+  is a tape: the ticks run under the finger (right is back in time, 12 mm of finger a month at 450 dpi), each tick is a
+  scrub, a month changes at 0.6 of its span (so turning back does not flutter) with a detent, the names and the dark
+  tick glide to their places, at the present (or `piva`'s first year) the caller's refusal is noticed a frame later and
+  becomes one stop. A quick flick that did not travel a month is still one step. `NotchKnob` swings its pointer with a
+  small overshoot (`easeOutBack`), a click per notch a little higher for the higher ones, one stop against an end;
+  `JogWheel` clicks a day, a week (quick finger) lands heavier, and stops once at today.
+- **Tests.** `test/fixtures/feel_log.dart` (`FeelLog.start()`) records what the phone was asked and stands the clock
+  still, so the rate limit does not eat a counted call; `feel_test.dart`, `month_ruler_test.dart` and the dials /
+  segments suites assert feelings by name. The hardware is not testable: the device proof reads
+  `adb shell dumpsys vibrator_manager` (each line says `performHapticFeedback(constant=N)` and the effect played) and
+  `dumpsys audio`.
+- **Ceilings.** The sounds were synthesised, not heard by the author: judge them on the phone. Effects on the test
+  phone (Android 16) last ~190 ms in the HAL and a new one cancels the ongoing (`cancelled_superseded`), so the gaps
+  are a starting point, not a measure. No inertia on release (the wheel and the ruler stop where the finger lifts), no
+  sound on iOS.
+
 ### Database schema (Drift)
 
 Tables: Categories, Tags, Accounts, Transactions, Budgets, Installments, PivaProfiles, PivaPayments. All synced tables have `userId`, `isDeleted` (soft delete), and `lastUpdated` (sync tracking) fields. Schema 21: `Transactions` also carries `othersShare` (REAL, `0` = not shared) and `reimbursesId` (nullable text), see "Shared expenses".
@@ -251,7 +293,7 @@ the sheet meet at a fractional pixel (a seam showed on the phone otherwise).
 
 - **The period is a month.** It opens on the current month; the ruler
   (`month_ruler.dart`: 25 ticks, five names, the chosen one heavier) steps it by tap or
-  swipe. The rules are pure, in `models/period.dart`: `monthRange` (the end of a month
+  by pulling it like a tape (see *Feel*). The rules are pure, in `models/period.dart`: `monthRange` (the end of a month
   is never after today), `monthOf` (the month a range is, or null), `stepMonth`,
   `rulerMonths`, `defaultFilterRange` (the current month so far: it was year-to-date).
   A category/tag filter or a range that is not a month turns the ruler into **chips**
@@ -412,7 +454,7 @@ of capture and approval is the service's and unchanged; the screen only decides 
 - **The rules are pure**, `lib/core/review_rules.dart` (`test/review_rules_test.dart`): `draftNeed` (what a draft still needs,
   in this order: unreadable > duplicate > foreign > kind > none; the **lamp is lit for anything but none**), `compareRows`
   (the four rows of the table: name by words, day by calendar day, amount by the cent never by sign, account by id),
-  `reviewTicks`, `draftTitle` (the merchant without the " · 12,50 USD" suffix), `rawQuote` (the push without its app name;
+  `draftTitle` (the merchant without the " · 12,50 USD" suffix), `rawQuote` (the push without its app name;
   null for a Widiba greeting and a statement row).
 - **Five card states**, all on the same display (label "Revolut, oggi alle 13:12", the figure at 72, the merchant, a hairline
   and a line): *ready* (four tiles of Aggiungi — Categoria, Conto, Data, Dividi — whose panels replace the tiles;
@@ -423,13 +465,24 @@ of capture and approval is the service's and unchanged; the screen only decides 
   scan slot saying *Ignora*, `euroAmount` booked), *unreadable* (the text received, selectable, *Copia*; the primary is
   *Compila a mano*, which opens Aggiungi prefilled — there is no booking without an amount). A foreign draft's estimate comes
   through `euroEstimatorProvider` (a provider so tests need no network); offline the display is empty and the caption asks for it.
+- **Where the draft stands** ("1 di 3") is on the display, at the end of the label's line, **where the lamp's dot was**
+  (`InstrumentDisplay.counter`: calm, the count alone; a draft that asks something keeps its orange dot beside it). There
+  is no strip of ticks and no row of its own: the board draws ticks and the count at the foot, the owner asked for the
+  room back (a decision, 2026-12-16). Jumping to another draft is the list (header key); `TickStrip` lives on only in
+  the all-clear screen. **The foot clears the gesture bar**: `sheetBottomPadding` (the inset, never under 16) under the
+  buttons, the keypad and the list's key, as Dettaglio's pager does, so Ignora / Approva are not under the phone's
+  pill. A toast keeps 14 over them: `reviewFootClearance(context)` is the rest of that padding plus 70, because a
+  floating snackbar is lifted by the inset already (test: `the foot and the gesture bar`, insets 0 / 24 / 48).
 - **Annulla** (5 s snackbar, floating above the foot): ignoring restores the status it had (`restore`: `pending`, or `skipped`
   for an unread message), booking deletes the transaction and sets the draft pending again (`undoApproval`). **A booked
   giroconto has no Annulla**: `_creditLeg` may have taken an income already in the ledger over, deleting would lose it.
   The list's key and *Approva le N pronte* book the drafts as captured (what they cannot answer goes to the card); both toast
   with one Undo.
-- **Dragging the card** right is Approva, left is Ignora (distance only, no fling); a draft that asks something cannot be
-  approved that way.
+- **The card is not a swipe key.** Only *Approva* / *Ignora* decide (the board draws a drag, right to book and left to
+  ignore, with nothing on the card to say so; the owner refused a gesture that moves money unseen, 2026-12-16): a
+  finger across the display books and drops nothing. If the gesture ever comes back it needs the card to show it (the
+  card following the finger, the two verbs fading in), or it stays out. Moving between drafts without deciding is the
+  list, for now.
 - **The tally** of the empty screen (*Oggi hai registrato N movimenti e scartato M*) is in memory (`reviewTallyProvider`,
   midnight and app start reset it): a draft keeps no moment of its decision (`ponytail:`).
 - **Left out of the board on purpose.** The pencil ("modifica e approva") and the compare sheet are gone: the tiles are the

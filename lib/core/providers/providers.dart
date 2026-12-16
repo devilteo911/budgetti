@@ -22,6 +22,7 @@ import 'package:budgetti/models/piva.dart' show PivaDeadline, PivaPaymentData, P
 import 'package:budgetti/features/piva/piva_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:budgetti/core/feel.dart';
 import 'package:budgetti/core/services/persistence_service.dart';
 import 'package:budgetti/core/constants/category_icons.dart' show categoryIcon;
 
@@ -570,6 +571,43 @@ class ThemeSettingsNotifier extends Notifier<ThemeSettings> {
 final themeSettingsProvider =
     NotifierProvider<ThemeSettingsNotifier, ThemeSettings>(
       ThemeSettingsNotifier.new,
+    );
+
+/// Whether the dials and sliders vibrate and click ([Feel]). The notifier keeps
+/// [Feel]'s two switches in step, and `BudgettiApp` watches it so a phone that
+/// turned them off starts quiet.
+class FeelSettings {
+  final bool haptics;
+  final bool sounds;
+
+  const FeelSettings({required this.haptics, required this.sounds});
+}
+
+class FeelSettingsNotifier extends Notifier<FeelSettings> {
+  @override
+  FeelSettings build() {
+    final p = ref.read(persistenceServiceProvider);
+    Feel.haptics = p.getFeelHaptics();
+    Feel.sounds = p.getFeelSounds();
+    return FeelSettings(haptics: Feel.haptics, sounds: Feel.sounds);
+  }
+
+  Future<void> setHaptics(bool v) async {
+    Feel.haptics = v;
+    state = FeelSettings(haptics: v, sounds: state.sounds);
+    await ref.read(persistenceServiceProvider).setFeelHaptics(v);
+  }
+
+  Future<void> setSounds(bool v) async {
+    Feel.sounds = v;
+    state = FeelSettings(haptics: state.haptics, sounds: v);
+    await ref.read(persistenceServiceProvider).setFeelSounds(v);
+  }
+}
+
+final feelSettingsProvider =
+    NotifierProvider<FeelSettingsNotifier, FeelSettings>(
+      FeelSettingsNotifier.new,
     );
 
 /// UI language: 'system' follows the OS, otherwise a supported locale.

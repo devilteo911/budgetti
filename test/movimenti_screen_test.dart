@@ -346,24 +346,57 @@ void main() {
       expect(range().end, DateTime(2026, 12, 14, 23, 59, 59, 999));
     });
 
-    testWidgets('a swipe right goes a month back, left a month forward', (
+    testWidgets('a drag of a month goes a month back, the other way forward', (
       tester,
     ) async {
       await pump(tester);
 
-      await tester.fling(find.byType(MonthRuler), const Offset(200, 0), 1000);
+      await tester.drag(find.byType(MonthRuler), const Offset(80, 0));
       await tester.pumpAndSettle();
       expect(range().start, DateTime(2026, 11, 1));
 
-      await tester.fling(find.byType(MonthRuler), const Offset(-200, 0), 1000);
+      await tester.drag(find.byType(MonthRuler), const Offset(-80, 0));
       await tester.pumpAndSettle();
       expect(range().start, DateTime(2026, 12, 1));
 
       // already at the present: nothing further
-      await tester.fling(find.byType(MonthRuler), const Offset(-200, 0), 1000);
+      await tester.drag(find.byType(MonthRuler), const Offset(-80, 0));
       await tester.pumpAndSettle();
       expect(range().start, DateTime(2026, 12, 1));
       expect(range().end, DateTime(2026, 12, 14, 23, 59, 59, 999));
+    });
+
+    testWidgets('the ruler runs under the finger: one drag, as many months '
+        'as it travelled', (tester) async {
+      await pump(tester);
+
+      // the finger moves in small steps, as a real one does
+      final g = await tester.startGesture(
+        tester.getCenter(find.byType(MonthRuler)),
+      );
+      for (var i = 0; i < 40; i++) {
+        await g.moveBy(const Offset(10, 0));
+        await tester.pump(const Duration(milliseconds: 8));
+      }
+      await g.up();
+      await tester.pumpAndSettle();
+
+      // 400 px is five months and more of the scale's 75
+      expect(range().start.isBefore(DateTime(2026, 8, 1)), isTrue);
+    });
+
+    testWidgets('a short flick that did not travel a month is a step all '
+        'the same', (tester) async {
+      await pump(tester);
+
+      await tester.timedDrag(
+        find.byType(MonthRuler),
+        const Offset(36, 0),
+        const Duration(milliseconds: 60),
+      );
+      await tester.pumpAndSettle();
+
+      expect(range().start, DateTime(2026, 11, 1));
     });
 
     testWidgets(

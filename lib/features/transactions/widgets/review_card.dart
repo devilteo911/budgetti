@@ -5,6 +5,7 @@ import 'package:budgetti/core/review_rules.dart';
 import 'package:budgetti/core/services/pending_transaction_service.dart'
     show Approval, ApprovalStatus, draftForeignAmount, draftPrefill;
 import 'package:budgetti/core/theme/strumento.dart';
+import 'package:budgetti/core/widgets/app_sheet.dart' show sheetBottomPadding;
 import 'package:budgetti/core/widgets/instrument/bar_button.dart';
 import 'package:budgetti/core/widgets/instrument/display.dart';
 import 'package:budgetti/core/widgets/instrument/figure.dart';
@@ -36,9 +37,11 @@ typedef ApproveArgs = ({
   double? euroAmount,
 });
 
-/// The ticks and the buttons stand 118 high under the screen's edge: a toast
-/// keeps clear of them, so Ignore and Approve are the next touch.
-const double reviewFootClearance = 132;
+/// A toast keeps 14 clear of the buttons (a button is 56 high, over the gesture
+/// bar's room: [sheetBottomPadding]), so Ignore and Approve are the next touch.
+/// A floating snackbar is already lifted by the system inset: only the rest counts.
+double reviewFootClearance(BuildContext context) =>
+    sheetBottomPadding(context) - MediaQuery.viewPaddingOf(context).bottom + 70;
 
 /// The keys of the review inbox, for tests and the screen that owns them.
 class ReviewKeys {
@@ -65,7 +68,6 @@ class ReviewKeys {
   static Key destination(String id) => ValueKey('review-destination-$id');
   static Key row(String id) => ValueKey('review-row-$id');
   static Key rowApprove(String id) => ValueKey('review-row-approve-$id');
-  static Key tick(int i) => ValueKey('review-tick-$i');
   static Key source(String label) => ValueKey('review-source-$label');
 }
 
@@ -82,33 +84,30 @@ String sourceName(String source) => switch (source) {
 /// One draft, as the Da rivedere board draws it: the display, then what it asks
 /// of the owner (four tiles to correct it, a table against what is already in the
 /// account, two big choices, the euro keypad, the text that could not be read), and
-/// at the foot the ticks and the buttons. Booking is the screen's ([onBook]): the
-/// card only gathers what the owner corrected.
+/// at the foot the buttons. Where it stands in the queue ("1 di 3") is on the
+/// display, where the lamp is. Booking is the screen's ([onBook]): the card only
+/// gathers what the owner corrected.
 class ReviewCard extends ConsumerStatefulWidget {
   const ReviewCard({
     super.key,
     required this.draft,
     required this.position,
     required this.total,
-    required this.ticks,
     required this.now,
     required this.onBook,
     required this.onIgnore,
-    this.onTick,
     this.openAccount = false,
   });
 
   final PendingTransaction draft;
   final int position;
   final int total;
-  final List<TickState> ticks;
   final DateTime now;
   final Future<Approval> Function(ApproveArgs args) onBook;
   final VoidCallback onIgnore;
-  final ValueChanged<int>? onTick;
 
-  /// Opens on the account panel: the list or a swipe tried to book a draft that
-  /// matches no account.
+  /// Opens on the account panel: the list tried to book a draft that matches no
+  /// account.
   final bool openAccount;
 
   @override
@@ -130,13 +129,9 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
   double? _estimate;
   bool _needAmount = false;
   bool _busy = false;
-  double _drag = 0;
 
   PendingTransaction get _d => widget.draft;
   DraftNeed get _need => draftNeed(_d);
-
-  /// How far a finger takes the card before letting go counts as a decision.
-  static const double _dragLimit = 96;
 
   @override
   void initState() {
@@ -269,24 +264,9 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
         instrumentToast(
           context,
           context.l10n.revCopied,
-          clearance: reviewFootClearance,
+          clearance: reviewFootClearance(context),
         ),
       );
-  }
-
-  // A drag takes the card with the finger; letting go far enough is the key it
-  // stands for (right: Approve, left: Ignore). ponytail: distance only, no fling
-  // velocity, and the card snaps back instead of animating home.
-  void _dragEnd() {
-    final far = _drag.abs() >= _dragLimit;
-    final right = _drag > 0;
-    setState(() => _drag = 0);
-    if (!far) return;
-    if (right) {
-      _approve(); // refuses what still asks something
-    } else {
-      _ignore();
-    }
   }
 
   String _name(List<Account> accounts, String? id) =>
@@ -337,10 +317,12 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
             ],
           );
 
+    final counter = l10n.revPosition(widget.position, widget.total);
     final big = StrumentoText.figureHero;
     final display = switch (need) {
       DraftNeed.unreadable => InstrumentDisplay(
         label: _when(context),
+        counter: counter,
         lamp: true,
         figure: l10n.revUnreadFigure,
         title: _d.source == 'widiba'
@@ -350,6 +332,7 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
       ),
       DraftNeed.foreign => InstrumentDisplay(
         label: _when(context),
+        counter: counter,
         lamp: true,
         editing: true,
         figure: _typed.isEmpty ? null : _typed.replaceAll('.', decimal),
@@ -368,6 +351,7 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
       ),
       DraftNeed.duplicate => InstrumentDisplay(
         label: _when(context),
+        counter: counter,
         lamp: true,
         figure: '$signed${plainMoney(currency, _d.parsedAmount.abs())}',
         unit: currency.currencySymbol,
@@ -377,6 +361,7 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
       ),
       DraftNeed.kind => InstrumentDisplay(
         label: _when(context),
+        counter: counter,
         lamp: true,
         figure: '$signed${plainMoney(currency, _d.parsedAmount.abs())}',
         unit: currency.currencySymbol,
@@ -386,6 +371,7 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
       ),
       DraftNeed.none => InstrumentDisplay(
         label: _when(context),
+        counter: counter,
         figure: '$signed${plainMoney(currency, _d.parsedAmount.abs())}',
         unit: currency.currencySymbol,
         title: draftTitle(_d),
@@ -395,14 +381,8 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
       ),
     };
 
-    final card = GestureDetector(
-      key: ReviewKeys.card,
-      behavior: HitTestBehavior.opaque,
-      onHorizontalDragUpdate: (d) => setState(() => _drag += d.delta.dx),
-      onHorizontalDragEnd: (_) => _dragEnd(),
-      onHorizontalDragCancel: () => setState(() => _drag = 0),
-      child: Transform.translate(offset: Offset(_drag, 0), child: display),
-    );
+    // Only the buttons decide: a finger across the display books nothing.
+    final card = KeyedSubtree(key: ReviewKeys.card, child: display);
 
     Widget middle;
     Widget actions;
@@ -469,21 +449,6 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
         );
     }
 
-    final position = Row(
-      children: [
-        TickStrip(
-          ticks: widget.ticks,
-          keyOf: ReviewKeys.tick,
-          onSelect: widget.onTick,
-        ),
-        const Spacer(),
-        Text(
-          l10n.revPosition(widget.position, widget.total),
-          style: StrumentoText.label.copyWith(color: t.soft),
-        ),
-      ],
-    );
-
     // The display and the foot stay where they are; what lies between them
     // scrolls if the phone is too short for a panel (no intrinsic sizes: the
     // keypad measures itself).
@@ -493,7 +458,7 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
         if (!didPop) setState(_close);
       },
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+        padding: EdgeInsets.fromLTRB(14, 0, 14, sheetBottomPadding(context)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -504,9 +469,7 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
                   ? middle
                   : SingleChildScrollView(child: middle),
             ),
-            const SizedBox(height: 4),
-            position,
-            const SizedBox(height: 4),
+            const SizedBox(height: 12),
             if (need == DraftNeed.foreign && _panel == null)
               Keypad(
                 decimal: decimal,

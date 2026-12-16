@@ -16,7 +16,7 @@ enum RoundKeyTone {
   amber,
 }
 
-/// A round key. 44 in a screen's controls, 36 in a bar's, 48 for the add key; the
+/// A round key. 44 in a screen's controls, 36 in a bar's, 52 for the add key; the
 /// touch area is always at least 48. [lamp] lights the dot at its corner; no
 /// [onPressed] is a key that is off. [onSheet] is a light key laid on the white
 /// sheet, not on the body: one step in from the sheet, as the sheet's tiles.
@@ -34,6 +34,9 @@ class RoundKey extends StatelessWidget {
 
   /// What the face of the key is called in tests.
   static const faceKey = Key('round-key-face');
+
+  /// The amber key's lower edge, the board's: 2 at 52.
+  static const double _edge = 2;
 
   final IconData icon;
 
@@ -70,9 +73,9 @@ class RoundKey extends StatelessWidget {
                   clipBehavior: Clip.none,
                   children: [
                     Positioned.fill(
-                      child: DecoratedBox(
-                        decoration: switch (tone) {
-                          RoundKeyTone.dark => BoxDecoration(
+                      child: switch (tone) {
+                        RoundKeyTone.dark => DecoratedBox(
+                          decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             gradient: RadialGradient(
                               center: const Alignment(-0.4, -0.5),
@@ -83,31 +86,48 @@ class RoundKey extends StatelessWidget {
                               ],
                             ),
                           ),
-                          RoundKeyTone.light => BoxDecoration(
+                          child: Icon(icon, size: size * 0.45, color: t.onKey),
+                        ),
+                        RoundKeyTone.light => DecoratedBox(
+                          decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: onSheet ? t.sheetTile : t.tile,
                           ),
-                          RoundKeyTone.amber => BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: t.amber,
-                            boxShadow: [
-                              BoxShadow(
-                                color: t.amberEdge,
-                                offset: const Offset(0, 3),
-                              ),
-                            ],
-                          ),
-                        },
-                        child: Icon(
-                          icon,
-                          size: size * 0.45,
-                          color: switch (tone) {
-                            RoundKeyTone.dark => t.onKey,
-                            RoundKeyTone.light => t.ink,
-                            RoundKeyTone.amber => t.onAmber,
-                          },
+                          child: Icon(icon, size: size * 0.45, color: t.ink),
                         ),
-                      ),
+                        // The lower edge is a crescent inside the circle, the
+                        // face shifted up over its own colour, so the key stays
+                        // as wide as it is tall: a shadow offset below it read
+                        // as a chin.
+                        RoundKeyTone.amber => ClipOval(
+                          child: ColoredBox(
+                            color: t.amberEdge,
+                            child: Stack(
+                              children: [
+                                Positioned(
+                                  left: 0,
+                                  right: 0,
+                                  top: -_edge,
+                                  height: size,
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: t.amber,
+                                    ),
+                                  ),
+                                ),
+                                Center(
+                                  child: Icon(
+                                    icon,
+                                    size: size * 0.45,
+                                    color: t.onAmber,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      },
                     ),
                     if (lamp)
                       const Positioned(top: 0, right: 0, child: Lamp(on: true)),

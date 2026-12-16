@@ -21,6 +21,8 @@ import 'package:budgetti/features/transactions/add_transaction_screen.dart';
 import 'package:budgetti/features/transactions/email_inbox_screen.dart';
 import 'package:budgetti/features/transactions/widgets/add_panels.dart';
 import 'package:budgetti/features/transactions/widgets/review_card.dart';
+import 'package:budgetti/features/transactions/widgets/review_parts.dart'
+    show TickStrip;
 import 'package:budgetti/l10n/app_localizations.dart';
 import 'package:budgetti/models/account.dart';
 import 'package:budgetti/models/category.dart';
@@ -303,14 +305,14 @@ void main() {
     await settle(tester);
   }
 
-  bool lampOn(WidgetTester tester) => tester
-      .widget<Lamp>(
-        find.descendant(
-          of: find.byKey(InstrumentDisplay.faceKey),
-          matching: find.byType(Lamp),
-        ),
+  /// A card's lamp is lit when a dot is drawn: a calm one is the count alone.
+  bool lampOn(WidgetTester tester) => find
+      .descendant(
+        of: find.byKey(InstrumentDisplay.faceKey),
+        matching: find.byType(Lamp),
       )
-      .on;
+      .evaluate()
+      .any((e) => (e.widget as Lamp).on);
 
   setUp(() {
     db = AppDatabase.forExecutor(NativeDatabase.memory());
@@ -533,29 +535,17 @@ void main() {
       },
     );
 
-    testWidgets(
-      'dragging the card to the right approves, to the left ignores',
-      (tester) async {
-        await pumpReady(tester);
-
-        await tester.drag(find.byKey(ReviewKeys.card), const Offset(300, 0));
-        await settle(tester);
-        expect(await statusOf(tester), 'approved');
-
-        await tap(tester, find.text('Undo'));
-        await tester.drag(find.byKey(ReviewKeys.card), const Offset(-300, 0));
-        await settle(tester);
-        expect(await statusOf(tester), 'rejected');
-      },
-    );
-
-    testWidgets('a short drag does nothing', (tester) async {
+    testWidgets('a finger across the card decides nothing: only the keys do', (
+      tester,
+    ) async {
       await pumpReady(tester);
 
-      await tester.drag(find.byKey(ReviewKeys.card), const Offset(40, 0));
+      await tester.drag(find.byKey(ReviewKeys.card), const Offset(300, 0));
+      await tester.drag(find.byKey(ReviewKeys.card), const Offset(-300, 0));
       await settle(tester);
 
       expect(await statusOf(tester), 'pending');
+      expect(tester.getTopLeft(find.byKey(ReviewKeys.card)).dx, 14);
     });
 
     testWidgets('a long message is cut at two lines', (tester) async {
@@ -949,18 +939,6 @@ void main() {
       expect(await booked(tester), isEmpty);
       expect(find.text('The amount in euros is needed.'), findsOneWidget);
     });
-
-    testWidgets('a foreign draft is not booked in a list, whatever the swipe', (
-      tester,
-    ) async {
-      await pumpForeign(tester);
-
-      await tester.drag(find.byKey(ReviewKeys.card), const Offset(300, 0));
-      await settle(tester);
-
-      expect(await booked(tester), isEmpty);
-      expect(await statusOf(tester), 'pending');
-    });
   });
 
   group('a message that could not be read', () {
@@ -1060,17 +1038,6 @@ void main() {
       expect(await statusOf(tester), 'rejected');
 
       await tap(tester, find.text('Undo'));
-      expect(await statusOf(tester), 'skipped');
-    });
-
-    testWidgets('dragging right does not book what has no amount', (
-      tester,
-    ) async {
-      await pumpUnread(tester);
-
-      await tester.drag(find.byKey(ReviewKeys.card), const Offset(300, 0));
-      await settle(tester);
-
       expect(await statusOf(tester), 'skipped');
     });
   });
@@ -1214,43 +1181,107 @@ void main() {
     });
   });
 
-  group('the ticks', () {
-    testWidgets('one for each draft, the one on the screen is the position', (
+  group('the foot and the gesture bar', () {
+    // A phone with the gesture bar: 24 dp of inset under the screen.
+    Future<void> pumpWithInset(WidgetTester tester, {double inset = 24}) async {
+      await pumpInbox(tester, drafts: () => insertDraft(db));
+      tester.view.viewPadding = FakeViewPadding(bottom: inset * 2.8125);
+      tester.view.padding = FakeViewPadding(bottom: inset * 2.8125);
+      addTearDown(tester.view.resetViewPadding);
+      addTearDown(tester.view.resetPadding);
+      await tester.pump();
+    }
+
+    testWidgets('Ignore and Approve stand above the inset, not in it', (
+      tester,
+    ) async {
+      await pumpWithInset(tester);
+
+      final screen =
+          tester.view.physicalSize.height / tester.view.devicePixelRatio;
+      for (final key in [ReviewKeys.ignore, ReviewKeys.approve]) {
+        expect(
+          screen - tester.getRect(find.byKey(key)).bottom,
+          greaterThanOrEqualTo(24),
+          reason: '$key must clear the gesture bar',
+        );
+      }
+    });
+
+    for (final inset in [0.0, 24.0, 48.0]) {
+      testWidgets('a toast stands 14 over the buttons, inset $inset', (
+        tester,
+      ) async {
+        await pumpWithInset(tester, inset: inset);
+        final buttonsTop = tester.getRect(find.byKey(ReviewKeys.ignore)).top;
+
+        await tap(tester, find.byKey(ReviewKeys.approve));
+        await tester.pump(const Duration(milliseconds: 600));
+
+        final pill = find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.byType(Material),
+        );
+        expect(
+          buttonsTop - tester.getRect(pill.first).bottom,
+          closeTo(14, 0.5),
+        );
+      });
+    }
+  });
+
+  group('where the draft stands in the queue', () {
+    testWidgets(
+      'the count is on the display, where the lamp is, and no ticks',
+      (tester) async {
+        await pumpInbox(
+          tester,
+          drafts: () async {
+            await insertDraft(db, id: 'a');
+            await insertDraft(
+              db,
+              id: 'b',
+              receivedAt: DateTime(2026, 6, 23, 10),
+            );
+            await insertDraft(
+              db,
+              id: 'c',
+              receivedAt: DateTime(2026, 6, 22, 10),
+            );
+          },
+        );
+
+        final count = find.text('1 of 3');
+        final label = find.textContaining('Revolut,');
+        final card = tester.getRect(find.byKey(ReviewKeys.card));
+        expect(count, findsOneWidget);
+        expect(find.byType(TickStrip), findsNothing);
+        expect(
+          find.byType(Lamp),
+          findsNothing,
+          reason: 'calm: the count, no dot',
+        );
+        // one line with the source and the day, the count at its end
+        expect(
+          tester.getCenter(count).dy,
+          closeTo(tester.getCenter(label).dy, 0.5),
+        );
+        expect(tester.getRect(count).right, closeTo(card.right - 22, 0.5));
+      },
+    );
+
+    testWidgets('a draft that asks something keeps its lamp beside the count', (
       tester,
     ) async {
       await pumpInbox(
         tester,
-        drafts: () async {
-          await insertDraft(db, id: 'a');
-          await insertDraft(db, id: 'b', receivedAt: DateTime(2026, 6, 23, 10));
-          await insertDraft(db, id: 'c', receivedAt: DateTime(2026, 6, 22, 10));
-        },
+        drafts: () => insertDraft(db, type: 'undecided', source: 'widiba'),
       );
 
-      expect(find.byKey(ReviewKeys.tick(0)), findsOneWidget);
-      expect(find.byKey(ReviewKeys.tick(2)), findsOneWidget);
-      expect(find.byKey(ReviewKeys.tick(3)), findsNothing);
-      expect(find.text('1 of 3'), findsOneWidget);
-    });
-
-    testWidgets('touching a tick turns to that draft', (tester) async {
-      await pumpInbox(
-        tester,
-        drafts: () async {
-          await insertDraft(db, id: 'a', description: 'Uno');
-          await insertDraft(
-            db,
-            id: 'b',
-            description: 'Due',
-            receivedAt: DateTime(2026, 6, 23, 10),
-          );
-        },
-      );
-
-      await tap(tester, find.byKey(ReviewKeys.tick(1)));
-
-      expect(find.text('Due'), findsOneWidget);
-      expect(find.text('2 of 2'), findsOneWidget);
+      final count = tester.getRect(find.text('1 of 1'));
+      final card = tester.getRect(find.byKey(ReviewKeys.card));
+      expect(count.right, lessThan(card.right - 22 - 8));
+      expect(find.byType(Lamp), findsOneWidget);
     });
 
     testWidgets('deciding one moves to the next', (tester) async {

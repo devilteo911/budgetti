@@ -86,7 +86,7 @@ List<({CompareField field, bool differs})> compareRows({
   ];
 }
 
-/// How a draft's tick reads at the foot of the screen.
+/// How a tick of the strip reads (the all-clear screen's: every draft decided).
 enum TickState {
   /// The draft on the screen: the tall one, in ink.
   current,
@@ -103,22 +103,3 @@ enum TickState {
   /// Still to come.
   waiting,
 }
-
-/// One tick for each draft. [lamps] says which ask for a decision, [current] the
-/// one on the screen (-1 when none is), [seen] the indexes already looked at. The
-/// one on the screen is the tall one (orange if it asks something); the lamp
-/// beats having been seen: a draft that still asks something does not go pale.
-List<TickState> reviewTicks({
-  required List<bool> lamps,
-  required int current,
-  required Set<int> seen,
-}) => [
-  for (var i = 0; i < lamps.length; i++)
-    i == current
-        ? (lamps[i] ? TickState.currentLamp : TickState.current)
-        : lamps[i]
-        ? TickState.lamp
-        : seen.contains(i)
-        ? TickState.seen
-        : TickState.waiting,
-];

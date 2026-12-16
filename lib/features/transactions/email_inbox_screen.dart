@@ -7,6 +7,7 @@ import 'package:budgetti/core/review_rules.dart';
 import 'package:budgetti/core/services/pending_transaction_service.dart'
     show Approval, ApprovalStatus, draftForeignAmount;
 import 'package:budgetti/core/theme/strumento.dart';
+import 'package:budgetti/core/widgets/app_sheet.dart' show sheetBottomPadding;
 import 'package:budgetti/core/widgets/instrument/bar_button.dart';
 import 'package:budgetti/core/widgets/instrument/display.dart';
 import 'package:budgetti/core/widgets/instrument/error_state.dart';
@@ -55,7 +56,6 @@ class _EmailInboxScreenState extends ConsumerState<EmailInboxScreen> {
   String? _currentId;
   int _lastIndex = 0;
   String? _openAccountFor;
-  final _seen = <String>{};
 
   DateTime get _now => widget.now ?? DateTime.now();
 
@@ -103,7 +103,7 @@ class _EmailInboxScreenState extends ConsumerState<EmailInboxScreen> {
           context,
           message,
           undo: undo,
-          clearance: reviewFootClearance,
+          clearance: reviewFootClearance(context),
         ),
       );
   }
@@ -242,10 +242,7 @@ class _EmailInboxScreenState extends ConsumerState<EmailInboxScreen> {
       _currentId = queue[current].id;
       _openAccountFor = null;
     }
-    if (current >= 0) {
-      _lastIndex = current;
-      _seen.add(queue[current].id);
-    }
+    if (current >= 0) _lastIndex = current;
 
     final Widget body;
     if (error != null && queue.isEmpty) {
@@ -270,23 +267,13 @@ class _EmailInboxScreenState extends ConsumerState<EmailInboxScreen> {
       );
     } else {
       final d = queue[current];
-      final ticks = reviewTicks(
-        lamps: [for (final x in queue) draftNeed(x).lit],
-        current: current,
-        seen: {
-          for (var i = 0; i < queue.length; i++)
-            if (_seen.contains(queue[i].id)) i,
-        },
-      );
       body = ReviewCard(
         key: ValueKey(d.id),
         draft: d,
         position: current + 1,
         total: queue.length,
-        ticks: ticks,
         now: _now,
         openAccount: _openAccountFor == d.id,
-        onTick: (i) => _openCard(queue[i].id),
         onBook: (args) => _book(d, args),
         onIgnore: () => _ignore(d),
       );
@@ -440,7 +427,12 @@ class _DraftList extends ConsumerWidget {
           key: ReviewKeys.listFoot,
           color: t.sheet,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 6, 14, 14),
+            padding: EdgeInsets.fromLTRB(
+              14,
+              6,
+              14,
+              sheetBottomPadding(context),
+            ),
             child: ready.isEmpty
                 ? const SizedBox.shrink()
                 : BarButton(
@@ -480,7 +472,7 @@ class _AllClear extends ConsumerWidget {
     ];
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+      padding: EdgeInsets.fromLTRB(14, 0, 14, sheetBottomPadding(context)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

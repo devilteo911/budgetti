@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:budgetti/core/add_rules.dart';
+import 'package:budgetti/core/feel.dart';
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 /// Degrees clockwise from the top (−180…180) of [point] seen from [centre].
 double _clockwise(Offset centre, Offset point) {
@@ -43,10 +43,13 @@ void _paintText(
 }
 
 /// The knob of "in quanti" (the board's *Dividi*): eight notches round a knurled
-/// face, a finger on the rim sets the notch it is at. Each notch is a tick of
-/// haptics. The count is also what a screen reader adjusts (up and down), so the
-/// knob is never the only way in.
-class NotchKnob extends StatelessWidget {
+/// face, a finger on the rim sets the notch it is at. Each notch is a click
+/// ([Feel.detent], a little higher for the higher notches, as on a rotary
+/// switch) and the pointer swings to it with a small overshoot, as a sprung
+/// detent does; pushing past the first or the eighth is a knock ([Feel.stop]).
+/// The count is also what a screen reader adjusts (up and down), so the knob is
+/// never the only way in.
+class NotchKnob extends StatefulWidget {
   const NotchKnob({
     super.key,
     required this.count,
@@ -65,43 +68,56 @@ class NotchKnob extends StatelessWidget {
   final String Function(int count) unitOf;
   final String semanticLabel;
 
+  @override
+  State<NotchKnob> createState() => _NotchKnobState();
+}
+
+class _NotchKnobState extends State<NotchKnob> {
+  /// The finger is on the unused quarter, against an end: one knock, not a
+  /// knock at every move of the finger.
+  bool _knocked = false;
+
   void _set(int people) {
     final next = people.clamp(1, splitMax);
-    if (next == count) return;
-    HapticFeedback.selectionClick();
-    onChanged(next);
+    if (next == widget.count) return;
+    Feel.detent.play(pitch: 0.94 + next * 0.02);
+    widget.onChanged(next);
   }
 
   /// A finger down or dragging at [local]. On the unused quarter at the bottom
   /// a tap goes to the nearer end, but a finger already turning stays on the end
   /// it was at: sliding by the bottom must not wrap eight round to one.
   void _touch(Offset local, Size size, {required bool dragging}) {
-    final centre = centreOf(size);
+    final centre = NotchKnob.centreOf(size);
     // Too near the middle, the angle means nothing.
     if ((local - centre).distance < size.shortestSide * 0.12) return;
     final angle = _clockwise(centre, local);
     final unused = angle.abs() > -splitAngle(1) + 1; // a degree of float slack
-    _set(
-      dragging && unused
-          ? (count * 2 > splitMax + 1 ? splitMax : 1)
-          : splitCountAt(angle),
-    );
+    final end = widget.count * 2 > splitMax + 1 ? splitMax : 1;
+    if (dragging && unused) {
+      if (!_knocked && widget.count == end) Feel.stop.play();
+      _knocked = true;
+    } else {
+      _knocked = false;
+    }
+    _set(dragging && unused ? end : splitCountAt(angle));
   }
 
   @override
   Widget build(BuildContext context) {
     final t = StrumentoTokens.of(context);
+    final count = widget.count;
     return LayoutBuilder(
       builder: (context, box) {
         final size = box.biggest;
         return Semantics(
           slider: true,
-          label: semanticLabel,
-          value: '$count ${unitOf(count)}',
+          label: widget.semanticLabel,
+          value: '$count ${widget.unitOf(count)}',
           increasedValue:
-              '${math.min(count + 1, splitMax)} ${unitOf(math.min(count + 1, splitMax))}',
+              '${math.min(count + 1, splitMax)} ${widget.unitOf(math.min(count + 1, splitMax))}',
           decreasedValue:
-              '${math.max(count - 1, 1)} ${unitOf(math.max(count - 1, 1))}',
+              '${math.max(count - 1, 1)} ${widget.unitOf(math.max(count - 1, 1))}',
           onIncrease: () => _set(count + 1),
           onDecrease: () => _set(count - 1),
           excludeSemantics: true,
@@ -112,6 +128,8 @@ class NotchKnob extends StatelessWidget {
             onPointerDown: (e) =>
                 _touch(e.localPosition, size, dragging: false),
             onPointerMove: (e) => _touch(e.localPosition, size, dragging: true),
+            onPointerUp: (_) => _knocked = false,
+            onPointerCancel: (_) => _knocked = false,
             // The whole box, however loose its parent: the rim is the finger's.
             child: SizedBox.fromSize(
               size: size,
@@ -119,7 +137,15 @@ class NotchKnob extends StatelessWidget {
                 alignment: Alignment.center,
                 children: [
                   Positioned.fill(
-                    child: CustomPaint(painter: _KnobPainter(t, count)),
+                    // The pointer is a thing with weight: it overshoots its
+                    // notch a little and comes back.
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(end: splitAngle(count)),
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOutBack,
+                      builder: (context, pointer, _) =>
+                          CustomPaint(painter: _KnobPainter(t, count, pointer)),
+                    ),
                   ),
                   Column(
                     mainAxisSize: MainAxisSize.min,
@@ -132,7 +158,7 @@ class NotchKnob extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        unitOf(count),
+                        widget.unitOf(count),
                         style: StrumentoText.label.copyWith(color: t.soft),
                       ),
                     ],
@@ -148,10 +174,14 @@ class NotchKnob extends StatelessWidget {
 }
 
 class _KnobPainter extends CustomPainter {
-  _KnobPainter(this.t, this.count);
+  _KnobPainter(this.t, this.count, this.pointer);
 
   final StrumentoTokens t;
   final int count;
+
+  /// Where the pointer is, in degrees: on its notch at rest, swinging to it
+  /// while the knob turns.
+  final double pointer;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -197,8 +227,8 @@ class _KnobPainter extends CustomPainter {
 
     // The lamp-coloured tick on the face, pointing at the chosen notch.
     canvas.drawLine(
-      _onCircle(c, face * 0.62, splitAngle(count)),
-      _onCircle(c, face * 0.88, splitAngle(count)),
+      _onCircle(c, face * 0.62, pointer),
+      _onCircle(c, face * 0.88, pointer),
       Paint()
         ..color = t.lamp
         ..strokeWidth = 3
@@ -207,7 +237,8 @@ class _KnobPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_KnobPainter old) => old.count != count || old.t != t;
+  bool shouldRepaint(_KnobPainter old) =>
+      old.count != count || old.pointer != pointer || old.t != t;
 }
 
 /// The jog wheel of the date (the board's *Data*): a wheel with no end of travel,
@@ -260,6 +291,10 @@ class _JogWheelState extends State<JogWheel> {
   /// middle of the face, where the angle means nothing.
   double? _angle;
   Duration? _lastTime;
+
+  /// The wheel is at the end of its road and has already said so: one knock for
+  /// a push, not one for every few degrees of it.
+  bool _atEnd = false;
 
   /// The day as the last event left it: the parent only rebuilds on the next
   /// frame, and two events inside one frame must not both start from the old day.
@@ -316,14 +351,18 @@ class _JogWheelState extends State<JogWheel> {
       rest -= sign * wheelDegreesPerDay;
       if (next == day) {
         rest = 0; // the end of the road: nothing more to turn
+        if (!_atEnd) Feel.stop.play();
+        _atEnd = true;
         break;
       }
+      _atEnd = false;
       day = next;
     }
     setState(() => _rest = rest);
     if (day != (_day ?? widget.date)) {
       _day = day;
-      HapticFeedback.selectionClick();
+      // a day is a click, a week (a quick finger) a heavier one
+      (wheelDays(_speed) > 1 ? Feel.land : Feel.detent).play();
       widget.onChanged(day);
     }
   }
@@ -331,12 +370,13 @@ class _JogWheelState extends State<JogWheel> {
   void _end() => setState(() {
     _rest = 0;
     _angle = null;
+    _atEnd = false;
   });
 
   void _step(int days) {
     final next = shiftDay(widget.date, days, widget.first, widget.last);
     if (next == widget.date) return;
-    HapticFeedback.selectionClick();
+    Feel.detent.play();
     widget.onChanged(next);
   }
 

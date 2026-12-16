@@ -1,11 +1,14 @@
 import 'dart:math' as math;
 
 import 'package:budgetti/core/add_rules.dart';
+import 'package:budgetti/core/feel.dart';
 import 'package:budgetti/core/theme/app_theme.dart';
 import 'package:budgetti/core/widgets/instrument/dials.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../fixtures/feel_log.dart';
 
 /// The two dials of the Comandi board: the knob of "in quanti" and the jog wheel
 /// of the date. A finger turns them; a screen reader adjusts them.
@@ -131,6 +134,77 @@ void main() {
       await tester.pump();
 
       expect(find.text('4'), findsOneWidget);
+    });
+
+    testWidgets('each notch is a click, a little higher for a higher notch', (
+      tester,
+    ) async {
+      final log = FeelLog.start();
+      await pump(tester);
+
+      await tester.tapAt(at(tester, 3));
+      await tester.pump();
+      await tester.tapAt(at(tester, 6));
+      await tester.pump();
+
+      expect(log.played, [Feel.detent, Feel.detent]);
+      expect(
+        [for (final c in log.calls) c['pitch']! as double],
+        [closeTo(1.0, 0.001), closeTo(1.06, 0.001)],
+      );
+    });
+
+    testWidgets('touching the notch it is on clicks nothing', (tester) async {
+      final log = FeelLog.start();
+      await pump(tester, count: 4);
+
+      await tester.tapAt(at(tester, 4));
+      await tester.pump();
+
+      expect(log.calls, isEmpty);
+    });
+
+    testWidgets('the pointer swings to its notch, past it and back', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      await tester.tapAt(at(tester, 5));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 110));
+      final swinging = tester.widget<CustomPaint>(
+        find.descendant(
+          of: find.byType(NotchKnob),
+          matching: find.byType(CustomPaint),
+        ),
+      );
+      expect(swinging.painter, isNotNull);
+      await tester.pumpAndSettle();
+      // at rest it is exactly on the notch: a second tap changes nothing
+      await tester.tapAt(at(tester, 5));
+      await tester.pump();
+      expect(find.text('5'), findsOneWidget);
+    });
+
+    testWidgets('a finger pushed into the unused quarter knocks once at the '
+        'end', (tester) async {
+      final log = FeelLog.start();
+      await pump(tester, count: 8);
+      final centre =
+          tester.getTopLeft(find.byType(NotchKnob)) + NotchKnob.centreOf(box);
+      Offset deg(double d) {
+        final a = d * math.pi / 180;
+        return centre + Offset(85 * math.sin(a), -85 * math.cos(a));
+      }
+
+      final gesture = await tester.startGesture(at(tester, 8));
+      for (final d in [150.0, 165.0, 180.0, -170.0, -160.0]) {
+        await gesture.moveTo(deg(d));
+        await tester.pump();
+      }
+
+      expect(log.played, [Feel.stop], reason: 'one push, one knock');
+      await gesture.up();
     });
 
     testWidgets('a screen reader adjusts it up and down, within the eight', (
@@ -295,6 +369,44 @@ void main() {
         greaterThanOrEqualTo(7),
         reason: 'a week, at least',
       );
+    });
+
+    testWidgets('a day is a click', (tester) async {
+      final log = FeelLog.start();
+      await pump(tester, date: DateTime(2026, 12, 8, 9));
+
+      await turn(tester, steps: 3, each: -6.1); // slow, anticlockwise: forward
+
+      expect(log.played, [Feel.detent, Feel.detent, Feel.detent]);
+    });
+
+    testWidgets('a week, for a quick finger, is a heavier click', (
+      tester,
+    ) async {
+      final log = FeelLog.start();
+      await pump(tester, date: DateTime(2026, 12, 1, 9));
+
+      await turn(
+        tester,
+        steps: 2,
+        each: -12,
+        every: const Duration(milliseconds: 10),
+      );
+
+      expect(log.played.first, Feel.land);
+      expect(shown.difference(DateTime(2026, 12, 1, 9)).inDays, greaterThan(6));
+    });
+
+    testWidgets('at today it knocks once however long the finger pushes', (
+      tester,
+    ) async {
+      final log = FeelLog.start();
+      await pump(tester); // already on the last day
+
+      await turn(tester, steps: 8, each: -6.1);
+
+      expect(log.played, [Feel.stop]);
+      expect(shown, today);
     });
 
     testWidgets('a screen reader moves it a day at a time', (tester) async {

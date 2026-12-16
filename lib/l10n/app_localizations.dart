@@ -1868,6 +1868,30 @@ abstract class AppLocalizations {
   /// **'Pure black background in dark mode'**
   String get setAmoledBlackSubtitle;
 
+  /// No description provided for @setHaptics.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibration'**
+  String get setHaptics;
+
+  /// No description provided for @setHapticsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A notch for every step of a dial or a slider'**
+  String get setHapticsSubtitle;
+
+  /// No description provided for @setSounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds'**
+  String get setSounds;
+
+  /// No description provided for @setSoundsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A short click; it follows the phone\'s ringer'**
+  String get setSoundsSubtitle;
+
   /// No description provided for @setCategories.
   ///
   /// In en, this message translates to:

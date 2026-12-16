@@ -1,3 +1,4 @@
+import 'package:budgetti/core/feel.dart';
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/services/notification_logic.dart';
 import 'package:budgetti/core/services/notification_service.dart';
@@ -5,6 +6,7 @@ import 'package:budgetti/core/services/persistence_service.dart';
 import 'package:budgetti/core/widgets/instrument/bar_button.dart';
 import 'package:budgetti/core/widgets/instrument/choice_sheet.dart';
 import 'package:budgetti/core/widgets/instrument/lamp.dart';
+import 'package:budgetti/core/widgets/instrument/row.dart';
 import 'package:budgetti/features/settings/preferences_screen.dart';
 import 'package:budgetti/l10n/app_localizations.dart';
 import 'package:budgetti/l10n/app_localizations_en.dart';
@@ -251,6 +253,64 @@ void main() {
 
       expect(find.text(en.setReminderTime), findsOneWidget);
       expect(find.text('20:00'), findsOneWidget);
+    });
+  });
+
+  group('the feel of the dials and sliders', () {
+    Finder rowOf(String title) => find.ancestor(
+      of: find.text(title),
+      matching: find.byType(InstrumentRow),
+    );
+
+    setUp(Feel.reset);
+    tearDown(Feel.reset);
+
+    testWidgets('two switches, vibration and sounds, both on at first', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      for (final text in [
+        en.setHaptics,
+        en.setHapticsSubtitle,
+        en.setSounds,
+        en.setSoundsSubtitle,
+      ]) {
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
+      expect(Feel.haptics, isTrue);
+      expect(Feel.sounds, isTrue);
+    });
+
+    testWidgets('turning one off is kept, and told to Feel at once', (
+      tester,
+    ) async {
+      final t = await pump(tester);
+
+      await tester.ensureVisible(find.text(en.setSounds));
+      await tester.tap(rowOf(en.setSounds));
+      await tester.pumpAndSettle();
+
+      expect(Feel.sounds, isFalse);
+      expect(Feel.haptics, isTrue, reason: 'the other is not touched');
+      expect(t.prefs.getBool('feel_sounds'), isFalse);
+
+      await tester.tap(rowOf(en.setHaptics));
+      await tester.pumpAndSettle();
+      expect(Feel.haptics, isFalse);
+      expect(t.prefs.getBool('feel_haptics'), isFalse);
+
+      await tester.tap(rowOf(en.setSounds));
+      await tester.pumpAndSettle();
+      expect(Feel.sounds, isTrue);
+    });
+
+    testWidgets('a phone that turned them off starts quiet', (tester) async {
+      await pump(tester, prefs: {'feel_haptics': false, 'feel_sounds': false});
+
+      // the provider is what sets Feel at start: reading it is enough
+      expect(Feel.haptics, isFalse);
+      expect(Feel.sounds, isFalse);
     });
   });
 }
