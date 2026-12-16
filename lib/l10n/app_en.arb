@@ -220,9 +220,9 @@
   "instDown": "Down payment",
   "instOptional": "Optional",
   "instDownTooHigh": "Less than the total",
-  "instByHand": "Rates by hand",
-  "instByHandHint": "Each rate with its own amount and day.",
-  "instRateN": "Rate {n}",
+  "instByHand": "Installments by hand",
+  "instByHandHint": "Each with its own amount and day.",
+  "instRateN": "Installment {n}",
   "@instRateN": {
     "placeholders": {
       "n": {
@@ -239,7 +239,7 @@
       }
     }
   },
-  "instGapOver": "The rates are {amount} too much.",
+  "instGapOver": "The installments are {amount} too much.",
   "@instGapOver": {
     "placeholders": {
       "amount": {
@@ -247,7 +247,7 @@
       }
     }
   },
-  "instGapNone": "The rates add up: {amount}.",
+  "instGapNone": "The installments add up: {amount}.",
   "@instGapNone": {
     "placeholders": {
       "amount": {
@@ -255,8 +255,8 @@
       }
     }
   },
-  "instFirstRate": "The first rate",
-  "instRateCount": "{count, plural, =1{1 rate} other{{count} rates}}",
+  "instFirstRate": "The first installment",
+  "instRateCount": "{count, plural, =1{1 installment} other{{count} installments}}",
   "@instRateCount": {
     "placeholders": {
       "count": {
@@ -264,7 +264,7 @@
       }
     }
   },
-  "instPreviewByHand": "{count, plural, =1{1 rate} other{{count} rates}}, the last in {month}.",
+  "instPreviewByHand": "{count, plural, =1{1 installment} other{{count} installments}}, the last in {month}.",
   "@instPreviewByHand": {
     "placeholders": {
       "count": {
@@ -283,7 +283,7 @@
       }
     }
   },
-  "instNextActive": "Next rates {amount}, {count, plural, =1{1 active plan} other{{count} active plans}}.",
+  "instNextActive": "Next installments {amount}, {count, plural, =1{1 active plan} other{{count} active plans}}.",
   "@instNextActive": {
     "placeholders": {
       "amount": {
@@ -310,7 +310,7 @@
       }
     }
   },
-  "detPlanByHand": "{count} rates, next {amount}",
+  "detPlanByHand": "{count} installments, next {amount}",
   "@detPlanByHand": {
     "placeholders": {
       "count": {
@@ -332,7 +332,7 @@
       }
     }
   },
-  "instNextRates": "Next rates {amount}",
+  "instNextRates": "Next installments {amount}",
   "@instNextRates": {
     "placeholders": {
       "amount": {

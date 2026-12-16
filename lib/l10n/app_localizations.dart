@@ -815,19 +815,19 @@ abstract class AppLocalizations {
   /// No description provided for @instByHand.
   ///
   /// In en, this message translates to:
-  /// **'Rates by hand'**
+  /// **'Installments by hand'**
   String get instByHand;
 
   /// No description provided for @instByHandHint.
   ///
   /// In en, this message translates to:
-  /// **'Each rate with its own amount and day.'**
+  /// **'Each with its own amount and day.'**
   String get instByHandHint;
 
   /// No description provided for @instRateN.
   ///
   /// In en, this message translates to:
-  /// **'Rate {n}'**
+  /// **'Installment {n}'**
   String instRateN(int n);
 
   /// No description provided for @instRateAmount.
@@ -845,31 +845,31 @@ abstract class AppLocalizations {
   /// No description provided for @instGapOver.
   ///
   /// In en, this message translates to:
-  /// **'The rates are {amount} too much.'**
+  /// **'The installments are {amount} too much.'**
   String instGapOver(String amount);
 
   /// No description provided for @instGapNone.
   ///
   /// In en, this message translates to:
-  /// **'The rates add up: {amount}.'**
+  /// **'The installments add up: {amount}.'**
   String instGapNone(String amount);
 
   /// No description provided for @instFirstRate.
   ///
   /// In en, this message translates to:
-  /// **'The first rate'**
+  /// **'The first installment'**
   String get instFirstRate;
 
   /// No description provided for @instRateCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 rate} other{{count} rates}}'**
+  /// **'{count, plural, =1{1 installment} other{{count} installments}}'**
   String instRateCount(int count);
 
   /// No description provided for @instPreviewByHand.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 rate} other{{count} rates}}, the last in {month}.'**
+  /// **'{count, plural, =1{1 installment} other{{count} installments}}, the last in {month}.'**
   String instPreviewByHand(int count, String month);
 
   /// No description provided for @instPlusDown.
@@ -881,7 +881,7 @@ abstract class AppLocalizations {
   /// No description provided for @instNextActive.
   ///
   /// In en, this message translates to:
-  /// **'Next rates {amount}, {count, plural, =1{1 active plan} other{{count} active plans}}.'**
+  /// **'Next installments {amount}, {count, plural, =1{1 active plan} other{{count} active plans}}.'**
   String instNextActive(String amount, int count);
 
   /// No description provided for @instDownAnd.
@@ -899,7 +899,7 @@ abstract class AppLocalizations {
   /// No description provided for @detPlanByHand.
   ///
   /// In en, this message translates to:
-  /// **'{count} rates, next {amount}'**
+  /// **'{count} installments, next {amount}'**
   String detPlanByHand(int count, String amount);
 
   /// No description provided for @detPlanDown.
@@ -911,7 +911,7 @@ abstract class AppLocalizations {
   /// No description provided for @instNextRates.
   ///
   /// In en, this message translates to:
-  /// **'Next rates {amount}'**
+  /// **'Next installments {amount}'**
   String instNextRates(String amount);
 
   /// No description provided for @instRateSuffix.

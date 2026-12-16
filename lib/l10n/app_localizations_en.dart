@@ -455,14 +455,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get instDownTooHigh => 'Less than the total';
 
   @override
-  String get instByHand => 'Rates by hand';
+  String get instByHand => 'Installments by hand';
 
   @override
-  String get instByHandHint => 'Each rate with its own amount and day.';
+  String get instByHandHint => 'Each with its own amount and day.';
 
   @override
   String instRateN(int n) {
-    return 'Rate $n';
+    return 'Installment $n';
   }
 
   @override
@@ -475,24 +475,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String instGapOver(String amount) {
-    return 'The rates are $amount too much.';
+    return 'The installments are $amount too much.';
   }
 
   @override
   String instGapNone(String amount) {
-    return 'The rates add up: $amount.';
+    return 'The installments add up: $amount.';
   }
 
   @override
-  String get instFirstRate => 'The first rate';
+  String get instFirstRate => 'The first installment';
 
   @override
   String instRateCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count rates',
-      one: '1 rate',
+      other: '$count installments',
+      one: '1 installment',
     );
     return '$_temp0';
   }
@@ -502,8 +502,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count rates',
-      one: '1 rate',
+      other: '$count installments',
+      one: '1 installment',
     );
     return '$_temp0, the last in $month.';
   }
@@ -521,7 +521,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count active plans',
       one: '1 active plan',
     );
-    return 'Next rates $amount, $_temp0.';
+    return 'Next installments $amount, $_temp0.';
   }
 
   @override
@@ -542,7 +542,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String detPlanByHand(int count, String amount) {
-    return '$count rates, next $amount';
+    return '$count installments, next $amount';
   }
 
   @override
@@ -552,7 +552,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String instNextRates(String amount) {
-    return 'Next rates $amount';
+    return 'Next installments $amount';
   }
 
   @override
