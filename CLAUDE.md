@@ -484,7 +484,7 @@ of capture and approval is the service's and unchanged; the screen only decides 
 - **Where the draft stands** ("1 di 3") is on the display, at the end of the label's line, **where the lamp's dot was**
   (`InstrumentDisplay.counter`: calm, the count alone; a draft that asks something keeps its orange dot beside it). There
   is no strip of ticks and no row of its own: the board draws ticks and the count at the foot, the owner asked for the
-  room back (a decision, 2026-12-16). Jumping to another draft is the list (header key); `TickStrip` lives on only in
+  room back (a decision, 2026-12-16). Turning to the next draft is a swipe across the card, jumping to one is the list (header key); `TickStrip` lives on only in
   the all-clear screen. **The foot clears the gesture bar**: `sheetBottomPadding` (the inset, never under 16) under the
   buttons, the keypad and the list's key, as Dettaglio's pager does, so Ignora / Approva are not under the phone's
   pill. A toast keeps 14 over them: `reviewFootClearance(context)` is the rest of that padding plus 70, because a
@@ -496,9 +496,16 @@ of capture and approval is the service's and unchanged; the screen only decides 
   with one Undo.
 - **The card is not a swipe key.** Only *Approva* / *Ignora* decide (the board draws a drag, right to book and left to
   ignore, with nothing on the card to say so; the owner refused a gesture that moves money unseen, 2026-12-16): a
-  finger across the display books and drops nothing. If the gesture ever comes back it needs the card to show it (the
-  card following the finger, the two verbs fading in), or it stays out. Moving between drafts without deciding is the
-  list, for now.
+  finger across the display books and drops nothing. If the deciding gesture ever comes back it needs the card to show
+  it (the card following the finger, the two verbs fading in), or it stays out. **A finger across the card turns to the
+  next or previous draft** (the owner asked, 2026-12-21: the card could not be swiped, only the list scrolled): the screen
+  holds the cards in a `PageView` (`_CardPager`, `ReviewKeys.pager`), the page that is on screen is the draft on the card
+  (`_currentId`), so a draft that arrives ahead of it does not take its place, and whatever else moves the card (Annulla,
+  a row of the list, the draft decided) restarts the pager on it instead of sliding across the others. **A dial
+  (Data, Dividi) open on the card keeps it where it is**: the dials read raw pointers and cannot win the drag, so the
+  card claims the horizontal drag with a no-op detector while one is open (`ReviewCard.build`; Dettaglio locks its pager
+  by notifier, which would write in `dispose` here: a card can go while its dial is open, *Approva* is still there).
+  A page you leave loses what was half typed on it (the euro of a foreign draft, an open panel).
 - **The tally** of the empty screen (*Oggi hai registrato N movimenti e scartato M*) is in memory (`reviewTallyProvider`,
   midnight and app start reset it): a draft keeps no moment of its decision (`ponytail:`).
 - **Left out of the board on purpose.** The pencil ("modifica e approva") and the compare sheet are gone: the tiles are the

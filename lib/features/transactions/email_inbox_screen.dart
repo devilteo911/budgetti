@@ -266,16 +266,30 @@ class _EmailInboxScreenState extends ConsumerState<EmailInboxScreen> {
         onApproveReady: _approveReady,
       );
     } else {
-      final d = queue[current];
-      body = ReviewCard(
-        key: ValueKey(d.id),
-        draft: d,
-        position: current + 1,
-        total: queue.length,
-        now: _now,
-        openAccount: _openAccountFor == d.id,
-        onBook: (args) => _book(d, args),
-        onIgnore: () => _ignore(d),
+      body = _CardPager(
+        key: ReviewKeys.pager,
+        count: queue.length,
+        index: current,
+        // A finger moved the card: it is the one on the card now, so a draft that
+        // arrives ahead of it does not take its place.
+        onPage: (i) {
+          _currentId = queue[i].id;
+          _lastIndex = i;
+          _openAccountFor = null;
+        },
+        itemBuilder: (context, i) {
+          final d = queue[i];
+          return ReviewCard(
+            key: ValueKey(d.id),
+            draft: d,
+            position: i + 1,
+            total: queue.length,
+            now: _now,
+            openAccount: _openAccountFor == d.id,
+            onBook: (args) => _book(d, args),
+            onIgnore: () => _ignore(d),
+          );
+        },
       );
     }
 
@@ -321,6 +335,65 @@ class _EmailInboxScreenState extends ConsumerState<EmailInboxScreen> {
       ),
     );
   }
+}
+
+/// The cards side by side: a finger across one turns to the draft before or after
+/// it, and decides nothing (only Approva and Ignora decide). [index] is where the
+/// screen wants to be; a finger moving the page reports it through [onPage]
+/// instead, so the two agree.
+class _CardPager extends StatefulWidget {
+  const _CardPager({
+    super.key,
+    required this.count,
+    required this.index,
+    required this.onPage,
+    required this.itemBuilder,
+  });
+
+  final int count;
+  final int index;
+  final ValueChanged<int> onPage;
+  final IndexedWidgetBuilder itemBuilder;
+
+  @override
+  State<_CardPager> createState() => _CardPagerState();
+}
+
+class _CardPagerState extends State<_CardPager> {
+  late PageController _controller = PageController(initialPage: widget.index);
+  late int _page = widget.index;
+
+  @override
+  void didUpdateWidget(_CardPager old) {
+    super.didUpdateWidget(old);
+    // Something other than a finger moved the card (Annulla, a row of the list,
+    // a draft that arrived ahead of this one, the one on the card decided): start
+    // on it, never slide across the drafts in between. A new controller under a
+    // new key, because a controller swapped in keeps the old one's position.
+    if (widget.index != _page) {
+      _page = widget.index;
+      _controller.dispose();
+      _controller = PageController(initialPage: _page);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => PageView.builder(
+    key: ObjectKey(_controller),
+    controller: _controller,
+    itemCount: widget.count,
+    onPageChanged: (i) {
+      _page = i;
+      widget.onPage(i);
+    },
+    itemBuilder: widget.itemBuilder,
+  );
 }
 
 /// What a draft is called where a name is wanted: its merchant, or for a message

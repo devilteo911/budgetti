@@ -51,6 +51,7 @@ class ReviewKeys {
   static const ignore = Key('review-ignore');
   static const card = Key('review-card');
   static const toggle = Key('review-toggle');
+  static const pager = Key('review-pager');
   static const category = Key('review-category');
   static const account = Key('review-account');
   static const date = Key('review-date');
@@ -381,7 +382,8 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
       ),
     };
 
-    // Only the buttons decide: a finger across the display books nothing.
+    // Only the buttons decide: a finger across the display turns to another
+    // draft (the inbox's pager) and books nothing.
     final card = KeyedSubtree(key: ReviewKeys.card, child: display);
 
     Widget middle;
@@ -457,33 +459,43 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) setState(_close);
       },
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(14, 0, 14, sheetBottomPadding(context)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            card,
-            const SizedBox(height: 12),
-            Expanded(
-              child: need == DraftNeed.unreadable
-                  ? middle
-                  : SingleChildScrollView(child: middle),
-            ),
-            const SizedBox(height: 12),
-            if (need == DraftNeed.foreign && _panel == null)
-              Keypad(
-                decimal: decimal,
-                onKey: _key,
-                onScan: _ignore,
-                scanText: l10n.txIgnore,
-                onSave: _busy ? null : _saveForeign,
-                saveLabel: l10n.txApprove,
-                scanLabel: l10n.txIgnore,
-                backLabel: l10n.addBackspace,
-              )
-            else
-              actions,
-          ],
+      // The inbox turns the card with a finger across it. A dial is turned with a
+      // finger too, and reads raw pointers, so it cannot win the drag against the
+      // pager: while one is open this claims the horizontal drag and drops it, as
+      // Dettaglio's pager is locked (a swipe would throw the correction away).
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onHorizontalDragUpdate: _panel == _Panel.date || _panel == _Panel.split
+            ? (_) {}
+            : null,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(14, 0, 14, sheetBottomPadding(context)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              card,
+              const SizedBox(height: 12),
+              Expanded(
+                child: need == DraftNeed.unreadable
+                    ? middle
+                    : SingleChildScrollView(child: middle),
+              ),
+              const SizedBox(height: 12),
+              if (need == DraftNeed.foreign && _panel == null)
+                Keypad(
+                  decimal: decimal,
+                  onKey: _key,
+                  onScan: _ignore,
+                  scanText: l10n.txIgnore,
+                  onSave: _busy ? null : _saveForeign,
+                  saveLabel: l10n.txApprove,
+                  scanLabel: l10n.txIgnore,
+                  backLabel: l10n.addBackspace,
+                )
+              else
+                actions,
+            ],
+          ),
         ),
       ),
     );
