@@ -1303,6 +1303,120 @@ void main() {
       expect(find.text('Due'), findsOneWidget);
       expect(find.text('1 of 1'), findsOneWidget);
     });
+
+    Future<void> pumpThree(WidgetTester tester) => pumpInbox(
+      tester,
+      drafts: () async {
+        await insertDraft(db, id: 'a', description: 'Uno');
+        await insertDraft(
+          db,
+          id: 'b',
+          description: 'Due',
+          receivedAt: DateTime(2026, 6, 23, 10),
+        );
+        await insertDraft(
+          db,
+          id: 'c',
+          description: 'Tre',
+          receivedAt: DateTime(2026, 6, 22, 10),
+        );
+      },
+    );
+
+    Future<void> swipe(WidgetTester tester, double dx) async {
+      await tester.fling(find.byKey(ReviewKeys.card), Offset(dx, 0), 1500);
+      await settle(tester);
+    }
+
+    testWidgets('a finger across the card turns to the next draft and back, '
+        'and decides nothing', (tester) async {
+      await pumpThree(tester);
+      expect(find.text('Uno'), findsOneWidget);
+
+      await swipe(tester, -300);
+      expect(find.text('2 of 3'), findsOneWidget);
+      expect(find.text('Due'), findsOneWidget);
+      expect(find.text('Uno'), findsNothing);
+
+      await swipe(tester, -300);
+      expect(find.text('3 of 3'), findsOneWidget);
+      expect(find.text('Tre'), findsOneWidget);
+
+      await swipe(tester, 300);
+      expect(find.text('2 of 3'), findsOneWidget);
+      expect(find.text('Due'), findsOneWidget);
+
+      for (final id in ['a', 'b', 'c']) {
+        expect(await statusOf(tester, id), 'pending');
+      }
+      expect(await booked(tester), isEmpty);
+    });
+
+    testWidgets('the first card does not turn back and the last does not turn '
+        'on', (tester) async {
+      await pumpThree(tester);
+
+      await swipe(tester, 300);
+      expect(find.text('1 of 3'), findsOneWidget);
+
+      await swipe(tester, -300);
+      await swipe(tester, -300);
+      await swipe(tester, -300);
+      expect(find.text('3 of 3'), findsOneWidget);
+      expect(find.text('Tre'), findsOneWidget);
+    });
+
+    testWidgets('the card turned to is the one that is decided', (
+      tester,
+    ) async {
+      await pumpThree(tester);
+      await swipe(tester, -300);
+
+      await tap(tester, find.byKey(ReviewKeys.ignore));
+
+      expect(await statusOf(tester, 'b'), 'rejected');
+      expect(await statusOf(tester, 'a'), 'pending');
+      expect(find.text('Tre'), findsOneWidget);
+      expect(find.text('2 of 2'), findsOneWidget);
+    });
+
+    testWidgets('a draft that arrives ahead does not take the card away', (
+      tester,
+    ) async {
+      await pumpThree(tester);
+      await swipe(tester, -300);
+
+      await real(
+        tester,
+        () =>
+            insertDraft(db, id: 'n', description: 'Nuovo', gmailMessageId: 'n'),
+      );
+      await real(tester, feed.load);
+      feed.pending = [
+        feed.pending.singleWhere((d) => d.id == 'n'),
+        ...feed.pending.where((d) => d.id != 'n'),
+      ];
+      feed._changes.add(null);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Due'), findsOneWidget);
+      expect(find.text('Nuovo'), findsNothing);
+      expect(find.text('3 of 4'), findsOneWidget);
+    });
+
+    testWidgets('an open dial keeps the card where it is', (tester) async {
+      await pumpThree(tester);
+      await tap(tester, find.byKey(ReviewKeys.date));
+      expect(find.byType(DatePanel), findsOneWidget);
+
+      await swipe(tester, -300);
+      expect(find.text('1 of 3'), findsOneWidget);
+      expect(find.byType(DatePanel), findsOneWidget);
+
+      await tap(tester, find.byKey(DatePanel.doneKey));
+      await swipe(tester, -300);
+      expect(find.text('2 of 3'), findsOneWidget);
+    });
   });
 
   group('nothing left to review', () {
