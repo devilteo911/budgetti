@@ -474,13 +474,20 @@ of capture and approval is the service's and unchanged; the screen only decides 
   null for a Widiba greeting and a statement row).
 - **Five card states**, all on the same display (label "Revolut, oggi alle 13:12", the figure at 72, the merchant, a hairline
   and a line): *ready* (four tiles of Aggiungi — Categoria, Conto, Data, Dividi — whose panels replace the tiles;
-  `Approva` books with `tryApprove(accountId, date, othersShare)`), *suspected duplicate* (table "Dal messaggio" / "Già nel
+  `Approva` books with `tryApprove(accountId, date, othersShare, tags)`), *suspected duplicate* (table "Dal messaggio" / "Già nel
   conto", a dot beside the rows that differ; *No, è diversa* lifts the flag, *Sì, è la stessa* rejects), *undecided bank
   transfer* (two big choices; a giroconto asks "Verso quale conto" among the other accounts and the button reads
   *Approva giro*), *foreign currency* (the euro estimate in the display with the amber caret, the **Keypad** below with the
   scan slot saying *Ignora*, `euroAmount` booked), *unreadable* (the text received, selectable, *Copia*; the primary is
   *Compila a mano*, which opens Aggiungi prefilled — there is no booking without an amount). A foreign draft's estimate comes
   through `euroEstimatorProvider` (a provider so tests need no network); offline the display is empty and the caption asks for it.
+- **Tags are on the card** (the owner asked, 2026-12-21: they could only be set from the movement's page, after
+  approving). Every state that books from the card (ready, undecided transfer, foreign currency) has a *Tag* tile
+  (`ReviewKeys.tags`; full width, or beside the date on an income) that opens `TagPanel` as *Categoria* opens its grid
+  (the owner's word: tap and it expands, not chips always on show); several can be on, so *Fatto* closes it. No tile
+  when there are no tags. They travel with the approval (`ApproveArgs.tags`), are not stored on the draft (lost with
+  the page, like the date and the split), and the list's keys book without them. A transfer that takes an income over
+  keeps that income's tags beside its own.
 - **Where the draft stands** ("1 di 3") is on the display, at the end of the label's line, **where the lamp's dot was**
   (`InstrumentDisplay.counter`: calm, the count alone; a draft that asks something keeps its orange dot beside it). There
   is no strip of ticks and no row of its own: the board draws ticks and the count at the foot, the owner asked for the

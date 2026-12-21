@@ -279,12 +279,14 @@ class AccountChip extends StatelessWidget {
         pressedScale: 0.97,
         builder: (context, pressed) => DecoratedBox(
           decoration: BoxDecoration(
-            color: chosen ? t.keyFace : t.tile,
+            color: chosen ? t.inverseFace : t.tile,
             borderRadius: BorderRadius.circular(24),
           ),
           child: SizedBox(
             height: 48,
             child: Center(
+              // As wide as its name: without this each takes a whole line.
+              widthFactor: 1,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Text(
@@ -293,7 +295,7 @@ class AccountChip extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: StrumentoText.control.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: chosen ? t.onKey : t.ink,
+                    color: chosen ? t.inverseText : t.ink,
                   ),
                 ),
               ),

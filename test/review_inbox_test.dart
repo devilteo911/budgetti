@@ -187,6 +187,7 @@ void main() {
             category: r.category,
             type: r.type,
             othersShare: r.othersShare,
+            tags: r.tags ?? const [],
           ),
     ];
   }
@@ -207,6 +208,7 @@ void main() {
     List<Account>? accounts,
     Future<void> Function()? seed,
     double? estimate,
+    List<String> tags = const [],
     Map<String, Object> prefs = const {},
     Size size = const Size(384, 853),
     Widget Function(Widget screen)? wrap,
@@ -267,7 +269,12 @@ void main() {
         transactionsProvider(
           null,
         ).overrideWith((ref) => Stream.value(<Transaction>[])),
-        tagsProvider.overrideWith((ref) => Stream.value(<Tag>[])),
+        tagsProvider.overrideWith(
+          (ref) => Stream.value([
+            for (final name in tags)
+              Tag(id: 'tag_$name', userId: 'u', name: name, colorHex: 0),
+          ]),
+        ),
         installmentsProvider.overrideWith(
           (ref) => Stream.value(<Installment>[]),
         ),
@@ -798,6 +805,11 @@ void main() {
       expect(find.byKey(ReviewKeys.destination('pay')), findsOneWidget);
       // Not the account it leaves from: that would move nothing.
       expect(find.byKey(ReviewKeys.destination('wid')), findsNothing);
+      // Side by side, as the board draws them, not a full-width bar each.
+      expect(
+        tester.getTopLeft(find.byKey(ReviewKeys.destination('pay'))).dy,
+        tester.getTopLeft(find.byKey(ReviewKeys.destination('rev'))).dy,
+      );
       expect(find.text('Approve transfer'), findsOneWidget);
       await tap(tester, find.byKey(ReviewKeys.approve));
       expect(await booked(tester), isEmpty, reason: 'no destination yet');
@@ -1552,6 +1564,144 @@ void main() {
         find.text('Today you booked 0 transactions and ignored 1.'),
         findsOneWidget,
       );
+    });
+  });
+
+  group('tags on the card', () {
+    const mine = ['Work', 'Holiday', 'Gift'];
+
+    Finder cell(String name) => find.byKey(TagPanel.cellKey(name));
+
+    bool on(WidgetTester tester, String name) =>
+        tester
+            .widget<Semantics>(
+              find
+                  .descendant(of: cell(name), matching: find.byType(Semantics))
+                  .first,
+            )
+            .properties
+            .selected ??
+        false;
+
+    Finder tile(String value) => find.descendant(
+      of: find.byKey(ReviewKeys.tags),
+      matching: find.text(value),
+    );
+
+    /// Opens the tile, touches [names] and closes with "Done".
+    Future<void> choose(WidgetTester tester, List<String> names) async {
+      await tap(tester, find.byKey(ReviewKeys.tags));
+      for (final name in names) {
+        await tap(tester, cell(name));
+      }
+      await tap(tester, find.byKey(TagPanel.doneKey));
+    }
+
+    Future<void> pumpTagged(
+      WidgetTester tester, {
+      List<String> tags = mine,
+      double amount = -10,
+      String type = 'expense',
+      String source = 'revolut',
+      String description = 'Coffee',
+      double? estimate,
+    }) => pumpInbox(
+      tester,
+      tags: tags,
+      estimate: estimate,
+      drafts: () => insertDraft(
+        db,
+        amount: amount,
+        type: type,
+        source: source,
+        description: description,
+      ),
+    );
+
+    testWidgets('the tile opens the tags as the categories open: more than one '
+        'can be on, and the booked movement carries them', (tester) async {
+      await pumpTagged(tester);
+
+      expect(tile('None'), findsOneWidget);
+      expect(find.byType(TagPanel), findsNothing);
+
+      await tap(tester, find.byKey(ReviewKeys.tags));
+      expect(find.byKey(ReviewKeys.category), findsNothing);
+      expect([for (final n in mine) on(tester, n)], [false, false, false]);
+
+      await tap(tester, cell('Gift'));
+      await tap(tester, cell('Work'));
+      await tap(tester, cell('Holiday'));
+      await tap(tester, cell('Holiday'));
+      expect([for (final n in mine) on(tester, n)], [true, false, true]);
+
+      await tap(tester, find.byKey(TagPanel.doneKey));
+      expect(find.byType(TagPanel), findsNothing);
+      // In the order of the owner's list, not of the touches.
+      expect(tile('Work, Gift'), findsOneWidget);
+
+      await tap(tester, find.byKey(ReviewKeys.approve));
+      expect((await booked(tester)).single.tags, ['Work', 'Gift']);
+    });
+
+    testWidgets('with no tag of their own there is no tile', (tester) async {
+      await pumpTagged(tester, tags: const []);
+
+      expect(find.byKey(ReviewKeys.tags), findsNothing);
+    });
+
+    testWidgets('on an income, which has no split, the tags stand beside the '
+        'date', (tester) async {
+      await pumpTagged(tester, amount: 10, type: 'income');
+
+      expect(
+        tester.getTopLeft(find.byKey(ReviewKeys.tags)).dy,
+        tester.getTopLeft(find.byKey(ReviewKeys.date)).dy,
+      );
+    });
+
+    testWidgets('a transfer still to be decided takes them too', (
+      tester,
+    ) async {
+      await pumpTagged(
+        tester,
+        amount: -500,
+        type: 'undecided',
+        source: 'widiba',
+      );
+
+      await choose(tester, ['Work']);
+      await tap(tester, find.byKey(ReviewKeys.kindTransfer));
+      await tap(tester, find.byKey(ReviewKeys.destination('rev')));
+      await tap(tester, find.byKey(ReviewKeys.approve));
+
+      final tx = (await booked(tester)).single;
+      expect((tx.type, tx.tags.join()), ('transfer', 'Work'));
+    });
+
+    testWidgets('a draft in another currency takes them too, and the keypad '
+        'comes back', (tester) async {
+      await pumpTagged(
+        tester,
+        description: 'Steam · 12,50 USD',
+        amount: -12.5,
+        estimate: 11.43,
+      );
+
+      await tap(tester, find.byKey(ReviewKeys.tags));
+      expect(find.byType(Keypad), findsNothing);
+      await tap(tester, cell('Holiday'));
+      await tap(tester, find.byKey(TagPanel.doneKey));
+      await tap(
+        tester,
+        find.descendant(
+          of: find.byType(Keypad),
+          matching: find.text('Approve'),
+        ),
+      );
+
+      final tx = (await booked(tester)).single;
+      expect((tx.amount, tx.tags.join()), (-11.43, 'Holiday'));
     });
   });
 }

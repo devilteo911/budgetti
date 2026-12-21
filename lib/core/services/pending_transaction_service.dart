@@ -112,7 +112,8 @@ class PendingTransactionService {
   /// answers [ApprovalStatus.needsDestination]. [date] and [othersShare] are what
   /// the owner corrected on the card (the day of the draft, the euros the others
   /// owe: an expense only); [euroAmount] is the euro amount of a foreign-currency
-  /// draft, without which it answers [ApprovalStatus.needsEuroAmount].
+  /// draft, without which it answers [ApprovalStatus.needsEuroAmount]; [tags] are
+  /// the ones chosen on the card.
   Future<Approval> tryApprove(
     PendingTransaction draft, {
     String? type,
@@ -121,6 +122,7 @@ class PendingTransactionService {
     DateTime? date,
     double othersShare = 0,
     double? euroAmount,
+    List<String> tags = const [],
   }) async {
     if (draftForeignAmount(draft) != null && euroAmount == null) {
       return const Approval(ApprovalStatus.needsEuroAmount);
@@ -145,6 +147,7 @@ class PendingTransactionService {
       date: date,
       othersShare: othersShare,
       euroAmount: euroAmount,
+      tags: tags,
     );
     if (tx != null) return Approval(ApprovalStatus.booked, tx);
     // Nothing booked: the recheck flagged a twin (the draft is still pending),
@@ -181,6 +184,7 @@ class PendingTransactionService {
     DateTime? date,
     double othersShare = 0,
     double? euroAmount,
+    List<String> tags = const [],
   }) async {
     // The draft may hold no category, or one the owner deleted since capture:
     // ask the ledger before falling back to 'Uncategorized'.
@@ -204,6 +208,7 @@ class PendingTransactionService {
       category: type == 'transfer' ? 'Transfer' : (category ?? 'Uncategorized'),
       type: type,
       othersShare: type == 'expense' ? othersShare : 0,
+      tags: tags,
     );
 
     final booked = await _db.transaction(() async {
@@ -308,14 +313,15 @@ class PendingTransactionService {
     if (leg == null) {
       await _finance.addTransaction(tx, followUp: false);
     } else {
-      tx = tx.copyWith(id: leg);
+      // The income taken over keeps the tags it had.
+      tx = tx.copyWith(id: leg.id, tags: {...?leg.tags, ...tx.tags}.toList());
       await _finance.updateTransaction(tx, followUp: false);
     }
     await _markStatus(draft.id, 'approved');
     return tx;
   }
 
-  /// The id of the income that is the other half of the transfer [tx]: a live,
+  /// The income that is the other half of the transfer [tx]: a live,
   /// positive, non-transfer row in its destination wallet, for the same amount,
   /// within the matcher's +-3 day window; the nearest day wins. Null when there is
   /// none. The owner chose "transfer" for this exact movement, so the match is
@@ -324,7 +330,7 @@ class PendingTransactionService {
   ///
   /// ponytail: a genuine second income of the same amount into the same wallet
   /// inside those days would be merged too; ask first if that ever happens.
-  Future<String?> _creditLeg(model.Transaction tx) async {
+  Future<Transaction?> _creditLeg(model.Transaction tx) async {
     final day = DateTime(tx.date.year, tx.date.month, tx.date.day);
     final rows = await (_db.select(_db.transactions)
           ..where((t) =>
@@ -340,7 +346,7 @@ class PendingTransactionService {
         .get();
     int apart(Transaction r) => r.date.difference(tx.date).inMinutes.abs();
     rows.sort((a, b) => apart(a).compareTo(apart(b)));
-    return rows.isEmpty ? null : rows.first.id;
+    return rows.isEmpty ? null : rows.first;
   }
 
   Future<void> reject(String id) => _markStatus(id, 'rejected');

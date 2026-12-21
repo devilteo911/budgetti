@@ -3959,7 +3959,7 @@ abstract class AppLocalizations {
   /// No description provided for @revBetweenYours.
   ///
   /// In en, this message translates to:
-  /// **'Between your accounts'**
+  /// **'Your own accounts'**
   String get revBetweenYours;
 
   /// No description provided for @revToWhich.

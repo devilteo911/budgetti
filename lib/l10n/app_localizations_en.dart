@@ -2490,7 +2490,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get revATransfer => 'A transfer';
 
   @override
-  String get revBetweenYours => 'Between your accounts';
+  String get revBetweenYours => 'Your own accounts';
 
   @override
   String get revToWhich => 'To which account';
