@@ -140,6 +140,85 @@ class CategoryPanel extends StatelessWidget {
   );
 }
 
+/// The owner's tags, four to a row like the categories. More than one can be on,
+/// so a touch does not close it: "Fatto" does.
+class TagPanel extends StatelessWidget {
+  const TagPanel({
+    super.key,
+    required this.tags,
+    required this.selected,
+    required this.onToggle,
+    required this.onDone,
+  });
+
+  /// A tag's cell in tests.
+  static Key cellKey(String name) => ValueKey('tag-cell-$name');
+  static const doneKey = Key('tag-panel-done');
+
+  final List<String> tags;
+  final Set<String> selected;
+  final ValueChanged<String> onToggle;
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context) => AddPanel(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(
+          child: GridView.builder(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 4,
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              mainAxisExtent: 48,
+            ),
+            padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
+            itemCount: tags.length,
+            itemBuilder: (context, i) => KeyedSubtree(
+              key: cellKey(tags[i]),
+              child: _Cell(
+                label: tags[i],
+                chosen: selected.contains(tags[i]),
+                onPressed: () => onToggle(tags[i]),
+                child: (ink) => Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(
+                      tags[i],
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                      style: StrumentoText.label.copyWith(
+                        fontWeight: FontWeight.w600,
+                        height: 1.15,
+                        color: ink,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+          child: SizedBox(
+            width: 76,
+            height: 50,
+            child: _PanelButton(
+              key: doneKey,
+              label: context.l10n.addDone,
+              dark: true,
+              onPressed: onDone,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 /// The accounts, one to a row, with what each holds.
 class AccountPanel extends StatelessWidget {
   const AccountPanel({

@@ -960,6 +960,21 @@ void main() {
       expect((await _draft(db)).status, 'approved');
     });
 
+    test('the income taken over keeps its tags, with the transfer\'s', () async {
+      final (db, service) = await setup();
+      await credit(db);
+      await (db.update(db.transactions)..where((t) => t.id.equals('credit')))
+          .write(const TransactionsCompanion(tags: Value(['Home', 'Work'])));
+
+      await service.approve(await _draft(db),
+          type: 'transfer',
+          accountId: 'wid',
+          toAccountId: 'rev',
+          tags: ['Work', 'Gift']);
+
+      expect((await live(db)).single.tags, ['Home', 'Work', 'Gift']);
+    });
+
     test('without a credit leg it books a new transfer, as before', () async {
       final (db, service) = await setup();
 

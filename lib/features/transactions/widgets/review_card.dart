@@ -21,6 +21,7 @@ import 'package:budgetti/features/transactions/widgets/add_parts.dart'
 import 'package:budgetti/features/transactions/widgets/review_parts.dart';
 import 'package:budgetti/models/account.dart';
 import 'package:budgetti/models/category.dart';
+import 'package:budgetti/models/tag.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,6 +36,7 @@ typedef ApproveArgs = ({
   DateTime? date,
   double othersShare,
   double? euroAmount,
+  List<String> tags,
 });
 
 /// A toast keeps 14 clear of the buttons (a button is 56 high, over the gesture
@@ -56,6 +58,7 @@ class ReviewKeys {
   static const account = Key('review-account');
   static const date = Key('review-date');
   static const split = Key('review-split');
+  static const tags = Key('review-tags');
   static const different = Key('review-different');
   static const same = Key('review-same');
   static const kindExpense = Key('review-kind-expense');
@@ -72,7 +75,7 @@ class ReviewKeys {
   static Key source(String label) => ValueKey('review-source-$label');
 }
 
-enum _Panel { category, account, date, split }
+enum _Panel { category, account, date, split, tags }
 
 /// The word for a draft's source on the card.
 String sourceName(String source) => switch (source) {
@@ -130,6 +133,7 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
   double? _estimate;
   bool _needAmount = false;
   bool _busy = false;
+  final _tags = <String>{};
 
   PendingTransaction get _d => widget.draft;
   DraftNeed get _need => draftNeed(_d);
@@ -164,6 +168,10 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
 
   void _open(_Panel p) => setState(() => _panel = _panel == p ? null : p);
 
+  void _toggleTag(String name) => setState(() {
+    if (!_tags.remove(name)) _tags.add(name);
+  });
+
   double get _share => _splitTouched
       ? othersShareOf(
           _d.parsedAmount.abs(),
@@ -172,6 +180,13 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
           all: _all,
         )
       : 0;
+
+  /// The tags chosen, in the order of the owner's list; one deleted or renamed
+  /// meanwhile is not written.
+  List<String> get _chosenTags => [
+    for (final tag in ref.read(tagsProvider).value ?? const <Tag>[])
+      if (_tags.contains(tag.name)) tag.name,
+  ];
 
   bool get _canApprove => switch (_need) {
     DraftNeed.none => true,
@@ -191,6 +206,7 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
         date: _date,
         othersShare: _share,
         euroAmount: null,
+        tags: _chosenTags,
       ));
       if (mounted && a.status == ApprovalStatus.needsWallet) {
         setState(() => _panel = _Panel.account);
@@ -216,6 +232,7 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
         date: _date,
         othersShare: 0,
         euroAmount: euros,
+        tags: _chosenTags,
       ));
       if (mounted && a.status == ApprovalStatus.needsWallet) {
         setState(() => _panel = _Panel.account);
@@ -295,6 +312,20 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
     final signed = _d.parsedAmount < 0 ? '−' : '+';
     final foreign = draftForeignAmount(_d);
     final quote = rawQuote(_d);
+    final tags = ref.watch(tagsProvider).value ?? const <Tag>[];
+    // Like the category's: the tile says what is chosen and opens the choice.
+    final tagTile = tags.isEmpty
+        ? null
+        : InstrumentTile(
+            key: ReviewKeys.tags,
+            label: l10n.commonTags,
+            value: _chosenTags.isEmpty
+                ? l10n.commonNone
+                : _chosenTags.join(', '),
+            height: _tileHeight,
+            adornment: const IconDisc(icon: Icons.sell_outlined),
+            onPressed: () => _open(_Panel.tags),
+          );
 
     final hairline = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -390,7 +421,7 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
     Widget actions;
     switch (need) {
       case DraftNeed.none:
-        middle = _tiles(context, accounts, currency, locale);
+        middle = _tiles(context, accounts, currency, locale, tags, tagTile);
         actions = _buttons(
           context,
           primary: l10n.txApprove,
@@ -426,9 +457,17 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
         );
       case DraftNeed.kind:
         // A draft that matches no account asks for one in place of the choices.
-        middle = _panel == _Panel.account
-            ? _accountPanel(accounts, currency)
-            : _choices(context, accounts);
+        middle = switch (_panel) {
+          _Panel.account => _accountPanel(accounts, currency),
+          _Panel.tags => _tagPanel(tags),
+          _ => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _choices(context, accounts),
+              if (tagTile != null) ...[const SizedBox(height: 10), tagTile],
+            ],
+          ),
+        };
         actions = _buttons(
           context,
           primary: _kind == 'transfer'
@@ -437,9 +476,11 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
           onPrimary: _canApprove ? _approve : null,
         );
       case DraftNeed.foreign:
-        middle = _panel == _Panel.account
-            ? _accountPanel(accounts, currency)
-            : const SizedBox.shrink();
+        middle = switch (_panel) {
+          _Panel.account => _accountPanel(accounts, currency),
+          _Panel.tags => _tagPanel(tags),
+          _ => tagTile ?? const SizedBox.shrink(),
+        };
         actions = const SizedBox.shrink();
       case DraftNeed.unreadable:
         middle = _rawText(context);
@@ -547,6 +588,8 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
     List<Account> accounts,
     NumberFormat currency,
     String locale,
+    List<Tag> tags,
+    Widget? tagTile,
   ) {
     final l10n = context.l10n;
     final categories = ref.watch(categoriesProvider).value ?? const [];
@@ -598,6 +641,7 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
         }),
         onDone: () => setState(_close),
       ),
+      _Panel.tags => _tagPanel(tags),
     };
     if (panel != null) return panel;
 
@@ -653,11 +697,28 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
       children: [
         _row(categoryTile, accountTile),
         const SizedBox(height: 10),
-        // A reimbursement or a credit has no share to split.
-        if (income) dateTile else _row(dateTile, splitTile),
+        // A reimbursement or a credit has no share to split: the tags take the
+        // free place.
+        if (!income)
+          _row(dateTile, splitTile)
+        else if (tagTile == null)
+          dateTile
+        else
+          _row(dateTile, tagTile),
+        if (!income && tagTile != null) ...[
+          const SizedBox(height: 10),
+          tagTile,
+        ],
       ],
     );
   }
+
+  Widget _tagPanel(List<Tag> tags) => TagPanel(
+    tags: [for (final tag in tags) tag.name],
+    selected: _tags,
+    onToggle: _toggleTag,
+    onDone: () => setState(_close),
+  );
 
   Widget _accountPanel(List<Account> accounts, NumberFormat currency) =>
       AccountPanel(

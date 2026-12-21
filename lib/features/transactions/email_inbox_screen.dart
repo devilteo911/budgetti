@@ -124,6 +124,7 @@ class _EmailInboxScreenState extends ConsumerState<EmailInboxScreen> {
       date: args.date,
       othersShare: args.othersShare,
       euroAmount: args.euroAmount,
+      tags: args.tags,
     );
     if (!mounted) return a;
     switch (a.status) {
@@ -200,6 +201,7 @@ class _EmailInboxScreenState extends ConsumerState<EmailInboxScreen> {
     date: null,
     othersShare: 0,
     euroAmount: null,
+    tags: <String>[],
   );
 
   Future<void> _approveReady(List<PendingTransaction> ready) async {

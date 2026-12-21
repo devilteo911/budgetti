@@ -1929,7 +1929,7 @@
   "revAnExpense": "An expense",
   "revMoneyOut": "Money out",
   "revATransfer": "A transfer",
-  "revBetweenYours": "Between your accounts",
+  "revBetweenYours": "Your own accounts",
   "revToWhich": "To which account",
   "revApproveTransfer": "Approve transfer",
   "revForeignCaption": "That is {original} at today’s ECB rate. Correct it if the charge differs.",
