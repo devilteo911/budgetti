@@ -1805,6 +1805,17 @@ class $TransactionsTable extends Transactions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _taxCommitmentIdMeta = const VerificationMeta(
+    'taxCommitmentId',
+  );
+  @override
+  late final GeneratedColumn<String> taxCommitmentId = GeneratedColumn<String>(
+    'tax_commitment_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _isDeletedMeta = const VerificationMeta(
     'isDeleted',
   );
@@ -1846,6 +1857,7 @@ class $TransactionsTable extends Transactions
     installmentId,
     othersShare,
     reimbursesId,
+    taxCommitmentId,
     isDeleted,
     lastUpdated,
   ];
@@ -1955,6 +1967,15 @@ class $TransactionsTable extends Transactions
         ),
       );
     }
+    if (data.containsKey('tax_commitment_id')) {
+      context.handle(
+        _taxCommitmentIdMeta,
+        taxCommitmentId.isAcceptableOrUnknown(
+          data['tax_commitment_id']!,
+          _taxCommitmentIdMeta,
+        ),
+      );
+    }
     if (data.containsKey('is_deleted')) {
       context.handle(
         _isDeletedMeta,
@@ -2033,6 +2054,10 @@ class $TransactionsTable extends Transactions
         DriftSqlType.string,
         data['${effectivePrefix}reimburses_id'],
       ),
+      taxCommitmentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tax_commitment_id'],
+      ),
       isDeleted: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_deleted'],
@@ -2081,6 +2106,11 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   /// reimbursement. Meaningful only on an income. Not a real FK, for the same
   /// reason as [installmentId]: rows arrive from sync in any order.
   final String? reimbursesId;
+
+  /// The tax commitment this expense pays (`commitmentId` in models/piva.dart,
+  /// `<year>:<slot>` or the id of a deadline added by hand), null = none.
+  /// Meaningful only on an expense. Not a real FK: a commitment is derived.
+  final String? taxCommitmentId;
   final bool isDeleted;
   final DateTime? lastUpdated;
   const Transaction({
@@ -2097,6 +2127,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     this.installmentId,
     required this.othersShare,
     this.reimbursesId,
+    this.taxCommitmentId,
     required this.isDeleted,
     this.lastUpdated,
   });
@@ -2130,6 +2161,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     if (!nullToAbsent || reimbursesId != null) {
       map['reimburses_id'] = Variable<String>(reimbursesId);
     }
+    if (!nullToAbsent || taxCommitmentId != null) {
+      map['tax_commitment_id'] = Variable<String>(taxCommitmentId);
+    }
     map['is_deleted'] = Variable<bool>(isDeleted);
     if (!nullToAbsent || lastUpdated != null) {
       map['last_updated'] = Variable<DateTime>(lastUpdated);
@@ -2162,6 +2196,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       reimbursesId: reimbursesId == null && nullToAbsent
           ? const Value.absent()
           : Value(reimbursesId),
+      taxCommitmentId: taxCommitmentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(taxCommitmentId),
       isDeleted: Value(isDeleted),
       lastUpdated: lastUpdated == null && nullToAbsent
           ? const Value.absent()
@@ -2188,6 +2225,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       installmentId: serializer.fromJson<String?>(json['installmentId']),
       othersShare: serializer.fromJson<double>(json['othersShare']),
       reimbursesId: serializer.fromJson<String?>(json['reimbursesId']),
+      taxCommitmentId: serializer.fromJson<String?>(json['taxCommitmentId']),
       isDeleted: serializer.fromJson<bool>(json['isDeleted']),
       lastUpdated: serializer.fromJson<DateTime?>(json['lastUpdated']),
     );
@@ -2209,6 +2247,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       'installmentId': serializer.toJson<String?>(installmentId),
       'othersShare': serializer.toJson<double>(othersShare),
       'reimbursesId': serializer.toJson<String?>(reimbursesId),
+      'taxCommitmentId': serializer.toJson<String?>(taxCommitmentId),
       'isDeleted': serializer.toJson<bool>(isDeleted),
       'lastUpdated': serializer.toJson<DateTime?>(lastUpdated),
     };
@@ -2228,6 +2267,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     Value<String?> installmentId = const Value.absent(),
     double? othersShare,
     Value<String?> reimbursesId = const Value.absent(),
+    Value<String?> taxCommitmentId = const Value.absent(),
     bool? isDeleted,
     Value<DateTime?> lastUpdated = const Value.absent(),
   }) => Transaction(
@@ -2246,6 +2286,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
         : this.installmentId,
     othersShare: othersShare ?? this.othersShare,
     reimbursesId: reimbursesId.present ? reimbursesId.value : this.reimbursesId,
+    taxCommitmentId: taxCommitmentId.present
+        ? taxCommitmentId.value
+        : this.taxCommitmentId,
     isDeleted: isDeleted ?? this.isDeleted,
     lastUpdated: lastUpdated.present ? lastUpdated.value : this.lastUpdated,
   );
@@ -2274,6 +2317,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       reimbursesId: data.reimbursesId.present
           ? data.reimbursesId.value
           : this.reimbursesId,
+      taxCommitmentId: data.taxCommitmentId.present
+          ? data.taxCommitmentId.value
+          : this.taxCommitmentId,
       isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
       lastUpdated: data.lastUpdated.present
           ? data.lastUpdated.value
@@ -2297,6 +2343,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           ..write('installmentId: $installmentId, ')
           ..write('othersShare: $othersShare, ')
           ..write('reimbursesId: $reimbursesId, ')
+          ..write('taxCommitmentId: $taxCommitmentId, ')
           ..write('isDeleted: $isDeleted, ')
           ..write('lastUpdated: $lastUpdated')
           ..write(')'))
@@ -2318,6 +2365,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     installmentId,
     othersShare,
     reimbursesId,
+    taxCommitmentId,
     isDeleted,
     lastUpdated,
   );
@@ -2338,6 +2386,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           other.installmentId == this.installmentId &&
           other.othersShare == this.othersShare &&
           other.reimbursesId == this.reimbursesId &&
+          other.taxCommitmentId == this.taxCommitmentId &&
           other.isDeleted == this.isDeleted &&
           other.lastUpdated == this.lastUpdated);
 }
@@ -2356,6 +2405,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
   final Value<String?> installmentId;
   final Value<double> othersShare;
   final Value<String?> reimbursesId;
+  final Value<String?> taxCommitmentId;
   final Value<bool> isDeleted;
   final Value<DateTime?> lastUpdated;
   final Value<int> rowid;
@@ -2373,6 +2423,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     this.installmentId = const Value.absent(),
     this.othersShare = const Value.absent(),
     this.reimbursesId = const Value.absent(),
+    this.taxCommitmentId = const Value.absent(),
     this.isDeleted = const Value.absent(),
     this.lastUpdated = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2391,6 +2442,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     this.installmentId = const Value.absent(),
     this.othersShare = const Value.absent(),
     this.reimbursesId = const Value.absent(),
+    this.taxCommitmentId = const Value.absent(),
     this.isDeleted = const Value.absent(),
     this.lastUpdated = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2413,6 +2465,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     Expression<String>? installmentId,
     Expression<double>? othersShare,
     Expression<String>? reimbursesId,
+    Expression<String>? taxCommitmentId,
     Expression<bool>? isDeleted,
     Expression<DateTime>? lastUpdated,
     Expression<int>? rowid,
@@ -2431,6 +2484,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
       if (installmentId != null) 'installment_id': installmentId,
       if (othersShare != null) 'others_share': othersShare,
       if (reimbursesId != null) 'reimburses_id': reimbursesId,
+      if (taxCommitmentId != null) 'tax_commitment_id': taxCommitmentId,
       if (isDeleted != null) 'is_deleted': isDeleted,
       if (lastUpdated != null) 'last_updated': lastUpdated,
       if (rowid != null) 'rowid': rowid,
@@ -2451,6 +2505,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     Value<String?>? installmentId,
     Value<double>? othersShare,
     Value<String?>? reimbursesId,
+    Value<String?>? taxCommitmentId,
     Value<bool>? isDeleted,
     Value<DateTime?>? lastUpdated,
     Value<int>? rowid,
@@ -2469,6 +2524,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
       installmentId: installmentId ?? this.installmentId,
       othersShare: othersShare ?? this.othersShare,
       reimbursesId: reimbursesId ?? this.reimbursesId,
+      taxCommitmentId: taxCommitmentId ?? this.taxCommitmentId,
       isDeleted: isDeleted ?? this.isDeleted,
       lastUpdated: lastUpdated ?? this.lastUpdated,
       rowid: rowid ?? this.rowid,
@@ -2519,6 +2575,9 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     if (reimbursesId.present) {
       map['reimburses_id'] = Variable<String>(reimbursesId.value);
     }
+    if (taxCommitmentId.present) {
+      map['tax_commitment_id'] = Variable<String>(taxCommitmentId.value);
+    }
     if (isDeleted.present) {
       map['is_deleted'] = Variable<bool>(isDeleted.value);
     }
@@ -2547,6 +2606,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
           ..write('installmentId: $installmentId, ')
           ..write('othersShare: $othersShare, ')
           ..write('reimbursesId: $reimbursesId, ')
+          ..write('taxCommitmentId: $taxCommitmentId, ')
           ..write('isDeleted: $isDeleted, ')
           ..write('lastUpdated: $lastUpdated, ')
           ..write('rowid: $rowid')
@@ -3952,6 +4012,33 @@ class $PivaProfilesTable extends PivaProfiles
       ).withConverter<Map<String, double?>?>(
         $PivaProfilesTable.$converterdeclaredIncomen,
       );
+  static const VerificationMeta _fundYearMeta = const VerificationMeta(
+    'fundYear',
+  );
+  @override
+  late final GeneratedColumn<int> fundYear = GeneratedColumn<int>(
+    'fund_year',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _under35Meta = const VerificationMeta(
+    'under35',
+  );
+  @override
+  late final GeneratedColumn<bool> under35 = GeneratedColumn<bool>(
+    'under35',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("under35" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _isDeletedMeta = const VerificationMeta(
     'isDeleted',
   );
@@ -3995,6 +4082,8 @@ class $PivaProfilesTable extends PivaProfiles
     inpsReduction,
     incomeCategories,
     declaredIncome,
+    fundYear,
+    under35,
     isDeleted,
     lastUpdated,
   ];
@@ -4108,6 +4197,18 @@ class $PivaProfilesTable extends PivaProfiles
         ),
       );
     }
+    if (data.containsKey('fund_year')) {
+      context.handle(
+        _fundYearMeta,
+        fundYear.isAcceptableOrUnknown(data['fund_year']!, _fundYearMeta),
+      );
+    }
+    if (data.containsKey('under35')) {
+      context.handle(
+        _under35Meta,
+        under35.isAcceptableOrUnknown(data['under35']!, _under35Meta),
+      );
+    }
     if (data.containsKey('is_deleted')) {
       context.handle(
         _isDeletedMeta,
@@ -4196,6 +4297,14 @@ class $PivaProfilesTable extends PivaProfiles
           data['${effectivePrefix}declared_income'],
         ),
       ),
+      fundYear: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}fund_year'],
+      )!,
+      under35: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}under35'],
+      )!,
       isDeleted: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_deleted'],
@@ -4240,12 +4349,17 @@ class PivaProfile extends DataClass implements Insertable<PivaProfile> {
   final bool inpsReduction;
   final List<String>? incomeCategories;
 
-  /// What the owner declared as the gross income collected in a concluded year:
-  /// `{ "<four-digit year>": number >= 0 | null }`. A number is the gross
-  /// collected that year (integrativo included for a `cassa`), `null` means
+  /// What the owner declared as the compensi of a concluded year:
+  /// `{ "<four-digit year>": number >= 0 | null }`. A number is the compensi of
+  /// that year (integrativo not included), `null` means
   /// "derive it from the ledger" (asked and answered), an absent key means
   /// "never asked". A NULL column reads as `{}`.
   final Map<String, double?>? declaredIncome;
+
+  /// Year of enrolment in Inarcassa (0 = not said) and whether the under-35
+  /// reduction applies; read only when [fundType] is `inarcassa`.
+  final int fundYear;
+  final bool under35;
   final bool isDeleted;
   final DateTime? lastUpdated;
   const PivaProfile({
@@ -4264,6 +4378,8 @@ class PivaProfile extends DataClass implements Insertable<PivaProfile> {
     required this.inpsReduction,
     this.incomeCategories,
     this.declaredIncome,
+    required this.fundYear,
+    required this.under35,
     required this.isDeleted,
     this.lastUpdated,
   });
@@ -4295,6 +4411,8 @@ class PivaProfile extends DataClass implements Insertable<PivaProfile> {
         $PivaProfilesTable.$converterdeclaredIncomen.toSql(declaredIncome),
       );
     }
+    map['fund_year'] = Variable<int>(fundYear);
+    map['under35'] = Variable<bool>(under35);
     map['is_deleted'] = Variable<bool>(isDeleted);
     if (!nullToAbsent || lastUpdated != null) {
       map['last_updated'] = Variable<DateTime>(lastUpdated);
@@ -4325,6 +4443,8 @@ class PivaProfile extends DataClass implements Insertable<PivaProfile> {
       declaredIncome: declaredIncome == null && nullToAbsent
           ? const Value.absent()
           : Value(declaredIncome),
+      fundYear: Value(fundYear),
+      under35: Value(under35),
       isDeleted: Value(isDeleted),
       lastUpdated: lastUpdated == null && nullToAbsent
           ? const Value.absent()
@@ -4357,6 +4477,8 @@ class PivaProfile extends DataClass implements Insertable<PivaProfile> {
       declaredIncome: serializer.fromJson<Map<String, double?>?>(
         json['declaredIncome'],
       ),
+      fundYear: serializer.fromJson<int>(json['fundYear']),
+      under35: serializer.fromJson<bool>(json['under35']),
       isDeleted: serializer.fromJson<bool>(json['isDeleted']),
       lastUpdated: serializer.fromJson<DateTime?>(json['lastUpdated']),
     );
@@ -4382,6 +4504,8 @@ class PivaProfile extends DataClass implements Insertable<PivaProfile> {
       'declaredIncome': serializer.toJson<Map<String, double?>?>(
         declaredIncome,
       ),
+      'fundYear': serializer.toJson<int>(fundYear),
+      'under35': serializer.toJson<bool>(under35),
       'isDeleted': serializer.toJson<bool>(isDeleted),
       'lastUpdated': serializer.toJson<DateTime?>(lastUpdated),
     };
@@ -4403,6 +4527,8 @@ class PivaProfile extends DataClass implements Insertable<PivaProfile> {
     bool? inpsReduction,
     Value<List<String>?> incomeCategories = const Value.absent(),
     Value<Map<String, double?>?> declaredIncome = const Value.absent(),
+    int? fundYear,
+    bool? under35,
     bool? isDeleted,
     Value<DateTime?> lastUpdated = const Value.absent(),
   }) => PivaProfile(
@@ -4425,6 +4551,8 @@ class PivaProfile extends DataClass implements Insertable<PivaProfile> {
     declaredIncome: declaredIncome.present
         ? declaredIncome.value
         : this.declaredIncome,
+    fundYear: fundYear ?? this.fundYear,
+    under35: under35 ?? this.under35,
     isDeleted: isDeleted ?? this.isDeleted,
     lastUpdated: lastUpdated.present ? lastUpdated.value : this.lastUpdated,
   );
@@ -4463,6 +4591,8 @@ class PivaProfile extends DataClass implements Insertable<PivaProfile> {
       declaredIncome: data.declaredIncome.present
           ? data.declaredIncome.value
           : this.declaredIncome,
+      fundYear: data.fundYear.present ? data.fundYear.value : this.fundYear,
+      under35: data.under35.present ? data.under35.value : this.under35,
       isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
       lastUpdated: data.lastUpdated.present
           ? data.lastUpdated.value
@@ -4488,6 +4618,8 @@ class PivaProfile extends DataClass implements Insertable<PivaProfile> {
           ..write('inpsReduction: $inpsReduction, ')
           ..write('incomeCategories: $incomeCategories, ')
           ..write('declaredIncome: $declaredIncome, ')
+          ..write('fundYear: $fundYear, ')
+          ..write('under35: $under35, ')
           ..write('isDeleted: $isDeleted, ')
           ..write('lastUpdated: $lastUpdated')
           ..write(')'))
@@ -4511,6 +4643,8 @@ class PivaProfile extends DataClass implements Insertable<PivaProfile> {
     inpsReduction,
     incomeCategories,
     declaredIncome,
+    fundYear,
+    under35,
     isDeleted,
     lastUpdated,
   );
@@ -4533,6 +4667,8 @@ class PivaProfile extends DataClass implements Insertable<PivaProfile> {
           other.inpsReduction == this.inpsReduction &&
           other.incomeCategories == this.incomeCategories &&
           other.declaredIncome == this.declaredIncome &&
+          other.fundYear == this.fundYear &&
+          other.under35 == this.under35 &&
           other.isDeleted == this.isDeleted &&
           other.lastUpdated == this.lastUpdated);
 }
@@ -4553,6 +4689,8 @@ class PivaProfilesCompanion extends UpdateCompanion<PivaProfile> {
   final Value<bool> inpsReduction;
   final Value<List<String>?> incomeCategories;
   final Value<Map<String, double?>?> declaredIncome;
+  final Value<int> fundYear;
+  final Value<bool> under35;
   final Value<bool> isDeleted;
   final Value<DateTime?> lastUpdated;
   final Value<int> rowid;
@@ -4572,6 +4710,8 @@ class PivaProfilesCompanion extends UpdateCompanion<PivaProfile> {
     this.inpsReduction = const Value.absent(),
     this.incomeCategories = const Value.absent(),
     this.declaredIncome = const Value.absent(),
+    this.fundYear = const Value.absent(),
+    this.under35 = const Value.absent(),
     this.isDeleted = const Value.absent(),
     this.lastUpdated = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -4592,6 +4732,8 @@ class PivaProfilesCompanion extends UpdateCompanion<PivaProfile> {
     this.inpsReduction = const Value.absent(),
     this.incomeCategories = const Value.absent(),
     this.declaredIncome = const Value.absent(),
+    this.fundYear = const Value.absent(),
+    this.under35 = const Value.absent(),
     this.isDeleted = const Value.absent(),
     this.lastUpdated = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -4612,6 +4754,8 @@ class PivaProfilesCompanion extends UpdateCompanion<PivaProfile> {
     Expression<bool>? inpsReduction,
     Expression<String>? incomeCategories,
     Expression<String>? declaredIncome,
+    Expression<int>? fundYear,
+    Expression<bool>? under35,
     Expression<bool>? isDeleted,
     Expression<DateTime>? lastUpdated,
     Expression<int>? rowid,
@@ -4632,6 +4776,8 @@ class PivaProfilesCompanion extends UpdateCompanion<PivaProfile> {
       if (inpsReduction != null) 'inps_reduction': inpsReduction,
       if (incomeCategories != null) 'income_categories': incomeCategories,
       if (declaredIncome != null) 'declared_income': declaredIncome,
+      if (fundYear != null) 'fund_year': fundYear,
+      if (under35 != null) 'under35': under35,
       if (isDeleted != null) 'is_deleted': isDeleted,
       if (lastUpdated != null) 'last_updated': lastUpdated,
       if (rowid != null) 'rowid': rowid,
@@ -4654,6 +4800,8 @@ class PivaProfilesCompanion extends UpdateCompanion<PivaProfile> {
     Value<bool>? inpsReduction,
     Value<List<String>?>? incomeCategories,
     Value<Map<String, double?>?>? declaredIncome,
+    Value<int>? fundYear,
+    Value<bool>? under35,
     Value<bool>? isDeleted,
     Value<DateTime?>? lastUpdated,
     Value<int>? rowid,
@@ -4674,6 +4822,8 @@ class PivaProfilesCompanion extends UpdateCompanion<PivaProfile> {
       inpsReduction: inpsReduction ?? this.inpsReduction,
       incomeCategories: incomeCategories ?? this.incomeCategories,
       declaredIncome: declaredIncome ?? this.declaredIncome,
+      fundYear: fundYear ?? this.fundYear,
+      under35: under35 ?? this.under35,
       isDeleted: isDeleted ?? this.isDeleted,
       lastUpdated: lastUpdated ?? this.lastUpdated,
       rowid: rowid ?? this.rowid,
@@ -4736,6 +4886,12 @@ class PivaProfilesCompanion extends UpdateCompanion<PivaProfile> {
         ),
       );
     }
+    if (fundYear.present) {
+      map['fund_year'] = Variable<int>(fundYear.value);
+    }
+    if (under35.present) {
+      map['under35'] = Variable<bool>(under35.value);
+    }
     if (isDeleted.present) {
       map['is_deleted'] = Variable<bool>(isDeleted.value);
     }
@@ -4766,6 +4922,8 @@ class PivaProfilesCompanion extends UpdateCompanion<PivaProfile> {
           ..write('inpsReduction: $inpsReduction, ')
           ..write('incomeCategories: $incomeCategories, ')
           ..write('declaredIncome: $declaredIncome, ')
+          ..write('fundYear: $fundYear, ')
+          ..write('under35: $under35, ')
           ..write('isDeleted: $isDeleted, ')
           ..write('lastUpdated: $lastUpdated, ')
           ..write('rowid: $rowid')
@@ -8017,6 +8175,7 @@ typedef $$TransactionsTableCreateCompanionBuilder =
       Value<String?> installmentId,
       Value<double> othersShare,
       Value<String?> reimbursesId,
+      Value<String?> taxCommitmentId,
       Value<bool> isDeleted,
       Value<DateTime?> lastUpdated,
       Value<int> rowid,
@@ -8036,6 +8195,7 @@ typedef $$TransactionsTableUpdateCompanionBuilder =
       Value<String?> installmentId,
       Value<double> othersShare,
       Value<String?> reimbursesId,
+      Value<String?> taxCommitmentId,
       Value<bool> isDeleted,
       Value<DateTime?> lastUpdated,
       Value<int> rowid,
@@ -8113,6 +8273,11 @@ class $$TransactionsTableFilterComposer
 
   ColumnFilters<String> get reimbursesId => $composableBuilder(
     column: $table.reimbursesId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get taxCommitmentId => $composableBuilder(
+    column: $table.taxCommitmentId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8201,6 +8366,11 @@ class $$TransactionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get taxCommitmentId => $composableBuilder(
+    column: $table.taxCommitmentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isDeleted => $composableBuilder(
     column: $table.isDeleted,
     builder: (column) => ColumnOrderings(column),
@@ -8270,6 +8440,11 @@ class $$TransactionsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get taxCommitmentId => $composableBuilder(
+    column: $table.taxCommitmentId,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get isDeleted =>
       $composableBuilder(column: $table.isDeleted, builder: (column) => column);
 
@@ -8323,6 +8498,7 @@ class $$TransactionsTableTableManager
                 Value<String?> installmentId = const Value.absent(),
                 Value<double> othersShare = const Value.absent(),
                 Value<String?> reimbursesId = const Value.absent(),
+                Value<String?> taxCommitmentId = const Value.absent(),
                 Value<bool> isDeleted = const Value.absent(),
                 Value<DateTime?> lastUpdated = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -8340,6 +8516,7 @@ class $$TransactionsTableTableManager
                 installmentId: installmentId,
                 othersShare: othersShare,
                 reimbursesId: reimbursesId,
+                taxCommitmentId: taxCommitmentId,
                 isDeleted: isDeleted,
                 lastUpdated: lastUpdated,
                 rowid: rowid,
@@ -8359,6 +8536,7 @@ class $$TransactionsTableTableManager
                 Value<String?> installmentId = const Value.absent(),
                 Value<double> othersShare = const Value.absent(),
                 Value<String?> reimbursesId = const Value.absent(),
+                Value<String?> taxCommitmentId = const Value.absent(),
                 Value<bool> isDeleted = const Value.absent(),
                 Value<DateTime?> lastUpdated = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -8376,6 +8554,7 @@ class $$TransactionsTableTableManager
                 installmentId: installmentId,
                 othersShare: othersShare,
                 reimbursesId: reimbursesId,
+                taxCommitmentId: taxCommitmentId,
                 isDeleted: isDeleted,
                 lastUpdated: lastUpdated,
                 rowid: rowid,
@@ -9002,6 +9181,8 @@ typedef $$PivaProfilesTableCreateCompanionBuilder =
       Value<bool> inpsReduction,
       Value<List<String>?> incomeCategories,
       Value<Map<String, double?>?> declaredIncome,
+      Value<int> fundYear,
+      Value<bool> under35,
       Value<bool> isDeleted,
       Value<DateTime?> lastUpdated,
       Value<int> rowid,
@@ -9023,6 +9204,8 @@ typedef $$PivaProfilesTableUpdateCompanionBuilder =
       Value<bool> inpsReduction,
       Value<List<String>?> incomeCategories,
       Value<Map<String, double?>?> declaredIncome,
+      Value<int> fundYear,
+      Value<bool> under35,
       Value<bool> isDeleted,
       Value<DateTime?> lastUpdated,
       Value<int> rowid,
@@ -9116,6 +9299,16 @@ class $$PivaProfilesTableFilterComposer
   get declaredIncome => $composableBuilder(
     column: $table.declaredIncome,
     builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get fundYear => $composableBuilder(
+    column: $table.fundYear,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get under35 => $composableBuilder(
+    column: $table.under35,
+    builder: (column) => ColumnFilters(column),
   );
 
   ColumnFilters<bool> get isDeleted => $composableBuilder(
@@ -9213,6 +9406,16 @@ class $$PivaProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get fundYear => $composableBuilder(
+    column: $table.fundYear,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get under35 => $composableBuilder(
+    column: $table.under35,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isDeleted => $composableBuilder(
     column: $table.isDeleted,
     builder: (column) => ColumnOrderings(column),
@@ -9298,6 +9501,12 @@ class $$PivaProfilesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get fundYear =>
+      $composableBuilder(column: $table.fundYear, builder: (column) => column);
+
+  GeneratedColumn<bool> get under35 =>
+      $composableBuilder(column: $table.under35, builder: (column) => column);
+
   GeneratedColumn<bool> get isDeleted =>
       $composableBuilder(column: $table.isDeleted, builder: (column) => column);
 
@@ -9354,6 +9563,8 @@ class $$PivaProfilesTableTableManager
                 Value<List<String>?> incomeCategories = const Value.absent(),
                 Value<Map<String, double?>?> declaredIncome =
                     const Value.absent(),
+                Value<int> fundYear = const Value.absent(),
+                Value<bool> under35 = const Value.absent(),
                 Value<bool> isDeleted = const Value.absent(),
                 Value<DateTime?> lastUpdated = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -9373,6 +9584,8 @@ class $$PivaProfilesTableTableManager
                 inpsReduction: inpsReduction,
                 incomeCategories: incomeCategories,
                 declaredIncome: declaredIncome,
+                fundYear: fundYear,
+                under35: under35,
                 isDeleted: isDeleted,
                 lastUpdated: lastUpdated,
                 rowid: rowid,
@@ -9395,6 +9608,8 @@ class $$PivaProfilesTableTableManager
                 Value<List<String>?> incomeCategories = const Value.absent(),
                 Value<Map<String, double?>?> declaredIncome =
                     const Value.absent(),
+                Value<int> fundYear = const Value.absent(),
+                Value<bool> under35 = const Value.absent(),
                 Value<bool> isDeleted = const Value.absent(),
                 Value<DateTime?> lastUpdated = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -9414,6 +9629,8 @@ class $$PivaProfilesTableTableManager
                 inpsReduction: inpsReduction,
                 incomeCategories: incomeCategories,
                 declaredIncome: declaredIncome,
+                fundYear: fundYear,
+                under35: under35,
                 isDeleted: isDeleted,
                 lastUpdated: lastUpdated,
                 rowid: rowid,

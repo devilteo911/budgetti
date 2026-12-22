@@ -31,6 +31,8 @@ PivaProfileData profile({
   bool inpsReduction = false,
   List<String> incomeCategories = const ['Fatture'],
   Map<String, double?> declaredIncome = const {},
+  int fundYear = 0,
+  bool under35 = false,
 }) => PivaProfileData(
   atecoCode: atecoCode,
   coefficient: coefficient,
@@ -45,6 +47,8 @@ PivaProfileData profile({
   inpsReduction: inpsReduction,
   incomeCategories: incomeCategories,
   declaredIncome: declaredIncome,
+  fundYear: fundYear,
+  under35: under35,
 );
 
 Transaction fattura(
@@ -239,6 +243,8 @@ ProfileFormValues form({
   bool inpsReduction = false,
   List<String> incomeCategories = const ['Fatture'],
   Map<String, double?> declaredIncome = const {},
+  String fundYear = '',
+  bool under35 = false,
 }) => ProfileFormValues(
   atecoCode: atecoCode,
   coefficient: coefficient,
@@ -253,9 +259,14 @@ ProfileFormValues form({
   inpsReduction: inpsReduction,
   incomeCategories: incomeCategories,
   declaredIncome: declaredIncome,
+  fundYear: fundYear,
+  under35: under35,
 );
 
 ProfileFormValues cassaForm({
+  String fundType = 'cassa',
+  String fundYear = '',
+  bool under35 = false,
   String coefficient = '67',
   bool startupRate = true,
   String subjectiveRate = '24,5',
@@ -266,7 +277,9 @@ ProfileFormValues cassaForm({
 }) => form(
   coefficient: coefficient,
   startupRate: startupRate,
-  fundType: 'cassa',
+  fundType: fundType,
+  fundYear: fundYear,
+  under35: under35,
   fundName: 'Inarcassa',
   subjectiveRate: subjectiveRate,
   integrativeRate: integrativeRate,
@@ -626,7 +639,7 @@ void main() {
       ('2026:imposta_saldo', '2026-06-30', 5528.18),
       ('2026:imposta_acconto1', '2026-06-30', 2764.09),
       ('2026:imposta_acconto2', '2026-11-30', 2764.09),
-      ('2027:imposta_acconto1', '2027-06-30', 1902.37),
+      ('2027:imposta_acconto1', '2027-06-30', 178.93), // 1.902,37 − 1.723,44 di credito 2026
       ('2027:imposta_acconto2', '2027-11-30', 1902.37),
       ('2027:contributi_fissi4', '2027-02-16', 1130.34),
       ('2027:contributi_fissi1', '2027-05-17', 1130.34),
@@ -677,23 +690,25 @@ void main() {
   });
 
   // ── un anno dichiarato (il libro non lo copre) ──────────────────────────
-  // The owner declares the gross collected in a year the ledger lacks; the engine reads it as if
+  // The owner declares the compensi of a year the ledger lacks; the engine reads it as if
   // the ledger had recorded it. Hand arithmetic below, never the implementation's output. The web's
   // `declaredFromForm` case sits with the profile form's, in the group below.
 
-  // Cassa 4%, 2025 declared 10.000 gross, with a 1.040 in the 2025 ledger and 2.080 in the 2026 one:
-  //   2025 declared 10.000 gross:  compensi = round2(10.000 / 1,04) = round2(9.615,3846…) = 9.615,38
-  //                                (the 1.040 in the 2025 ledger is not added: it would make 10.615,38)
-  //                                integrativo = round2(10.000 − 9.615,38) = 384,62
+  // Cassa 4%, 2025 declared 10.000, with a 1.040 in the 2025 ledger and 2.080 in the 2026 one:
+  //   2025 declared 10.000:        compensi = 10.000, as declared (the 1.040 in the 2025 ledger is not added)
+  //                                integrativo = 4% × 10.000 = 400
   //   2026 not declared, ledger:   compensi = 2.080 / 1,04 = 2.000      integrativo = 2.080 − 2.000 = 80
-  test("compensiForYear: un anno dichiarato di una cassa al 4% si divide una volta, e il libro di quell'anno non conta", () {
-    final p = profile(fundType: 'cassa', integrativeRate: 4, declaredIncome: {'2025': 10000.0});
-    final txns = [fattura('f25', 1040, at(2025, 3, 10)), fattura('f26', 2080, at(2026, 2, 10))];
-    expect(compensiForYear(p, txns, 2025), 9615.38, reason: 'compensi 2025: una sola divisione');
-    expect(integrativeCollected(txns, p, 2025), 384.62, reason: 'integrativo 2025');
-    expect(compensiForYear(p, txns, 2026), 2000.0, reason: 'compensi 2026: dal libro');
-    expect(integrativeCollected(txns, p, 2026), 80.0, reason: 'integrativo 2026: dal libro');
-  });
+  test(
+    "compensiForYear: un anno dichiarato di una cassa al 4% è già senza integrativo, e il libro di quell'anno non conta",
+    () {
+      final p = profile(fundType: 'cassa', integrativeRate: 4, declaredIncome: {'2025': 10000.0});
+      final txns = [fattura('f25', 1040, at(2025, 3, 10)), fattura('f26', 2080, at(2026, 2, 10))];
+      expect(compensiForYear(p, txns, 2025), 10000.0, reason: 'compensi 2025: la cifra dichiarata');
+      expect(integrativeCollected(txns, p, 2025), 400.0, reason: 'integrativo 2025');
+      expect(compensiForYear(p, txns, 2026), 2000.0, reason: 'compensi 2026: dal libro');
+      expect(integrativeCollected(txns, p, 2026), 80.0, reason: 'integrativo 2026: dal libro');
+    },
+  );
 
   // An INPS fund never divides, even with integrativeRate left set: 2025 declared 10.000 → compensi 10.000,
   // integrativo 0. A declared 0 is an answer: compensi 0, and the 1.040 of the ledger is not read.
@@ -755,14 +770,14 @@ void main() {
   });
 
   // Cassa 15% soggettivo / 4% integrativo, minimi 2.000 / 500, coefficient 78, 15% tax, opened 2022.
-  // The ledger starts in 2026 (one fattura of 4.160), now 6/10/2026; 2025 declared 52.000 gross.
+  // The ledger starts in 2026 (one fattura of 4.160), now 6/10/2026; 2025 declared 50.000.
   //   Without a declaration: compensi 2025 = 0 (ledger) and 2024 = 0
   //     2026:imposta_saldo / _acconto1 / _acconto2   none (imposta 2025 on 0)
   //     2026:contributi_saldo                        none (max(2.000, 0) − 2.000 = 0)
   //     2026:contributi_integrativo                  500  (the minimum)
   //     2026:contributi_minimi                       2.000
-  //   declaredIncome { '2025': 52000 }:
-  //     compensi 2025 = 52.000 / 1,04 = 50.000;  reddito lordo = 50.000 × 78% = 39.000
+  //   declaredIncome { '2025': 50000 }:
+  //     compensi 2025 = 50.000;  reddito lordo = 50.000 × 78% = 39.000
   //     deducted in 2025: minimi 2025 = 2.000  (conguaglio 2025 on compensi 2024 = 0: max(2.000, 0) − 2.000 = 0, no row;
   //                                             integrativo 2025 = 500, a pass-through, not deducted)
   //     imposta 2025 = (39.000 − 2.000) × 15% = 5.550
@@ -772,7 +787,7 @@ void main() {
   //     2026:contributi_saldo = max(2.000, 39.000 × 15% = 5.850) − 2.000 = 3.850              (2026-12-31, no slide)
   //     2026:contributi_integrativo = max(500, 4% × 50.000) = 2.000                             (2026-12-31)
   //     2026:contributi_minimi = 2.000                                                          (2026-09-30)
-  // The same figures as 'schedule, cassa' above, which puts the 52.000 in the ledger: the whole calendar is the same.
+  // The same figures as 'schedule, cassa' above, which puts the same year in the ledger as 52.000 banked: the whole calendar is the same.
   test('deadlines, cassa: un 2025 dichiarato muove saldo, acconti, conguaglio e integrativo del 2026', () {
     PivaProfileData cassa([Map<String, double?> declaredIncome = const {}]) => profile(
       fundType: 'cassa',
@@ -787,7 +802,7 @@ void main() {
       declaredIncome: declaredIncome,
     );
     final plain = cassa();
-    final declared = cassa({'2025': 52000.0});
+    final declared = cassa({'2025': 50000.0});
     final txns = [fattura('f26', 4160, at(2026, 3, 10))];
 
     final before = schedule(plain, txns, now);
@@ -878,7 +893,11 @@ void main() {
       (401.99, true),
       reason: 'primo acconto resta stimato',
     );
-    expect(byKey(rows, '2027:imposta_saldo')?.amount, 447.66, reason: 'un importo ufficiale di imposta non ricalcola niente');
+    expect(
+      byKey(rows, '2027:imposta_saldo')?.amount,
+      399.65,
+      reason: "il saldo 2026 toglie l'acconto ufficiale: 1.251,64 − 401,99 − 450",
+    );
     expect(
       deadlines(gs, gsTxns, [], now).map(cells).toList(),
       schedule(gs, gsTxns, now).map(cells).toList(),
@@ -893,7 +912,11 @@ void main() {
     final y = estimateYear(gs, 30000, 2025, 8253.54);
     expect([y.taxable, y.tax], [15146.46, 757.32], reason: 'imposta 2025');
     expect(byKey(rows, '2026:imposta_saldo'), isNull, reason: '757,32 − 780 < 0: niente saldo');
-    expect(byKey(rows, '2026:imposta_acconto1')?.amount, 378.66, reason: 'primo acconto 2026');
+    expect(
+      byKey(rows, '2026:imposta_acconto1')?.amount,
+      355.98,
+      reason: 'primo acconto 2026: 378,66 − 22,68 di credito 2025',
+    );
     expect(byKey(rows, '2026:imposta_acconto2')?.amount, 378.66, reason: 'secondo acconto 2026');
     expect(byKey(rows, '2027:imposta_saldo')?.amount, 494.32, reason: 'saldo 2027: 1.251,64 − 757,32');
     expect(byKey(rows, '2027:imposta_acconto1')?.amount, 625.82, reason: 'acconto 2027 invariato');
@@ -1177,6 +1200,247 @@ void main() {
     expect(r.paidDate, day('2026-11-27'), reason: 'paidDate');
   });
 
+  // ── Inarcassa ───────────────────────────────────────────────────────────
+  // A reduced profile over the income limit. Enrolled 2024 before 35, coefficient 78, 5% tax, 2025 declared 60.000, now 21/12/2026.
+  //   reddito 2025 = 60.000 × 78% = 46.800,00 > 46.306 → 14,5% on the whole income, not 7,25%
+  //   soggettivo 2025 = 46.800,00 × 14,5% = 6.786,00;  minimo 2025 = 2.750 / 3 = 916,67 → conguaglio 5.869,33
+  //   integrativo 2025 = 60.000 × 4% = 2.400,00;                    minimo 2025 = 835 / 3 = 278,33   → conguaglio 2.121,67
+  //   total 7.991,00
+  //   minimi 2026 = 2.785 / 3 = 928,33 and 850 / 3 = 283,33, in two halves, plus maternità 45,50 + 20
+  //     June 464,17 + 141,67 + 45,50 = 651,34;  September 464,16 + 141,66 + 20 = 625,82
+  final dec = DateTime(2026, 12, 21, 12);
+  PivaProfileData inar({
+    bool under35 = true,
+    int startYear = 2024,
+    Map<String, double?> declaredIncome = const {'2025': 60000.0},
+  }) => profile(
+    atecoCode: '71.12.20',
+    startYear: startYear,
+    fundType: 'inarcassa',
+    fundYear: 2024,
+    under35: under35,
+    declaredIncome: declaredIncome,
+  );
+  Transaction f24(String id, double amount, DateTime date, String? to, {String type = 'expense'}) => Transaction(
+    id: id,
+    accountId: 'a1',
+    amount: type == 'expense' ? -amount : amount,
+    date: date,
+    description: '',
+    category: 'Taxes',
+    type: type,
+    taxCommitmentId: to,
+  );
+  List<PivaCommitment> plan(
+    PivaProfileData p, [
+    List<Transaction> txns = const [],
+    List<PivaPaymentData> payments = const [],
+  ]) => commitments(deadlines(p, txns, payments, dec), txns);
+  PivaCommitment of(List<PivaCommitment> rows, String key) => rows.singleWhere((c) => c.key == key);
+
+  test('Inarcassa: il conguaglio 2025 sopra il reddito medio è al 14,5% intero, meno i minimi già versati', () {
+    expectRows(deadlines(inar(), const [], const [], dec), [
+      ('2026:contributi_saldo', '2026-12-31', 5869.33),
+      ('2026:contributi_integrativo', '2026-12-31', 2121.67),
+    ]);
+    final c = of(plan(inar()), '2026:contributi_saldo');
+    expect((c.label, c.amount, c.items.length), ('Inarcassa · Conguaglio 2025', 7991.0, 2), reason: 'un solo impegno');
+  });
+
+  test('Inarcassa: minimi e maternità in due rate, a giugno e a settembre', () {
+    final rows = plan(inar());
+    final a = of(rows, '2026:minimi1'), b = of(rows, '2026:minimi2');
+    expect((ymd(a.dueDate), a.amount), ('2026-06-30', 651.34), reason: 'giugno');
+    expect(a.items.map((d) => d.amount), [464.17, 141.67, 45.5], reason: 'giugno, voci');
+    expect((ymd(b.dueDate), b.amount), ('2026-09-30', 625.82), reason: 'settembre');
+    expect(b.items.map((d) => d.amount), [464.16, 141.66, 20.0], reason: 'settembre, voci');
+    expect(a.label, 'Inarcassa · Minimi 2026, rata 1/2', reason: 'label');
+    expect(a.items.map(isPassThrough), [false, true, false], reason: "l'integrativo minimo non si deduce");
+  });
+
+  test(
+    'Inarcassa: la riduzione dura cinque anni, è tutto o niente sul reddito, e senza riduzione i minimi sono interi',
+    () {
+      // 46.306 / 78% = 59.366,67: 59.366 stays within the limit, 59.367 (46.306,26) does not.
+      expect(
+        [inarcassaRate(inar(), 59366, 2025), inarcassaRate(inar(), 59367, 2025)],
+        [7.25, 14.5],
+        reason: 'al limite',
+      );
+      expect([2023, 2024, 2028, 2029].map((y) => inarcassaRate(inar(), 20000, y)), [
+        14.5,
+        7.25,
+        7.25,
+        14.5,
+      ], reason: 'dal 2024 al 2028');
+      expect(inarcassaRate(inar(under35: false), 20000, 2026), 14.5, reason: 'senza riduzione');
+      expect(of(plan(inar(under35: false)), '2026:minimi1').amount, 1863.0, reason: '1.392,50 + 425 + 45,50');
+      // The cap: 200.000 × 78% = 156.000 > 145.550 → 145.550 × 14,5% = 21.104,75, + 72 of maternità.
+      expect(estimateYear(inar(), 200000, 2025).contributions, 21176.75, reason: 'massimale');
+      expect(integrativePct(inar()), 4.0, reason: 'integrativo 4%');
+      expect(
+        incomeByMonth([fattura('a', 1040, at(2026, 3, 10))], inar(), 2026)[2],
+        1000.0,
+        reason: 'gli incassi si scorporano',
+      );
+    },
+  );
+
+  // ── impegni fiscali e pagamenti ─────────────────────────────────────────
+  test('impegni: saldo e primo acconto sono un impegno solo, e spostare la data non cambia il suo id', () {
+    final june = of(plan(inar()), '2026:imposta_saldo');
+    expect(june.items.map((d) => d.key), ['2026:imposta_saldo', '2026:imposta_acconto1'], reason: 'due voci');
+    expect(june.label, 'Imposta sostitutiva · Saldo 2025 + Primo acconto 2026', reason: 'label');
+    final moved = payment(id: 'm', key: '2026:imposta_acconto1', amount: 100, dueDate: at(2026, 8, 20));
+    expect(
+      commitmentId(byKey(deadlines(inar(), const [], [moved], dec), '2026:imposta_acconto1')!),
+      '2026:imposta_saldo',
+      reason: 'id dalla key',
+    );
+    final hand = payment(id: 'mano', label: 'Bollo', amount: 50, dueDate: at(2026, 7, 1));
+    expect(of(plan(inar(), const [], [hand]), 'mano').items.length, 1, reason: 'aggiunto a mano: impegno a sé');
+    expect(
+      plan(inar()).fold<int>(0, (n, c) => n + c.items.length),
+      deadlines(inar(), const [], const [], dec).length,
+      reason: 'nessuna voce persa',
+    );
+  });
+
+  test('impegni: più pagamenti si sommano, quello che avanza è eccedenza', () {
+    final pay = [f24('a', 400, at(2026, 6, 20), '2026:minimi1')];
+    final part = of(plan(inar(), pay), '2026:minimi1');
+    expect((part.paid, part.remaining, part.paidDate, part.surplus), (400.0, 251.34, null, 0.0), reason: 'in corso');
+    expect(deadlineState(part, dec), DeadlineState.partial, reason: 'passata ma iniziata: non è scaduta');
+    expect(owed(part), 251.34, reason: 'conta solo il residuo');
+    final done = of(plan(inar(), [...pay, f24('b', 252, at(2026, 6, 29), '2026:minimi1')]), '2026:minimi1');
+    expect(
+      (done.paid, done.remaining, ymd(done.paidDate), done.surplus),
+      (652.0, 0.0, '2026-06-29', 0.66),
+      reason: 'saldato, 0,66 di commissioni',
+    );
+    expect(deadlineState(done, dec), DeadlineState.paid, reason: 'pagato');
+    // the web's deleted row has no twin: the Dart model never holds one
+    final ignored = [
+      f24('x', 652, at(2026, 6, 29), null),
+      f24('z', 652, at(2026, 6, 29), '2026:minimi1', type: 'income'),
+    ];
+    expect(of(plan(inar(), ignored), '2026:minimi1').paid, 0.0, reason: 'non collegata, entrata: non contano');
+  });
+
+  // The web's case also asks `setAside`, a simulation the app does not have.
+  test('impegni: totali e accantonamento contano il residuo', () {
+    final rows = plan(inar(), [
+      f24('a', 5000, at(2026, 12, 10), '2026:contributi_saldo'),
+    ]).where((c) => c.key == '2026:contributi_saldo').toList();
+    expect(deadlineTotals(rows, dec).upcoming, 2991.0, reason: '7.991,00 − 5.000');
+  });
+
+  // 2.000 paid on 20/12/2026 towards the 7.991,00; the rest moved to 31/3/2027.
+  //   soggettivo's part = 2.000 × 5.869,33 / 7.991,00 = 1.468,9851…
+  //   deducted 2026 = minimi 928,33 + 65,50 + 1.468,99 = 2.462,82;  2027 = 928,33 + 65,50 + (5.869,33 − 1.468,9851) = 5.394,17
+  test("deduzione: un pagamento parziale si divide tra le voci e conta nell'anno in cui è fatto", () {
+    final later = [
+      payment(id: 's', key: '2026:contributi_saldo', kind: 'contributi', amount: 5869.33, dueDate: at(2027, 3, 31)),
+      payment(
+        id: 'i',
+        key: '2026:contributi_integrativo',
+        kind: 'contributi',
+        amount: 2121.67,
+        dueDate: at(2027, 3, 31),
+      ),
+    ];
+    final paid = f24('a', 2000, at(2026, 12, 20), '2026:contributi_saldo');
+    final rows = deadlines(inar(), [paid], later, dec);
+    expect(contributionsDeductible(rows, 2026), 2462.82, reason: '2026');
+    // compensi 2026 are 0 here, so nothing else falls in 2027 but its own minimi
+    expect(contributionsDeductible(rows, 2027), 5394.17, reason: '2027');
+    final over = deadlines(inar(), [f24('b', 9000, at(2026, 12, 20), '2026:contributi_saldo')], const [], dec);
+    expect(contributionsDeductible(over, 2026), 6863.16, reason: "l'eccedenza non si deduce: 993,83 + 5.869,33");
+  });
+
+  test('impegni: segnato a mano copre il resto, e «considera saldato» chiude alla cifra versata', () {
+    final byHand = [
+      for (final (slot, amount) in [
+        ('minimi1_soggettivo', 464.17),
+        ('minimi1_integrativo', 141.67),
+        ('minimi1_maternita', 45.5),
+      ])
+        payment(id: slot, key: '2026:$slot', kind: 'contributi', amount: amount, paidDate: at(2026, 7, 2)),
+    ];
+    final c = of(plan(inar(), [f24('a', 400, at(2026, 6, 20), '2026:minimi1')], byHand), '2026:minimi1');
+    expect(
+      (c.remaining, ymd(c.paidDate), c.paid),
+      (0.0, '2026-07-02', 400.0),
+      reason: 'il resto pagato fuori dal registro',
+    );
+    final pay = [f24('a', 600, at(2026, 6, 20), '2026:minimi1')];
+    final open = of(plan(inar(), pay), '2026:minimi1');
+    final amounts = settledAmounts(open);
+    expect(amounts.fold<double>(0, (a, b) => a + b), closeTo(600, 0.001), reason: 'le voci sommano al versato');
+    final closed = of(
+      plan(inar(), pay, [
+        for (final (i, d) in open.items.indexed) payment(id: d.key, key: d.key, kind: d.kind, amount: amounts[i]),
+      ]),
+      '2026:minimi1',
+    );
+    expect((closed.amount, closed.remaining, ymd(closed.paidDate)), (600.0, 0.0, '2026-06-20'), reason: 'chiuso');
+  });
+
+  // ── acconti versati e credito d'imposta ─────────────────────────────────
+  // 2025: (46.800,00 − minimi 916,67 − maternità 72) × 5% = 45.811,33 × 5% = 2.290,5665 → 2.290,57
+  //   the ledger knows nothing of 2024, so the saldo is the whole tax until the acconti paid are said: 2.290,57 − 2.175 = 115,57
+  test('acconti versati: si chiedono una volta, e il saldo li toglie', () {
+    final start = DateTime(2026);
+    expect(askTaxAdvances(inar(), const [], start, dec), 2025, reason: 'il 2024 non lo sa nessuno');
+    expect(askTaxAdvances(inar(startYear: 2025), const [], start, dec), isNull, reason: 'primo anno: nessun acconto');
+    expect(
+      askTaxAdvances(inar(declaredIncome: {'2024': 40000}), const [], start, dec),
+      isNull,
+      reason: '2024 dichiarato',
+    );
+    expect(askTaxAdvances(inar(), const [], DateTime(2024), dec), isNull, reason: 'il libro copre il 2024');
+    expect(
+      byKey(deadlines(inar(), const [], const [], dec), '2026:imposta_saldo')?.amount,
+      2290.57,
+      reason: 'saldo pieno',
+    );
+    final rows = taxAdvanceRows(2025, 2175);
+    expect(rows.map((x) => (x.key, x.amount, ymd(x.day))), [
+      ('2025:imposta_acconto1', 1087.5, '2025-06-30'),
+      ('2025:imposta_acconto2', 1087.5, '2025-12-01'),
+    ], reason: 'due righe già pagate');
+    final saved = [
+      for (final x in rows) payment(id: x.key, key: x.key, amount: x.amount, dueDate: x.day, paidDate: x.day),
+    ];
+    expect(askTaxAdvances(inar(), saved, start, dec), isNull, reason: 'già risposto');
+    expect(
+      byKey(deadlines(inar(), const [], saved, dec), '2026:imposta_saldo')?.amount,
+      115.57,
+      reason: '2.290,57 − 2.175',
+    );
+  });
+
+  // 2026: 26.000 banked in January = 25.000 compensi (25.000 in, projection 25.000 / 11 × 12 = 27.272,73 in December)
+  //   reddito 27.272,73 × 78% = 21.272,73;  deducted 928,33 + 65,50 + 5.869,33 = 6.863,16;  tax 14.409,57 × 5% = 720,48
+  //   acconti 2026 = 2.290,57 → credit 1.570,09;  acconti 2027 = 360,24 + 360,24, both covered
+  test("credito d'imposta: gli acconti di troppo si scalano dalle scadenze d'imposta che seguono", () {
+    final txns = [fattura('a', 26000, at(2026, 1, 10))];
+    expect(taxCredit(inar(), txns, const [], dec), (year: 2026, amount: 1570.09), reason: 'credito 2026');
+    final rows = deadlines(inar(), txns, const [], dec);
+    expect(rows.where((d) => d.key.startsWith('2027:imposta')), isEmpty, reason: 'il 2027 è tutto coperto');
+    final saldo = payment(id: 's', key: '2027:imposta_saldo', amount: 10, dueDate: at(2027, 6, 30));
+    expect(
+      byKey(deadlines(inar(), txns, [saldo], dec), '2027:imposta_acconto1')?.amount,
+      360.24,
+      reason: 'un saldo ufficiale: nessun credito',
+    );
+    expect(
+      taxCredit(inar(), const [], const [], DateTime(2027, 1, 10, 12))?.year,
+      2026,
+      reason: 'a gennaio parla ancora il 2026',
+    );
+  });
+
   // ── il form del profilo ─────────────────────────────────────────────────
   // Same inputs and figures as the web's `parseProfileForm` cases; the web
   // answers with a message, here each message is its `ProfileFormError`. `now`
@@ -1219,6 +1483,21 @@ void main() {
       ('nessuna categoria', form(incomeCategories: []), ProfileFormError.incomeCategories),
       ('categorie solo spazi', form(incomeCategories: ['  ']), ProfileFormError.incomeCategories),
     ];
+
+    test('parseProfileForm: Inarcassa chiede solo iscrizione e riduzione', () {
+      final p = parsed(cassaForm(fundType: 'inarcassa', fundYear: '2024', under35: true));
+      expect(
+        (p.fundType, p.fundYear, p.under35, p.subjectiveRate, p.fundName),
+        ('inarcassa', 2024, true, 0.0, ''),
+        reason: 'campi della cassa generica azzerati',
+      );
+      expect(
+        parseProfileForm(form(fundType: 'inarcassa', under35: true), now).error,
+        ProfileFormError.fundYear,
+        reason: 'riduzione senza anno',
+      );
+      expect(parsed(form(fundType: 'inarcassa')).fundYear, 0, reason: "senza riduzione l'anno è facoltativo");
+    });
 
     test('parseProfileForm: ogni regola scatta col suo codice, e vince il primo errore', () {
       for (final (name, f, error) in rules) {
@@ -1393,10 +1672,10 @@ void main() {
     }
   });
 
-  // Cassa 4%, 2025 declared 41.600 gross (with a 1.040 in the 2025 ledger, which does not count):
-  //   compensi = 41.600 / 1,04 = 40.000        integrativo = 41.600 − 40.000 = 1.600
-  test('trappola: un dichiarato di 41600 su una cassa al 4% dà 40000 di compensi e 1600 di integrativo, esatti', () {
-    final p = profile(fundType: 'cassa', integrativeRate: 4, declaredIncome: {'2025': 41600.0});
+  // Cassa 4%, 2025 declared 40.000 (with a 1.040 in the 2025 ledger, which does not count):
+  //   compensi = 40.000        integrativo = 4% × 40.000 = 1.600
+  test('trappola: un dichiarato di 40000 su una cassa al 4% dà 40000 di compensi e 1600 di integrativo, esatti', () {
+    final p = profile(fundType: 'cassa', integrativeRate: 4, declaredIncome: {'2025': 40000.0});
     final txns = [fattura('f25', 1040, at(2025, 3, 10))];
     expect(compensiForYear(p, txns, 2025), 40000.0, reason: 'compensi');
     expect(integrativeCollected(txns, p, 2025), 1600.0, reason: 'integrativo');

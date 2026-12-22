@@ -10,6 +10,7 @@ import 'package:budgetti/features/piva/piva_format.dart';
 import 'package:budgetti/features/piva/piva_income_tab.dart';
 import 'package:budgetti/features/piva/piva_parts.dart';
 import 'package:budgetti/features/piva/piva_declared_screen.dart';
+import 'package:budgetti/features/piva/piva_entry_sheet.dart';
 import 'package:budgetti/features/piva/piva_profile_screen.dart';
 import 'package:budgetti/core/widgets/instrument/notice.dart';
 import 'package:budgetti/features/piva/piva_screen.dart';
@@ -889,6 +890,78 @@ void main() {
     );
   });
 
+  group('the acconti already paid', () {
+    // Opened in 2024, 2025 declared, a ledger from 2026: nobody knows what was paid
+    // for 2025, and the saldo would come out whole.
+    final p = pivaProfile(
+      fundType: 'gestione_separata',
+      startYear: 2024,
+      declaredIncome: {'2025': 60000.0},
+    );
+
+    Future<PivaFinance> ask(
+      WidgetTester tester, {
+      List<PivaPaymentData> payments = const [],
+    }) async {
+      final finance = PivaFinance();
+      await pumpPiva(
+        tester,
+        profile: p,
+        payments: payments,
+        ledgerStart: DateTime(2026, 1, 1, 12),
+        finance: finance,
+        view: (y) => boardView(year: y),
+      );
+      await tab(tester, PivaTab.estimate);
+      return finance;
+    }
+
+    testWidgets('one figure becomes the two acconti, already paid', (
+      tester,
+    ) async {
+      final finance = await ask(tester);
+      await tester.tap(find.widgetWithText(BarButton, it.pivaAdvWrite));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(PivaEntryKeys.field), '2.175,00');
+      await tester.tap(find.byKey(PivaEntryKeys.done));
+      await tester.pumpAndSettle();
+
+      expect(
+        [for (final s in finance.payments) (s.key, s.amount, s.paidDate)],
+        [
+          ('2025:imposta_acconto1', 1087.5, DateTime(2025, 6, 30)),
+          ('2025:imposta_acconto2', 1087.5, DateTime(2025, 12, 1)),
+        ],
+      );
+    });
+
+    testWidgets('"Nessun acconto" is an answer too', (tester) async {
+      final finance = await ask(tester);
+      await tester.tap(find.widgetWithText(BarButton, it.pivaAdvNone));
+      await tester.pumpAndSettle();
+
+      expect([for (final s in finance.payments) s.amount], [0, 0]);
+    });
+
+    testWidgets('answered: the ruler, no card', (tester) async {
+      await ask(
+        tester,
+        payments: [
+          pivaPayment(
+            'a1',
+            key: '2025:imposta_acconto1',
+            kind: 'imposta',
+            due: DateTime(2025, 6, 30),
+            amount: 0,
+            paid: DateTime(2025, 6, 30),
+          ),
+        ],
+      );
+      expect(find.text(it.pivaDeclBannerLabel), findsNothing);
+      expect(find.byType(MonthRuler), findsOneWidget);
+    });
+  });
+
   group('the missing year', () {
     // The ledger starts on 1 March 2025: 2025 is not covered, so the saldo and the
     // acconti of 2026 rest on a figure nobody gave. The board's 35.100 is what the
@@ -898,7 +971,7 @@ void main() {
     final held = [pivaInvoice(35100, DateTime(2025, 6, 15, 12))];
 
     Finder write() =>
-        find.widgetWithText(BarButton, 'Scrivi l\'incasso del 2025');
+        find.widgetWithText(BarButton, 'Scrivi i compensi del 2025');
     Finder useLedger() =>
         find.widgetWithText(BarButton, nb('Usa il registro, 35.100 €'));
     bool enabled(WidgetTester tester, Finder f) =>
@@ -937,7 +1010,7 @@ void main() {
         );
         expect(
           find.text(
-            'Comincia il 1° marzo 2025. Il saldo 2025 e gli acconti 2026 si basano su quanto hai incassato quell\'anno.',
+            'Comincia il 1° marzo 2025. Il saldo 2025 e gli acconti 2026 si basano sui compensi di quell\'anno.',
           ),
           findsOneWidget,
         );
@@ -1003,7 +1076,7 @@ void main() {
 
       expect(
         find.text(
-          'Non ha ancora movimenti. Il saldo 2025 e gli acconti 2026 si basano su quanto hai incassato quell\'anno.',
+          'Non ha ancora movimenti. Il saldo 2025 e gli acconti 2026 si basano sui compensi di quell\'anno.',
         ),
         findsOneWidget,
       );
@@ -1024,7 +1097,12 @@ void main() {
 
     group('where it does not ask', () {
       testWidgets('a ledger that reaches back to last year', (tester) async {
-        await pumpMissing(tester, start: DateTime(2025, 1, 1, 12));
+        await pumpMissing(
+          tester,
+          // opened in 2025: no acconti of that year to ask about either
+          profile: pivaProfile(fundType: 'gestione_separata', startYear: 2025),
+          start: DateTime(2025, 1, 1, 12),
+        );
         expect(find.text('Manca un dato'), findsNothing);
         expect(find.byType(MonthRuler), findsOneWidget);
       });
@@ -1046,7 +1124,7 @@ void main() {
             tester,
             profile: pivaProfile(
               fundType: 'gestione_separata',
-              startYear: 2024,
+              startYear: 2025,
               declaredIncome: declared,
             ),
           );
@@ -1096,7 +1174,7 @@ void main() {
     });
 
     testWidgets(
-      '"Scrivi l\'incasso" opens the "L\'anno prima" entry for the missing year, over the profile shown',
+      '"Scrivi i compensi" opens the "L\'anno prima" entry for the missing year, over the profile shown',
       (tester) async {
         await pumpMissing(tester);
 

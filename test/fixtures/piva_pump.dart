@@ -108,6 +108,7 @@ class PivaFinance extends Fake implements FinanceService {
   final Completer<void>? gate;
   final payments = <SavedPayment>[];
   final profiles = <PivaProfileInput>[];
+  final links = <(String, String?)>[];
 
   @override
   Future<void> savePivaPayment({
@@ -130,6 +131,31 @@ class PivaFinance extends Fake implements FinanceService {
       paidDate: paidDate,
       note: note,
     ));
+    if (fail) throw StateError('disk full');
+  }
+
+  @override
+  Future<void> savePivaPayments(List<PivaPaymentData> rows) async {
+    for (final r in rows) {
+      await savePivaPayment(
+        id: r.id.isEmpty ? null : r.id,
+        key: r.key,
+        kind: r.kind,
+        label: r.label,
+        dueDate: r.dueDate,
+        amount: r.amount,
+        paidDate: r.paidDate,
+        note: r.note,
+      );
+    }
+  }
+
+  @override
+  Future<void> linkTransactionToCommitment(
+    String id,
+    String? commitment,
+  ) async {
+    links.add((id, commitment));
     if (fail) throw StateError('disk full');
   }
 

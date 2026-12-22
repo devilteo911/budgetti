@@ -151,6 +151,10 @@ void main() {
           installmentTransactionsProvider.overrideWith(
             (ref) => Stream.value(const []),
           ),
+          pivaDeadlinesProvider.overrideWithValue(const []),
+          pivaTransactionsProvider.overrideWith(
+            (ref) => Stream.value(const []),
+          ),
           categoriesProvider.overrideWith((ref) => Stream.value(const [])),
           tagsProvider.overrideWith((ref) => Stream.value(const [])),
           accountsProvider.overrideWith(

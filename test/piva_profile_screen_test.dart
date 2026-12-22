@@ -38,6 +38,8 @@ const _cassa = PivaProfileInput(
   inpsReduction: false,
   incomeCategories: ['Freelance', 'Salary'],
   declaredIncome: {},
+  fundYear: 0,
+  under35: false,
 );
 const _artigiani = PivaProfileInput(
   atecoCode: '43.21.01',
@@ -53,6 +55,8 @@ const _artigiani = PivaProfileInput(
   inpsReduction: true,
   incomeCategories: ['Salary'],
   declaredIncome: {},
+  fundYear: 0,
+  under35: false,
 );
 
 /// A valid Gestione Separata profile (the screen can save it as it is) holding
@@ -75,6 +79,8 @@ PivaProfileInput _gs({
   inpsReduction: false,
   incomeCategories: categories,
   declaredIncome: declaredIncome,
+  fundYear: 0,
+  under35: false,
 );
 
 /// *Il profilo* (PartitaIVA.png, KitPartitaIVA.png): the first broken rule shown
@@ -482,6 +488,8 @@ void main() {
           inpsReduction: false,
           incomeCategories: ['Freelance'],
           declaredIncome: {},
+          fundYear: 0,
+          under35: false,
         ),
       );
     },

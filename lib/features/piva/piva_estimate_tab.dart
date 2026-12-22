@@ -1,7 +1,7 @@
 import 'package:budgetti/core/error_text.dart';
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/piva_form_rules.dart'
-    show ledgerGross, profileInputOf;
+    show ledgerCompensi, profileInputOf;
 import 'package:budgetti/core/piva_rules.dart';
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/theme/strumento.dart';
@@ -9,6 +9,7 @@ import 'package:budgetti/core/widgets/instrument/figure.dart';
 import 'package:budgetti/core/widgets/instrument/notice.dart';
 import 'package:budgetti/core/widgets/instrument/toast.dart';
 import 'package:budgetti/features/piva/piva_declared_screen.dart';
+import 'package:budgetti/features/piva/piva_entry_sheet.dart';
 import 'package:budgetti/features/piva/piva_format.dart';
 import 'package:budgetti/features/piva/piva_parts.dart';
 import 'package:budgetti/features/piva/piva_view.dart';
@@ -37,6 +38,7 @@ class PivaEstimateTab extends ConsumerStatefulWidget {
     required this.now,
     required this.askYear,
     required this.ledgerStart,
+    this.askAdvances,
   });
 
   final PivaProfileData profile;
@@ -45,6 +47,9 @@ class PivaEstimateTab extends ConsumerStatefulWidget {
 
   /// The year whose income is missing, null when none is.
   final int? askYear;
+
+  /// The year whose paid tax acconti nobody said (`askTaxAdvances`), null when none is.
+  final int? askAdvances;
 
   /// The ledger's first transaction; null = it has none yet.
   final DateTime? ledgerStart;
@@ -85,6 +90,56 @@ class _PivaEstimateTabState extends ConsumerState<PivaEstimateTab> {
     }
   }
 
+  /// Records [total] as the acconti paid in [year]: two official rows, already paid
+  /// (a 0 is an answer too, and the question is not asked again).
+  Future<void> _saveAdvances(int year, double total) async {
+    setState(() => _busy = true);
+    try {
+      await ref.read(financeServiceProvider).savePivaPayments([
+        for (final r in taxAdvanceRows(year, total))
+          PivaPaymentData(
+            id: '',
+            key: r.key,
+            kind: r.kind,
+            label: r.label,
+            dueDate: r.day,
+            amount: r.amount,
+            paidDate: r.day,
+            note: '',
+          ),
+      ]);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        instrumentToast(
+          context,
+          context.l10n.pivaDlSaveError(errorText(context, e)),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _writeAdvances(int year) async {
+    final l10n = context.l10n;
+    final typed = await showPivaEntry(
+      context,
+      title: l10n.pivaAdvLabel('$year'),
+      initial: '',
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+    );
+    if (typed == null || typed.trim().isEmpty || !mounted) return;
+    final total = parseAmount(typed);
+    if (total == null || total < 0) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(instrumentToast(context, l10n.pivaDlErrAmount));
+      return;
+    }
+    await _saveAdvances(year, total);
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = StrumentoTokens.of(context);
@@ -106,6 +161,23 @@ class _PivaEstimateTabState extends ConsumerState<PivaEstimateTab> {
     final small = StrumentoText.detail.copyWith(color: t.soft, height: 1.4);
 
     Widget head() {
+      final advances = widget.askAdvances;
+      if (!provisional && advances != null && year == advances + 1) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+          child: InstrumentNotice(
+            lamp: true,
+            label: l10n.pivaDeclBannerLabel,
+            title: balancedBreak(l10n.pivaAdvTitle('$advances')),
+            body: l10n.pivaAdvBody('$advances'),
+            primary: l10n.pivaAdvWrite,
+            onPrimary: () => _writeAdvances(advances),
+            secondary: l10n.pivaAdvNone,
+            onSecondary: () => _saveAdvances(advances, 0),
+            busy: _busy,
+          ),
+        );
+      }
       if (!provisional) {
         return PivaYearRuler(startYear: profile.startYear, now: widget.now);
       }
@@ -131,8 +203,8 @@ class _PivaEstimateTabState extends ConsumerState<PivaEstimateTab> {
                 year: ask,
                 initial: '',
                 ledgerStart: start,
-                ledgerFigure: ledgerGross(profile, txns, ask),
-                cassa: profile.fundType == 'cassa',
+                ledgerFigure: ledgerCompensi(profile, txns, ask),
+                cassa: integrativePct(profile) > 0,
                 writeTo: profile,
               ),
             ),
@@ -201,6 +273,13 @@ class _PivaEstimateTabState extends ConsumerState<PivaEstimateTab> {
               _ => '',
             },
           ),
+          if (view.credit case final credit?) ...[
+            const SizedBox(height: 14),
+            Text(
+              l10n.pivaCredit('${credit.year}', currency.format(credit.amount)),
+              style: small.copyWith(color: t.ink),
+            ),
+          ],
           const SizedBox(height: 14),
           Text(
             view.declared

@@ -94,10 +94,82 @@ const _rules = {
 
 /// The rules of [year]: the newest known year ≤ [year], else the oldest known
 /// (2024 → 2025 rules, 2027 → 2026 rules).
-_Rules _rulesFor(int year) {
-  final years = _rules.keys.toList()..sort();
-  return _rules[years.lastWhere((y) => y <= year, orElse: () => years.first)]!;
+_Rules _rulesFor(int year) => _nearest(_rules, year);
+
+/// The row of [year] in a year-keyed table: the newest known year ≤ [year], else the oldest.
+T _nearest<T>(Map<int, T> table, int year) {
+  final years = table.keys.toList()..sort();
+  return table[years.lastWhere((y) => y <= year, orElse: () => years.first)] as T;
 }
+
+/// Inarcassa, by year. Rates, cap, minimi and dates: inarcassa.it «Contributi per gli
+/// iscritti» and «Chi versa e quando»; the under-35 reduction: Regolamento Generale
+/// Previdenza art. 4.4 and 5.4 (read 21/12/2026). The notes are those of the web's
+/// `INARCASSA`:
+///  - [cap]: the 14,5% is due up to this income (145.550 is the figure for income 2025;
+///    the one for 2026 was not published).
+///  - [minSubjective] 2025: 14,5% of 18.966, the limit the official 2025 guide gives.
+///  - [maternity]: the two instalments, June and September. 2025: 72 € in all — fonte
+///    secondaria; 2026: provisional.
+///  - [avgIncome]: above it the reduced *rate* is lost on the WHOLE income, not on the
+///    excess. 46.306 is the figure for 2025; the one for 2026 was not published.
+class _Inarcassa {
+  const _Inarcassa({required this.minSubjective, required this.minIntegrative, required this.maternity});
+
+  static const double integrative = 4;
+  static const int reducedYears = 5;
+  final double rate = 14.5, reducedRate = 7.25, reducedMinDivisor = 3, cap = 145550, avgIncome = 46306;
+  final double minSubjective, minIntegrative;
+  final (double, double) maternity;
+}
+
+const _inarcassa = {
+  2025: _Inarcassa(minSubjective: 2750, minIntegrative: 835, maternity: (36, 36)),
+  2026: _Inarcassa(minSubjective: 2785, minIntegrative: 850, maternity: (45.5, 20)),
+};
+
+/// Whether the figures of [year] are those of the last year Inarcassa published.
+bool inarcassaAssumed(int year) => !_inarcassa.containsKey(year);
+
+/// Whether the under-35 reduction runs in [year]: five calendar years from the enrolment.
+/// ponytail: turning 35 inside the five years ends it earlier; the owner unticks it then.
+bool inarcassaReduced(PivaProfileData profile, int year) =>
+    profile.under35 &&
+    profile.fundYear > 0 &&
+    year >= profile.fundYear &&
+    year < profile.fundYear + _Inarcassa.reducedYears;
+
+/// What Inarcassa asks for [year] on [revenue] (compensi). The minimi are a third while the
+/// reduction runs; the rate is halved only if the income also stays within `avgIncome`.
+/// ponytail: the year of enrolment counts whole (the minimi are due by month).
+({double rate, double minSubjective, double minIntegrative, (double, double) maternity, double subjective, double integrative})
+_inarcassaOf(PivaProfileData profile, double revenue, int year) {
+  final r = _nearest(_inarcassa, year);
+  final reduced = inarcassaReduced(profile, year);
+  double minimum(double x) => _round2(reduced ? x / r.reducedMinDivisor : x);
+  final gross = (revenue * profile.coefficient) / 100;
+  final rate = reduced && gross <= r.avgIncome ? r.reducedRate : r.rate;
+  final minSubjective = minimum(r.minSubjective), minIntegrative = minimum(r.minIntegrative);
+  return (
+    rate: rate,
+    minSubjective: minSubjective,
+    minIntegrative: minIntegrative,
+    maternity: r.maternity,
+    subjective: max(minSubjective, (min(gross, r.cap) * rate) / 100),
+    integrative: max(minIntegrative, (revenue * _Inarcassa.integrative) / 100),
+  );
+}
+
+/// The rate of soggettivo Inarcassa applies to [revenue] in [year], in percent.
+double inarcassaRate(PivaProfileData profile, double revenue, int year) => _inarcassaOf(profile, revenue, year).rate;
+
+/// The % of integrativo the fund charges the client on top of the fee, 0 when it has none.
+/// The three INPS funds never have one, even if `integrativeRate` is left set.
+double integrativePct(PivaProfileData p) => p.fundType == 'inarcassa'
+    ? _Inarcassa.integrative
+    : p.fundType == 'cassa' && p.integrativeRate > 0
+    ? p.integrativeRate
+    : 0.0;
 
 /// Revenue limits of the regime for [year].
 ({double limit, double exit}) forfettarioLimits(int year) {
@@ -167,7 +239,7 @@ double? coefficientFor(String atecoCode) {
 
 /// Partita IVA forfettaria profile: what the form saves, minus `id` and
 /// `isDeleted` (the engine reads neither). `fundType` is one of
-/// `gestione_separata | artigiani | commercianti | cassa` but stays a `String`:
+/// `gestione_separata | artigiani | commercianti | inarcassa | cassa` but stays a `String`:
 /// on the server it is a `text` field, so an unexpected value is not a sync
 /// error, and an unknown one is computed as `commercianti`.
 class PivaProfileData {
@@ -185,6 +257,8 @@ class PivaProfileData {
     required this.inpsReduction,
     required this.incomeCategories,
     this.declaredIncome = const {},
+    this.fundYear = 0,
+    this.under35 = false,
   });
 
   final String atecoCode;
@@ -213,7 +287,12 @@ class PivaProfileData {
   /// mapping.
   final List<String> incomeCategories;
 
-  /// The gross collected in a concluded year, as the accountant's figure, keyed
+  /// The year of enrolment in Inarcassa (0 = not said) and whether the under-35
+  /// reduction was granted (`inarcassa` only).
+  final int fundYear;
+  final bool under35;
+
+  /// The compensi of a concluded year (integrativo not included), as the accountant's figure, keyed
   /// by four-digit year (`'2025'`). Never null: a database `NULL` is `{}`.
   /// `containsKey` tells the two non-numbers apart: a `null` value means "derive
   /// it from the ledger" (asked and answered), an absent key "not answered".
@@ -269,14 +348,12 @@ double _round2(double x) {
 /// Left to right, from 0, like the web's `reduce`: the order is part of the figure.
 double _sum(Iterable<double> xs) => xs.fold(0.0, (a, b) => a + b);
 
-/// What a bank amount is divided by to get the compensi: a `cassa` with an
-/// integrativo charges it to the client on top of the fee, so it is not income.
-/// The three INPS funds never split, even if `integrativeRate` is left set.
-double _compensiDivisor(PivaProfileData p) =>
-    p.fundType == 'cassa' && p.integrativeRate > 0 ? 1 + p.integrativeRate / 100 : 1.0;
+/// What a bank amount is divided by to get the compensi: the integrativo is charged
+/// to the client on top of the fee, so it is not income.
+double _compensiDivisor(PivaProfileData p) => 1 + integrativePct(p) / 100;
 
-/// The gross the owner declared for [year] (what the bank received, integrativo
-/// included), or null when the year is to be read from the ledger: a `null`
+/// The compensi the owner declared for [year] (integrativo NOT included: the figure of
+/// the tax return), or null when the year is to be read from the ledger: a `null`
 /// value, an absent key, anything not a finite number ≥ 0.
 double? declaredFor(PivaProfileData profile, int year) {
   final d = profile.declaredIncome['$year'];
@@ -304,36 +381,62 @@ List<double> incomeByMonth(List<Transaction> txns, PivaProfileData profile, int 
   return [for (final m in months) _round2(m / div)];
 }
 
-/// Compensi of a concluded [year]: the declared gross divided once, else the
-/// ledger's total. One yearly division, never twelve monthly ones — a declared
-/// year has no months.
+/// Compensi of a concluded [year]: the declared figure as it is, else the ledger's
+/// total. A declared year has no months.
 double compensiForYear(PivaProfileData profile, List<Transaction> txns, int year) {
   final d = declaredFor(profile, year);
-  return d != null ? _round2(d / _compensiDivisor(profile)) : _round2(_sum(incomeByMonth(txns, profile, year)));
+  return d != null ? _round2(d) : _round2(_sum(incomeByMonth(txns, profile, year)));
 }
 
 /// Integrativo collected in [year] on behalf of the cassa: gross banked minus
-/// compensi (the declared gross, if the year is declared). 0 when nothing is split.
+/// compensi (its % of the compensi, if the year is declared). 0 when nothing is split.
 double integrativeCollected(List<Transaction> txns, PivaProfileData profile, int year) {
   if (_compensiDivisor(profile) == 1) return 0.0;
   final declared = declaredFor(profile, year);
-  if (declared != null) return _round2(declared - compensiForYear(profile, txns, year));
+  if (declared != null) return _round2((declared * integrativePct(profile)) / 100);
   final gross = _sum(
     pivaIncome(txns, profile).where((t) => t.date.toLocal().year == year).map((t) => t.amount),
   );
   return _round2(gross - _sum(incomeByMonth(txns, profile, year)));
 }
 
-/// The year whose gross the owner should be asked for, or null. Only the
+/// The year whose compensi the owner should be asked for, or null. Only the
 /// previous year is ever asked: the year of `now − 1`, once the partita IVA was
 /// open, nothing is stored for it yet (a `null` value is an answer too) and the
 /// ledger does not reach back to 1 January of it. [ledgerStart] — the first live
 /// transaction of the whole ledger, any category or type, null when empty — is an
-/// input because the app feeds the engine income rows only.
+/// input because the app feeds the engine the income and tax-payment rows only.
 int? askDeclaredIncome(PivaProfileData profile, DateTime? ledgerStart, DateTime now) {
   final y = now.toLocal().year - 1;
   if (y < profile.startYear || profile.declaredIncome.containsKey('$y')) return null;
   return ledgerCovers(ledgerStart, y) ? null : y;
+}
+
+/// The year whose paid tax acconti the owner should be asked for, or null: the saldo of
+/// last year takes them off, and they were worked out on the year before it, which neither
+/// the ledger nor a declared figure knows. Not in the opening year (none were due), and not
+/// once a row is saved for either of them (0 is an answer).
+int? askTaxAdvances(PivaProfileData profile, List<PivaPaymentData> payments, DateTime? ledgerStart, DateTime now) {
+  final y = now.toLocal().year - 1;
+  if (y <= profile.startYear || declaredFor(profile, y - 1) != null || ledgerCovers(ledgerStart, y - 1)) return null;
+  return payments.any((p) => !p.isDeleted && _advances.any((slot) => p.key == '$y:$slot')) ? null : y;
+}
+
+const _advances = ['imposta_acconto1', 'imposta_acconto2'];
+
+/// The two rows that record [total] paid as the acconti of [year], already paid on `day`.
+List<({String key, String kind, String label, double amount, DateTime day})> taxAdvanceRows(int year, double total) {
+  final first = _round2(total / 2);
+  return [
+    for (final (i, amount) in [first, _round2(total - first)].indexed)
+      (
+        key: '$year:${_advances[i]}',
+        kind: 'imposta',
+        label: 'Imposta sostitutiva · ${i == 0 ? 'Primo' : 'Secondo'} acconto $year',
+        amount: amount,
+        day: i == 0 ? dueDay(year, 6, 30) : dueDay(year, 11, 30),
+      ),
+  ];
 }
 
 /// The ledger reaches back to 1 January of [year] (local calendar): its first
@@ -402,6 +505,12 @@ class PivaYear {
   if (p.fundType == 'gestione_separata') {
     final c = (min(gross, r.gsMax) * r.gsRate) / 100;
     return (total: c, deductible: c);
+  }
+  if (p.fundType == 'inarcassa') {
+    final i = _inarcassaOf(p, revenue, year);
+    final deductible = i.subjective + (i.maternity.$1 + i.maternity.$2);
+    // as below: only what the clients' 4% leaves short of the minimum is a cost
+    return (total: deductible + i.integrative - (revenue * integrativePct(p)) / 100, deductible: deductible);
   }
   if (p.fundType == 'cassa') {
     // The integrativo charged to clients is a pass-through: only what is short
@@ -475,6 +584,9 @@ class PivaDeadline {
     required this.paidDate,
     required this.paymentId,
     required this.note,
+    this.parts = const [],
+    this.credit = 0,
+    this.remaining,
   });
 
   /// `'<law year>:<slot>'`, e.g. `'2026:imposta_saldo'`; `''` = added by hand.
@@ -500,7 +612,39 @@ class PivaDeadline {
 
   /// `''` for the estimates.
   final String note;
+
+  /// What the linked expenses paid of this row, by local day (the row's part of each one).
+  final List<({DateTime day, double amount})> parts;
+
+  /// Tax credit of the year before already taken off [amount] (estimated rows only).
+  final double credit;
+
+  /// What is left to pay, when it is not the whole [amount].
+  final double? remaining;
+
+  PivaDeadline _with({
+    List<({DateTime day, double amount})>? parts,
+    double? credit,
+    double? remaining,
+    DateTime? paidDate,
+  }) => PivaDeadline(
+    key: key,
+    kind: kind,
+    label: label,
+    dueDate: dueDate,
+    amount: amount,
+    estimated: estimated,
+    paidDate: paidDate ?? this.paidDate,
+    paymentId: paymentId,
+    note: note,
+    parts: parts ?? this.parts,
+    credit: credit ?? this.credit,
+    remaining: remaining ?? this.remaining,
+  );
 }
+
+/// What is still owed on a row or on a whole commitment.
+double owed(PivaDeadline d) => d.paidDate != null ? 0.0 : d.remaining ?? d.amount;
 
 /// The statutory deadline `day`/`month` (1–12) of [year]. A deadline on a
 /// Saturday or Sunday slides to the Monday after: art. 7 c. 1 lett. h D.L.
@@ -534,17 +678,17 @@ DateTime dueDay(int year, int month, int day) {
 }
 
 /// What comes off the income of [year]: the contributions rows (not the
-/// integrativo, which is a pass-through) whose day — `paidDate` if set, else
-/// `dueDate` — falls in [year]. Run on the merged calendar, so the accountant's
-/// amounts win; the estimated tax deadlines use this same rule.
+/// integrativo, which is a pass-through). What linked expenses paid counts on their day;
+/// the rest on the row's — `paidDate` if set, else `dueDate`. Run on the merged calendar,
+/// so the accountant's amounts win; the estimated tax deadlines use this same rule.
 double contributionsDeductible(List<PivaDeadline> rows, int year) => _round2(
   _sum(
-    rows
-        // a row with neither a paidDate nor a dueDate has no year and counts nowhere
-        .where(
-          (d) => d.kind == 'contributi' && !isPassThrough(d) && (d.paidDate ?? d.dueDate)?.year == year,
-        )
-        .map((d) => d.amount),
+    rows.where((d) => d.kind == 'contributi' && !isPassThrough(d)).map((d) {
+      final rest = d.amount - _sum(d.parts.map((p) => p.amount));
+      return _sum(d.parts.where((p) => p.day.year == year).map((p) => p.amount)) +
+          // a row with neither a paidDate nor a dueDate has no year and counts nowhere
+          ((d.paidDate ?? d.dueDate)?.year == year ? rest : 0.0);
+    }),
   ),
 );
 
@@ -595,10 +739,48 @@ List<PivaDeadline> _contributionRows(PivaProfileData p, double Function(int) com
   final prefix = switch (p.fundType) {
     'gestione_separata' => 'Gestione Separata',
     'artigiani' => 'INPS Artigiani',
+    'inarcassa' => 'Inarcassa',
     'cassa' => p.fundName.isEmpty ? 'Cassa' : p.fundName,
     // the web labels an unknown fund `undefined · …`: the one declared difference
     _ => 'INPS Commercianti',
   };
+
+  if (p.fundType == 'inarcassa') {
+    // Minimi and maternità of the year in two halves; at its end the conguaglio of the
+    // year before, which is what its compensi ask for less the minimi already paid.
+    final m = _inarcassaOf(p, 0, year);
+    double half(double x) => _round2(x / 2);
+    List<_Slot> both(int n, int month) {
+      double of(double x) => n == 1 ? half(x) : x - half(x);
+      return [
+        _Slot('minimi${n}_soggettivo', month, 30, of(m.minSubjective), 'Minimo soggettivo $year'),
+        _Slot('minimi${n}_integrativo', month, 30, of(m.minIntegrative), 'Minimo integrativo $year'),
+        _Slot('minimi${n}_maternita', month, 30, n == 1 ? m.maternity.$1 : m.maternity.$2, 'Maternità $year'),
+      ];
+    }
+
+    final before = year - 1, last = _inarcassaOf(p, comp(before), before);
+    return _estimatedRows('contributi', prefix, year, [
+      ...both(1, 6),
+      ...both(2, 9),
+      _Slot(
+        'contributi_saldo',
+        12,
+        31,
+        open(before) ? _round2(last.subjective) - last.minSubjective : 0.0,
+        'Soggettivo $before',
+        slides: false,
+      ),
+      _Slot(
+        'contributi_integrativo',
+        12,
+        31,
+        open(before) ? _round2(last.integrative) - last.minIntegrative : 0.0,
+        'Integrativo $before',
+        slides: false,
+      ),
+    ]);
+  }
 
   if (p.fundType == 'cassa') {
     // Generic calendar — every cassa has its own, the accountant's row corrects it.
@@ -649,22 +831,67 @@ List<PivaDeadline> _contributionRows(PivaProfileData p, double Function(int) com
   ]);
 }
 
-/// Estimated imposta sostitutiva rows with law year [year]. `deducibili(y)` is
-/// what is deducted from the income of `y` (see [contributionsDeductible]).
-List<PivaDeadline> _taxRows(
+/// Estimated imposta sostitutiva rows for the law years [from] … [to], and the credit
+/// each of those years starts with. `deducibili(y)` is what is deducted from the income
+/// of y (see [contributionsDeductible]), `saved(key)` the official amount of a row, if any.
+///
+/// The saldo of y takes off the acconti of y: the official amounts where there are some, else
+/// the estimated ones. When they are more than the tax, the difference is a credit: it comes
+/// off the next tax rows, in order, until it runs out (an acconto covered by the credit still
+/// counts as paid). An official row is what is really due, credit already considered: it is
+/// never lowered; a saldo > 0 means there was no credit, a 0 leaves the estimated credit.
+({List<PivaDeadline> rows, List<({int year, double amount})> credits}) _taxRows(
   PivaProfileData p,
   double Function(int) comp,
-  int year,
+  int from,
+  int to,
   double Function(int) deducibili,
+  double? Function(String) saved,
 ) {
   double imposta(int y) => estimateYear(p, comp(y), y, deducibili(y)).tax;
-  final (first, second) = splitAcconto(imposta(year - 1));
-  final (a, b) = splitAcconto(imposta(year - 2));
-  return _estimatedRows('imposta', 'Imposta sostitutiva', year, [
-    _Slot('imposta_saldo', 6, 30, imposta(year - 1) - (a + b), 'Saldo ${year - 1}'),
-    _Slot('imposta_acconto1', 6, 30, first, 'Primo acconto $year'),
-    _Slot('imposta_acconto2', 11, 30, second, first > 0 ? 'Secondo acconto $year' : 'Acconto $year'),
-  ]);
+  List<double> nominal(int y) {
+    final (a, b) = splitAcconto(imposta(y - 1));
+    return [saved('$y:${_advances[0]}') ?? a, saved('$y:${_advances[1]}') ?? b];
+  }
+
+  final credits = <({int year, double amount})>[];
+  final rows = <PivaDeadline>[];
+  var credit = 0.0;
+  for (var y = from; y <= to; y++) {
+    final used = <String, double>{};
+    final balance = imposta(y - 1) - _sum(nominal(y - 1));
+    final saldo = saved('$y:imposta_saldo');
+    final closed = saldo != null && saldo > 0;
+    final due = closed ? saldo : max(0.0, balance - credit);
+    if (balance > 0) used['imposta_saldo'] = min(credit, balance);
+    credit = closed ? 0.0 : _round2(max(0.0, credit - balance));
+    if (credit > 0) credits.add((year: y - 1, amount: credit));
+    final slots = [_Slot('imposta_saldo', 6, 30, due, 'Saldo ${y - 1}')];
+    final acconti = nominal(y);
+    for (final (i, slot) in _advances.indexed) {
+      final u = saved('$y:$slot') == null ? min(credit, acconti[i]) : 0.0;
+      credit = _round2(credit - u);
+      used[slot] = u;
+      slots.add(
+        _Slot(
+          slot,
+          i == 0 ? 6 : 11,
+          30,
+          acconti[i] - u,
+          i == 0
+              ? 'Primo acconto $y'
+              : acconti[0] > 0
+              ? 'Secondo acconto $y'
+              : 'Acconto $y',
+        ),
+      );
+    }
+    for (final row in _estimatedRows('imposta', 'Imposta sostitutiva', y, slots)) {
+      final u = _round2(used[row.key.substring(5)] ?? 0.0);
+      rows.add(u > 0 ? row._with(credit: u) : row);
+    }
+  }
+  return (rows: rows, credits: credits);
 }
 
 /// The local day of a stored instant (UTC or local), `null` stays `null`.
@@ -731,9 +958,32 @@ int _byDueDate(PivaDeadline a, PivaDeadline b) {
 /// Two rules on the accountant's amounts. An official amount of *contributions*
 /// enters the deduction ([contributionsDeductible]), so it moves the estimated
 /// tax of its year and, through the saldo and the acconti, of the next ones. An
-/// official amount of *tax* replaces its own row and nothing else: the other tax
-/// rows stay estimated on the estimates, each waiting for its own saved row.
+/// official *acconto* of the tax is what the saldo of its year takes off ([_taxRows]);
+/// any other official amount of tax replaces its own row and nothing else.
+///
+/// The expenses linked to a commitment are then spread over its rows ([_withParts]).
 List<PivaDeadline> deadlines(
+  PivaProfileData profile,
+  List<Transaction> txns,
+  List<PivaPaymentData> payments,
+  DateTime now,
+) => _calendar(profile, txns, payments, now).rows;
+
+/// The latest estimated tax credit, or null: `amount` is what the acconti of `year` left over
+/// its tax, already taken off the tax rows that follow. In January the running year has no
+/// concluded month to project, so it would read as all credit: it is left out.
+({int year, double amount})? taxCredit(
+  PivaProfileData profile,
+  List<Transaction> txns,
+  List<PivaPaymentData> payments,
+  DateTime now,
+) {
+  final n = now.toLocal();
+  final last = n.year - (n.month == 1 ? 1 : 0);
+  return _calendar(profile, txns, payments, now).credits.where((c) => c.year <= last).lastOrNull;
+}
+
+({List<PivaDeadline> rows, List<({int year, double amount})> credits}) _calendar(
   PivaProfileData profile,
   List<Transaction> txns,
   List<PivaPaymentData> payments,
@@ -747,21 +997,233 @@ List<PivaDeadline> deadlines(
   final memo = <int, double>{};
   double comp(int y) => memo.putIfAbsent(y, () => _compensiOf(profile, txns, y, n));
   final contributions = {for (var y = year - 3; y <= year + 1; y++) y: _contributionRows(profile, comp, y)};
-  final merged = _mergePayments([for (final part in contributions.values) ...part], payments);
-  double deducibili(int y) => contributionsDeductible(merged, y);
+  final links = _linkedExpenses(txns);
+  final merged = _withParts(_mergePayments([for (final part in contributions.values) ...part], payments), links);
+  final deducted = <int, double>{};
+  double deducibili(int y) => deducted.putIfAbsent(y, () => contributionsDeductible(merged, y));
+  final official = {
+    for (final p in payments)
+      if (!p.isDeleted && p.key.isNotEmpty) p.key: p.amount,
+  };
+  final tax = _taxRows(profile, comp, year - 1, year + 1, deducibili, (key) => official[key]);
   final estimated = [
-    for (final y in [year - 1, year, year + 1]) ...[..._taxRows(profile, comp, y, deducibili), ...contributions[y]!],
+    for (final y in [year - 1, year, year + 1]) ...[
+      ...tax.rows.where((d) => d.key.startsWith('$y:')),
+      ...contributions[y]!,
+    ],
   ];
-  final rows = _mergePayments(estimated, payments);
-  // The sort is on (generation index, row) pairs with the index as tiebreak:
-  // Dart's List.sort is not guaranteed stable (and short lists, which use an
-  // insertion sort, would hide it).
-  final indexed = [for (var i = 0; i < rows.length; i++) (i, rows[i])];
-  indexed.sort((a, b) {
-    final c = _byDueDate(a.$2, b.$2);
-    return c != 0 ? c : a.$1.compareTo(b.$1);
-  });
+  return (rows: _sortByDueDate(_withParts(_mergePayments(estimated, payments), links)), credits: tax.credits);
+}
+
+/// The sort is on (generation index, row) pairs with the index as tiebreak: Dart's List.sort
+/// is not guaranteed stable (and short lists, which use an insertion sort, would hide it).
+List<T> _sortByDueDate<T extends PivaDeadline>(List<T> rows) {
+  final indexed = rows.indexed.toList()
+    ..sort((a, b) {
+      final c = _byDueDate(a.$2, b.$2);
+      return c != 0 ? c : a.$1.compareTo(b.$1);
+    });
   return [for (final (_, d) in indexed) d];
+}
+
+// ── Impegni fiscali ───────────────────────────────────────────────────────
+// What is owed to one body on one due date: the rows of the calendar it is made of, and the
+// expenses that pay it. A payment is linked to ONE commitment, never to a row of it: one F24 or
+// one Inarcassa notice covers several rows (docs/adr/0003 of the monorepo).
+
+/// Slots due together with another one: slot → the slot that names their commitment.
+const _together = {
+  'imposta_acconto1': 'imposta_saldo',
+  'contributi_acconto1': 'contributi_saldo',
+  'contributi_integrativo': 'contributi_saldo',
+  'minimi1_soggettivo': 'minimi1',
+  'minimi1_integrativo': 'minimi1',
+  'minimi1_maternita': 'minimi1',
+  'minimi2_soggettivo': 'minimi2',
+  'minimi2_integrativo': 'minimi2',
+  'minimi2_maternita': 'minimi2',
+};
+
+/// The commitment a row belongs to, the value of `transactions.taxCommitmentId`. It comes from
+/// the law year and the slot, never from the date: moving a due date keeps its payments. A row
+/// added by hand is a commitment of its own, named by its id.
+String commitmentId(PivaDeadline d) {
+  if (d.key.isEmpty) return d.paymentId ?? '';
+  final i = d.key.indexOf(':');
+  if (i < 0) return d.key;
+  final slot = d.key.substring(i + 1);
+  return '${d.key.substring(0, i)}:${_together[slot] ?? slot}';
+}
+
+/// The expenses that pay a commitment, by commitment, oldest first.
+Map<String, List<Transaction>> _linkedExpenses(List<Transaction> txns) {
+  final m = <String, List<Transaction>>{};
+  for (final t in txns) {
+    final id = t.taxCommitmentId ?? '';
+    if (id.isEmpty || !t.isExpense) continue;
+    (m[id] ??= []).add(t);
+  }
+  return {
+    for (final MapEntry(:key, :value) in m.entries)
+      key: [
+        for (final (_, t)
+            in value.indexed.toList()..sort((a, b) {
+              final c = a.$2.date.compareTo(b.$2.date);
+              return c != 0 ? c : a.$1.compareTo(b.$1);
+            }))
+          t,
+      ],
+  };
+}
+
+Map<String, List<PivaDeadline>> _grouped(List<PivaDeadline> rows) {
+  final m = <String, List<PivaDeadline>>{};
+  for (final d in rows) {
+    (m[commitmentId(d)] ??= []).add(d);
+  }
+  return m;
+}
+
+const _cent = 0.005;
+
+/// Every linked expense spread over the rows of its commitment, in proportion to their amounts
+/// and never beyond the total: what exceeds it (interest, fees) pays no row. A row marked paid
+/// by hand keeps its `paidDate`, which then covers what the links left.
+List<PivaDeadline> _withParts(List<PivaDeadline> rows, Map<String, List<Transaction>> links) {
+  final parts = Map<PivaDeadline, List<({DateTime day, double amount})>>.identity();
+  for (final MapEntry(key: id, value: items) in _grouped(rows).entries) {
+    final total = _sum(items.map((d) => d.amount));
+    var left = total;
+    for (final t in links[id] ?? const <Transaction>[]) {
+      final amount = min(left, t.amount.abs());
+      if (amount <= 0) break;
+      left -= amount;
+      for (final d in items) {
+        (parts[d] ??= []).add((day: _day(t.date)!, amount: (amount * d.amount) / total));
+      }
+    }
+  }
+  return [
+    for (final d in rows)
+      if (parts[d] case final p?) _paidBy(d, p) else d,
+  ];
+}
+
+PivaDeadline _paidBy(PivaDeadline d, List<({DateTime day, double amount})> p) {
+  final left = d.amount - _sum(p.map((x) => x.amount));
+  return d._with(
+    parts: p,
+    remaining: d.paidDate != null || left < _cent ? 0.0 : _round2(left),
+    paidDate: d.paidDate ?? (left < _cent ? p.last.day : null),
+  );
+}
+
+/// A tax commitment reads like one deadline (`key` is its id), so everything that works on a
+/// deadline — state, totals, reminders — works on it. `paidDate` is set once it is settled.
+class PivaCommitment extends PivaDeadline {
+  const PivaCommitment({
+    required super.key,
+    required super.kind,
+    required super.label,
+    required super.dueDate,
+    required super.amount,
+    required super.estimated,
+    required super.paidDate,
+    required super.paymentId,
+    required super.note,
+    required super.credit,
+    required super.remaining,
+    required this.items,
+    required this.payments,
+    required this.paid,
+    required this.surplus,
+  });
+
+  @override
+  double get remaining => super.remaining!;
+
+  final List<PivaDeadline> items;
+
+  /// The linked expenses, oldest first.
+  final List<Transaction> payments;
+
+  /// What the linked expenses add up to, beyond the amount too.
+  final double paid;
+
+  /// Paid beyond the amount: interest, fees.
+  final double surplus;
+}
+
+/// The rows of [deadlines] as commitments, by date.
+List<PivaCommitment> commitments(List<PivaDeadline> rows, List<Transaction> txns) {
+  final links = _linkedExpenses(txns);
+  return _sortByDueDate([
+    for (final MapEntry(:key, value: items) in _grouped(rows).entries) _commitment(key, items, links[key] ?? const []),
+  ]);
+}
+
+PivaCommitment _commitment(String key, List<PivaDeadline> items, List<Transaction> payments) {
+  final amount = _round2(_sum(items.map((d) => d.amount)));
+  final paid = _round2(_sum(payments.map((t) => t.amount.abs())));
+  final open = items.where((d) => d.paidDate == null).toList();
+  final days = [
+    for (final d in open.isEmpty ? items : open) ?d.dueDate,
+  ]..sort((a, b) => _ord(a).compareTo(_ord(b)));
+  final paidDays = [for (final d in items) ?d.paidDate]..sort((a, b) => _ord(a).compareTo(_ord(b)));
+  return PivaCommitment(
+    key: key,
+    kind: items.first.kind,
+    label: _commitmentLabel(key, items),
+    dueDate: days.firstOrNull,
+    amount: amount,
+    estimated: items.any((d) => d.estimated),
+    note: {for (final d in items) if (d.note.isNotEmpty) d.note}.join(' · '),
+    paidDate: open.isEmpty ? paidDays.last : null,
+    paymentId: items.map((d) => d.paymentId).nonNulls.firstOrNull,
+    credit: _round2(_sum(items.map((d) => d.credit))),
+    items: items,
+    payments: payments,
+    paid: paid,
+    remaining: _round2(_sum(open.map(owed))),
+    surplus: _round2(max(0.0, paid - amount)),
+  );
+}
+
+/// One row: its own label. Several: the body, then what they are together.
+String _commitmentLabel(String id, List<PivaDeadline> items) {
+  if (items.length == 1) return items.first.label;
+  final body = items.first.label.split(' · ').first;
+  final [year, slot] = id.split(':');
+  if (slot == 'minimi1' || slot == 'minimi2') return '$body · Minimi $year, rata ${slot.substring(6)}/2';
+  if (items.any((d) => d.key.endsWith(':contributi_integrativo'))) return '$body · Conguaglio ${int.parse(year) - 1}';
+  return '$body · ${items.map(itemName).join(' + ')}';
+}
+
+/// What a row is inside its commitment: its label without the body it is paid to.
+String itemName(PivaDeadline d) {
+  final i = d.label.indexOf(' · ');
+  return i < 0 ? d.label : d.label.substring(i + 3);
+}
+
+/// The amounts that close a commitment at what was really paid («Considera saldato»): `paid`
+/// spread over the rows in proportion, to the cent. Saved as official amounts, no flag — like
+/// the write-off of a shared expense.
+List<double> settledAmounts(PivaCommitment c) => spreadAmount(c, c.paid);
+
+/// [total] spread over the rows of [c] in proportion to their amounts, to the cent: the last
+/// one takes the rounding. A commitment of zeros gives it all to the last.
+List<double> spreadAmount(PivaCommitment c, double total) {
+  var left = total;
+  return [
+    for (final (i, d) in c.items.indexed)
+      () {
+        final a = i == c.items.length - 1
+            ? _round2(left)
+            : _round2(c.amount > 0 ? (total * d.amount) / c.amount : 0.0);
+        left -= a;
+        return a;
+      }(),
+  ];
 }
 
 /// The all-estimated calendar: [deadlines] with no saved rows.
@@ -780,22 +1242,24 @@ int _ord(DateTime d) {
   return l.year * 10000 + l.month * 100 + l.day;
 }
 
-enum DeadlineState { paid, due, overdue, unrecorded }
+enum DeadlineState { paid, due, partial, overdue, unrecorded }
 
 /// [today]: only its local day counts. A deadline falling today is not past yet,
 /// and one with no day at all (an official row saved without one) cannot be
 /// past: it is `due`. Past and unpaid, it is `overdue` if someone entered an
 /// amount for it (official), `unrecorded` if it is still only an estimate:
 /// nobody ever recorded it here, and the owner has most likely paid it already.
+/// Paid in part and past, it is `partial`: it goes on in instalments, so it is never overdue.
 DeadlineState deadlineState(PivaDeadline d, DateTime today) {
   if (d.paidDate != null) return DeadlineState.paid;
   final due = d.dueDate;
   if (due == null || _ord(due) >= _ord(today)) return DeadlineState.due;
+  if ((d.remaining ?? d.amount) < d.amount) return DeadlineState.partial;
   return d.estimated ? DeadlineState.unrecorded : DeadlineState.overdue;
 }
 
-/// What the screen adds up, all of it unpaid: `upcoming` is what falls due from
-/// today to the end of the year of [today] (the integrativo included, it leaves
+/// What the screen adds up, all of it unpaid ([owed]): `upcoming` is what falls due from
+/// today (a commitment going on in instalments included) to the end of the year of [today] (the integrativo included, it leaves
 /// the account all the same), `overdue` the official amounts past their day,
 /// `unrecorded` the estimates past their day. `count` is how many rows each sum
 /// is made of.
@@ -804,10 +1268,13 @@ deadlineTotals(List<PivaDeadline> rows, DateTime today) {
   final year = today.toLocal().year;
   List<PivaDeadline> inState(DeadlineState s) => rows.where((d) => deadlineState(d, today) == s).toList();
   // a due row with no day counts as upcoming
-  final upcoming = inState(DeadlineState.due).where((d) => (d.dueDate?.year ?? year) == year).toList();
+  final upcoming = [
+    ...inState(DeadlineState.partial),
+    ...inState(DeadlineState.due).where((d) => (d.dueDate?.year ?? year) == year),
+  ];
   final overdue = inState(DeadlineState.overdue);
   final unrecorded = inState(DeadlineState.unrecorded);
-  double total(List<PivaDeadline> xs) => _round2(_sum(xs.map((d) => d.amount)));
+  double total(List<PivaDeadline> xs) => _round2(_sum(xs.map(owed)));
   return (
     upcoming: total(upcoming),
     overdue: total(overdue),
@@ -816,9 +1283,9 @@ deadlineTotals(List<PivaDeadline> rows, DateTime today) {
   );
 }
 
-/// True for the integrativo slot only: money collected for the cassa, not a cost
-/// and not deductible. The screen asks it here and nowhere else.
-bool isPassThrough(PivaDeadline d) => d.key.endsWith(':contributi_integrativo');
+/// True for the integrativo slots only (the minimum one of Inarcassa too): money
+/// collected for the cassa, not a cost and not deductible. The screen asks it here and nowhere else.
+bool isPassThrough(PivaDeadline d) => d.key.endsWith('_integrativo');
 
 // ── Profile form ──────────────────────────────────────────────────────────
 // The validation of the profile form lives here, not in the sheet, so the unit
@@ -844,6 +1311,8 @@ class ProfileFormValues {
     required this.inpsReduction,
     required this.incomeCategories,
     required this.declaredIncome,
+    this.fundYear = '',
+    this.under35 = false,
   });
 
   final String atecoCode, coefficient, startYear;
@@ -852,6 +1321,9 @@ class ProfileFormValues {
   final String subjectiveRate, integrativeRate, minSubjective, minIntegrative;
   final bool inpsReduction;
   final List<String> incomeCategories;
+
+  final String fundYear;
+  final bool under35;
 
   /// Not a field of the form: the profile's declared income, carried to the save
   /// untouched. Required so that no save can forget it and erase the figure.
@@ -876,6 +1348,8 @@ class PivaProfileInput {
     required this.inpsReduction,
     required this.incomeCategories,
     required this.declaredIncome,
+    required this.fundYear,
+    required this.under35,
   });
 
   final String atecoCode;
@@ -886,6 +1360,9 @@ class PivaProfileInput {
   final double subjectiveRate, integrativeRate, minSubjective, minIntegrative;
   final bool inpsReduction;
   final List<String> incomeCategories;
+
+  final int fundYear;
+  final bool under35;
 
   /// Written as given, `{}` included: a save that dropped it would erase the
   /// figure the web (or an earlier answer) put there.
@@ -901,10 +1378,11 @@ enum ProfileFormError {
   subjectiveRate,
   integrativeRate,
   minimums,
+  fundYear,
   incomeCategories,
 }
 
-const _fundTypes = ['gestione_separata', 'artigiani', 'commercianti', 'cassa'];
+const _fundTypes = ['gestione_separata', 'artigiani', 'commercianti', 'inarcassa', 'cassa'];
 const _firstYear = 1950;
 
 ({PivaProfileInput? profile, ProfileFormError? error}) _fail(ProfileFormError e) => (profile: null, error: e);
@@ -969,6 +1447,13 @@ double? _optionalAmount(String s) {
     );
   }
 
+  var fundYear = 0;
+  final enrolled = f.fundYear.trim();
+  if (fundType == 'inarcassa' && (f.under35 || enrolled.isNotEmpty)) {
+    fundYear = RegExp(r'^\d{4}$').hasMatch(enrolled) ? int.parse(enrolled) : 0;
+    if (fundYear < _firstYear || fundYear > now.toLocal().year) return _fail(ProfileFormError.fundYear);
+  }
+
   // toSet() keeps insertion order: the duplicates go, the order stays.
   final incomeCategories = f.incomeCategories.map((c) => c.trim()).where((c) => c.isNotEmpty).toSet().toList();
   if (incomeCategories.isEmpty) return _fail(ProfileFormError.incomeCategories);
@@ -988,6 +1473,8 @@ double? _optionalAmount(String s) {
       inpsReduction: f.inpsReduction && (fundType == 'artigiani' || fundType == 'commercianti'),
       incomeCategories: incomeCategories,
       declaredIncome: Map.of(f.declaredIncome),
+      fundYear: fundYear,
+      under35: fundType == 'inarcassa' && f.under35,
     ),
     error: null,
   );

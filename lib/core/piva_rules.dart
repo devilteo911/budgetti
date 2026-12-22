@@ -33,7 +33,7 @@ PivaDeadline? nextPivaDeadline(List<PivaDeadline> rows, DateTime today) {
   for (final r in rows) {
     final due = r.dueDate;
     if (due == null ||
-        r.amount <= 0 ||
+        owed(r) <= 0 ||
         deadlineState(r, today) != DeadlineState.due) {
       continue;
     }
@@ -109,7 +109,7 @@ ScadenzeTiles scadenzeTiles(List<PivaDeadline> rows, DateTime today) {
   final totals = deadlineTotals(rows, today);
   return (
     month: month,
-    monthSum: _sum(inMonth.map((r) => r.amount)),
+    monthSum: _sum(inMonth.map(owed)),
     monthCount: inMonth.length,
     overdue: totals.overdue,
     overdueCount: totals.count.overdue,
@@ -161,7 +161,7 @@ List<({int year, List<DayGroup> days})> thenGroups(
     final group = DayGroup(
       day: DateTime(d.year, d.month, d.day),
       count: rs.length,
-      sum: _sum(rs.map((r) => r.amount)),
+      sum: _sum(rs.map(owed)),
       official: rs.every((r) => !r.estimated),
       lit: rs.any((r) => deadlineLit(r, today)),
     );
@@ -184,7 +184,7 @@ int _latestFirst(DateTime? a, DateTime? b) {
   return _ord(b).compareTo(_ord(a));
 }
 
-/// The calendar by state: *Da versare* (due and overdue, as the engine ordered
+/// The calendar by state: *Da versare* (due, overdue and going on in instalments, as the engine ordered
 /// them), *Passate, non registrate*, *Pagate* (the latest payment first, then
 /// the later due day, then the engine's order).
 ({
@@ -207,7 +207,12 @@ deadlineSections(List<PivaDeadline> rows, DateTime today) {
       return byDue != 0 ? byDue : order[a]!.compareTo(order[b]!);
     });
   return (
-    toPay: of((s) => s == DeadlineState.due || s == DeadlineState.overdue),
+    toPay: of(
+      (s) =>
+          s == DeadlineState.due ||
+          s == DeadlineState.overdue ||
+          s == DeadlineState.partial,
+    ),
     unrecorded: of((s) => s == DeadlineState.unrecorded),
     paid: paid,
   );
@@ -241,8 +246,63 @@ bool showsMarkPaid(PivaDeadline d, DateTime today) {
 bool dayShowsYear(DateTime day, DateTime today, {bool past = false}) =>
     past || day.toLocal().year != today.year;
 
-/// Whether a deadline can go "back to the estimate": it is a saved row and, with
-/// that row gone, the calendar still has an estimate under the same `key`. The
+/// The rows of the calendar behind [d]: those of a commitment, else itself.
+List<PivaDeadline> itemsOf(PivaDeadline d) =>
+    d is PivaCommitment ? d.items : [d];
+
+/// Whether the linked expenses alone cover [d] (nothing marked by hand).
+bool coveredByLinks(PivaDeadline d) =>
+    d.parts.isNotEmpty &&
+    d.amount - d.parts.fold<double>(0, (a, p) => a + p.amount) < 0.005;
+
+/// [d] as the row a save writes: what the accountant or the owner changed over
+/// what it already says. A row its linked expenses cover holds no paid day of
+/// its own (it would stay paid after an unlink).
+PivaPaymentData savedRow(
+  PivaDeadline d, {
+  double? amount,
+  DateTime? dueDate,
+  required DateTime? paidDate,
+  String? note,
+}) => PivaPaymentData(
+  id: d.paymentId ?? '',
+  key: d.key,
+  kind: d.kind,
+  label: d.label,
+  dueDate: dueDate ?? d.dueDate,
+  amount: amount ?? d.amount,
+  paidDate: paidDate,
+  note: note ?? d.note,
+);
+
+final _taxWords = RegExp(
+  r'\b(f24|inps|inarcassa|agenzia|entrate|pagopa|tass[ae]|tax(es)?|impost[ae]|contribut[io])\b',
+  caseSensitive: false,
+);
+
+/// The expenses to offer as a payment of [c], tied to no commitment yet: those
+/// that read like a tax first, then the nearest to its day.
+/// ponytail: 60 of the others at most; an older one is linked from its own page.
+List<Transaction> paymentCandidates(List<Transaction> txns, PivaDeadline c) {
+  final due = c.dueDate ?? DateTime.now();
+  final free =
+      [
+        for (final t in txns)
+          if (t.isExpense && (t.taxCommitmentId ?? '').isEmpty) t,
+      ]..sort((a, b) {
+        final x = a.date
+            .difference(due)
+            .abs()
+            .compareTo(b.date.difference(due).abs());
+        return x != 0 ? x : a.id.compareTo(b.id);
+      });
+  bool tax(Transaction t) =>
+      _taxWords.hasMatch('${t.description} ${t.category}');
+  return [...free.where(tax), ...free.where((t) => !tax(t)).take(60)];
+}
+
+/// Whether a deadline can go "back to the estimate": it has a saved row and, with
+/// its rows gone, the calendar still has an estimate under the same `key`. The
 /// calendar is recomputed without the row, because an official amount of
 /// contributions also moves the estimated tax rows: looking at the current list
 /// is not enough. A hand-made row (empty `key`) or one whose `key` the calendar
@@ -254,18 +314,20 @@ bool canRevertToEstimate(
   PivaDeadline d,
   DateTime now,
 ) {
-  final id = d.paymentId;
-  if (id == null || d.key.isEmpty) return false;
+  final items = itemsOf(d).where((r) => r.key.isNotEmpty);
+  final ids = {for (final r in items) ?r.paymentId};
+  if (ids.isEmpty) return false;
+  final keys = {for (final r in items) r.key};
   final without = [
     for (final p in payments)
-      if (p.id != id) p,
+      if (!ids.contains(p.id)) p,
   ];
   return deadlines(
     profile,
     txns,
     without,
     now,
-  ).any((r) => r.key == d.key && r.estimated);
+  ).any((r) => keys.contains(r.key) && r.estimated);
 }
 
 // ── Compensi ──────────────────────────────────────────────────────────────

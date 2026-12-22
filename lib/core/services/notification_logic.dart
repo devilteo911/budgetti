@@ -6,7 +6,7 @@ import 'package:budgetti/core/services/finance_service.dart';
 import 'package:budgetti/core/services/notification_service.dart';
 import 'package:budgetti/core/services/persistence_service.dart';
 import 'package:budgetti/core/services/piva_reminders.dart';
-import 'package:budgetti/models/piva.dart' show PivaPaymentData, PivaProfileData, deadlines;
+import 'package:budgetti/models/piva.dart' show PivaPaymentData, PivaProfileData, commitments, deadlines;
 import 'package:budgetti/models/transaction.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:budgetti/core/providers/providers.dart';
@@ -136,7 +136,7 @@ class NotificationLogic {
       }
       final today = now ?? _italyWallClock();
       final plan = planPivaReminders(
-        deadlines(profile, txns, payments, today),
+        commitments(deadlines(profile, txns, payments, today), txns),
         today,
         l10n: await backgroundL10n(),
       );

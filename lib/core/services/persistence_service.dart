@@ -237,7 +237,9 @@ class PersistenceService {
   /// that one collection from epoch; only the sync sets it, once that pull ran.
   /// It is a pref and not an `onUpgrade` step because the database cannot reach
   /// the preferences; a fresh install pays one extra pull of a one-row collection.
-  static const _pbPivaProfileRepulledKey = 'pb_piva_profile_repulled';
+  /// The key names the schema of the last fields added (v23: `fundYear`,
+  /// `under35`), so an install that had done it for the older ones does it again.
+  static const _pbPivaProfileRepulledKey = 'pb_piva_profile_repulled_v23';
   bool getPivaProfileRepulled() =>
       _prefs.getBool(_pbPivaProfileRepulledKey) ?? false;
   Future<void> setPivaProfileRepulled(bool v) =>
@@ -251,7 +253,8 @@ class PersistenceService {
   /// pull cursor for good. While this is false the sync pulls that collection
   /// from epoch; only the sync sets it, once that pull ran. It is the biggest
   /// collection, but pulled from epoch only once, as "Pull everything" does.
-  static const _pbTransactionsRepulledKey = 'pb_transactions_repulled';
+  /// v23: `taxCommitmentId`, as above.
+  static const _pbTransactionsRepulledKey = 'pb_transactions_repulled_v23';
   bool getTransactionsRepulled() =>
       _prefs.getBool(_pbTransactionsRepulledKey) ?? false;
   Future<void> setTransactionsRepulled(bool v) =>

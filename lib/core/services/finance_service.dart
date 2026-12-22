@@ -397,6 +397,8 @@ class FinanceService {
         installmentId: t.installmentId,
         othersShare: t.othersShare,
         reimbursesId: (t.reimbursesId ?? '').isEmpty ? null : t.reimbursesId,
+        taxCommitmentId:
+            (t.taxCommitmentId ?? '').isEmpty ? null : t.taxCommitmentId,
       );
 
   /// Drift row → engine profile. The engine class has no `id`/`isDeleted`, and
@@ -417,6 +419,8 @@ class FinanceService {
         inpsReduction: row.inpsReduction,
         incomeCategories: row.incomeCategories ?? const [],
         declaredIncome: row.declaredIncome ?? const {},
+        fundYear: row.fundYear,
+        under35: row.under35,
       );
 
   /// Days pass through untouched: `DateTime?` local, `null` = no day.
@@ -523,7 +527,8 @@ class FinanceService {
   /// Every income row of the ledger, whatever the date: the Partita IVA figures
   /// read the whole history (the acconti of a year look at the years before
   /// it), so no window. Same rule as `Transaction.isIncome` — a non-transfer
-  /// with a positive amount. The profile's categories are the engine's filter
+  /// with a positive amount — plus the expenses linked to a tax commitment, which
+  /// the engine takes the payments from. The profile's categories are the engine's filter
   /// (`pivaIncome`), not SQL's, so editing them needs no new query.
   MultiSelectable<Transaction> _pivaIncomeQuery() =>
       _db.select(_db.transactions)
@@ -531,7 +536,9 @@ class FinanceService {
             tbl.isDeleted.equals(false) &
             tbl.userId.equals(_userId) &
             tbl.type.equals('transfer').not() &
-            tbl.amount.isBiggerThanValue(0))
+            (tbl.amount.isBiggerThanValue(0) |
+                (tbl.taxCommitmentId.isNotNull() &
+                    tbl.taxCommitmentId.equals('').not())))
         ..orderBy([
           (t) => OrderingTerm(expression: t.date, mode: OrderingMode.desc),
           (t) => OrderingTerm(expression: t.lastUpdated, mode: OrderingMode.desc),
@@ -674,10 +681,10 @@ class FinanceService {
 
   /// The two split columns as they may be stored: a share only on an expense,
   /// clamped to [0, |amount|] (the server rejects a negative one); a
-  /// reimbursement id only on an income. [addTransaction] and
+  /// reimbursement id only on an income, a tax commitment only on an expense. [addTransaction] and
   /// [updateTransaction] both take it, so a type changed behind the editor's
   /// back (`copyWith(type:)` on the page of a transaction) clears what no longer applies.
-  ({double share, String? reimburses}) _splitColumns(
+  ({double share, String? reimburses, String? tax}) _splitColumns(
     model_txn.Transaction t,
   ) =>
       (
@@ -686,6 +693,9 @@ class FinanceService {
             t.type == 'income' && t.amount > 0 && (t.reimbursesId ?? '').isNotEmpty
                 ? t.reimbursesId
                 : null,
+        tax: t.isExpense && (t.taxCommitmentId ?? '').isNotEmpty
+            ? t.taxCommitmentId
+            : null,
       );
 
   /// A transfer into its own wallet moves nothing: the last line for every
@@ -720,6 +730,7 @@ class FinanceService {
             installmentId: Value(transaction.installmentId),
             othersShare: Value(split.share),
             reimbursesId: Value(split.reimburses),
+            taxCommitmentId: Value(split.tax),
             userId: Value(_userId),
       lastUpdated: Value(DateTime.now()),
     ));
@@ -758,6 +769,7 @@ class FinanceService {
       installmentId: Value(transaction.installmentId),
       othersShare: Value(split.share),
       reimbursesId: Value(split.reimburses),
+      taxCommitmentId: Value(split.tax),
       lastUpdated: Value(DateTime.now()),
     ));
     if (followUp) afterTransactionWrite(transaction);
@@ -1216,6 +1228,22 @@ class FinanceService {
     ));
   }
 
+  /// Point the expense [transactionId] at the tax commitment it pays
+  /// (`commitmentId`, models/piva.dart), or detach it with null. The link from
+  /// either side, the deadline's or the transaction's, is this call.
+  Future<void> linkTransactionToCommitment(
+    String transactionId,
+    String? commitmentId,
+  ) async {
+    await (_db.update(_db.transactions)
+          ..where((t) => t.id.equals(transactionId)))
+        .write(TransactionsCompanion(
+      taxCommitmentId:
+          Value((commitmentId ?? '').isEmpty ? null : commitmentId),
+      lastUpdated: Value(DateTime.now()),
+    ));
+  }
+
   Future<void> deleteInstallment(String id) async {
     await (_db.update(_db.installments)..where((t) => t.id.equals(id)))
         .write(InstallmentsCompanion(
@@ -1290,6 +1318,8 @@ class FinanceService {
       inpsReduction: Value(input.inpsReduction),
       incomeCategories: Value(input.incomeCategories),
       declaredIncome: Value(input.declaredIncome),
+      fundYear: Value(input.fundYear),
+      under35: Value(input.under35),
       lastUpdated: Value(now),
     );
 
@@ -1368,6 +1398,24 @@ class FinanceService {
           mode: InsertMode.insertOrReplace,
         );
   }
+
+  /// The rows of one tax commitment saved together, all or none: an empty id is
+  /// a new row.
+  Future<void> savePivaPayments(List<model_piva.PivaPaymentData> rows) =>
+      _db.transaction(() async {
+        for (final r in rows) {
+          await savePivaPayment(
+            id: r.id.isEmpty ? null : r.id,
+            key: r.key,
+            kind: r.kind,
+            label: r.label,
+            dueDate: r.dueDate,
+            amount: r.amount,
+            paidDate: r.paidDate,
+            note: r.note,
+          );
+        }
+      });
 
   static DateTime? _localNoon(DateTime? d) =>
       d == null ? null : DateTime(d.year, d.month, d.day, 12);

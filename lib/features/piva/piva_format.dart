@@ -63,6 +63,7 @@ const pivaFundLabels = {
   'gestione_separata': 'Gestione Separata INPS',
   'artigiani': 'Artigiani INPS',
   'commercianti': 'Commercianti INPS',
+  'inarcassa': 'Inarcassa',
   'cassa': 'Cassa professionale',
 };
 
@@ -71,5 +72,6 @@ const pivaFundShort = {
   'gestione_separata': 'Gestione Separata',
   'artigiani': 'Artigiani',
   'commercianti': 'Commercianti',
+  'inarcassa': 'Inarcassa',
   'cassa': 'Cassa professionale',
 };

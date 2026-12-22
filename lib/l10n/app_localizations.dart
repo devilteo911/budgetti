@@ -1439,13 +1439,13 @@ abstract class AppLocalizations {
   /// No description provided for @pivaDeclBannerStart.
   ///
   /// In en, this message translates to:
-  /// **'It starts on {date}. The saldo {year} and the acconti {next} rest on what you collected that year.'**
+  /// **'It starts on {date}. The saldo {year} and the acconti {next} rest on the compensi of that year.'**
   String pivaDeclBannerStart(String date, String year, String next);
 
   /// No description provided for @pivaDeclBannerEmpty.
   ///
   /// In en, this message translates to:
-  /// **'It has no transactions yet. The saldo {year} and the acconti {next} rest on what you collected that year.'**
+  /// **'It has no transactions yet. The saldo {year} and the acconti {next} rest on the compensi of that year.'**
   String pivaDeclBannerEmpty(String year, String next);
 
   /// No description provided for @pivaDeclared.
@@ -1457,25 +1457,25 @@ abstract class AppLocalizations {
   /// No description provided for @pivaDeclFieldLabel.
   ///
   /// In en, this message translates to:
-  /// **'Collected in {year} (€)'**
+  /// **'Compensi {year} (€)'**
   String pivaDeclFieldLabel(String year);
 
   /// No description provided for @pivaDeclFieldNote.
   ///
   /// In en, this message translates to:
-  /// **'Gross, as banked. Empty: read from the ledger.'**
+  /// **'As in the tax return. Empty: read from the ledger.'**
   String get pivaDeclFieldNote;
 
   /// No description provided for @pivaDeclFieldNoteCassa.
   ///
   /// In en, this message translates to:
-  /// **'Gross, as banked, contributo integrativo included. Empty: read from the ledger.'**
+  /// **'As in the tax return, without the contributo integrativo. Empty: read from the ledger.'**
   String get pivaDeclFieldNoteCassa;
 
   /// No description provided for @pivaDeclFieldError.
   ///
   /// In en, this message translates to:
-  /// **'Enter what you collected in {year} as an amount, like 41600.'**
+  /// **'Enter your compensi of {year} as an amount, like 41600.'**
   String pivaDeclFieldError(String year);
 
   /// No description provided for @pivaDeclPrior.
@@ -1685,7 +1685,7 @@ abstract class AppLocalizations {
   /// No description provided for @pivaDeclWrite.
   ///
   /// In en, this message translates to:
-  /// **'Write what you collected in {year}'**
+  /// **'Write the compensi of {year}'**
   String pivaDeclWrite(String year);
 
   /// No description provided for @pivaDeclUseLedger.
@@ -4469,13 +4469,13 @@ abstract class AppLocalizations {
   /// No description provided for @pivaDeclEntryLabel.
   ///
   /// In en, this message translates to:
-  /// **'Collected in {year}'**
+  /// **'Compensi {year}'**
   String pivaDeclEntryLabel(String year);
 
   /// No description provided for @pivaDeclEntryGross.
   ///
   /// In en, this message translates to:
-  /// **'Gross, as banked{integrativo, select, yes{, contributo integrativo included} other{}}.'**
+  /// **'As in the tax return{integrativo, select, yes{, without the contributo integrativo} other{}}.'**
   String pivaDeclEntryGross(String integrativo);
 
   /// No description provided for @pivaDeclEntryStart.
@@ -5041,6 +5041,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change server'**
   String get errChangeServer;
+
+  /// No description provided for @pivaDlItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get pivaDlItem;
+
+  /// No description provided for @pivaDlItemOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, {total} in all'**
+  String pivaDlItemOf(String label, String total);
+
+  /// No description provided for @pivaDlPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get pivaDlPayments;
+
+  /// No description provided for @pivaDlPaidOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} paid of {total}'**
+  String pivaDlPaidOf(String paid, String total);
+
+  /// No description provided for @pivaDlSurplus.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over: interest or fees'**
+  String pivaDlSurplus(String amount);
+
+  /// No description provided for @pivaDlNextPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay by'**
+  String get pivaDlNextPayment;
+
+  /// No description provided for @pivaDlNoPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'No payment linked'**
+  String get pivaDlNoPayments;
+
+  /// No description provided for @pivaDlSettleKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Consider it settled'**
+  String get pivaDlSettleKey;
+
+  /// No description provided for @pivaDlSettleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Close it at {amount}?'**
+  String pivaDlSettleTitle(String amount);
+
+  /// No description provided for @pivaDlSettleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount of the deadline becomes what you paid: the {left} left are not owed any more.'**
+  String pivaDlSettleBody(String left);
+
+  /// No description provided for @pivaDlInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'in progress'**
+  String get pivaDlInProgress;
+
+  /// No description provided for @pivaFundYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Enrolled in Inarcassa in'**
+  String get pivaFundYear;
+
+  /// No description provided for @pivaUnder35.
+  ///
+  /// In en, this message translates to:
+  /// **'Under-35 reduction'**
+  String get pivaUnder35;
+
+  /// No description provided for @pivaUnder35Note.
+  ///
+  /// In en, this message translates to:
+  /// **'For five years from the enrolment'**
+  String get pivaUnder35Note;
+
+  /// No description provided for @pivaInarcassaNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Rates, minimi and maternità are those Inarcassa publishes. For a year not published yet the last known ones are used.'**
+  String get pivaInarcassaNote;
+
+  /// No description provided for @pivaProfileErrFundYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the year you enrolled in Inarcassa.'**
+  String get pivaProfileErrFundYear;
+
+  /// No description provided for @pivaAdvTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How much tax did you pay in advance for {year}?'**
+  String pivaAdvTitle(String year);
+
+  /// No description provided for @pivaAdvBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The two acconti of the imposta sostitutiva, together: they come off the saldo {year}.'**
+  String pivaAdvBody(String year);
+
+  /// No description provided for @pivaAdvWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the acconti'**
+  String get pivaAdvWrite;
+
+  /// No description provided for @pivaAdvNone.
+  ///
+  /// In en, this message translates to:
+  /// **'I paid none'**
+  String get pivaAdvNone;
+
+  /// No description provided for @pivaAdvLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Acconti {year}, both together (€)'**
+  String pivaAdvLabel(String year);
+
+  /// No description provided for @pivaCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Credito d\'imposta {year}, estimate: {amount}. The acconti are more than the tax, and the credit already comes off the next deadlines.'**
+  String pivaCredit(String year, String amount);
+
+  /// No description provided for @txTaxDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax deadline'**
+  String get txTaxDeadline;
+
+  /// No description provided for @txTaxNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get txTaxNone;
+
+  /// No description provided for @txTaxPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Which deadline does it pay?'**
+  String get txTaxPick;
 }
 
 class _AppLocalizationsDelegate

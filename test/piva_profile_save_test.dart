@@ -51,8 +51,7 @@ void main() {
         minIntegrative: 250.75,
         inpsReduction: false,
         incomeCategories: categories,
-        declaredIncome: declaredIncome,
-      );
+        declaredIncome: declaredIncome, fundYear: 0, under35: false,);
 
   Future<void> row(
     String id, {

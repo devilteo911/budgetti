@@ -319,14 +319,14 @@ void main() {
     expect(fields(v.estimate), fields(byHand));
   });
 
-  // A cassa at 4% integrativo (rates and minimums 0), 2025 declared at the 41.600
-  // the bank received, an empty ledger:
-  //   compensi 41.600 ÷ 1,04 = 40.000; integrativo to remit 41.600 − 40.000 = 1.600
+  // A cassa at 4% integrativo (rates and minimums 0), 2025 declared at 40.000,
+  // an empty ledger:
+  //   compensi 40.000; integrativo to remit 4% × 40.000 = 1.600
   //   no contribution of the professional (rates and minimums 0), none deducted
   //   gross income 40.000 × 78% = 31.200; imposta 5% = 1.560
   //   net 40.000 − 1.560 − 0 = 38.440
-  test('cassa al 4% dichiarata a 41600: compensi 40000 e 1600 da versare', () {
-    final p = profile(fundType: 'cassa', integrativeRate: 4, declaredIncome: {'2025': 41600.0});
+  test('cassa al 4% dichiarata a 40000: compensi 40000 e 1600 da versare', () {
+    final p = profile(fundType: 'cassa', integrativeRate: 4, declaredIncome: {'2025': 40000.0});
     final v = pivaYearView(p, const [], const [], 2025, now);
     expect(v.carved, isTrue);
     expect(v.estimate.revenue, 40000);
@@ -385,15 +385,15 @@ void main() {
   // As the web's PivaIncome: a year is declared when it holds a number, whatever
   // `now` is, and the tiles read `compensiForYear`. Cassa at 4% integrativo
   // (rates and minimums 0), opened 2024, now = 6 October 2026:
-  //   2025 declared at the 41.600 the bank received, an empty ledger:
-  //     compensi 41.600 ÷ 1,04 = 40.000; integrativo to remit 41.600 − 40.000 = 1.600
-  final cassa = profile(fundType: 'cassa', integrativeRate: 4, declaredIncome: {'2025': 41600.0});
+  //   2025 declared at 40.000, an empty ledger:
+  //     compensi 40.000; integrativo to remit 4% × 40.000 = 1.600; collected 41.600
+  final cassa = profile(fundType: 'cassa', integrativeRate: 4, declaredIncome: {'2025': 40000.0});
 
   test('anno dichiarato su un registro vuoto: tessere e stima sul dichiarato, lordo e da versare', () {
     final v = pivaYearView(cassa, const [], const [], 2025, now);
     expect(v.declared, isTrue);
     expect(v.total, 40000);
-    expect(v.gross, 41600, reason: 'the declared gross, not the ledger sum');
+    expect(v.gross, 41600, reason: 'the declared compensi and their integrativo, not the ledger sum');
     expect(v.toRemit, 1600);
     expect(v.estimate.revenue, 40000);
     expect(v.hasData, isTrue, reason: 'the ledger reads nothing, the declaration is something');

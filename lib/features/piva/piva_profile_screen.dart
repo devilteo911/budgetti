@@ -43,6 +43,8 @@ class PivaProfileKeys {
   static const startup = Key('piva-profile-startup');
   static Key fund(String fundType) => ValueKey('piva-profile-fund-$fundType');
   static const reduction = Key('piva-profile-reduction');
+  static const fundYear = Key('piva-profile-fund-year');
+  static const under35 = Key('piva-profile-under35');
   static const fundName = Key('piva-profile-fund-name');
   static const subjective = Key('piva-profile-subjective');
   static const integrative = Key('piva-profile-integrative');
@@ -99,8 +101,9 @@ class _PivaProfileScreenState extends ConsumerState<PivaProfileScreen> {
       _integrative,
       _minSubjective,
       _minIntegrative,
+      _fundYear,
       _declared;
-  late bool _startup, _reduction;
+  late bool _startup, _reduction, _under35;
   late String _fund;
   late final Set<String> _categories;
 
@@ -134,6 +137,8 @@ class _PivaProfileScreenState extends ConsumerState<PivaProfileScreen> {
     _integrative,
     _minSubjective,
     _minIntegrative,
+    _fundYear,
+    _under35,
     _declared,
     _startup,
     _reduction,
@@ -163,6 +168,8 @@ class _PivaProfileScreenState extends ConsumerState<PivaProfileScreen> {
     _declared0 = _declared;
     _startup = e?.startupRate ?? false;
     _reduction = e?.inpsReduction ?? false;
+    _fundYear = e == null || e.fundYear == 0 ? '' : '${e.fundYear}';
+    _under35 = e?.under35 ?? false;
     _fund = e?.fundType ?? 'gestione_separata';
     _categories = {...?e?.incomeCategories};
     _prefilled = e == null ? null : coefficientFor(e.atecoCode);
@@ -265,8 +272,8 @@ class _PivaProfileScreenState extends ConsumerState<PivaProfileScreen> {
           // of the form; a sync that lands while this is open is not read.
           ledgerFigure: profile == null
               ? null
-              : ledgerGross(profile, txns, _previousYear),
-          cassa: _fund == 'cassa',
+              : ledgerCompensi(profile, txns, _previousYear),
+          cassa: _fund == 'cassa' || _fund == 'inarcassa',
         ),
       ),
     );
@@ -300,6 +307,7 @@ class _PivaProfileScreenState extends ConsumerState<PivaProfileScreen> {
       ProfileFormError.subjectiveRate => l10n.pivaProfileErrSubjective,
       ProfileFormError.integrativeRate => l10n.pivaProfileErrIntegrative,
       ProfileFormError.minimums => l10n.pivaProfileErrMinimums,
+      ProfileFormError.fundYear => l10n.pivaProfileErrFundYear,
       ProfileFormError.incomeCategories => l10n.pivaProfileErrCategories,
     };
   }
@@ -311,7 +319,8 @@ class _PivaProfileScreenState extends ConsumerState<PivaProfileScreen> {
     ProfileFormError.fundType => _Group.fund,
     ProfileFormError.subjectiveRate ||
     ProfileFormError.integrativeRate ||
-    ProfileFormError.minimums => _Group.cassa,
+    ProfileFormError.minimums ||
+    ProfileFormError.fundYear => _Group.cassa,
     ProfileFormError.incomeCategories => _Group.categories,
   };
 
@@ -353,6 +362,8 @@ class _PivaProfileScreenState extends ConsumerState<PivaProfileScreen> {
         inpsReduction: _reduction,
         incomeCategories: _categories.toList(),
         declaredIncome: declared?.declaredIncome ?? stored,
+        fundYear: _fundYear,
+        under35: _under35,
       ),
       _now,
     );
@@ -723,9 +734,11 @@ class _PivaProfileScreenState extends ConsumerState<PivaProfileScreen> {
                           children: [
                             pill('commercianti'),
                             const SizedBox(width: 8),
-                            pill('cassa'),
+                            pill('inarcassa'),
                           ],
                         ),
+                        const SizedBox(height: 8),
+                        Row(children: [pill('cassa')]),
                         _messageFor(_Group.fund),
                         if (_fund == 'artigiani' ||
                             _fund == 'commercianti') ...[
@@ -736,6 +749,39 @@ class _PivaProfileScreenState extends ConsumerState<PivaProfileScreen> {
                             null,
                             _reduction,
                             (v) => _changed(() => _reduction = v),
+                          ),
+                        ],
+                        if (_fund == 'inarcassa') ...[
+                          _row([
+                            _tile(
+                              PivaProfileKeys.fundYear,
+                              l10n.pivaFundYear,
+                              _fundYear,
+                              () => _edit(
+                                l10n.pivaFundYear,
+                                _fundYear,
+                                (v) => _fundYear = v,
+                                type: TextInputType.number,
+                              ),
+                              placeholder: l10n.pivaProfileOptional,
+                              flagged: issue == ProfileFormError.fundYear,
+                            ),
+                          ]),
+                          _messageFor(_Group.cassa),
+                          const SizedBox(height: 6),
+                          switchRow(
+                            PivaProfileKeys.under35,
+                            l10n.pivaUnder35,
+                            l10n.pivaUnder35Note,
+                            _under35,
+                            (v) => _changed(() => _under35 = v),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Text(
+                              '${l10n.pivaInarcassaNote} ${l10n.pivaProfileIntegrativoNote}',
+                              style: soft,
+                            ),
                           ),
                         ],
                         // Off the tree, not out of the state: the fields keep their
@@ -836,7 +882,7 @@ class _PivaProfileScreenState extends ConsumerState<PivaProfileScreen> {
                         Padding(
                           padding: const EdgeInsets.only(top: 8),
                           child: Text(
-                            cassa
+                            cassa || _fund == 'inarcassa'
                                 ? l10n.pivaDeclFieldNoteCassa
                                 : l10n.pivaDeclFieldNote,
                             style: soft,

@@ -19,7 +19,7 @@ class PivaCalendar {
     required this.payments,
     required this.txns,
     required this.now,
-  }) : rows = deadlines(profile, txns, payments, now);
+  }) : rows = commitments(deadlines(profile, txns, payments, now), txns);
 
   final PivaProfileData profile;
   final List<PivaPaymentData> payments;
@@ -28,8 +28,8 @@ class PivaCalendar {
   /// Today: the screens read one clock per build.
   final DateTime now;
 
-  /// The engine's calendar, every row (paid ones too).
-  final List<PivaDeadline> rows;
+  /// The engine's calendar as commitments, every one (paid ones too).
+  final List<PivaCommitment> rows;
 
   /// The screen of a row ([deadline] null: a new one). Whether the row can go back
   /// to its estimate is asked once, here, as the screen opens.
@@ -72,16 +72,10 @@ class PivaCalendar {
     // midnight writes yesterday (a rebuild re-reads the clock).
     Future<bool> write(DateTime? paidDate) async {
       try {
-        await finance.savePivaPayment(
-          id: row.paymentId,
-          key: row.key,
-          kind: row.kind,
-          label: row.label,
-          dueDate: row.dueDate,
-          amount: row.amount,
-          paidDate: paidDate,
-          note: row.note,
-        );
+        await finance.savePivaPayments([
+          for (final r in itemsOf(row))
+            if (r.paidDate == null) savedRow(r, paidDate: paidDate),
+        ]);
         return true;
       } catch (e, st) {
         if (context.mounted) {

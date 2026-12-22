@@ -183,6 +183,7 @@ class _Estimate extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final start = ref.watch(pivaLedgerStartProvider);
+    final payments = ref.watch(pivaPaymentsProvider);
     return PivaEstimateTab(
       profile: profile,
       view: view,
@@ -191,6 +192,9 @@ class _Estimate extends ConsumerWidget {
           ? askDeclaredIncome(profile, start.value, now)
           : null,
       ledgerStart: start.value,
+      askAdvances: start.hasValue && payments.hasValue
+          ? askTaxAdvances(profile, payments.requireValue, start.value, now)
+          : null,
     );
   }
 }

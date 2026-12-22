@@ -92,8 +92,7 @@ const _profileInput = PivaProfileInput(
   minIntegrative: 0,
   inpsReduction: false,
   incomeCategories: ['Freelance'],
-  declaredIncome: {},
-);
+  declaredIncome: {}, fundYear: 0, under35: false,);
 
 /// [_profileInput] with the gross declared for a past year.
 PivaProfileInput _declaring(Map<String, double?> declared) => PivaProfileInput(
@@ -109,8 +108,7 @@ PivaProfileInput _declaring(Map<String, double?> declared) => PivaProfileInput(
       minIntegrative: _profileInput.minIntegrative,
       inpsReduction: _profileInput.inpsReduction,
       incomeCategories: _profileInput.incomeCategories,
-      declaredIncome: declared,
-    );
+      declaredIncome: declared, fundYear: 0, under35: false,);
 
 /// A deadline added by hand (empty key), due on 19 February 2027.
 PivaPaymentData _bollo({DateTime? paid}) => PivaPaymentData(
@@ -126,6 +124,7 @@ PivaPaymentData _bollo({DateTime? paid}) => PivaPaymentData(
 
 /// The reminders of [_bollo]: 30, 7 and 1 day before and the day itself, at 9:00.
 void _expectBolloReminders(List<PivaReminder> plan) {
+  // a hand-made deadline is a commitment of its own: its key is the row's id
   expect([for (final r in plan) r.daysBefore], [30, 7, 1, 0]);
   expect([for (final r in plan) r.fireAt], [
     DateTime.utc(2027, 1, 20, 9),
@@ -133,7 +132,7 @@ void _expectBolloReminders(List<PivaReminder> plan) {
     DateTime.utc(2027, 2, 18, 9),
     DateTime.utc(2027, 2, 19, 9),
   ]);
-  expect(plan.every((r) => r.deadlineKey == '' && r.id < 0), isTrue);
+  expect(plan.every((r) => r.deadlineKey.isNotEmpty && !r.deadlineKey.contains(':') && r.id < 0), isTrue);
   expect(plan.every((r) => r.payload.startsWith(pivaReminderPayloadPrefix)), isTrue);
 }
 
@@ -144,7 +143,7 @@ void _expectFourReminders(List<PivaReminder> plan, DateTime due) {
   expect([for (final r in plan) r.fireAt], [
     for (final n in [30, 7, 1, 0]) DateTime.utc(due.year, due.month, due.day - n, 9),
   ]);
-  expect(plan.every((r) => r.deadlineKey == '' && r.id < 0), isTrue);
+  expect(plan.every((r) => r.deadlineKey.isNotEmpty && !r.deadlineKey.contains(':') && r.id < 0), isTrue);
 }
 
 /// Polls until [done]. Drift streams and the debounce timer need real time, so
@@ -284,14 +283,13 @@ void main() {
       expect(t.service.plans, hasLength(2));
       final plan = t.service.plans.last;
       expect({for (final r in plan) r.deadlineKey}, {
+        // saldo and primo acconto fall on one day for one body: one commitment
         '2027:imposta_saldo',
-        '2027:imposta_acconto1',
         '2027:imposta_acconto2',
         '2027:contributi_saldo',
-        '2027:contributi_acconto1',
         '2027:contributi_acconto2',
       });
-      expect(plan, hasLength(24), reason: 'four reminders for each of the six deadlines');
+      expect(plan, hasLength(16), reason: 'four reminders for each of the four commitments');
     });
 
     test('updatePivaReminders on an empty database: an empty plan', () async {

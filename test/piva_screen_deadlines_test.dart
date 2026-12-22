@@ -228,6 +228,8 @@ void main() {
             inpsReduction: false,
             incomeCategories: const ['Freelance'],
             declaredIncome: const {},
+            fundYear: 0,
+            under35: false,
           ),
         ),
       );

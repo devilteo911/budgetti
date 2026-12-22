@@ -31,6 +31,8 @@ PivaProfileInput _gs({Map<String, double?> declared = const {}}) =>
       inpsReduction: false,
       incomeCategories: const ['Freelance'],
       declaredIncome: declared,
+      fundYear: 0,
+      under35: false,
     );
 
 /// *L'anno prima* (KitPartitaIVA.png, *Scrivere l'anno prima*): last year's gross
@@ -171,10 +173,10 @@ void main() {
     expect(h.navigator, isNotNull);
 
     expect(find.text("L'anno prima"), findsOneWidget);
-    expect(find.text('Incassato nel 2025'), findsOneWidget);
+    expect(find.text('Compensi 2025'), findsOneWidget);
     expect(
       find.text(
-        "Lordo, come arrivato in banca. Il registro comincia il 1° marzo 2025 e per quell'anno segna 35.100\u00a0€.",
+        "Come nella dichiarazione dei redditi. Il registro comincia il 1° marzo 2025 e per quell'anno segna 35.100\u00a0€.",
       ),
       findsOneWidget,
     );

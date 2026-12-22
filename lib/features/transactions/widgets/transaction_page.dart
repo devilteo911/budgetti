@@ -7,6 +7,7 @@ import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/bar_button.dart';
+import 'package:budgetti/core/widgets/instrument/choice_sheet.dart';
 import 'package:budgetti/core/widgets/instrument/confirm_sheet.dart';
 import 'package:budgetti/core/widgets/instrument/dials.dart';
 import 'package:budgetti/core/widgets/instrument/display.dart';
@@ -25,6 +26,7 @@ import 'package:budgetti/features/transactions/widgets/detail_sheets.dart';
 import 'package:budgetti/features/transactions/widgets/receivable_badge.dart';
 import 'package:budgetti/models/account.dart';
 import 'package:budgetti/models/installment.dart';
+import 'package:budgetti/models/piva.dart' show PivaCommitment, itemName;
 import 'package:budgetti/models/transaction.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -58,6 +60,7 @@ class TransactionPage extends ConsumerStatefulWidget {
   static const changeLinkKey = Key('detail-change-link');
   static const giveUpKey = Key('detail-give-up');
   static const rataKey = Key('detail-rata');
+  static const taxKey = Key('detail-tax');
   static const planKey = Key('detail-plan');
   static const openPlanKey = Key('detail-open-plan');
   static const unlinkPlanKey = Key('detail-unlink-plan');
@@ -122,6 +125,14 @@ class _TransactionPageState extends ConsumerState<TransactionPage> {
       live = live.copyWith(
         installmentId: (plan ?? '').isEmpty ? null : plan,
         clearInstallment: (plan ?? '').isEmpty,
+      );
+    }
+    final taxes = ref.read(pivaTransactionsProvider).value;
+    if (taxes != null) {
+      final tax = taxes.where((x) => x.id == t.id).firstOrNull?.taxCommitmentId;
+      live = live.copyWith(
+        taxCommitmentId: tax,
+        clearTaxCommitment: tax == null,
       );
     }
     return live;
@@ -705,6 +716,7 @@ class _TransactionPageState extends ConsumerState<TransactionPage> {
                       ..._tags(),
                       if (tx.isExpense)
                         ..._rata(currency, rule: r != null || hasTags),
+                      if (tx.isExpense) ..._tax(currency, locale),
                       if (transfer)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 12),
@@ -816,6 +828,59 @@ class _TransactionPageState extends ConsumerState<TransactionPage> {
         ],
       ),
       const SizedBox(height: 10),
+    ];
+  }
+
+  /// The tax commitment this expense pays, in full or in part: only for an owner
+  /// with a Partita IVA (no profile, no calendar, no row).
+  List<Widget> _tax(NumberFormat currency, String locale) {
+    // the link is read live in `_tx`
+    ref.watch(pivaTransactionsProvider);
+    final all = ref.watch(pivaDeadlinesProvider);
+    if (all.isEmpty) return const [];
+    final l10n = context.l10n;
+    final linked = _tx.taxCommitmentId;
+    final current = all.where((c) => c.key == linked).firstOrNull;
+    return [
+      _RataRow(
+        key: TransactionPage.taxKey,
+        label: l10n.txTaxDeadline,
+        value: current == null ? l10n.txTaxNone : itemName(current),
+        onPressed: () async {
+          final open = [
+            for (final c in all)
+              if (c.remaining > 0 || c.key == linked) c,
+          ];
+          int away(PivaCommitment c) =>
+              (c.dueDate ?? _now).difference(_tx.date).inDays.abs();
+          open.sort((a, b) {
+            final d = away(a).compareTo(away(b));
+            return d != 0 ? d : a.key.compareTo(b.key);
+          });
+          final picked = await showChoiceSheet(
+            context,
+            title: l10n.txTaxPick,
+            noneLabel: l10n.txTaxNone,
+            selectedId: current?.key,
+            options: [
+              for (final c in open)
+                ChoiceOption(
+                  id: c.key,
+                  title: c.label,
+                  subtitle: c.dueDate == null
+                      ? null
+                      : DateFormat('d MMMM y', locale).format(c.dueDate!),
+                  amount: plainMoney(currency, c.remaining),
+                ),
+            ],
+          );
+          if (picked == null || !mounted) return;
+          final finance = ref.read(financeServiceProvider);
+          await _guard(
+            () => finance.linkTransactionToCommitment(_tx.id, picked.id),
+          );
+        },
+      ),
     ];
   }
 
@@ -1057,16 +1122,21 @@ class _RataRow extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 48),
           child: Row(
             children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: StrumentoText.value.copyWith(
-                    color: t.ink,
-                    fontWeight: FontWeight.w600,
-                  ),
+              Text(
+                label,
+                style: StrumentoText.value.copyWith(
+                  color: t.ink,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-              Text(value, style: StrumentoText.detail.copyWith(color: t.soft)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  value,
+                  textAlign: TextAlign.end,
+                  style: StrumentoText.detail.copyWith(color: t.soft),
+                ),
+              ),
               Icon(Icons.chevron_right, color: t.soft),
             ],
           ),

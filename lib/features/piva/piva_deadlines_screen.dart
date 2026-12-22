@@ -212,10 +212,10 @@ class _Row extends ConsumerWidget {
     final currency = ref.watch(currencyProvider);
     final now = calendar.now;
     final sign = deadlineSign(row, now);
-    final paid = sign == DeadlineSign.paid;
+    final settled = sign == DeadlineSign.paid;
     final due = row.dueDate;
     final kind = row.estimated ? l10n.pivaKindEstimate : l10n.pivaKindOfficial;
-    final sub = paid
+    final sub = settled
         ? l10n.pivaDlPaidOn(
             pivaDay(
               row.paidDate!,
@@ -235,8 +235,8 @@ class _Row extends ConsumerWidget {
                       past: sign == DeadlineSign.unrecorded,
                     ),
                   ),
-            kind,
-            if (isPassThrough(row)) l10n.pivaDlPassThrough,
+            if (owed(row) < row.amount) l10n.pivaDlInProgress else kind,
+            if (itemsOf(row).every(isPassThrough)) l10n.pivaDlPassThrough,
           ].join(', ');
     final soft = pivaRowSub(t);
 
@@ -280,6 +280,22 @@ class _Row extends ConsumerWidget {
                                   style: pivaRowTitle(t),
                                 ),
                                 Text(sub, style: soft),
+                                if (row case PivaCommitment(
+                                  :final paid,
+                                  :final surplus,
+                                  :final amount,
+                                ) when paid > 0 && (!settled || surplus > 0))
+                                  Text(
+                                    surplus > 0
+                                        ? l10n.pivaDlSurplus(
+                                            currency.format(surplus),
+                                          )
+                                        : l10n.pivaDlPaidOf(
+                                            currency.format(paid),
+                                            currency.format(amount),
+                                          ),
+                                    style: soft,
+                                  ),
                                 if (row.note.isNotEmpty)
                                   Text(row.note, style: soft),
                               ],
@@ -287,10 +303,13 @@ class _Row extends ConsumerWidget {
                           ),
                           const SizedBox(width: 10),
                           Text(
-                            plainMoney(currency, row.amount),
+                            plainMoney(
+                              currency,
+                              settled ? row.amount : owed(row),
+                            ),
                             style: pivaRowTitle(
                               t,
-                              color: paid ? t.soft : t.ink,
+                              color: settled ? t.soft : t.ink,
                             ),
                           ),
                         ],

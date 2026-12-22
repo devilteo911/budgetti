@@ -180,6 +180,11 @@ class Transactions extends Table {
   /// reason as [installmentId]: rows arrive from sync in any order.
   TextColumn get reimbursesId => text().nullable()();
 
+  /// The tax commitment this expense pays (`commitmentId` in models/piva.dart,
+  /// `<year>:<slot>` or the id of a deadline added by hand), null = none.
+  /// Meaningful only on an expense. Not a real FK: a commitment is derived.
+  TextColumn get taxCommitmentId => text().nullable()();
+
   // Sync fields
   BoolColumn get isDeleted => boolean().withDefault(const Constant(false))();
   DateTimeColumn get lastUpdated => dateTime().nullable()();
@@ -262,13 +267,18 @@ class PivaProfiles extends Table {
   TextColumn get incomeCategories =>
       text().map(const ListStringConverter()).nullable()();
 
-  /// What the owner declared as the gross income collected in a concluded year:
-  /// `{ "<four-digit year>": number >= 0 | null }`. A number is the gross
-  /// collected that year (integrativo included for a `cassa`), `null` means
+  /// What the owner declared as the compensi of a concluded year:
+  /// `{ "<four-digit year>": number >= 0 | null }`. A number is the compensi of
+  /// that year (integrativo not included), `null` means
   /// "derive it from the ledger" (asked and answered), an absent key means
   /// "never asked". A NULL column reads as `{}`.
   TextColumn get declaredIncome =>
       text().map(const DeclaredIncomeConverter()).nullable()();
+
+  /// Year of enrolment in Inarcassa (0 = not said) and whether the under-35
+  /// reduction applies; read only when [fundType] is `inarcassa`.
+  IntColumn get fundYear => integer().withDefault(const Constant(0))();
+  BoolColumn get under35 => boolean().withDefault(const Constant(false))();
 
   // Sync fields
   BoolColumn get isDeleted => boolean().withDefault(const Constant(false))();
@@ -400,7 +410,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forExecutor(super.e);
 
   @override
-  int get schemaVersion => 22; // v22: installments.down_payment + schedule
+  int get schemaVersion => 23; // v23: transactions.tax_commitment_id, piva_profiles.fund_year + under35
 
   /// Every index the schema declares, as full CREATE statements. Drift's
   /// codegen only picks up `@TableIndex` annotations — the plain
@@ -540,6 +550,11 @@ class AppDatabase extends _$AppDatabase {
       if (from < 22) {
         await _addColumnIfMissing(m, installments, installments.downPayment);
         await _addColumnIfMissing(m, installments, installments.schedule);
+      }
+      if (from < 23) {
+        await _addColumnIfMissing(m, transactions, transactions.taxCommitmentId);
+        await _addColumnIfMissing(m, pivaProfiles, pivaProfiles.fundYear);
+        await _addColumnIfMissing(m, pivaProfiles, pivaProfiles.under35);
       }
     },
   );

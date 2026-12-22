@@ -67,7 +67,7 @@ final _webExportWithSplit = jsonEncode({
   ...jsonDecode(_webExport) as Map<String, dynamic>,
   'transactions': jsonDecode('''
 [
-  {"id": "e2e-tx-1", "userId": "u", "accountId": "e2e-acc-1", "toAccountId": "", "amount": -100, "description": "Dinner", "category": "Groceries", "type": "expense", "date": 1784673381901, "tags": [], "othersShare": 75, "reimbursesId": null, "isDeleted": false, "lastUpdated": 1784673381901},
+  {"id": "e2e-tx-1", "userId": "u", "accountId": "e2e-acc-1", "toAccountId": "", "amount": -100, "description": "Dinner", "category": "Groceries", "type": "expense", "date": 1784673381901, "tags": [], "othersShare": 75, "reimbursesId": null, "taxCommitmentId": "2026:minimi1", "isDeleted": false, "lastUpdated": 1784673381901},
   {"id": "e2e-tx-3", "userId": "u", "accountId": "e2e-acc-1", "toAccountId": "", "amount": 75, "description": "Paid back", "category": "Groceries", "type": "income", "date": 1784673381901, "tags": [], "othersShare": 0, "reimbursesId": "e2e-tx-1", "isDeleted": false, "lastUpdated": 1784673381901},
   {"id": "e2e-tx-4", "userId": "u", "accountId": "e2e-acc-1", "toAccountId": "", "amount": 20, "description": "Gift", "category": "Salary", "type": "income", "date": 1784673381901, "tags": [], "othersShare": 0, "reimbursesId": "", "isDeleted": false, "lastUpdated": 1784673381901}
 ]'''),

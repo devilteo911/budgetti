@@ -263,6 +263,9 @@ class BackupService {
             type == 'income' && reimburses is String && reimburses.isNotEmpty
                 ? reimburses
                 : null;
+        final tax = map['taxCommitmentId'];
+        map['taxCommitmentId'] =
+            type == 'expense' && tax is String && tax.isNotEmpty ? tax : null;
         return Transaction.fromJson(map);
       } catch (e) {
         debugPrint('Error parsing transaction: $e');
@@ -304,6 +307,9 @@ class BackupService {
       // are ints) is not a `Map<String, double?>`. The key is absent on a v0.7
       // backup and null on a web one that never declared; both read as NULL.
       map['declaredIncome'] = declaredIncomeFromJson(map['declaredIncome']);
+      final year = map['fundYear'];
+      map['fundYear'] = year is num ? year.toInt() : 0;
+      map['under35'] = map['under35'] == true;
       return PivaProfile.fromJson(map);
     }).toList();
     final pivaPayments = (data['piva_payments'] as List?)
