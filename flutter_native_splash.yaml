@@ -1,6 +1,13 @@
+# The first picture the phone shows, before Flutter draws: the mark on the body
+# colour. LaunchCoin (lib/core/widgets/launch_coin.dart) takes over from the very
+# same picture, so the images (tool/make_logo.py) and the colours go together.
 flutter_native_splash:
-  color: "#cae6d3"
-  image: assets/images/budgetti.png
+  color: "#E8E8E5"
+  color_dark: "#1C1C1E"
+  image: assets/icon/splash.png
+  image_dark: assets/icon/splash_dark.png
   android_12:
-    image: assets/images/budgetti.png
-    color: "#cae6d3"
+    color: "#E8E8E5"
+    color_dark: "#1C1C1E"
+    image: assets/icon/splash.png
+    image_dark: assets/icon/splash_dark.png

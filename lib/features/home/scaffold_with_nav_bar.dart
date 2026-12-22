@@ -4,6 +4,7 @@ import 'package:budgetti/core/providers/providers.dart';
 import 'package:budgetti/core/theme/strumento.dart';
 import 'package:budgetti/core/widgets/instrument/lamp.dart';
 import 'package:budgetti/core/widgets/instrument/round_key.dart';
+import 'package:budgetti/core/widgets/launch_coin.dart';
 import 'package:budgetti/features/transactions/add_transaction_screen.dart';
 import 'package:budgetti/core/services/motion_service.dart';
 import 'package:flutter/material.dart';
@@ -322,12 +323,20 @@ class BottomBar extends StatelessWidget {
                 Expanded(
                   child: s.isAction
                       ? Center(
-                          child: RoundKey(
-                            icon: s.icon,
-                            label: s.label,
-                            tone: RoundKeyTone.amber,
-                            size: 52,
-                            onPressed: s.onAction,
+                          child: ValueListenableBuilder(
+                            valueListenable: LaunchCoin.keyRise,
+                            builder: (context, rise, child) =>
+                                Transform.translate(
+                                  offset: Offset(0, 90 * (1 - rise)),
+                                  child: child,
+                                ),
+                            child: RoundKey(
+                              icon: s.icon,
+                              label: s.label,
+                              tone: RoundKeyTone.amber,
+                              size: 52,
+                              onPressed: s.onAction,
+                            ),
                           ),
                         )
                       : _Place(

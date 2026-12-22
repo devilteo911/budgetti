@@ -32,6 +32,7 @@ void main() {
         'detent',
         'land',
         'stop',
+        'coin',
       ]);
     });
 

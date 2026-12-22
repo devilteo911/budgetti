@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synthesises the four clicks of `Feel` (lib/core/feel.dart) into
+"""Synthesises the five clicks of `Feel` (lib/core/feel.dart) into
 android/app/src/main/res/raw/feel_*.wav, so the sounds are reproducible and carry
 no licence: a burst of noise (the hit) plus a few damped sines (the body).
 
@@ -27,6 +27,8 @@ CLICKS = {
     "feel_land": (42, 1.4, 0.3, [(520, 8.0, 0.9), (1300, 3.5, 0.4)], 0.50),
     # the end of the travel: a dull knock
     "feel_stop": (75, 2.0, 0.25, [(240, 15.0, 1.0), (700, 7.0, 0.5)], 0.65),
+    # the coin in its slot: a knock with a short ring of metal over it
+    "feel_coin": (110, 1.2, 0.3, [(420, 10.0, 0.8), (3150, 22.0, 0.3), (5230, 14.0, 0.18)], 0.55),
 }
 
 
