@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Named only from Dart, so a release build would drop it as unused, and the app
+     would stop on its splash (NotificationService.init throws before runApp). -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notification" />

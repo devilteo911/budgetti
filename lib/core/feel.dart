@@ -4,23 +4,24 @@ import 'package:flutter/services.dart';
 /// What the instrument's moving parts feel and sound like: one call is one
 /// vibration and one tick of sound, played together so they cannot drift apart.
 ///
-/// Four feelings, from the lightest to the heaviest, each for one moment of a
-/// gesture (the study is `docs/design/feedback/studio-vibrazioni-e-suoni.md`):
+/// Five feelings, each for one moment, four of them of a gesture (the study is `docs/design/feedback/studio-vibrazioni-e-suoni.md`):
 ///
 /// * [scrub]  a mark of a scale passing under the finger (the month ruler);
 /// * [detent] a notch: the knob's, a day of the wheel, a segment's edge;
 /// * [land]   a thumb or a pointer settling into its place, the finger lifted;
-/// * [stop]   the end of the travel: nothing more to turn.
+/// * [stop]   the end of the travel: nothing more to turn;
+/// * [coin]   the coin going into its slot when the app opens.
 ///
 /// Android plays them through `budgetti/feel` (`MainActivity.kt`: the phone's
-/// own tick effects and a [SoundPool] of four short clicks that follows the
+/// own tick effects and a [SoundPool] of five short clicks that follows the
 /// ringer). Anywhere else (iOS, a test) there is no channel and a vibration of
 /// Flutter's own stands in, with no sound.
 enum Feel {
   scrub(35),
   detent(45),
   land(0),
-  stop(150);
+  stop(150),
+  coin(0);
 
   /// [minGap] is the fewest milliseconds between two of the same: a finger
   /// quicker than that would turn a series of clicks into one buzz.
@@ -81,6 +82,6 @@ enum Feel {
   void _fallback() => switch (this) {
     scrub || detent => HapticFeedback.selectionClick(),
     land => HapticFeedback.lightImpact(),
-    stop => HapticFeedback.mediumImpact(),
+    stop || coin => HapticFeedback.mediumImpact(),
   };
 }

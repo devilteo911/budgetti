@@ -11,7 +11,8 @@ flutter run                                  # Run on connected device/emulator
 flutter analyze                              # Lint
 flutter test                                 # Run tests
 flutter build apk / ios / web               # Production builds
-flutter pub run flutter_native_splash:create # Regenerate splash screen
+python3 tool/make_logo.py                    # Redraw every icon and splash picture (Pillow)
+dart run flutter_native_splash:create        # then regenerate the splash screen from them
 ```
 
 After modifying `lib/core/database/database.dart`, always regenerate with `build_runner build` to update `database.g.dart`.
@@ -39,27 +40,27 @@ Drift SQLite + PocketBase (data layer)
 
 - `lib/core/services/` — FinanceService (main CRUD), BackupService, GoogleDriveService, OCRService, NotificationService, ImportService, PersistenceService
 - `lib/core/widgets/` — Shared UI components; `instrument/` holds the Strumento kit
-- `lib/features/` — Feature modules: auth, dashboard, transactions, budget, stats, settings, import, profile, home, splash, piva
+- `lib/features/` — Feature modules: auth, dashboard, transactions, budget, stats, settings, import, profile, home, piva
 - `lib/models/` — Data models (Transaction, Account, Category, Tag, Budget, Installment) and `piva.dart`, the pure Partita IVA engine
 
 ### Feel: haptics and sound of the dials and sliders
 
-`lib/core/feel.dart` is the one door: `Feel.scrub | detent | land | stop` `.play({pitch})` is one vibration plus one
+`lib/core/feel.dart` is the one door: `Feel.scrub | detent | land | stop | coin` `.play({pitch})` is one vibration plus one
 click, and no widget calls `HapticFeedback` any more. Meanings: **scrub** a mark of a scale passing under the finger,
 **detent** a notch (the knob's, a day of the wheel, a segment's edge, a month), **land** a thumb or the ruler let go,
-**stop** the end of the travel. Each has its own minimum gap (`minGap`: 35 / 45 / 0 / 150 ms) so a quick finger is a
+**stop** the end of the travel, **coin** the coin of the logo in its slot when the app opens. Each has its own minimum gap (`minGap`: 35 / 45 / 0 / 150 / 0 ms) so a quick finger is a
 run of clicks, not one buzz. The study that chose it, with sources and what could not be verified, is
 `docs/design/feedback/studio-vibrazioni-e-suoni.md` (monorepo).
 
 - **Android** (`budgetti/feel`, `FeelPlayer.kt`, called from `MainActivity.kt`): the vibration is
   `ViewCompat.performHapticFeedback` with `HapticFeedbackConstantsCompat` (scrub `SEGMENT_FREQUENT_TICK`, detent
-  `SEGMENT_TICK`, land `GESTURE_END`, stop `VIRTUAL_KEY`; no permission, the phone's touch-feedback setting silences
+  `SEGMENT_TICK`, land `GESTURE_END`, stop and coin `VIRTUAL_KEY`; no permission, the phone's touch-feedback setting silences
   it, older phones get the Compat fallback). The click is a `SoundPool` of `res/raw/feel_*.wav` as
   `USAGE_ASSISTANCE_SONIFICATION`: `STREAM_SYSTEM` is aliased to the ring stream and affected by the ringer, so silent
   and vibrate mute it (read on the test phone: `dumpsys audio`, `ringer mode affected streams`), and
   `Settings.System.SOUND_EFFECTS_ENABLED` ("touch sounds") is read before every click, because a `SoundPool`
   does not apply it. **Tune a feeling in `hapticFor`** (Kotlin), a click in `tool/make_feel_sounds.py` (it writes the
-  four WAVs, no licence, nothing downloaded), the order of `enum Feel` is the index both sides know.
+  five WAVs, no licence, nothing downloaded), the order of `enum Feel` is the index both sides know.
 - **No channel** (iOS, a test): `Feel` finds out at the first call (`MissingPluginException`) and stands in with Flutter's
   haptics (`selectionClick` / `lightImpact` / `mediumImpact`), no sound.
 - **Settings.** Preferenze → *Vibrazione* and *Suoni* (`feel_haptics`, `feel_sounds`, both on by default,
@@ -83,6 +84,26 @@ run of clicks, not one buzz. The study that chose it, with sources and what coul
   phone (Android 16) last ~190 ms in the HAL and a new one cancels the ongoing (`cancelled_superseded`), so the gaps
   are a starting point, not a measure. No inertia on release (the wheel and the ruler stop where the finger lifts), no
   sound on iOS.
+
+### Logo, icons and the opening
+
+The logo is a coin going into its slot, which reads as the *b* of budgetti. Its numbers (units of Android's 108 × 108
+icon grid) are in **two places, change one, change both**: `tool/make_logo.py`, which draws every icon and splash picture
+(no PNG is edited by hand), and `LaunchCoinPainter` (`lib/core/widgets/launch_coin.dart`), which moves it. The mark sits
+2.5 units right of the centre of its box on purpose (the slot is heavier than the coin).
+
+- **Two icons.** `<activity>` has the launcher's `ic_launcher`; `<application>` has `ic_app`, the same mark at 0.76, which
+  Android 16 draws in colour in a notification's small circle (seen on the test phone). `ic_notification` is the one-colour
+  glyph of the status bar and of older phones. It is named only from Dart, so `res/raw/keep.xml` keeps it: **without it a
+  release build drops it and the app stops on its splash** (`NotificationService.init` throws before `runApp`); a debug
+  build does not show it, so try a release one after touching a resource that only Dart names.
+- **The opening.** Android shows the mark on the body colour (light and dark, `flutter_native_splash.yaml`), `MainActivity`
+  removes that picture at once instead of letting it fade, and `LaunchCoin` (in the `MaterialApp.builder`) goes on from the
+  same picture: the coin goes in (`Feel.coin`), the slot thins into the "oggi" line of the Home's ruler
+  (`TickRuler.markerKey`; it waits up to 0.4 s for a Home still reading its budget), the app comes through and the amber key rises
+  (`LaunchCoin.keyRise`, read by `BottomBar`). One second over an app that loads and takes touches underneath. No ruler on the
+  screen in front: the slot fades. Animations off: none of it. The colours start from the *system's* brightness, as
+  Android's picture does, and end in the app's. Before Android 15 the mark may sit a few px off (not tried).
 
 ### Database schema (Drift)
 

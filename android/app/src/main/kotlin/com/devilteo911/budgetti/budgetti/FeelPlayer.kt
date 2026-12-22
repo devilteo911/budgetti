@@ -14,14 +14,15 @@ import androidx.core.view.ViewCompat
  *
  * The vibration goes through View.performHapticFeedback, so it needs no
  * permission and the phone's own "touch feedback" setting silences it. The click
- * is a SoundPool of the four res/raw/feel_*.wav, played as sonification (the
+ * is a SoundPool of the five res/raw/feel_*.wav, played as sonification (the
  * system stream): the ringer's silent and vibrate modes mute it, and so does the
  * "touch sounds" switch of the system settings.
  */
 class FeelPlayer(private val context: Context, private val view: View) {
-    // The order of enum Feel in Dart: scrub, detent, land, stop.
+    // The order of enum Feel in Dart: scrub, detent, land, stop, coin.
     private val clicks = intArrayOf(
         R.raw.feel_scrub, R.raw.feel_detent, R.raw.feel_land, R.raw.feel_stop,
+        R.raw.feel_coin,
     )
 
     private val pool: SoundPool = SoundPool.Builder()
@@ -57,7 +58,7 @@ class FeelPlayer(private val context: Context, private val view: View) {
         1 -> HapticFeedbackConstantsCompat.SEGMENT_TICK // detent
         2 -> HapticFeedbackConstantsCompat.GESTURE_END // land
         // stop: no constant is made for the end of a travel; a click, firmer than
-        // any tick and one pulse (REJECT is a double one and means "failed")
+        // any tick and one pulse (REJECT is a double one and means "failed"); the coin's knock is the same one
         else -> HapticFeedbackConstantsCompat.VIRTUAL_KEY
     }
 

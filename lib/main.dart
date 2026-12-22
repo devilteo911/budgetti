@@ -4,6 +4,7 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:budgetti/core/l10n.dart';
 import 'package:budgetti/core/router/app_router.dart';
 import 'package:budgetti/core/theme/app_theme.dart';
+import 'package:budgetti/core/widgets/launch_coin.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemNavigator;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -374,7 +375,10 @@ class BudgettiApp extends ConsumerWidget {
       darkTheme: AppTheme.buildTheme(brightness: Brightness.dark, amoled: settings.amoled),
       themeMode: settings.mode,
       routerConfig: router,
-      builder: AppTheme.overlayBuilder,
+      builder: (context, child) => AppTheme.overlayBuilder(
+        context,
+        LaunchCoin(child: child ?? const SizedBox.shrink()),
+      ),
       // Every Navigator reports whether it can pop, and the last report
       // wins. Closing a root-navigator overlay (a bottom sheet, the date
       // picker) over a page pushed on a tab's own navigator reported "can't
