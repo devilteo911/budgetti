@@ -52,7 +52,9 @@ void main() {
     await tester.pump(); // the clock's first tick
     await tester.pump(const Duration(milliseconds: 500));
     expect(log.played, [Feel.coin]);
-    await tester.pump(const Duration(milliseconds: 480));
+    await tester.pump(); // the ruler is there: no wait
+    await tester.pump(); // the clock goes on
+    await tester.pump(const Duration(milliseconds: 579));
     final end = _painter(tester).slotRect(size);
     final needle = tester.getRect(find.byKey(TickRuler.markerKey));
     expect(end.left, closeTo(needle.left, 0.01));
@@ -65,12 +67,43 @@ void main() {
     expect(log.played, [Feel.coin]);
   });
 
+  testWidgets('the slot waits for a ruler that comes late', (tester) async {
+    final ready = ValueNotifier(false);
+    addTearDown(ready.dispose);
+    await _open(
+      tester,
+      home: ValueListenableBuilder(
+        valueListenable: ready,
+        builder: (_, on, __) => on ? _ruler : const SizedBox(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(_painter(tester).thin, 0);
+    ready.value = true;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(_painter(tester).needle, isNotNull);
+    expect(_painter(tester).thin, greaterThan(0));
+    await tester.pumpAndSettle();
+    expect(find.byKey(LaunchCoin.paintKey), findsNothing);
+  });
+
   testWidgets('with no ruler, or one under another screen, the slot fades', (
     tester,
   ) async {
     await _open(tester, home: const SizedBox());
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(_painter(tester).thin, greaterThan(0));
     expect(_painter(tester).needle, isNull);
     await tester.pumpAndSettle();
 
@@ -84,7 +117,12 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(_painter(tester).thin, greaterThan(0));
     expect(find.byKey(TickRuler.markerKey), findsOneWidget);
     expect(_painter(tester).needle, isNull);
     await tester.pumpAndSettle();

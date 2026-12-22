@@ -100,7 +100,7 @@ icon grid) are in **two places, change one, change both**: `tool/make_logo.py`, 
 - **The opening.** Android shows the mark on the body colour (light and dark, `flutter_native_splash.yaml`), `MainActivity`
   removes that picture at once instead of letting it fade, and `LaunchCoin` (in the `MaterialApp.builder`) goes on from the
   same picture: the coin goes in (`Feel.coin`), the slot thins into the "oggi" line of the Home's ruler
-  (`TickRuler.markerKey`, looked up when it is time), the app comes through and the amber key rises
+  (`TickRuler.markerKey`; it waits up to 0.4 s for a Home still reading its budget), the app comes through and the amber key rises
   (`LaunchCoin.keyRise`, read by `BottomBar`). One second over an app that loads and takes touches underneath. No ruler on the
   screen in front: the slot fades. Animations off: none of it. The colours start from the *system's* brightness, as
   Android's picture does, and end in the app's. Before Android 15 the mark may sit a few px off (not tried).

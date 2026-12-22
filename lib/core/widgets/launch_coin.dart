@@ -27,8 +27,7 @@ class LaunchCoin extends StatefulWidget {
   State<LaunchCoin> createState() => _LaunchCoinState();
 }
 
-class _LaunchCoinState extends State<LaunchCoin>
-    with SingleTickerProviderStateMixin {
+class _LaunchCoinState extends State<LaunchCoin> with TickerProviderStateMixin {
   static const _ms = 1000;
 
   static Curve _span(int from, int to, Curve curve) =>
@@ -40,8 +39,13 @@ class _LaunchCoinState extends State<LaunchCoin>
   static final _reveal = _span(580, 920, Curves.easeOut);
   static final _rise = _span(620, 1000, const Cubic(0.2, 0.9, 0.25, 1));
   static const _clac = 330 / _ms; // the coin's middle is past the edge
+  static const _in = 420 / _ms; // the coin is in, the slot has not moved yet
 
   late final AnimationController _time;
+
+  /// The Home may still be reading its budget when the coin is in: the slot
+  /// waits for the ruler this long at most, then fades.
+  late final AnimationController _wait;
 
   bool _started = false;
   bool _showing = false;
@@ -56,6 +60,10 @@ class _LaunchCoinState extends State<LaunchCoin>
       vsync: this,
       duration: const Duration(milliseconds: _ms),
     )..addListener(_tick);
+    _wait = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    )..addListener(_look);
   }
 
   @override
@@ -68,7 +76,7 @@ class _LaunchCoinState extends State<LaunchCoin>
     LaunchCoin.keyRise.value = 0;
     // After the first frame, the slow one: the clock starts with the next.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _time.forward();
+      if (mounted) _time.animateTo(_in);
     });
   }
 
@@ -78,12 +86,19 @@ class _LaunchCoinState extends State<LaunchCoin>
       _clacked = true;
       Feel.coin.play();
     }
-    if (!_looked && _thin.transform(v) > 0) {
+    if (v == _in && !_looked) {
       _looked = true;
-      _needle = _findNeedle();
+      _wait.forward();
     }
     LaunchCoin.keyRise.value = _rise.transform(v);
-    if (_time.isCompleted) setState(() => _showing = false);
+    if (v == 1) setState(() => _showing = false);
+  }
+
+  void _look() {
+    _needle = _findNeedle();
+    if (_needle == null && !_wait.isCompleted) return;
+    _wait.stop();
+    _time.forward();
   }
 
   /// Where the "oggi" line is, if it is on the screen in front.
@@ -117,6 +132,7 @@ class _LaunchCoinState extends State<LaunchCoin>
   @override
   void dispose() {
     _time.dispose();
+    _wait.dispose();
     LaunchCoin.keyRise.value = 1;
     super.dispose();
   }
