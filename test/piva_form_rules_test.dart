@@ -490,7 +490,7 @@ void main() {
   );
 
   group(
-    'ledgerGross: what the ledger says for the year, as the bank paid it',
+    'ledgerCompensi: what the ledger says for the year, integrativo not included',
     () {
       PivaProfileData fund(String type, {double integrative = 0}) =>
           PivaProfileData(
@@ -525,18 +525,23 @@ void main() {
         credit(26000, DateTime(2025, 9, 10, 12)),
       ];
 
-      test('a fund without integrativo: the gross is the compensi', () {
-        expect(ledgerGross(fund('gestione_separata'), txns, 2025), 36400);
+      test('a fund without integrativo: what was banked is the compensi', () {
+        expect(ledgerCompensi(fund('gestione_separata'), txns, 2025), 36400);
       });
 
-      test('a cassa at 4%: the gross banked, integrativo included', () {
-        // 36,400 banked = 35,000 compensi + 1,400 integrativo; the field asks for
-        // the 36,400 ("lordo, come arrivato in banca")
-        expect(ledgerGross(fund('cassa', integrative: 4), txns, 2025), 36400);
+      test('a cassa at 4%: the integrativo is taken out', () {
+        // 36,400 banked = 35,000 compensi + 1,400 integrativo
+        expect(
+          ledgerCompensi(fund('cassa', integrative: 4), txns, 2025),
+          35000,
+        );
       });
 
       test('an empty ledger says nothing', () {
-        expect(ledgerGross(fund('cassa', integrative: 4), const [], 2025), 0);
+        expect(
+          ledgerCompensi(fund('cassa', integrative: 4), const [], 2025),
+          0,
+        );
       });
     },
   );

@@ -16,6 +16,8 @@ import 'package:budgetti/models/account.dart';
 import 'package:budgetti/models/category.dart';
 import 'package:budgetti/models/installment.dart';
 import 'package:budgetti/models/tag.dart';
+import 'package:budgetti/models/piva.dart'
+    show PivaCommitment, PivaDeadline, commitments;
 import 'package:budgetti/models/transaction.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,6 +38,7 @@ class _Spy implements FinanceService {
   final updated = <Transaction>[];
   final links = <(String, String?)>[];
   final plans = <(String, String?)>[];
+  final taxes = <(String, String?)>[];
   final deleted = <List<String>>[];
   bool fail = false;
 
@@ -60,6 +63,23 @@ class _Spy implements FinanceService {
       ledger[incomeId] = (expenseId ?? '').isEmpty
           ? row.copyWith(clearReimburses: true)
           : row.copyWith(reimbursesId: expenseId);
+    }
+    changed();
+  }
+
+  @override
+  Future<void> linkTransactionToCommitment(
+    String id,
+    String? commitment,
+  ) async {
+    _maybeFail();
+    taxes.add((id, commitment));
+    final row = ledger[id];
+    if (row != null) {
+      ledger[id] = row.copyWith(
+        taxCommitmentId: commitment,
+        clearTaxCommitment: commitment == null,
+      );
     }
     changed();
   }
@@ -244,6 +264,7 @@ void main() {
     List<Installment> plans = const [],
     List<Transaction> planLedger = const [],
     List<Tag> tags = const [],
+    List<PivaCommitment> taxes = const [],
     bool sharesLoad = true,
   }) async {
     final ledger = {
@@ -349,6 +370,13 @@ void main() {
             ]),
           ),
           tagsProvider.overrideWith((ref) => Stream.value(tags)),
+          pivaDeadlinesProvider.overrideWithValue(taxes),
+          pivaTransactionsProvider.overrideWith(
+            (ref) => (() async* {
+              yield planRows();
+              yield* planFeed.stream;
+            })(),
+          ),
         ],
         child: MaterialApp.router(
           theme: AppTheme.buildTheme(brightness: Brightness.light),
@@ -1058,6 +1086,46 @@ void main() {
 
       await tap(tester, find.byKey(TransactionPage.tagKey('Amici')));
       expect(spy.updated.last.tags, ['Lavoro']);
+    });
+  });
+
+  group('a tax deadline', () {
+    final june = commitments([
+      PivaDeadline(
+        key: '2026:minimi1_soggettivo',
+        kind: 'contributi',
+        label: 'Inarcassa · Minimo soggettivo 2026',
+        dueDate: DateTime(2026, 6, 30),
+        amount: 464.17,
+        estimated: true,
+        paidDate: null,
+        paymentId: null,
+        note: '',
+      ),
+    ], const []);
+
+    testWidgets('an expense is linked to one from its row, and unlinked', (
+      tester,
+    ) async {
+      await pump(tester, [vega], taxes: june);
+
+      await tap(tester, find.byKey(TransactionPage.taxKey));
+      await tapText(tester, june.single.label);
+      expect(spy.taxes, [('vega', '2026:minimi1')]);
+      expect(
+        inKey(TransactionPage.taxKey, 'Minimo soggettivo 2026'),
+        findsOneWidget,
+      );
+
+      await tap(tester, find.byKey(TransactionPage.taxKey));
+      await tester.tap(find.text('Nessuna').last);
+      await tester.pumpAndSettle();
+      expect(spy.taxes.last, ('vega', null));
+    });
+
+    testWidgets('without a Partita IVA there is no row', (tester) async {
+      await pump(tester, [vega]);
+      expect(find.byKey(TransactionPage.taxKey), findsNothing);
     });
   });
 

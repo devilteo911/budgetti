@@ -188,6 +188,8 @@ PivaProfileInput profileInputOf(
   inpsReduction: p.inpsReduction,
   incomeCategories: p.incomeCategories,
   declaredIncome: declaredIncome,
+  fundYear: p.fundYear,
+  under35: p.under35,
 );
 
 /// [p] as the ledger alone would read it for [year]: that year's declared answer
@@ -207,13 +209,11 @@ PivaProfileData withoutDeclared(PivaProfileData p, int year) => PivaProfileData(
   inpsReduction: p.inpsReduction,
   incomeCategories: p.incomeCategories,
   declaredIncome: {...p.declaredIncome}..remove('$year'),
+  fundYear: p.fundYear,
+  under35: p.under35,
 );
 
-/// What the ledger alone says for [year] in the terms the *L'anno prima* field
-/// asks for: the gross as it reached the bank, so for a cassa the compensi plus
-/// the integrativo collected (for the other funds the two are the same).
-double ledgerGross(PivaProfileData p, List<Transaction> txns, int year) {
-  final ledgerOnly = withoutDeclared(p, year);
-  return compensiForYear(ledgerOnly, txns, year) +
-      integrativeCollected(txns, ledgerOnly, year);
-}
+/// What the ledger alone says for [year] in the terms the *L'anno prima* field asks
+/// for: the compensi, integrativo not included.
+double ledgerCompensi(PivaProfileData p, List<Transaction> txns, int year) =>
+    compensiForYear(withoutDeclared(p, year), txns, year);

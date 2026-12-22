@@ -45,6 +45,24 @@ const _v21Installments = 'CREATE TABLE installments (id TEXT NOT NULL, '
     'is_deleted INTEGER NOT NULL DEFAULT 0, last_updated INTEGER NULL, '
     'PRIMARY KEY (id))';
 
+/// `piva_profiles` as v19 shipped it, without `declared_income`.
+const _v19PivaProfiles = 'CREATE TABLE piva_profiles ('
+    'id TEXT NOT NULL, user_id TEXT NULL, '
+    "ateco_code TEXT NOT NULL DEFAULT '', "
+    'coefficient REAL NOT NULL DEFAULT 0.0, '
+    'start_year INTEGER NOT NULL DEFAULT 0, '
+    'startup_rate INTEGER NOT NULL DEFAULT 0, '
+    "fund_type TEXT NOT NULL DEFAULT '', "
+    "fund_name TEXT NOT NULL DEFAULT '', "
+    'subjective_rate REAL NOT NULL DEFAULT 0.0, '
+    'integrative_rate REAL NOT NULL DEFAULT 0.0, '
+    'min_subjective REAL NOT NULL DEFAULT 0.0, '
+    'min_integrative REAL NOT NULL DEFAULT 0.0, '
+    'inps_reduction INTEGER NOT NULL DEFAULT 0, '
+    'income_categories TEXT NULL, '
+    'is_deleted INTEGER NOT NULL DEFAULT 0, last_updated INTEGER NULL, '
+    'PRIMARY KEY (id))';
+
 void main() {
   setUpAll(_ensureSqlite);
 
@@ -233,22 +251,7 @@ void main() {
       // ponytail: v19's piva_profiles by hand (the shape that shipped, without
       // declared_income), as in the v16 test above.
       raw.execute(_v20Transactions);
-      raw.execute('CREATE TABLE piva_profiles ('
-          'id TEXT NOT NULL, user_id TEXT NULL, '
-          "ateco_code TEXT NOT NULL DEFAULT '', "
-          'coefficient REAL NOT NULL DEFAULT 0.0, '
-          'start_year INTEGER NOT NULL DEFAULT 0, '
-          'startup_rate INTEGER NOT NULL DEFAULT 0, '
-          "fund_type TEXT NOT NULL DEFAULT '', "
-          "fund_name TEXT NOT NULL DEFAULT '', "
-          'subjective_rate REAL NOT NULL DEFAULT 0.0, '
-          'integrative_rate REAL NOT NULL DEFAULT 0.0, '
-          'min_subjective REAL NOT NULL DEFAULT 0.0, '
-          'min_integrative REAL NOT NULL DEFAULT 0.0, '
-          'inps_reduction INTEGER NOT NULL DEFAULT 0, '
-          'income_categories TEXT NULL, '
-          'is_deleted INTEGER NOT NULL DEFAULT 0, last_updated INTEGER NULL, '
-          'PRIMARY KEY (id))');
+      raw.execute(_v19PivaProfiles);
       raw.execute('INSERT INTO piva_profiles (id, user_id, ateco_code, '
           'coefficient, start_year, startup_rate, fund_type, fund_name, '
           'subjective_rate, integrative_rate, min_subjective, min_integrative, '
@@ -312,6 +315,7 @@ void main() {
           "VALUES ('tx', 'u', 'acc', -12.5, 'Coffee', 'Dining', 'expense', "
           "1750000000, 'plan', 1750000001)");
       raw.execute(_v21Installments);
+      raw.execute('CREATE TABLE piva_profiles (id TEXT NOT NULL, PRIMARY KEY (id))');
       raw.execute('PRAGMA user_version = 20');
     }));
     addTearDown(db.close);
@@ -354,6 +358,9 @@ void main() {
       () async {
     final db = AppDatabase.forExecutor(NativeDatabase.memory(setup: (raw) {
       raw.execute(_v21Installments);
+      // what the v23 step alters
+      raw.execute(_v20Transactions);
+      raw.execute('CREATE TABLE piva_profiles (id TEXT NOT NULL, PRIMARY KEY (id))');
       raw.execute('INSERT INTO installments (id, description, total_amount, '
           "installment_count, start_date) VALUES ('p', 'Divano', 1200, 12, "
           '1750000000)');
@@ -365,6 +372,34 @@ void main() {
 
     expect((row.totalAmount, row.installmentCount), (1200.0, 12));
     expect((row.downPayment, row.schedule), (0.0, null));
+  });
+
+  // v23: an expense can pay a tax commitment, the profile knows Inarcassa.
+  test('v22 -> v23 aggiunge tax_commitment_id (NULL), fund_year (0) e under35 '
+      '(false), righe intatte', () async {
+    final db = AppDatabase.forExecutor(NativeDatabase.memory(setup: (raw) {
+      raw.execute(_v20Transactions);
+      raw.execute("ALTER TABLE transactions ADD COLUMN others_share REAL NOT NULL DEFAULT 0.0");
+      raw.execute('ALTER TABLE transactions ADD COLUMN reimburses_id TEXT NULL');
+      raw.execute('INSERT INTO transactions (id, user_id, amount, description, '
+          'category, date, others_share) '
+          "VALUES ('tx', 'u', -652, 'Inarcassa', 'Taxes', 1750000000, 1.5)");
+      raw.execute(_v19PivaProfiles);
+      raw.execute('ALTER TABLE piva_profiles ADD COLUMN declared_income TEXT NULL');
+      raw.execute("INSERT INTO piva_profiles (id, user_id, start_year, fund_type) "
+          "VALUES ('prof', 'u', 2024, 'cassa')");
+      raw.execute('PRAGMA user_version = 22');
+    }));
+    addTearDown(db.close);
+
+    final t = (await db.select(db.transactions).get()).single;
+    expect((t.id, t.amount, t.othersShare, t.taxCommitmentId), ('tx', -652.0, 1.5, null));
+    final p = (await db.select(db.pivaProfiles).get()).single;
+    expect((p.id, p.startYear, p.fundType, p.fundYear, p.under35), ('prof', 2024, 'cassa', 0, false));
+
+    await db.update(db.transactions).write(
+        const TransactionsCompanion(taxCommitmentId: Value('2026:minimi1')));
+    expect((await db.select(db.transactions).get()).single.taxCommitmentId, '2026:minimi1');
   });
 
   // The converter and its reader. PocketBase hands a whole number back as an
@@ -414,7 +449,7 @@ void main() {
   // already there: "duplicate column name" and a database that never opens. Every
   // `from < N` step has to be safe to run twice.
   group('re-upgrading a database an older build had opened', () {
-    /// A current (v22) database file holding one row of everything the upgrade
+    /// A current (v23) database file holding one row of everything the upgrade
     /// steps touch, closed and ready to be tampered with.
     Future<File> currentDb() async {
       final dir = await Directory.systemTemp.createTemp('budgetti_downgrade_');
@@ -435,6 +470,7 @@ void main() {
           description: 'Coffee',
           category: 'Dining',
           othersShare: const Value(7.5),
+          taxCommitmentId: const Value('2026:minimi1'),
           date: DateTime(2026, 6, 24)));
       await db.into(db.transactions).insert(TransactionsCompanion.insert(
           id: 'back',
@@ -494,7 +530,7 @@ void main() {
         'tags': [for (final t in await db.select(db.tags).get()) t.name],
         'transactions': [
           for (final t in await db.select(db.transactions).get())
-            (t.description, t.amount, t.othersShare, t.reimbursesId)
+            (t.description, t.amount, t.othersShare, t.reimbursesId, t.taxCommitmentId)
         ],
         'pending': {
           for (final p in await db.select(db.pendingTransactions).get())
@@ -528,7 +564,10 @@ void main() {
       'accounts': ['Widiba'],
       'categories': ['Dining'],
       'tags': ['Trip'],
-      'transactions': [('Coffee', -12.5, 7.5, null), ('Refund', 7.5, 0.0, 'tx')],
+      'transactions': [
+        ('Coffee', -12.5, 7.5, null, '2026:minimi1'),
+        ('Refund', 7.5, 0.0, 'tx', null),
+      ],
       'pending': {'kept': ('tx', 0.8, true), 'plain': ('tx', 0.8, false)},
       'pivaProfiles': ['prof'],
       'incomeCategories': [
@@ -549,31 +588,31 @@ void main() {
       return v;
     }
 
-    test('v22 schema, user_version 16 (the QA-4 brick): opens, data intact',
+    test('v23 schema, user_version 16 (the QA-4 brick): opens, data intact',
         () async {
       final file = await currentDb();
       tamper(file, (raw) => raw.execute('PRAGMA user_version = 16'));
 
       expect(await reopen(file), intact);
-      expect(userVersion(file), 22);
+      expect(userVersion(file), 23);
     });
 
-    test('v22 schema, user_version 1: every step re-runs over what exists',
+    test('v23 schema, user_version 1: every step re-runs over what exists',
         () async {
       final file = await currentDb();
       tamper(file, (raw) => raw.execute('PRAGMA user_version = 1'));
 
       expect(await reopen(file), intact);
-      expect(userVersion(file), 22);
+      expect(userVersion(file), 23);
     });
 
-    test('v22 schema, user_version 20: the newest step re-runs over its own '
+    test('v23 schema, user_version 20: the newest steps re-run over their own '
         'columns', () async {
       final file = await currentDb();
       tamper(file, (raw) => raw.execute('PRAGMA user_version = 20'));
 
       expect(await reopen(file), intact);
-      expect(userVersion(file), 22);
+      expect(userVersion(file), 23);
     });
 
     // The old steps wrapped their addColumn pairs in one swallow-all try: the

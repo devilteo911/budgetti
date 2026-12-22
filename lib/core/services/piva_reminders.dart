@@ -95,11 +95,11 @@ List<PivaReminder> planPivaReminders(
   final planned = <(int, PivaReminder)>[];
   for (final d in deadlines) {
     final due = d.dueDate;
-    if (due == null || d.amount <= 0 || deadlineState(d, today) != DeadlineState.due) continue;
+    if (due == null || owed(d) <= 0 || deadlineState(d, today) != DeadlineState.due) continue;
     // Written by hand: DateFormat's date symbols are not initialised in the
     // workmanager isolate.
     final date = '${two(due.day)}/${two(due.month)}/${due.year}';
-    final amount = money.format(d.amount);
+    final amount = money.format(owed(d));
     final body = d.estimated
         ? l10n.pivaRemBodyEstimate(d.label, date, amount)
         : l10n.pivaRemBody(d.label, date, amount);

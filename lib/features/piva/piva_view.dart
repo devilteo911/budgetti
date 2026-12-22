@@ -39,6 +39,7 @@ class PivaYearView {
     required this.carved,
     required this.gross,
     required this.toRemit,
+    this.credit,
     required this.estimate,
     required this.ratePct,
     required this.declared,
@@ -109,6 +110,9 @@ class PivaYearView {
   /// integrativo included): the declared figure for a declared year, else the
   /// ledger's. And the integrativo to remit out of it (0 unless [carved]).
   final double gross, toRemit;
+
+  /// The tax credit the next tax deadlines already take off, in the running year.
+  final ({int year, double amount})? credit;
 
   /// The tax and contributions of [year], with the contributions that come off
   /// the income following the cash rule of the deadlines.
@@ -182,7 +186,9 @@ PivaYearView pivaYearView(
   final total = compensiForYear(profile, txns, year);
   final concluded = running ? n.month - 1 : 12;
   final inYear = pivaIncome(txns, profile).where((t) => t.date.toLocal().year == year).toList();
-  final carved = profile.fundType == 'cassa' && profile.integrativeRate > 0;
+  final carved = integrativePct(profile) > 0;
+  final toRemit = carved ? integrativeCollected(txns, profile, year) : 0.0;
+  final credit = running ? taxCredit(profile, txns, payments, now) : null;
   final best = months.reduce((a, b) => b > a ? b : a);
 
   return PivaYearView(
@@ -201,8 +207,12 @@ PivaYearView pivaYearView(
     currentMonth: running ? n.month - 1 : -1,
     hasData: total != 0 || _sum(priorMonths) != 0 || declaredGross != null || priorDeclared,
     carved: carved,
-    gross: declaredGross ?? _sum(inYear.map((t) => t.amount)),
-    toRemit: carved ? integrativeCollected(txns, profile, year) : 0.0,
+    // declared is the compensi: what the bank saw is that plus the integrativo
+    gross: declaredGross == null
+        ? _sum(inYear.map((t) => t.amount))
+        : declaredGross + toRemit,
+    toRemit: toRemit,
+    credit: credit,
     estimate: estimateYear(
       profile,
       total,

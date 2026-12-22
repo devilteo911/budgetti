@@ -1,7 +1,9 @@
 import 'dart:ffi';
 
-import 'package:budgetti/core/database/database.dart';
+import 'package:budgetti/core/database/database.dart' hide Transaction;
 import 'package:budgetti/core/services/finance_service.dart';
+import 'package:budgetti/models/piva.dart' show PivaPaymentData;
+import 'package:budgetti/models/transaction.dart';
 import 'package:drift/native.dart' show NativeDatabase;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/open.dart' as sqlite3open;
@@ -144,5 +146,49 @@ void main() {
     expect(r.lastUpdated!.isBefore(before.lastUpdated!), isFalse);
     expect(r.amount, before.amount);
     expect(await service.watchPivaPayments().first, isEmpty);
+  });
+
+  test('the rows of a commitment are saved together: a new id each, an update keeps its own', () async {
+    PivaPaymentData row(String id, String key, double amount) => PivaPaymentData(
+          id: id,
+          key: key,
+          kind: 'contributi',
+          label: key,
+          dueDate: DateTime(2026, 6, 30),
+          amount: amount,
+          paidDate: null,
+          note: '',
+        );
+    await service.savePivaPayments([row('', 'a', 1), row('', 'b', 2)]);
+    final a = (await rows()).firstWhere((r) => r.key == 'a');
+    await service.savePivaPayments([row(a.id, 'a', 3)]);
+
+    expect({for (final r in await rows()) r.key: r.amount}, {'a': 3.0, 'b': 2.0});
+  });
+
+  test('an expense is linked and unlinked; the income watch then carries it; an income never holds a link', () async {
+    Transaction tx(String type, double amount) => Transaction(
+          id: type,
+          accountId: '',
+          amount: amount,
+          date: DateTime(2026, 6, 15),
+          description: 'F24',
+          category: 'Taxes',
+          type: type,
+          taxCommitmentId: type == 'income' ? '2026:minimi1' : null,
+        );
+    await db.delete(db.transactions).go();
+    await service.addTransaction(tx('expense', -652));
+    await service.addTransaction(tx('income', 10));
+    Future<Map<String, String?>> seen() async => {
+          for (final t in await service.watchPivaIncome().first) t.type: t.taxCommitmentId,
+        };
+    expect(await seen(), {'income': null}, reason: 'the link of an income is dropped');
+
+    final id = (await db.select(db.transactions).get()).firstWhere((t) => t.type == 'expense').id;
+    await service.linkTransactionToCommitment(id, '2026:minimi1');
+    expect(await seen(), {'income': null, 'expense': '2026:minimi1'});
+    await service.linkTransactionToCommitment(id, null);
+    expect(await seen(), {'income': null});
   });
 }

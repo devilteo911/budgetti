@@ -63,7 +63,7 @@ bool lampLit(LampSection section, LampFacts f, DateTime today) =>
 /// is neutral: most likely paid and never entered), nor does a paid one, one
 /// with no day, or one of 0 € ("acconto non dovuto").
 bool deadlineLit(PivaDeadline d, DateTime today) {
-  if (d.amount <= 0) return false; // "acconto non dovuto": nothing to pay
+  if (owed(d) <= 0) return false; // "acconto non dovuto": nothing to pay
   switch (deadlineState(d, today)) {
     case DeadlineState.overdue:
       return true;
@@ -72,7 +72,10 @@ bool deadlineLit(PivaDeadline d, DateTime today) {
       return !d.estimated &&
           due != null &&
           daysBetween(today, due) <= lampWindowDays;
-    case DeadlineState.paid || DeadlineState.unrecorded:
+    // going on in instalments is neutral too: nothing is late
+    case DeadlineState.paid ||
+        DeadlineState.unrecorded ||
+        DeadlineState.partial:
       return false;
   }
 }
@@ -130,7 +133,7 @@ List<UpcomingItem> upcoming(
   final rows = <UpcomingItem>[
     for (final d in deadlines)
       if (d.dueDate != null &&
-          d.amount > 0 &&
+          owed(d) > 0 &&
           const [
             DeadlineState.due,
             DeadlineState.overdue,
@@ -139,7 +142,7 @@ List<UpcomingItem> upcoming(
           kind: UpcomingKind.deadline,
           day: _dayOf(d.dueDate!),
           title: d.label,
-          amount: d.amount,
+          amount: owed(d),
           daysAway: daysBetween(today, d.dueDate!),
         ),
     for (final p in plans)
@@ -180,14 +183,17 @@ PivaKeyState pivaKeyState(List<PivaDeadline> rows, DateTime today) {
   DateTime? next;
   for (final d in rows) {
     final due = d.dueDate;
-    if (d.amount <= 0) continue;
+    if (owed(d) <= 0) continue;
     switch (deadlineState(d, today)) {
       case DeadlineState.overdue:
         return (kind: PivaKeyKind.overdue, days: 0, day: null);
       case DeadlineState.due when due != null:
         final day = _dayOf(due);
         if (next == null || day.isBefore(next)) next = day;
-      case DeadlineState.due || DeadlineState.paid || DeadlineState.unrecorded:
+      case DeadlineState.due ||
+          DeadlineState.paid ||
+          DeadlineState.partial ||
+          DeadlineState.unrecorded:
         break;
     }
   }

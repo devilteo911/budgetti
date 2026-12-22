@@ -451,13 +451,13 @@
   "pivaRemMasterOff": "Turn on push notifications first",
   "pivaRemBlocked": "Notifications are blocked by the system",
   "pivaDeclBannerTitle": "The ledger doesn't cover all of {year}",
-  "pivaDeclBannerStart": "It starts on {date}. The saldo {year} and the acconti {next} rest on what you collected that year.",
-  "pivaDeclBannerEmpty": "It has no transactions yet. The saldo {year} and the acconti {next} rest on what you collected that year.",
+  "pivaDeclBannerStart": "It starts on {date}. The saldo {year} and the acconti {next} rest on the compensi of that year.",
+  "pivaDeclBannerEmpty": "It has no transactions yet. The saldo {year} and the acconti {next} rest on the compensi of that year.",
   "pivaDeclared": "declared",
-  "pivaDeclFieldLabel": "Collected in {year} (€)",
-  "pivaDeclFieldNote": "Gross, as banked. Empty: read from the ledger.",
-  "pivaDeclFieldNoteCassa": "Gross, as banked, contributo integrativo included. Empty: read from the ledger.",
-  "pivaDeclFieldError": "Enter what you collected in {year} as an amount, like 41600.",
+  "pivaDeclFieldLabel": "Compensi {year} (€)",
+  "pivaDeclFieldNote": "As in the tax return. Empty: read from the ledger.",
+  "pivaDeclFieldNoteCassa": "As in the tax return, without the contributo integrativo. Empty: read from the ledger.",
+  "pivaDeclFieldError": "Enter your compensi of {year} as an amount, like 41600.",
   "pivaDeclPrior": "{year} declared: {amount}",
   "pivaDeclChartNote": "{year} was declared as one yearly figure — {gross} collected, {total} compensi. There are no months to draw.",
   "pivaDeclChartPriorNote": "{year}: declared as a yearly total, no months to compare",
@@ -634,7 +634,7 @@
   "pivaStay": "You keep",
   "pivaStepTitle": "The tax, step by step",
   "pivaDeclBannerLabel": "Missing a figure",
-  "pivaDeclWrite": "Write what you collected in {year}",
+  "pivaDeclWrite": "Write the compensi of {year}",
   "@pivaDeclWrite": {
     "placeholders": {
       "year": {
@@ -2283,7 +2283,7 @@
   "pivaProfileCategories": "Categories that count",
   "pivaProfileNoneChosen": "None chosen",
   "pivaDeclEntryTitle": "Last year",
-  "pivaDeclEntryLabel": "Collected in {year}",
+  "pivaDeclEntryLabel": "Compensi {year}",
   "@pivaDeclEntryLabel": {
     "placeholders": {
       "year": {
@@ -2291,7 +2291,7 @@
       }
     }
   },
-  "pivaDeclEntryGross": "Gross, as banked{integrativo, select, yes{, contributo integrativo included} other{}}.",
+  "pivaDeclEntryGross": "As in the tax return{integrativo, select, yes{, without the contributo integrativo} other{}}.",
   "@pivaDeclEntryGross": {
     "placeholders": {
       "integrativo": {
@@ -2485,5 +2485,102 @@
   "errServerUnreachableBody": "Check the connection and try again. What you have on the phone stays where it is.",
   "errSomething": "Something went wrong",
   "errSafe": "What you have on the phone stays where it is.",
-  "errChangeServer": "Change server"
+  "errChangeServer": "Change server",
+  "pivaDlItem": "Item",
+  "pivaDlItemOf": "{label}, {total} in all",
+  "@pivaDlItemOf": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaDlPayments": "Payments",
+  "pivaDlPaidOf": "{paid} paid of {total}",
+  "@pivaDlPaidOf": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaDlSurplus": "{amount} over: interest or fees",
+  "@pivaDlSurplus": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaDlNextPayment": "Pay by",
+  "pivaDlNoPayments": "No payment linked",
+  "pivaDlSettleKey": "Consider it settled",
+  "pivaDlSettleTitle": "Close it at {amount}?",
+  "@pivaDlSettleTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaDlSettleBody": "The amount of the deadline becomes what you paid: the {left} left are not owed any more.",
+  "@pivaDlSettleBody": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaDlInProgress": "in progress",
+  "pivaFundYear": "Enrolled in Inarcassa in",
+  "pivaUnder35": "Under-35 reduction",
+  "pivaUnder35Note": "For five years from the enrolment",
+  "pivaInarcassaNote": "Rates, minimi and maternità are those Inarcassa publishes. For a year not published yet the last known ones are used.",
+  "pivaProfileErrFundYear": "Enter the year you enrolled in Inarcassa.",
+  "pivaAdvTitle": "How much tax did you pay in advance for {year}?",
+  "@pivaAdvTitle": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaAdvBody": "The two acconti of the imposta sostitutiva, together: they come off the saldo {year}.",
+  "@pivaAdvBody": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaAdvWrite": "Write the acconti",
+  "pivaAdvNone": "I paid none",
+  "pivaAdvLabel": "Acconti {year}, both together (€)",
+  "@pivaAdvLabel": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaCredit": "Credito d'imposta {year}, estimate: {amount}. The acconti are more than the tax, and the credit already comes off the next deadlines.",
+  "@pivaCredit": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "txTaxDeadline": "Tax deadline",
+  "txTaxNone": "None",
+  "txTaxPick": "Which deadline does it pay?"
 }

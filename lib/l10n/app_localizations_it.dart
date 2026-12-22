@@ -894,12 +894,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String pivaDeclBannerStart(String date, String year, String next) {
-    return 'Comincia il $date. Il saldo $year e gli acconti $next si basano su quanto hai incassato quell\'anno.';
+    return 'Comincia il $date. Il saldo $year e gli acconti $next si basano sui compensi di quell\'anno.';
   }
 
   @override
   String pivaDeclBannerEmpty(String year, String next) {
-    return 'Non ha ancora movimenti. Il saldo $year e gli acconti $next si basano su quanto hai incassato quell\'anno.';
+    return 'Non ha ancora movimenti. Il saldo $year e gli acconti $next si basano sui compensi di quell\'anno.';
   }
 
   @override
@@ -907,20 +907,20 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String pivaDeclFieldLabel(String year) {
-    return 'Incassato nel $year (€)';
+    return 'Compensi $year (€)';
   }
 
   @override
   String get pivaDeclFieldNote =>
-      'Lordo, come incassato in banca. Vuoto: si legge dal registro.';
+      'Come nella dichiarazione dei redditi. Vuoto: si legge dal registro.';
 
   @override
   String get pivaDeclFieldNoteCassa =>
-      'Lordo, come incassato in banca, contributo integrativo compreso. Vuoto: si legge dal registro.';
+      'Come nella dichiarazione dei redditi, senza contributo integrativo. Vuoto: si legge dal registro.';
 
   @override
   String pivaDeclFieldError(String year) {
-    return 'Inserisci quanto hai incassato nel $year come importo, ad esempio 41600.';
+    return 'Inserisci i compensi del $year come importo, ad esempio 41600.';
   }
 
   @override
@@ -1112,7 +1112,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String pivaDeclWrite(String year) {
-    return 'Scrivi l\'incasso del $year';
+    return 'Scrivi i compensi del $year';
   }
 
   @override
@@ -2915,16 +2915,16 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String pivaDeclEntryLabel(String year) {
-    return 'Incassato nel $year';
+    return 'Compensi $year';
   }
 
   @override
   String pivaDeclEntryGross(String integrativo) {
     String _temp0 = intl.Intl.selectLogic(integrativo, {
-      'yes': ', contributo integrativo compreso',
+      'yes': ', senza contributo integrativo',
       'other': '',
     });
-    return 'Lordo, come arrivato in banca$_temp0.';
+    return 'Come nella dichiarazione dei redditi$_temp0.';
   }
 
   @override
@@ -3248,4 +3248,99 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get errChangeServer => 'Cambia server';
+
+  @override
+  String get pivaDlItem => 'Voce';
+
+  @override
+  String pivaDlItemOf(String label, String total) {
+    return '$label, $total in tutto';
+  }
+
+  @override
+  String get pivaDlPayments => 'Pagamenti';
+
+  @override
+  String pivaDlPaidOf(String paid, String total) {
+    return 'Versati $paid di $total';
+  }
+
+  @override
+  String pivaDlSurplus(String amount) {
+    return '$amount in più: interessi o commissioni';
+  }
+
+  @override
+  String get pivaDlNextPayment => 'Versa entro';
+
+  @override
+  String get pivaDlNoPayments => 'Nessun pagamento collegato';
+
+  @override
+  String get pivaDlSettleKey => 'Considera saldata';
+
+  @override
+  String pivaDlSettleTitle(String amount) {
+    return 'Chiudere a $amount?';
+  }
+
+  @override
+  String pivaDlSettleBody(String left) {
+    return 'L\'importo della scadenza diventa quello versato: i $left che restano non sono più dovuti.';
+  }
+
+  @override
+  String get pivaDlInProgress => 'in corso';
+
+  @override
+  String get pivaFundYear => 'Iscrizione a Inarcassa';
+
+  @override
+  String get pivaUnder35 => 'Riduzione under 35';
+
+  @override
+  String get pivaUnder35Note => 'Per cinque anni dall\'iscrizione';
+
+  @override
+  String get pivaInarcassaNote =>
+      'Aliquote, minimi e maternità sono quelli pubblicati da Inarcassa. Per un anno non ancora pubblicato valgono gli ultimi noti.';
+
+  @override
+  String get pivaProfileErrFundYear =>
+      'Inserisci l\'anno di iscrizione a Inarcassa.';
+
+  @override
+  String pivaAdvTitle(String year) {
+    return 'Quanti acconti d\'imposta hai versato nel $year?';
+  }
+
+  @override
+  String pivaAdvBody(String year) {
+    return 'I due acconti dell\'imposta sostitutiva, insieme: si tolgono dal saldo $year.';
+  }
+
+  @override
+  String get pivaAdvWrite => 'Scrivi gli acconti';
+
+  @override
+  String get pivaAdvNone => 'Nessun acconto';
+
+  @override
+  String pivaAdvLabel(String year) {
+    return 'Acconti $year, in tutto (€)';
+  }
+
+  @override
+  String pivaCredit(String year, String amount) {
+    return 'Credito d\'imposta $year, stima: $amount. Gli acconti superano l\'imposta, e il credito è già tolto dalle prossime scadenze.';
+  }
+
+  @override
+  String get txTaxDeadline => 'Scadenza fiscale';
+
+  @override
+  String get txTaxNone => 'Nessuna';
+
+  @override
+  String get txTaxPick => 'Quale scadenza paga?';
 }

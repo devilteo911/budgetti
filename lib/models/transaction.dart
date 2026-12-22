@@ -20,6 +20,9 @@ class Transaction {
   /// Id of the shared expense this income pays back, null = none. Incomes only.
   final String? reimbursesId;
 
+  /// The tax commitment this expense pays (`commitmentId`, models/piva.dart); null = none.
+  final String? taxCommitmentId;
+
   /// Income/expense aggregates skip transfers — a wallet-to-wallet move is
   /// neither. Sign decides within the rest, so legacy/imported rows whose
   /// `type` disagrees with their sign still classify consistently everywhere.
@@ -39,6 +42,7 @@ class Transaction {
     this.installmentId,
     this.othersShare = 0,
     this.reimbursesId,
+    this.taxCommitmentId,
   });
 
   factory Transaction.fromJson(Map<String, dynamic> json) {
@@ -110,6 +114,8 @@ class Transaction {
     double? othersShare,
     String? reimbursesId,
     bool clearReimburses = false,
+    String? taxCommitmentId,
+    bool clearTaxCommitment = false,
   }) {
     return Transaction(
       id: id ?? this.id,
@@ -126,6 +132,9 @@ class Transaction {
       othersShare: othersShare ?? this.othersShare,
       reimbursesId:
           clearReimburses ? null : (reimbursesId ?? this.reimbursesId),
+      taxCommitmentId: clearTaxCommitment
+          ? null
+          : (taxCommitmentId ?? this.taxCommitmentId),
     );
   }
 }

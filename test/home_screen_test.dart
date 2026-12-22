@@ -148,7 +148,9 @@ void main() {
           ),
           budgetStatsProvider.overrideWithValue(AsyncData({'Cibo': d.spent})),
           installmentsProvider.overrideWith((ref) => Stream.value(d.plans)),
-          pivaDeadlinesProvider.overrideWithValue(d.deadlines),
+          pivaDeadlinesProvider.overrideWithValue(
+            commitments(d.deadlines, const []),
+          ),
           reviewInboxCountProvider.overrideWithValue(d.drafts),
           toReceiveProvider.overrideWithValue(
             AsyncData((total: d.owed, expenses: <Transaction>[])),

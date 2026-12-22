@@ -11,6 +11,7 @@ import 'package:budgetti/core/widgets/instrument/pressable.dart';
 import 'package:budgetti/features/piva/piva_calendar.dart';
 import 'package:budgetti/features/piva/piva_format.dart';
 import 'package:budgetti/features/piva/piva_parts.dart';
+import 'package:budgetti/models/piva.dart' show owed;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -54,7 +55,7 @@ class PivaDeadlinesTab extends ConsumerWidget {
 
     final display = InstrumentDisplay(
       label: l10n.pivaDlNext,
-      figure: next == null ? null : plainMoney(currency, next.amount),
+      figure: next == null ? null : plainMoney(currency, owed(next)),
       unit: currency.currencySymbol,
       figureStyle: StrumentoText.figureBoard,
       figureGap: 14,

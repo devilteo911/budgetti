@@ -348,13 +348,13 @@
   "pivaRemMasterOff": "Attiva prima le notifiche push",
   "pivaRemBlocked": "Notifiche bloccate dal sistema",
   "pivaDeclBannerTitle": "Il registro non copre tutto il {year}",
-  "pivaDeclBannerStart": "Comincia il {date}. Il saldo {year} e gli acconti {next} si basano su quanto hai incassato quell'anno.",
-  "pivaDeclBannerEmpty": "Non ha ancora movimenti. Il saldo {year} e gli acconti {next} si basano su quanto hai incassato quell'anno.",
+  "pivaDeclBannerStart": "Comincia il {date}. Il saldo {year} e gli acconti {next} si basano sui compensi di quell'anno.",
+  "pivaDeclBannerEmpty": "Non ha ancora movimenti. Il saldo {year} e gli acconti {next} si basano sui compensi di quell'anno.",
   "pivaDeclared": "dichiarato",
-  "pivaDeclFieldLabel": "Incassato nel {year} (€)",
-  "pivaDeclFieldNote": "Lordo, come incassato in banca. Vuoto: si legge dal registro.",
-  "pivaDeclFieldNoteCassa": "Lordo, come incassato in banca, contributo integrativo compreso. Vuoto: si legge dal registro.",
-  "pivaDeclFieldError": "Inserisci quanto hai incassato nel {year} come importo, ad esempio 41600.",
+  "pivaDeclFieldLabel": "Compensi {year} (€)",
+  "pivaDeclFieldNote": "Come nella dichiarazione dei redditi. Vuoto: si legge dal registro.",
+  "pivaDeclFieldNoteCassa": "Come nella dichiarazione dei redditi, senza contributo integrativo. Vuoto: si legge dal registro.",
+  "pivaDeclFieldError": "Inserisci i compensi del {year} come importo, ad esempio 41600.",
   "pivaDeclPrior": "{year} dichiarato: {amount}",
   "pivaDeclChartNote": "Il {year} è stato dichiarato come un unico importo annuo — {gross} incassati, {total} di compensi. Non ci sono mesi da disegnare.",
   "pivaDeclChartPriorNote": "{year}: dichiarato come totale annuo, nessun mese da confrontare",
@@ -389,7 +389,7 @@
   "pivaStay": "Ti resta",
   "pivaStepTitle": "L'imposta, passo per passo",
   "pivaDeclBannerLabel": "Manca un dato",
-  "pivaDeclWrite": "Scrivi l'incasso del {year}",
+  "pivaDeclWrite": "Scrivi i compensi del {year}",
   "pivaDeclUseLedger": "Usa il registro, {amount}",
   "pivaEmptyTitle": "Sei in regime forfettario?",
   "importSelectWalletError": "Seleziona un conto",
@@ -1837,7 +1837,7 @@
   "pivaProfileCategories": "Categorie che contano",
   "pivaProfileNoneChosen": "Nessuna",
   "pivaDeclEntryTitle": "L'anno prima",
-  "pivaDeclEntryLabel": "Incassato nel {year}",
+  "pivaDeclEntryLabel": "Compensi {year}",
   "@pivaDeclEntryLabel": {
     "placeholders": {
       "year": {
@@ -1845,7 +1845,7 @@
       }
     }
   },
-  "pivaDeclEntryGross": "Lordo, come arrivato in banca{integrativo, select, yes{, contributo integrativo compreso} other{}}.",
+  "pivaDeclEntryGross": "Come nella dichiarazione dei redditi{integrativo, select, yes{, senza contributo integrativo} other{}}.",
   "@pivaDeclEntryGross": {
     "placeholders": {
       "integrativo": {
@@ -2039,5 +2039,102 @@
   "errServerUnreachableBody": "Controlla la connessione e riprova. Quello che hai sul telefono resta dov'è.",
   "errSomething": "Qualcosa non è andato",
   "errSafe": "Quello che hai sul telefono resta dov'è.",
-  "errChangeServer": "Cambia server"
+  "errChangeServer": "Cambia server",
+  "pivaDlItem": "Voce",
+  "pivaDlItemOf": "{label}, {total} in tutto",
+  "@pivaDlItemOf": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaDlPayments": "Pagamenti",
+  "pivaDlPaidOf": "Versati {paid} di {total}",
+  "@pivaDlPaidOf": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaDlSurplus": "{amount} in più: interessi o commissioni",
+  "@pivaDlSurplus": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaDlNextPayment": "Versa entro",
+  "pivaDlNoPayments": "Nessun pagamento collegato",
+  "pivaDlSettleKey": "Considera saldata",
+  "pivaDlSettleTitle": "Chiudere a {amount}?",
+  "@pivaDlSettleTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaDlSettleBody": "L'importo della scadenza diventa quello versato: i {left} che restano non sono più dovuti.",
+  "@pivaDlSettleBody": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaDlInProgress": "in corso",
+  "pivaFundYear": "Iscrizione a Inarcassa",
+  "pivaUnder35": "Riduzione under 35",
+  "pivaUnder35Note": "Per cinque anni dall'iscrizione",
+  "pivaInarcassaNote": "Aliquote, minimi e maternità sono quelli pubblicati da Inarcassa. Per un anno non ancora pubblicato valgono gli ultimi noti.",
+  "pivaProfileErrFundYear": "Inserisci l'anno di iscrizione a Inarcassa.",
+  "pivaAdvTitle": "Quanti acconti d'imposta hai versato nel {year}?",
+  "@pivaAdvTitle": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaAdvBody": "I due acconti dell'imposta sostitutiva, insieme: si tolgono dal saldo {year}.",
+  "@pivaAdvBody": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaAdvWrite": "Scrivi gli acconti",
+  "pivaAdvNone": "Nessun acconto",
+  "pivaAdvLabel": "Acconti {year}, in tutto (€)",
+  "@pivaAdvLabel": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "pivaCredit": "Credito d'imposta {year}, stima: {amount}. Gli acconti superano l'imposta, e il credito è già tolto dalle prossime scadenze.",
+  "@pivaCredit": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "txTaxDeadline": "Scadenza fiscale",
+  "txTaxNone": "Nessuna",
+  "txTaxPick": "Quale scadenza paga?"
 }

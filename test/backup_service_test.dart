@@ -215,6 +215,7 @@ void main() {
           description: 'Sofa rata',
           category: 'Shopping',
           date: t,
+          taxCommitmentId: const Value('2026:minimi1'),
           tags: const Value(['eating out', 'x']),
           installmentId: const Value('inst1'),
           isDeleted: const Value(true),
@@ -278,6 +279,7 @@ void main() {
         .firstWhere((r) => r.id == 'tx-rate');
     expect(tx.tags, ['eating out', 'x']);
     expect(tx.installmentId, 'inst1');
+    expect(tx.taxCommitmentId, '2026:minimi1');
     expect(tx.isDeleted, isTrue);
     // The split and its link survive on their own, not only inside the snapshot.
     final restored = {
@@ -355,6 +357,8 @@ void main() {
           'inpsReduction',
           'incomeCategories',
           'declaredIncome',
+          'fundYear',
+          'under35',
           'isDeleted',
           'lastUpdated',
         ]));

@@ -575,6 +575,50 @@ void main() {
     expect(client.pushAttempts['ins1'], 3, reason: 'taken: not sent again');
   });
 
+  test('the tax commitment of an expense: pushed, kept from a server without it, '
+      'cleared by one that has it', () async {
+    final (db, persistence, client, service) = await _harness();
+    await db.into(db.transactions).insert(TransactionsCompanion.insert(
+          id: 'f24',
+          userId: const Value('u1'),
+          amount: -652,
+          description: 'F24',
+          category: 'Taxes',
+          date: DateTime(2026, 6, 29),
+          taxCommitmentId: const Value('2026:minimi1'),
+          lastUpdated: Value(DateTime(2026, 7, 1, 10)),
+        ));
+    Future<String?> link() async => (await (db.select(db.transactions)
+              ..where((t) => t.id.equals('f24')))
+            .getSingle())
+        .taxCommitmentId;
+
+    // A server before 1751000016 answers 200 and drops it: sent again until it stays.
+    client.unknownFields.add('taxCommitmentId');
+    await service.sync();
+    await service.sync();
+    expect(client.pushAttempts['f24'], 2);
+    expect(await link(), '2026:minimi1');
+
+    client.unknownFields.clear();
+    final stored = client._store['transactions']!['f24']!;
+    stored['taxCommitmentId'] = '';
+    await service.sync();
+    expect(client._store['transactions']!['f24']!['taxCommitmentId'], '2026:minimi1');
+    await service.sync();
+    expect(client.pushAttempts['f24'], 3, reason: 'taken: not sent again');
+
+    client._store['transactions']!['f24']!.remove('taxCommitmentId');
+    await persistence.setPullSyncAt(DateTime.fromMillisecondsSinceEpoch(0));
+    await service.sync(push: false);
+    expect(await link(), '2026:minimi1', reason: 'no key says nothing');
+
+    client._store['transactions']!['f24']!['taxCommitmentId'] = '';
+    await persistence.setPullSyncAt(DateTime.fromMillisecondsSinceEpoch(0));
+    await service.sync(push: false);
+    expect(await link(), isNull, reason: 'an empty one is an unlink');
+  });
+
   test('installments are re-pulled once after the upgrade', () async {
     final (_, persistence, _, service) = await _harness();
     expect(persistence.getInstallmentsRepulled(), isFalse);
@@ -1619,13 +1663,16 @@ void main() {
             // A figure and an answered "from the ledger" (null entry).
             declaredIncome: const Value<Map<String, double?>?>(
                 {'2025': 40000.0, '2024': null}),
+            fundYear: const Value(2024),
+            under35: const Value(true),
             lastUpdated: Value(t1),
           ));
 
       await service.sync();
 
       // Exactly the fourteen fields of pb_migrations/1751000012_piva.js plus
-      // `declaredIncome` from 1751000013_piva_declared_income.js — a typo here
+      // `declaredIncome` from 1751000013_piva_declared_income.js, `fundYear` and
+      // `under35` from 1751000016_piva_tax_commitments.js — a typo here
       // syncs silently wrong data — and no `owner`: the client adds that on the
       // wire. (`updated` is the autodate the fake server stamps.)
       final pushed = client._store['piva_profile']!['pro1']!;
@@ -1645,9 +1692,12 @@ void main() {
             'inpsReduction',
             'incomeCategories',
             'declaredIncome',
+            'fundYear',
+            'under35',
             'isDeleted',
             'lastUpdated',
           ]));
+      expect((pushed['fundYear'], pushed['under35']), (2024, true));
       expect(pushed['atecoCode'], '62.20.10');
       expect(pushed['coefficient'], 78);
       expect(pushed['startYear'], 2023);

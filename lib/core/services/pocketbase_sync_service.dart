@@ -419,14 +419,27 @@ class _Row {
   });
 }
 
-/// A server before `1751000015` answers 200 and keeps neither the down payment
-/// nor the rates by hand: true when [sent] had some and [record] has no column.
-bool _planFieldsDropped(
-        Map<String, dynamic> sent, Map<String, dynamic>? record) =>
-    record != null &&
-    !record.containsKey('downPayment') &&
-    (((sent['downPayment'] as num?) ?? 0) > 0 ||
-        ((sent['schedule'] as List?) ?? const []).isNotEmpty);
+/// A server without the migration of a field answers 200 and drops it: true when
+/// [sent] had something to lose and [record] has no column for it. `1751000015`
+/// brought the down payment and the rates by hand, `1751000016` the tax commitment
+/// of a transaction and the two Inarcassa fields of the profile.
+bool _fieldsDropped(Map<String, dynamic> sent, Map<String, dynamic>? record) {
+  bool lost(String field) =>
+      !record!.containsKey(field) &&
+      switch (sent[field]) {
+        null || false || 0 || '' => false,
+        final List<dynamic> l => l.isNotEmpty,
+        _ => true,
+      };
+  return record != null &&
+      const [
+        'downPayment',
+        'schedule',
+        'taxCommitmentId',
+        'fundYear',
+        'under35',
+      ].any(lost);
+}
 
 String? _toIso(DateTime? d) => d?.toUtc().toIso8601String();
 DateTime? _fromIso(dynamic v) {
@@ -591,10 +604,10 @@ class PocketBaseSyncService {
   ///
   /// `piva_profile`, `transactions` and `installments` are pulled from epoch
   /// regardless of the cursor, once each, until a run with [pull] has pulled
-  /// them without an exception (`pb_piva_profile_repulled`,
-  /// `pb_transactions_repulled`, `pb_installments_repulled`): the upgrades that
+  /// them without an exception (`pb_piva_profile_repulled_v23`,
+  /// `pb_transactions_repulled_v23`, `pb_installments_repulled`): the upgrades that
   /// added `declaredIncome`, `othersShare` / `reimbursesId` and `downPayment` /
-  /// `schedule` must reach rows whose `updated` the server migration did not
+  /// `schedule`, then (v23) `taxCommitmentId`, `fundYear` and `under35`, must reach rows whose `updated` the server migration did not
   /// touch.
   ///
   /// [onFetched] hears, per collection, how many rows have arrived so far (the
@@ -757,8 +770,7 @@ class PocketBaseSyncService {
                   if (su != null && su.isAfter(maxPullTs)) maxPullTs = su;
                   // Taken but not whole: the row stays ahead of the push
                   // cursor until the server has the columns.
-                  if (spec.collection == 'installments' &&
-                      _planFieldsDropped(row.body, o.record) &&
+                  if (_fieldsDropped(row.body, o.record) &&
                       (minFailedTs == null || ts.isBefore(minFailedTs))) {
                     minFailedTs = ts;
                   }
@@ -1116,6 +1128,7 @@ class PocketBaseSyncService {
               'othersShare':
                   t.type == 'expense' ? clampShare(t.othersShare, t.amount) : 0.0,
               'reimbursesId': t.reimbursesId,
+              'taxCommitmentId': t.taxCommitmentId,
               'isDeleted': t.isDeleted,
               'lastUpdated': _toIso(t.lastUpdated ?? now),
             });
@@ -1126,7 +1139,22 @@ class PocketBaseSyncService {
               .get();
           return {for (final r in rows) r.id: r.lastUpdated};
         },
-        (db, userId, rows) => db.batch((b) {
+        (db, userId, rows) async {
+          // As for the plans below: the row is replaced whole, so a record of a
+          // server before 1751000016 must not wipe the local link.
+          final keyless = [
+            for (final r in rows)
+              if (!r.containsKey('taxCommitmentId')) r['id'] as String
+          ];
+          final kept = {
+            if (keyless.isNotEmpty)
+              for (final t in await (db.select(db.transactions)
+                    ..where((t) =>
+                        t.taxCommitmentId.isNotNull() & t.id.isIn(keyless)))
+                  .get())
+                t.id: t.taxCommitmentId
+          };
+          await db.batch((b) {
               for (final r in rows) {
                 b.insert(
                     db.transactions,
@@ -1149,12 +1177,16 @@ class PocketBaseSyncService {
                       // server guarantees `othersShare` >= 0, so the pull only reads.
                       othersShare: Value(_toDouble(r['othersShare'])),
                       reimbursesId: Value(_emptyToNull(r['reimbursesId'])),
+                      taxCommitmentId: Value(r.containsKey('taxCommitmentId')
+                          ? _emptyToNull(r['taxCommitmentId'])
+                          : kept[r['id']]),
                       isDeleted: Value(_toBool(r['isDeleted'])),
                       lastUpdated: Value(_fromIso(r['lastUpdated'])),
                     ),
                     mode: InsertMode.insertOrReplace);
               }
-            }),
+            });
+        },
         (db, ids, now) => (db.update(db.transactions)
               ..where((t) => t.id.isIn(ids)))
             .write(TransactionsCompanion(lastUpdated: Value(now))),
@@ -1324,6 +1356,8 @@ class PocketBaseSyncService {
               // web declared. No UI path takes a non-empty map back to empty.
               if (p.declaredIncome?.isNotEmpty ?? false)
                 'declaredIncome': p.declaredIncome,
+              'fundYear': p.fundYear,
+              'under35': p.under35,
               'isDeleted': p.isDeleted,
               'lastUpdated': _toIso(p.lastUpdated ?? now),
             });
@@ -1341,15 +1375,17 @@ class PocketBaseSyncService {
           // that does carry the key is authoritative, `null` included.
           final keyless = [
             for (final r in rows)
-              if (!r.containsKey('declaredIncome')) r['id'] as String
+              if (!r.containsKey('declaredIncome') ||
+                  !r.containsKey('fundYear'))
+                r['id'] as String
           ];
-          final Map<String, Map<String, double?>?> local = keyless.isEmpty
+          final Map<String, PivaProfile> local = keyless.isEmpty
               ? const {}
               : {
                   for (final p in await (db.select(db.pivaProfiles)
                         ..where((t) => t.id.isIn(keyless)))
                       .get())
-                    p.id: p.declaredIncome
+                    p.id: p
                 };
           await db.batch((b) {
             for (final r in rows) {
@@ -1375,7 +1411,13 @@ class PocketBaseSyncService {
                     // Never throws: see declaredIncomeFromJson.
                     declaredIncome: Value(r.containsKey('declaredIncome')
                         ? declaredIncomeFromJson(r['declaredIncome'])
-                        : local[id]),
+                        : local[id]?.declaredIncome),
+                    fundYear: Value(r.containsKey('fundYear')
+                        ? _toInt(r['fundYear'])
+                        : local[id]?.fundYear ?? 0),
+                    under35: Value(r.containsKey('under35')
+                        ? _toBool(r['under35'])
+                        : local[id]?.under35 ?? false),
                     isDeleted: Value(_toBool(r['isDeleted'])),
                     lastUpdated: Value(_fromIso(r['lastUpdated'])),
                   ),

@@ -86,7 +86,7 @@ run of clicks, not one buzz. The study that chose it, with sources and what coul
 
 ### Database schema (Drift)
 
-Tables: Categories, Tags, Accounts, Transactions, Budgets, Installments, PivaProfiles, PivaPayments. All synced tables have `userId`, `isDeleted` (soft delete), and `lastUpdated` (sync tracking) fields. `Transactions` also carries `othersShare` (REAL, `0` = not shared) and `reimbursesId` (nullable text), see "Shared expenses". Schema 22: `Installments` carries `downPayment` and `schedule`, see "Installment plans".
+Tables: Categories, Tags, Accounts, Transactions, Budgets, Installments, PivaProfiles, PivaPayments. All synced tables have `userId`, `isDeleted` (soft delete), and `lastUpdated` (sync tracking) fields. `Transactions` also carries `othersShare` (REAL, `0` = not shared) and `reimbursesId` (nullable text), see "Shared expenses". Schema 23: `Transactions.taxCommitmentId` (nullable text) and `PivaProfiles.fundYear` / `under35`, see "Partita IVA". Schema 22: `Installments` carries `downPayment` and `schedule`, see "Installment plans".
 
 **Cross-isolate writes.** Drift only notifies streams about writes made in their
 own isolate, and the `workmanager` tasks (bank capture, PocketBase sync) run in
@@ -722,9 +722,9 @@ written by hand (`adoptLocalData`, schema tests) takes the *table* name; specs,
 and maps a non-list to `null` — an exception in `applyRemotes` would freeze both
 sync cursors for good.
 
-`declaredIncome` (schema 20) is the gross the owner collected in a year the
-ledger does not cover: `{ "<year>": number ≥ 0 | null }`, a number being the
-gross (integrativo included for a `cassa`), `null` "derive it from the ledger"
+`fundYear` / `under35` (schema 23) are the Inarcassa enrolment year and the under-35
+reduction. `declaredIncome` (schema 20) is the compensi (integrativo not included) of a year the
+ledger does not cover: `{ "<year>": number ≥ 0 | null }`, `null` "derive it from the ledger"
 and an absent key "never asked". It is a JSON-text column
 (`DeclaredIncomeConverter`) read everywhere through `declaredIncomeFromJson`
 (`database.dart`), which never throws, like `_toStringListOrNull`: the converter,
@@ -741,10 +741,10 @@ figure the server kept from the record its own push was answered with
 local value when the record has no such key (a server without
 `1751000013_piva_declared_income.js` answers 200 to a write that carries it and
 never returns it back). The server migration does not touch `updated`, so the
-upgrade makes one sync re-pull `piva_profile` from epoch: `pb_piva_profile_repulled`
+upgrade makes one sync re-pull `piva_profile` from epoch: `pb_piva_profile_repulled_v23`
 (a pref next to the cursors, default false, set by the sync once that pull ran).
-`transactions` has the same one-shot for the split fields, `pb_transactions_repulled`
-(schema 21): the migration `1751000014_transaction_split.js` does not touch
+`transactions` has the same one-shot for the split fields, `pb_transactions_repulled_v23`
+(schema 21, again for `taxCommitmentId` in 23): the migration `1751000014_transaction_split.js` does not touch
 `updated` either, so a row marked as shared on the web, pulled earlier by a build
 that dropped the two fields, would sit behind the cursor for good. A server
 without `1751000014` returns neither key, and a record without them reads as not
@@ -948,8 +948,8 @@ is the web's (ARB keys `pivaDecl…`, `pivaDeclared`), the fiscal words stay Ita
 
 **Deadlines are managed on the phone** (Scadenze and *Tutte le scadenze* above, and
 `piva_deadline_screen.dart`; the mirror is
-`web/src/components/PivaForecast.tsx`). The rows are the engine's `deadlines(...)`
-and nothing fiscal is computed in the widgets. The four states: `due`, `paid`,
+`web/src/components/PivaForecast.tsx`). The rows are the engine's `commitments(deadlines(...))`
+and nothing fiscal is computed in the widgets. The five states: `due`, `paid`, `partial` (paid in part, its day past),
 `overdue` (past, unpaid, **official**: the only red in the section) and
 `unrecorded` (past, unpaid, still an *estimate* — most likely paid and never
 entered, so neutral, never red, and not counted in "Da versare"). A tap on a row
@@ -971,6 +971,16 @@ underneath does not touch what is being typed, and the phone's save then wins wh
 (newer `lastUpdated`); a *rejected* LWW write (the web was newer) is applied by the
 sync and shows nothing on this screen, as for every other collection. A label that
 wraps keeps each `·` glued to the word before it (`pivaNoBreak`, display only).
+
+**Commitments and payments.** What the screens list are the engine's `commitments(...)`
+(`PivaCommitment extends PivaDeadline`, so the rules of a deadline work on it): one row per
+body and day, `itemsOf` for the items behind it. `PivaDeadlineScreen` types one item at a
+time (the *Voce* tile picks it) and saves them together with `savePivaPayments`; its
+*Pagamenti* tile opens `PivaPaymentsScreen` (`piva_payments_screen.dart`): the linked
+expenses, *Collega un pagamento* (`paymentCandidates`), *Considera saldata*. The page of an
+expense links it from the other side (*Scadenza fiscale*, `linkTransactionToCommitment`).
+`_pivaIncomeQuery` therefore returns the linked expenses too. The Stima tab asks once for the
+acconti already paid (`askTaxAdvances`) and says the estimated credit.
 
 **What the Piva screens measure** (against `PartitaIVA.png` at 1 dp = 1 px). The display's lamp is the section's:
 `deadlineLit` of the next deadline, and `nextPivaDeadline` skips a 0 € one ("acconto non dovuto" asks for nothing). A

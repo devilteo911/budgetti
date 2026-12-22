@@ -883,12 +883,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String pivaDeclBannerStart(String date, String year, String next) {
-    return 'It starts on $date. The saldo $year and the acconti $next rest on what you collected that year.';
+    return 'It starts on $date. The saldo $year and the acconti $next rest on the compensi of that year.';
   }
 
   @override
   String pivaDeclBannerEmpty(String year, String next) {
-    return 'It has no transactions yet. The saldo $year and the acconti $next rest on what you collected that year.';
+    return 'It has no transactions yet. The saldo $year and the acconti $next rest on the compensi of that year.';
   }
 
   @override
@@ -896,20 +896,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String pivaDeclFieldLabel(String year) {
-    return 'Collected in $year (€)';
+    return 'Compensi $year (€)';
   }
 
   @override
   String get pivaDeclFieldNote =>
-      'Gross, as banked. Empty: read from the ledger.';
+      'As in the tax return. Empty: read from the ledger.';
 
   @override
   String get pivaDeclFieldNoteCassa =>
-      'Gross, as banked, contributo integrativo included. Empty: read from the ledger.';
+      'As in the tax return, without the contributo integrativo. Empty: read from the ledger.';
 
   @override
   String pivaDeclFieldError(String year) {
-    return 'Enter what you collected in $year as an amount, like 41600.';
+    return 'Enter your compensi of $year as an amount, like 41600.';
   }
 
   @override
@@ -1083,7 +1083,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String pivaDeclWrite(String year) {
-    return 'Write what you collected in $year';
+    return 'Write the compensi of $year';
   }
 
   @override
@@ -2859,16 +2859,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String pivaDeclEntryLabel(String year) {
-    return 'Collected in $year';
+    return 'Compensi $year';
   }
 
   @override
   String pivaDeclEntryGross(String integrativo) {
     String _temp0 = intl.Intl.selectLogic(integrativo, {
-      'yes': ', contributo integrativo included',
+      'yes': ', without the contributo integrativo',
       'other': '',
     });
-    return 'Gross, as banked$_temp0.';
+    return 'As in the tax return$_temp0.';
   }
 
   @override
@@ -3194,4 +3194,99 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errChangeServer => 'Change server';
+
+  @override
+  String get pivaDlItem => 'Item';
+
+  @override
+  String pivaDlItemOf(String label, String total) {
+    return '$label, $total in all';
+  }
+
+  @override
+  String get pivaDlPayments => 'Payments';
+
+  @override
+  String pivaDlPaidOf(String paid, String total) {
+    return '$paid paid of $total';
+  }
+
+  @override
+  String pivaDlSurplus(String amount) {
+    return '$amount over: interest or fees';
+  }
+
+  @override
+  String get pivaDlNextPayment => 'Pay by';
+
+  @override
+  String get pivaDlNoPayments => 'No payment linked';
+
+  @override
+  String get pivaDlSettleKey => 'Consider it settled';
+
+  @override
+  String pivaDlSettleTitle(String amount) {
+    return 'Close it at $amount?';
+  }
+
+  @override
+  String pivaDlSettleBody(String left) {
+    return 'The amount of the deadline becomes what you paid: the $left left are not owed any more.';
+  }
+
+  @override
+  String get pivaDlInProgress => 'in progress';
+
+  @override
+  String get pivaFundYear => 'Enrolled in Inarcassa in';
+
+  @override
+  String get pivaUnder35 => 'Under-35 reduction';
+
+  @override
+  String get pivaUnder35Note => 'For five years from the enrolment';
+
+  @override
+  String get pivaInarcassaNote =>
+      'Rates, minimi and maternità are those Inarcassa publishes. For a year not published yet the last known ones are used.';
+
+  @override
+  String get pivaProfileErrFundYear =>
+      'Enter the year you enrolled in Inarcassa.';
+
+  @override
+  String pivaAdvTitle(String year) {
+    return 'How much tax did you pay in advance for $year?';
+  }
+
+  @override
+  String pivaAdvBody(String year) {
+    return 'The two acconti of the imposta sostitutiva, together: they come off the saldo $year.';
+  }
+
+  @override
+  String get pivaAdvWrite => 'Write the acconti';
+
+  @override
+  String get pivaAdvNone => 'I paid none';
+
+  @override
+  String pivaAdvLabel(String year) {
+    return 'Acconti $year, both together (€)';
+  }
+
+  @override
+  String pivaCredit(String year, String amount) {
+    return 'Credito d\'imposta $year, estimate: $amount. The acconti are more than the tax, and the credit already comes off the next deadlines.';
+  }
+
+  @override
+  String get txTaxDeadline => 'Tax deadline';
+
+  @override
+  String get txTaxNone => 'None';
+
+  @override
+  String get txTaxPick => 'Which deadline does it pay?';
 }
