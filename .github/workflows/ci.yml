@@ -14,9 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # Most Drift tests open the system library by its path; the one on a real
-      # file takes the default libsqlite3.so, which only the -dev package has.
-      - run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+      # The Drift tests open the system library by its path.
+      - run: sudo apt-get update && sudo apt-get install -y libsqlite3-0
       - uses: subosito/flutter-action@v2
         with:
           # Keep in step with the Flutter used to cut releases.
@@ -24,5 +23,7 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      # TEMPORARY: lock diagnosis, to be removed before the merge.
+      - run: flutter test -r expanded test/lock_probe_test.dart test/database_two_connections_test.dart || true
       - run: flutter analyze
       - run: flutter test
