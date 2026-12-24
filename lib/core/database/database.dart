@@ -409,6 +409,21 @@ class AppDatabase extends _$AppDatabase {
   @visibleForTesting
   AppDatabase.forExecutor(super.e);
 
+  /// Every transaction takes SQLite's write lock before anything else. One that
+  /// read first and wrote later would not get the `busy_timeout` wait of
+  /// [_openConnection]: SQLite only waits for a lock at the start, and fails an
+  /// upgrade from reading to writing at once. Drift has no `BEGIN IMMEDIATE`, so
+  /// a write that touches no row stands in for it.
+  @override
+  Future<T> transaction<T>(
+    Future<T> Function() action, {
+    bool requireNew = false,
+  }) =>
+      super.transaction(() async {
+        await customStatement('UPDATE sync_locks SET running = running WHERE 0');
+        return action();
+      }, requireNew: requireNew);
+
   @override
   int get schemaVersion => 23; // v23: transactions.tax_commitment_id, piva_profiles.fund_year + under35
 
@@ -576,6 +591,13 @@ LazyDatabase _openConnection() {
   return LazyDatabase(() async {
     final dbFolder = await getApplicationDocumentsDirectory();
     final file = File(p.join(dbFolder.path, 'db.sqlite'));
-    return NativeDatabase.createInBackground(file);
+    // The background tasks open this file too, each on its own connection. By
+    // default SQLite fails at once ("database is locked") when another one is
+    // writing; wait for it instead. Set here, not in `beforeOpen`: opening the
+    // file already reads and writes the schema version.
+    return NativeDatabase.createInBackground(
+      file,
+      setup: (db) => db.execute('PRAGMA busy_timeout = 5000'),
+    );
   });
 }
