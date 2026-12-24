@@ -23,7 +23,5 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      # TEMPORARY: lock diagnosis, to be removed before the merge.
-      - run: flutter test -r expanded test/lock_probe_test.dart test/database_two_connections_test.dart || true
       - run: flutter analyze
       - run: flutter test

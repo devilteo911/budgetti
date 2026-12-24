@@ -31,6 +31,16 @@ void main() {
   TagsCompanion tag(String id) =>
       TagsCompanion.insert(id: id, name: id, colorHex: 1);
 
+  /// Checks the wait the app ships with, then lengthens it for the test alone.
+  /// SQLite counts the sleeps it asks for, not the time that passes, and on Linux
+  /// the Dart profiler (on in tests and debug builds) cuts each one to about 1 ms:
+  /// 5 s are over in 65 ms. Release builds have no profiler.
+  Future<void> outlastProfiler(AppDatabase db) async {
+    final wait = await db.customSelect('PRAGMA busy_timeout').getSingle();
+    expect(wait.data.values.single, 5000);
+    await db.customStatement('PRAGMA busy_timeout = 600000');
+  }
+
   test('a write waits for the one another connection is still making',
       () async {
     final background = AppDatabase();
@@ -38,6 +48,7 @@ void main() {
     addTearDown(background.close);
     addTearDown(app.close);
     await background.into(background.tags).insert(tag('before'));
+    await outlastProfiler(app);
 
     final writing = Completer<void>();
     final sync = background.transaction(() async {
@@ -61,6 +72,7 @@ void main() {
     addTearDown(background.close);
     addTearDown(app.close);
     await background.into(background.tags).insert(tag('before'));
+    await outlastProfiler(app);
 
     final writing = Completer<void>();
     final sync = background.transaction(() async {
