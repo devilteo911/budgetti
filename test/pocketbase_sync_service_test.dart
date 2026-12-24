@@ -1146,14 +1146,75 @@ void main() {
     final pushOnly = await service.sync(full: true, pull: false);
     expect(pushOnly.pushed, greaterThanOrEqualTo(1));
     expect(persistence.getLastSyncAt(), t1.add(const Duration(hours: 2)));
-    // The push itself stamped a server `updated` for local1 — the pull cursor
-    // learns it from the push outcome, so the next pull skips our own writes.
-    expect(persistence.getPullSyncAt().isAfter(t1), isTrue);
+    // Nothing was pulled, so the pull cursor stays where the pull left it.
+    expect(persistence.getPullSyncAt(), t1);
 
-    // Neither direction re-does its work.
+    // The next pull reads our own writes back once, then there is nothing to do.
+    final readBack = await service.sync();
+    expect(readBack.pushed, 0);
+    expect(readBack.pulled, 2, reason: 'a full push sends both rows');
     final noop = await service.sync();
     expect(noop.pushed, 0);
     expect(noop.pulled, 0);
+  });
+
+  test('a row another device created before a push-only pass still arrives on '
+      'the next sync', () async {
+    final (db, _, client, service) = await _harness();
+    await db.into(db.categories).insert(CategoriesCompanion.insert(
+          id: 'phone1',
+          name: 'Phone',
+          iconCode: 1,
+          colorHex: 2,
+          type: 'expense',
+          userId: const Value('u1'),
+          lastUpdated: Value(DateTime(2026, 7, 1, 10)),
+        ));
+    client._write('categories', 'web1', {
+      'name': 'Web',
+      'iconCode': 1,
+      'colorHex': 2,
+      'type': 'expense',
+      'isDeleted': false,
+      'lastUpdated': DateTime(2026, 7, 1, 9).toUtc().toIso8601String(),
+    });
+
+    await service.sync(full: true, pull: false);
+    expect(await _category(db, 'web1'), isNull, reason: 'nothing was pulled');
+
+    await service.sync();
+    expect(await _category(db, 'web1'), isNotNull);
+  });
+
+  test('a phone edit still goes up when the web row pulled before it was '
+      'stamped by a clock ahead of the phone', () async {
+    final (db, _, client, service) = await _harness();
+    client._write('categories', 'web1', {
+      'name': 'Web',
+      'iconCode': 1,
+      'colorHex': 2,
+      'type': 'expense',
+      'isDeleted': false,
+      'lastUpdated': DateTime.now()
+          .add(const Duration(minutes: 5))
+          .toUtc()
+          .toIso8601String(),
+    });
+    await service.sync();
+    expect(await _category(db, 'web1'), isNotNull);
+
+    // Written after that sync, by the phone's own clock.
+    await db.into(db.categories).insert(CategoriesCompanion.insert(
+          id: 'phone1',
+          name: 'Phone',
+          iconCode: 1,
+          colorHex: 2,
+          type: 'expense',
+          userId: const Value('u1'),
+          lastUpdated: Value(DateTime.now().add(const Duration(seconds: 2))),
+        ));
+    await service.sync();
+    expect(client._store['categories']!.keys, contains('phone1'));
   });
 
   test('pushes go through batchPush, not a per-row upsert loop', () async {
@@ -2301,11 +2362,13 @@ void main() {
       expect(pushOnly.pushed, greaterThanOrEqualTo(1));
       expect(client._store['piva_profile']!.containsKey('pro-loc'), isTrue);
       expect(persistence.getLastSyncAt(), t1.add(const Duration(hours: 2)));
-      // The push itself stamped a server `updated` — the pull cursor learns it
-      // from the push outcome, so the next pull skips our own writes.
-      expect(persistence.getPullSyncAt().isAfter(t1), isTrue);
+      // Nothing was pulled, so the pull cursor stays where the pull left it.
+      expect(persistence.getPullSyncAt(), t1);
 
-      // Neither direction re-does its work.
+      // The next pull reads our own write back once, then nothing is left to do.
+      final readBack = await service.sync();
+      expect(readBack.pushed, 0);
+      expect(readBack.pulled, greaterThanOrEqualTo(1));
       final noop = await service.sync();
       expect(noop.pushed, 0);
       expect(noop.pulled, 0);

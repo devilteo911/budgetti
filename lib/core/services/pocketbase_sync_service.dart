@@ -825,18 +825,27 @@ class PocketBaseSyncService {
       }
 
       // The pull cursor advances from everything the run confirmed about the
-      // server's clock — rows it applied and server stamps on pushed rows —
-      // regardless of which direction ran: a push-only pass that skips this
-      // would make the next pull re-fetch (and re-apply) our own writes.
+      // server's clock — rows it applied and server stamps on pushed rows — but
+      // only when it pulled: a push-only pass has not seen what other devices
+      // wrote before its own stamps, and moving past them would hide those rows
+      // for good. Its price is that the next pull re-fetches our own writes once.
       // ponytail: a remote write landing between our pull and our push
       // outcome stamps can still fall behind this cursor; the window is
       // minutes, the guard keeps it non-corrupting, and Settings →
       // "Pull everything" is the rescue if it ever matters.
-      if (!collectionFailed && !authExpired && maxPullTs.isAfter(pullCursor)) {
+      if (pull &&
+          !collectionFailed &&
+          !authExpired &&
+          maxPullTs.isAfter(pullCursor)) {
         await _persistence.setPullSyncAt(maxPullTs);
       }
       if (push && !collectionFailed && !authExpired) {
-        var newCursor = maxPushTs;
+        // Never past this phone's clock at the start of the run: a pulled row
+        // carries the stamp of the device that wrote it, and with that clock
+        // ahead the cursor would skip the edits made here in the meantime. The
+        // price is that such a row is pushed back, unchanged, until our clock
+        // has passed its stamp.
+        var newCursor = maxPushTs.isAfter(now) ? now : maxPushTs;
         // Ties too: stamps are whole seconds, and an accepted row can share one.
         if (minFailedTs != null && !minFailedTs.isAfter(newCursor)) {
           newCursor = minFailedTs.subtract(const Duration(milliseconds: 1));
